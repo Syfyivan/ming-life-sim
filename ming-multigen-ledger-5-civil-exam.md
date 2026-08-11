@@ -1,6 +1,6 @@
 # 明代多代账本样板 · 陈阿二一生（读书应举路 → 下一代继承）
 
-状态：`text-scope-complete / research-open`
+状态：`runtime-closed / docs-complete / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 

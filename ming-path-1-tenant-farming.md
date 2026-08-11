@@ -1,6 +1,6 @@
 # 明代普通人一生 · 路线一：留乡佃田（陈阿二·民籍次子）
 
-状态：`text-scope-complete / research-open`
+状态：`runtime-closed / docs-complete / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 

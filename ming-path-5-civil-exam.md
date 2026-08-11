@@ -1,6 +1,6 @@
 # 明代连续人生·立身路径五：读书应举
 
-状态：`text-scope-complete / research-open`
+状态：`runtime-closed / docs-complete / research-open`
 
 > 生成代理：结构化社会人生模拟设计代理
 > 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`

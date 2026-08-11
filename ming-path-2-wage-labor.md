@@ -1,6 +1,6 @@
 # 明代立身五路·路径二：受雇长工 / 短工（16岁立身节点）
 
-状态：`text-scope-complete / research-open`
+状态：`runtime-closed / docs-complete / research-open`
 
 > 生成代理：结构化社会人生模拟设计代理（探索/研究只读产出）
 > 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
