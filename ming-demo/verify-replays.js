@@ -24209,6 +24209,117 @@ function runExamFamilyRouteAwareRegression() {
   };
 }
 
+function runExamLifecycleCarryDossierRegression() {
+  const carryState = {
+    路线: '路径五 · 读书应举',
+    识字: true,
+    识字转业值: 2,
+    举业结局: '屡试未第',
+    童试层级: 1,
+    生员身份: false,
+    优免启用: false,
+    举业累计落第次数: 2,
+    举业累计应场受阻次数: 2,
+    举业累计延婚牵扯: 5,
+    举业累计身子亏空: 3,
+    举业累计馆保回话次数: 5,
+    举业累计婚话回札次数: 4,
+    举业累计供读转折旬数: 4,
+    举业累计婚事转折旬数: 3,
+    举业累计身耗转折旬数: 2,
+    举业累计家中供读次: 8,
+    举业累计家中续供次: 4,
+    举业累计家中供读米: 2,
+    举业累计母纺贴补次: 1,
+    举业累计兄婚让读次: 1,
+    举业累计举业自筹文: 120,
+    白银: 2,
+    铜钱: 960,
+    存米: 4,
+    家族: 64
+  };
+
+  const marriageHarness = createHarness();
+  marriageHarness.api.patchState({
+    ...carryState,
+    年龄: 23,
+    妻室: false,
+    子数: 0,
+    女数: 0
+  });
+  marriageHarness.api.enterPhase('marriage');
+  const marriageStage = normalizeHtml(marriageHarness.elements.get('stage').innerHTML);
+
+  const familyHarness = createHarness();
+  familyHarness.api.patchState({
+    ...carryState,
+    年龄: 29,
+    妻室: true,
+    子数: 1,
+    女数: 1
+  });
+  familyHarness.api.enterPhase('family');
+  const familyStage = normalizeHtml(familyHarness.elements.get('stage').innerHTML);
+
+  const householdHarness = createHarness();
+  householdHarness.api.patchState({
+    ...carryState,
+    年龄: 40,
+    妻室: true,
+    子数: 2,
+    女数: 1
+  });
+  householdHarness.api.enterPhase('household');
+  const householdStage = normalizeHtml(householdHarness.elements.get('stage').innerHTML);
+
+  const elderHarness = createHarness();
+  elderHarness.api.patchState({
+    ...carryState,
+    年龄: 61,
+    妻室: true,
+    子数: 2,
+    女数: 1
+  });
+  elderHarness.api.enterPhase('elder');
+  const elderStage = normalizeHtml(elderHarness.elements.get('stage').innerHTML);
+
+  const marriageOk = marriageStage.includes('累计场外=2')
+    && marriageStage.includes('回签=馆保5/婚札4')
+    && marriageStage.includes('翻账=供4/婚3/身2')
+    && marriageStage.includes('供读旧账=三年共供读8旬')
+    && marriageStage.includes('也会连着看前头这些旧账：场外受阻已累到2回');
+  const familyOk = familyStage.includes('累计场外=2')
+    && familyStage.includes('回签=馆保5/婚札4')
+    && familyStage.includes('翻账=供4/婚3/身2')
+    && familyStage.includes('前头三学年的旧账如今也还在：场外受阻已累到2回');
+  const householdOk = householdStage.includes('累计场外=2')
+    && householdStage.includes('回签=馆保5/婚札4')
+    && householdStage.includes('翻账=供4/婚3/身2')
+    && householdStage.includes('供读旧账=三年共供读8旬')
+    && householdStage.includes('前头三学年的旧账到了当户也还在：场外受阻已累到2回');
+  const elderOk = elderStage.includes('累计场外=2')
+    && elderStage.includes('回签=馆保5/婚札4')
+    && elderStage.includes('翻账=供4/婚3/身2')
+    && elderStage.includes('晚景认的还是这本旧账：场外受阻已累到2回');
+
+  return {
+    stageLabels: {
+      marriageStage,
+      familyStage,
+      householdStage,
+      elderStage
+    },
+    ok: marriageOk
+      && familyOk
+      && householdOk
+      && elderOk
+      && (marriageHarness.window.__INV || []).length === 0
+      && (familyHarness.window.__INV || []).length === 0
+      && (householdHarness.window.__INV || []).length === 0
+      && (elderHarness.window.__INV || []).length === 0
+  };
+}
+
 function runExamFamilySeasonalDensityRegression() {
   const { api, elements, window } = createHarness();
   api.patchState({
@@ -28058,6 +28169,7 @@ function runExamFamilySupportLedgerRegression() {
       存米: postSpringUpper.存米,
       供读压力: postSpringUpper.供读压力,
       本年家中供读次: postSpringUpper.本年家中供读次,
+      本年家中续供次: postSpringUpper.本年家中续供次,
       本年家中供读米: postSpringUpper.本年家中供读米,
       本年粜米供读已用文: postSpringUpper.本年粜米供读已用文,
       本年投塾次数: postSpringUpper.本年投塾次数
@@ -28075,6 +28187,7 @@ function runExamFamilySupportLedgerRegression() {
       存米: postSummerMid.存米,
       供读压力: postSummerMid.供读压力,
       本年家中供读次: postSummerMid.本年家中供读次,
+      本年家中续供次: postSummerMid.本年家中续供次,
       本年家中供读米: postSummerMid.本年家中供读米,
       本年举业季务: postSummerMid.本年举业季务
     },
@@ -28087,6 +28200,7 @@ function runExamFamilySupportLedgerRegression() {
       && postSpringUpper.铜钱 > 90
       && postSpringUpper.供读压力 === 0
       && postSpringUpper.本年家中供读次 >= 2
+      && postSpringUpper.本年家中续供次 === 1
       && postSpringUpper.本年家中供读米 === 1
       && statusSpringUpper.includes(`米${postSpringUpper.本年粜米供读已用文}文/1石`)
       && postSpringUpper.本年投塾次数 >= 1
@@ -28102,6 +28216,7 @@ function runExamFamilySupportLedgerRegression() {
       && resolveSummerMid.includes('不是把米自动折成现银')
       && postSummerMid.存米 === 1
       && postSummerMid.本年家中供读次 >= 3
+      && postSummerMid.本年家中续供次 === 2
       && postSummerMid.本年家中供读米 === 2
       && Array.isArray(postSummerMid.本年举业季务)
       && postSummerMid.本年举业季务.some((tag) => String(tag).includes('米脚续供'))
@@ -28151,6 +28266,7 @@ function runExamPublicSupportLedgerRegression() {
       本年公账贴补次: postSpringUpper.本年公账贴补次,
       本年公账贴补文: postSpringUpper.本年公账贴补文,
       本年家中供读次: postSpringUpper.本年家中供读次,
+      本年家中续供次: postSpringUpper.本年家中续供次,
       本年待用公账文: postSpringUpper.本年待用公账文
     },
     postSpringMid: {
@@ -28160,6 +28276,7 @@ function runExamPublicSupportLedgerRegression() {
       本年公账贴补次: postSpringMid.本年公账贴补次,
       本年公账贴补文: postSpringMid.本年公账贴补文,
       本年家中供读次: postSpringMid.本年家中供读次,
+      本年家中续供次: postSpringMid.本年家中续供次,
       本年家中供读公账文: postSpringMid.本年家中供读公账文
     },
     ok: stageSpringUpper.includes('先从父账拨春课公账')
@@ -28169,6 +28286,7 @@ function runExamPublicSupportLedgerRegression() {
       && postSpringUpper.本年公账贴补次 === 1
       && postSpringUpper.本年公账贴补文 === 170
       && postSpringUpper.本年家中供读次 >= 2
+      && postSpringUpper.本年家中续供次 === 1
       && postSpringUpper.供读压力 <= 1
       && postSpringUpper.家族 >= 69
       && postSpringUpper.本年待用公账文 >= 120
@@ -28179,6 +28297,7 @@ function runExamPublicSupportLedgerRegression() {
       && postSpringMid.本年公账贴补次 === 2
       && postSpringMid.本年公账贴补文 === 340
       && postSpringMid.本年家中供读次 >= 4
+      && postSpringMid.本年家中续供次 === 2
       && postSpringMid.本年家中供读公账文 >= 120
       && statusSpringMid.includes(`公${postSpringMid.本年家中供读公账文}文`)
       && (window.__INV || []).length === 0
@@ -28281,6 +28400,7 @@ function runExamMaternalSupportLedgerRegression() {
       本年母纺贴补次: postSpringUpper.本年母纺贴补次,
       本年母纺贴补文: postSpringUpper.本年母纺贴补文,
       本年家中供读次: postSpringUpper.本年家中供读次,
+      本年家中续供次: postSpringUpper.本年家中续供次,
       本年母纺供读已用文: postSpringUpper.本年母纺供读已用文
     },
     postSpringMid: {
@@ -28289,6 +28409,7 @@ function runExamMaternalSupportLedgerRegression() {
       本年母纺贴补次: postSpringMid.本年母纺贴补次,
       本年母纺贴补文: postSpringMid.本年母纺贴补文,
       本年家中供读次: postSpringMid.本年家中供读次,
+      本年家中续供次: postSpringMid.本年家中续供次,
       本年母纺供读已用文: postSpringMid.本年母纺供读已用文
     },
     ok: stageSpringUpper.includes('托母亲先挪纺织钱垫塾帖')
@@ -28297,6 +28418,7 @@ function runExamMaternalSupportLedgerRegression() {
       && postSpringUpper.本年母纺贴补次 === 1
       && postSpringUpper.本年母纺贴补文 === 150
       && postSpringUpper.本年家中供读次 >= 2
+      && postSpringUpper.本年家中续供次 === 1
       && postSpringUpper.供读压力 === 0
       && postSpringUpper.铜钱 > 80
       && statusSpringUpper.includes(`母${postSpringUpper.本年母纺供读已用文}文`)
@@ -28305,6 +28427,7 @@ function runExamMaternalSupportLedgerRegression() {
       && postSpringMid.本年母纺贴补次 === 2
       && postSpringMid.本年母纺贴补文 === 300
       && postSpringMid.本年家中供读次 >= 3
+      && postSpringMid.本年家中续供次 === 2
       && statusSpringMid.includes(`母${postSpringMid.本年母纺供读已用文}文`)
       && (window.__INV || []).length === 0
   };
@@ -28354,7 +28477,10 @@ function runExamSiblingMarriageSupportRegression() {
       本年兄婚让读文: postSpringUpper.本年兄婚让读文,
       本年兄婚供读已用文: postSpringUpper.本年兄婚供读已用文,
       本年延婚牵扯: postSpringUpper.本年延婚牵扯,
-      本年家中供读次: postSpringUpper.本年家中供读次
+      本年家中供读次: postSpringUpper.本年家中供读次,
+      本年家中续供次: postSpringUpper.本年家中续供次,
+      本年婚事让开次数: postSpringUpper.本年婚事让开次数,
+      本年婚话回札次数: postSpringUpper.本年婚话回札次数
     },
     postSpringLower: {
       铜钱: postSpringLower.铜钱,
@@ -28364,7 +28490,10 @@ function runExamSiblingMarriageSupportRegression() {
       本年兄婚让读文: postSpringLower.本年兄婚让读文,
       本年兄婚供读已用文: postSpringLower.本年兄婚供读已用文,
       本年延婚牵扯: postSpringLower.本年延婚牵扯,
-      本年家中供读次: postSpringLower.本年家中供读次
+      本年家中供读次: postSpringLower.本年家中供读次,
+      本年家中续供次: postSpringLower.本年家中续供次,
+      本年婚事让开次数: postSpringLower.本年婚事让开次数,
+      本年婚话回札次数: postSpringLower.本年婚话回札次数
     },
     ok: stageSpringUpper.includes('先缓兄婚事钱换塾帖纸墨')
       && stageSpringUpper.includes('兄并非默认提款机')
@@ -28375,6 +28504,9 @@ function runExamSiblingMarriageSupportRegression() {
       && postSpringUpper.家族 === 66
       && postSpringUpper.本年延婚牵扯 === 2
       && postSpringUpper.本年家中供读次 >= 2
+      && postSpringUpper.本年家中续供次 === 1
+      && postSpringUpper.本年婚事让开次数 === 1
+      && postSpringUpper.本年婚话回札次数 === 1
       && statusSpringUpper.includes(`兄${postSpringUpper.本年兄婚供读已用文}文`)
       && stageSpringLower.includes('再缓兄婚事钱垫春尾香纸')
       && resolveSpringLower.includes('再缓兄婚事钱垫春尾香纸')
@@ -28382,6 +28514,9 @@ function runExamSiblingMarriageSupportRegression() {
       && postSpringLower.本年兄婚让读文 === 360
       && postSpringLower.本年延婚牵扯 >= 4
       && postSpringLower.本年家中供读次 >= 3
+      && postSpringLower.本年家中续供次 === 2
+      && postSpringLower.本年婚事让开次数 === 2
+      && postSpringLower.本年婚话回札次数 === 2
       && statusSpringLower.includes(`兄${postSpringLower.本年兄婚供读已用文}文`)
       && (window.__INV || []).length === 0
   };
@@ -39878,6 +40013,7 @@ const TEST_BUILDERS = {
   wageFamilySpringWinterDensityRegression: runWageFamilySpringWinterDensityRegression,
   apprenticeFamilyRouteAwareRegression: runApprenticeFamilyRouteAwareRegression,
   examFamilyRouteAwareRegression: runExamFamilyRouteAwareRegression,
+  examLifecycleCarryDossierRegression: runExamLifecycleCarryDossierRegression,
   examFamilySeasonalDensityRegression: runExamFamilySeasonalDensityRegression,
   examFamilySpringWinterDensityRegression: runExamFamilySpringWinterDensityRegression,
   examFamilyChoiceDensityRegression: runExamFamilyChoiceDensityRegression,
@@ -40050,6 +40186,7 @@ const TEST_SUITES = {
   'exam-deep': [
     'examRoleCarryRegression',
     'examFamilyRouteAwareRegression',
+    'examLifecycleCarryDossierRegression',
     'examFamilySeasonalDensityRegression',
     'examFamilySpringWinterDensityRegression',
     'examFamilyChoiceDensityRegression',
@@ -40231,6 +40368,7 @@ const TEST_SUITES = {
     'merchantElderChoiceDensityRegression',
     'examFamilySeasonalDensityRegression',
     'examFamilyChoiceDensityRegression',
+    'examLifecycleCarryDossierRegression',
     'examHouseholdSeasonalDensityRegression',
     'examHouseholdChoiceDensityRegression',
     'examElderSeasonalDensityRegression',
@@ -40345,6 +40483,7 @@ const TEST_SUITES = {
     'merchantElderChoiceDensityRegression',
     'examFamilySeasonalDensityRegression',
     'examFamilyChoiceDensityRegression',
+    'examLifecycleCarryDossierRegression',
     'examHouseholdSeasonalDensityRegression',
     'examHouseholdChoiceDensityRegression',
     'examElderSeasonalDensityRegression',
@@ -40498,6 +40637,7 @@ const TEST_SUITES = {
     'currentStateIdentityCanonicalizationRegression',
     'currentStateExplicitIdentityLineageBridgeRegression',
     'currentStateLifecycleBridgeNarrativeRegression',
+    'currentStateResidualLedgerLifecycleRegression',
     'currentStateLifecyclePhaseMatrixRegression',
     'currentStateIdentityDeepReplayRegression',
     'routeAwareEstateDebtDeepReplayRegression',

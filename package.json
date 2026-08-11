@@ -4,6 +4,7 @@
   "private": true,
   "description": "明代普通人一生文字模拟与设计文档",
   "scripts": {
+    "check:syntax": "node --check ming-demo/assets/game.js && node --check ming-demo/verify-replays.js && node --check ming-demo/lineage-fixtures.js && node --check ming-demo/design-doc-specs.js",
     "verify": "node ming-demo/verify-replays.js --suite current-workflow-closure --compact",
     "verify:required": "node ming-demo/verify-replays.js --suite required --compact",
     "verify:all": "node ming-demo/verify-replays.js --compact",
