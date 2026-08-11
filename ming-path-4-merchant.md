@@ -1,5 +1,7 @@
 # 明代连续人生·立身路径四：徽商式亦贾亦儒（家族分工）
 
+状态：`text-scope-complete / research-open`
+
 > 生成代理：结构化社会人生模拟设计代理
 > 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 > 前置检查：已核 `ming-paths-shared-baseline.md`（第七节 LOCKED CONTRACT v1）与 `ming-branchset-marriage-householding-23.md`（13节已验证模板）。本稿为**16 岁立身五路之一（path-4）**，分叉于立身日，分叉前信息集与其余四路完全相同。

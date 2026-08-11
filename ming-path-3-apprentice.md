@@ -1,5 +1,7 @@
 # 明代人生模拟·路径三：入城学徒 / 学生意（16岁立身节点）
 
+状态：`text-scope-complete / research-open`
+
 > 生成代理：结构化社会人生模拟设计代理
 > 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 > 前置检查：已逐字核 `ming-paths-shared-baseline.md`（尤其第七节 LOCKED CONTRACT v1：统一父快照7.1、13节格式7.2、三币种口径7.3、全局不变量7.4、反排名红线7.5、四级可信度7.6）与 `ming-branchset-marriage-householding-23.md`（13节已验证模板）。本稿在 16 岁立身日分叉，走「入城学徒 / 学生意」一路，关键他者=商铺师傅/东家。

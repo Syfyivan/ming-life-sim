@@ -1,0 +1,12 @@
+{
+  "name": "ming-life-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "明代普通人一生文字模拟与设计文档",
+  "scripts": {
+    "verify": "node ming-demo/verify-replays.js --suite current-workflow-closure --compact",
+    "verify:required": "node ming-demo/verify-replays.js --suite required --compact",
+    "verify:all": "node ming-demo/verify-replays.js --compact",
+    "verify:list": "node ming-demo/verify-replays.js --list"
+  }
+}

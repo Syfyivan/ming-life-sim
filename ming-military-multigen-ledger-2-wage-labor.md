@@ -1,6 +1,6 @@
 # 明代多代账本样板·路径二军籍版：受雇长工 / 短工（江南军户次子）
 
-状态：`doc-first-expanded / runtime-partially-aligned / research-open`
+状态：`text-scope-complete / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 

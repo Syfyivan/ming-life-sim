@@ -1,6 +1,6 @@
 # 明代普通人一生：全生命周期骨架与立身同祖多路样板
 
-状态：`shaping`
+状态：`runtime-closed / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 
@@ -53,7 +53,7 @@ fixture.sample.ming.jiangnan-farmer.second-son.v1
 
 五路共享同一期初现金、田产、家庭关系、识字水平与当时可见的谋生入口；没有任何未来结果可倒填为"当时就该怎么选"。
 
-补记（`2026-08`）：`ming-demo/assets/game.js` 的 `立身 · 五路分叉` 页已接入首版父快照切换框架。默认仍是上面的 `fixture.sample.ming.jiangnan-farmer.second-son.v1`；同时新开了占位版 `江南军户次子` 入口，用来把“军户供养是真实流出，不凭空免役”先挂到运行时。该军户样板目前只完成立身入口与五路说明层，具体量值仍属玩法占位，尚未补成与民籍样板同完成度的五路专档与多代账本。
+补记（`2026-08`）：`ming-demo/assets/game.js` 的 `立身 · 五路分叉` 页可在默认的 `fixture.sample.ming.jiangnan-farmer.second-son.v1` 与 `江南军户次子` 之间切换。军籍快照已接通五路首年、同代生命周期、死亡传承与下一代重开，并有五路独立正文和五路独立多代账本；其制度结构可玩，具体量值仍属待史料校准的玩法占位。
 
 ### 路径一：留乡务农 / 佃田
 

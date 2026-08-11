@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从十六岁立身走到死亡传承：一款以明代江南普通人为主角、坚持真实账本与开放结局的文字人生模拟。">
+  <meta name="theme-color" content="#20170f">
+  <title>明·江南一生｜明代人生模拟</title>
+  <style>
+    @font-face{font-family:Pixel;src:url('./ming-demo/assets/fonts/PixelifySans-Medium.ttf') format('truetype');font-display:swap}
+    @font-face{font-family:Mono;src:url('./ming-demo/assets/fonts/DMMono-Regular.ttf') format('truetype');font-display:swap}
+    :root{--bg:#20170f;--panel:#2a1f15;--panel2:#332619;--ink:#f1e5d0;--muted:#ad9b81;--rule:#5a4630;--gold:#dfa44e;--green:#8ab66b;--blue:#6aa9b8;--red:#c36d62;--font:Pixel,'PingFang SC','Noto Sans CJK SC',sans-serif;--mono:Mono,'PingFang SC',monospace}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75}
+    a{color:inherit}
+    a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+    .shell{width:min(1120px,calc(100% - 32px));margin:0 auto}
+    .top{border-bottom:1px solid var(--rule);background:#20170ff2;position:sticky;top:0;z-index:10}
+    .nav{min-height:64px;display:flex;align-items:center;gap:22px}
+    .brand{text-decoration:none;color:var(--gold);font-size:1.02rem;letter-spacing:.12em;white-space:nowrap}
+    .nav-links{margin-left:auto;display:flex;gap:18px;align-items:center}
+    .nav-links a{text-decoration:none;color:var(--muted);font-size:.78rem}
+    .nav-links a:hover{color:var(--ink)}
+    .nav-links .play{border:1px solid var(--gold);color:var(--gold);padding:7px 13px}
+    .hero{padding:92px 0 72px;border-bottom:1px solid var(--rule)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:72px;align-items:end}
+    .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+    h1{font-size:clamp(3rem,9vw,7rem);line-height:.95;letter-spacing:.02em;margin:18px 0 28px;color:var(--gold);font-weight:600}
+    .lead{font-size:clamp(1rem,2vw,1.3rem);max-width:720px;margin:0;color:var(--ink)}
+    .lead span{color:var(--muted)}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+    .button{display:inline-block;text-decoration:none;padding:11px 18px;border:1px solid var(--rule);background:var(--panel);font-size:.88rem}
+    .button.primary{background:var(--gold);border-color:var(--gold);color:#20170f;font-weight:700}
+    .button:hover{border-color:var(--gold)}
+    .seal{border:1px solid var(--red);color:var(--red);padding:24px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+    .seal:before,.seal:after{content:'';position:absolute;width:18px;height:18px;border-color:var(--red)}
+    .seal:before{left:7px;top:7px;border-left:1px solid;border-top:1px solid}
+    .seal:after{right:7px;bottom:7px;border-right:1px solid;border-bottom:1px solid}
+    .seal strong{font-size:2rem;line-height:1.35;writing-mode:vertical-rl;letter-spacing:.16em;align-self:center}
+    .seal small{font-family:var(--mono);font-size:.67rem;color:var(--muted)}
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+    .fact{padding:25px 20px;border-right:1px solid var(--rule)}
+    .fact:last-child{border-right:0}
+    .fact b{display:block;font-family:var(--mono);font-size:1.55rem;color:var(--gold)}
+    .fact span{font-size:.76rem;color:var(--muted)}
+    section{padding:72px 0}
+    .section-head{display:grid;grid-template-columns:160px 1fr;gap:28px;margin-bottom:30px}
+    .kicker{font-family:var(--mono);font-size:.7rem;color:var(--green);letter-spacing:.12em}
+    h2{font-size:clamp(1.6rem,4vw,2.55rem);line-height:1.25;margin:0;font-weight:500}
+    .entry-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+    .entry{min-height:210px;border:1px solid var(--rule);background:var(--panel);padding:24px;text-decoration:none;display:flex;flex-direction:column;transition:transform .16s,border-color .16s}
+    .entry:hover{transform:translateY(-3px);border-color:var(--gold)}
+    .entry.play-entry{background:var(--panel2)}
+    .entry .num{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+    .entry h3{font-size:1.2rem;margin:auto 0 8px;color:var(--gold);font-weight:500}
+    .entry p{font-size:.78rem;color:var(--muted);margin:0}
+    .entry .go{margin-top:18px;color:var(--green);font-size:.78rem}
+    .paths{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+    .path-list{display:grid;grid-template-columns:repeat(5,1fr)}
+    .path{padding:22px 18px;border-right:1px solid var(--rule);min-height:160px}
+    .path:last-child{border-right:0}
+    .path i{font-family:var(--mono);font-size:.68rem;color:var(--muted);font-style:normal}
+    .path b{display:block;margin:40px 0 6px;color:var(--gold);font-weight:500}
+    .path span{font-size:.72rem;color:var(--muted)}
+    .scope{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .scope article{border:1px solid var(--rule);padding:26px;background:var(--panel)}
+    .scope h3{margin:0 0 16px;font-size:1rem;color:var(--green)}
+    .scope article:last-child h3{color:var(--blue)}
+    .scope ul{margin:0;padding-left:1.2em;color:var(--muted);font-size:.82rem}
+    .scope li+li{margin-top:7px}
+    .honesty{margin-top:12px;border-left:3px solid var(--red);background:var(--panel);padding:18px 20px;color:var(--muted);font-size:.8rem}
+    footer{border-top:1px solid var(--rule);padding:30px 0 46px;color:var(--muted);font-family:var(--mono);font-size:.68rem}
+    .footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    @media(max-width:820px){.nav-links a:not(.play){display:none}.hero{padding:66px 0 54px}.hero-grid{grid-template-columns:1fr;gap:42px}.seal{min-height:160px}.seal strong{writing-mode:horizontal-tb}.facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--rule)}.entry-grid{grid-template-columns:1fr 1fr}.entry.play-entry{grid-column:1/-1}.path-list{grid-template-columns:1fr}.path{border-right:0;border-bottom:1px solid var(--rule);min-height:auto}.path:last-child{border-bottom:0}.path b{margin:16px 0 4px}.section-head{grid-template-columns:1fr;gap:10px}.scope{grid-template-columns:1fr}}
+    @media(max-width:520px){.shell{width:min(100% - 22px,1120px)}.nav{min-height:56px}.brand{font-size:.9rem}.hero{padding-top:54px}h1{font-size:3.2rem}.entry-grid{grid-template-columns:1fr}.entry.play-entry{grid-column:auto}.scope article{padding:20px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.entry{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <nav class="nav shell" aria-label="项目导航">
+      <a class="brand" href="./">明·江南一生</a>
+      <div class="nav-links">
+        <a href="#entries">项目文档</a>
+        <a href="#scope">完成边界</a>
+        <a class="play" href="./ming-demo/">开始一生</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <div class="eyebrow">Ming life simulation · text edition 1.0</div>
+          <h1>一户人家，<br>五条活路。</h1>
+          <p class="lead">从十六岁立身，到成家、当户、养老与死亡传承。<span>没有上帝视角的最优解，只有一笔笔真账、一次次错过，以及下一代接过的余数。</span></p>
+          <div class="actions">
+            <a class="button primary" href="./ming-demo/">进入文字 Demo</a>
+            <a class="button" href="#entries">阅读设计</a>
+          </div>
+        </div>
+        <aside class="seal" aria-label="项目原则">
+          <strong>不评分<br>只记账</strong>
+          <small>江南 · 约 1560 年<br>数值为玩法占位，史料边界另行标注</small>
+        </aside>
+      </div>
+    </section>
+
+    <div class="facts shell" aria-label="当前版本数据">
+      <div class="fact"><b>5</b><span>条立身路线</span></div>
+      <div class="fact"><b>3</b><span>种核心账本币种</span></div>
+      <div class="fact"><b>2</b><span>张父快照</span></div>
+      <div class="fact"><b>12</b><span>个代表旬位 / 年</span></div>
+    </div>
+
+    <section id="entries">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">PROJECT ENTRIES</div>
+          <h2>先玩，再看它为什么这样运转。</h2>
+        </div>
+        <div class="entry-grid">
+          <a class="entry play-entry" href="./ming-demo/">
+            <span class="num">01 · PLAYABLE</span>
+            <h3>文字人生 Demo</h3>
+            <p>从父快照和五路分叉开始，走完同一代，再让下一代带着真实余数重开。</p>
+            <span class="go">开始一生 →</span>
+          </a>
+          <a class="entry" href="./ming-life-sim-gdd/ming-life-sim-gdd.html">
+            <span class="num">02 · VISION</span>
+            <h3>游戏设计说明</h3>
+            <p>完整成品目标、世界模型、逐旬约束与未来形态。</p>
+            <span class="go">打开 GDD →</span>
+          </a>
+          <a class="entry" href="./ming-design-spec/ming-design-spec.html">
+            <span class="num">03 · CONTRACT</span>
+            <h3>系统规格</h3>
+            <p>账本、状态、不变量与验证口径。</p>
+            <span class="go">查看规格 →</span>
+          </a>
+          <a class="entry" href="./ming-life-tree/ming-life-tree.html">
+            <span class="num">04 · MAP</span>
+            <h3>人生选择图谱</h3>
+            <p>把五路、交汇点与下一代回环放在一张可交互图里。</p>
+            <span class="go">展开图谱 →</span>
+          </a>
+          <a class="entry" href="./ming-paths-index.md">
+            <span class="num">05 · INDEX</span>
+            <h3>五路设计总索引</h3>
+            <p>各路线正文、军籍版本与多代账本的完整目录。</p>
+            <span class="go">阅读索引 →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="paths" aria-labelledby="paths-title">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">FIVE PATHS</div>
+          <h2 id="paths-title">路不同，日子都要一旬一旬过。</h2>
+        </div>
+        <div class="path-list">
+          <div class="path"><i>01</i><b>留乡佃田</b><span>种、租、役与家内口粮</span></div>
+          <div class="path"><i>02</i><b>受雇卖工</b><span>旺工、欠工与农闲失路</span></div>
+          <div class="path"><i>03</i><b>入城学徒</b><span>投师、柜边与旧铺回音</span></div>
+          <div class="path"><i>04</i><b>亦贾亦儒</b><span>试本、反哺与供读专账</span></div>
+          <div class="path"><i>05</i><b>读书应举</b><span>馆课、保结与长期未中</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scope">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">RELEASE SCOPE</div>
+          <h2>当前文字版已经闭环；未来版本继续长大。</h2>
+        </div>
+        <div class="scope">
+          <article>
+            <h3>本版已完成</h3>
+            <ul>
+              <li>民籍、军籍两张父快照与五路首年分化</li>
+              <li>成家、养家、当户、养老、死亡传承、下一代重开</li>
+              <li>白银、铜钱、存米、田亩、债务与身份的跨代承接</li>
+              <li>桌面与移动端文字交互，以及可重复的无头回放验证</li>
+            </ul>
+          </article>
+          <article>
+            <h3>未来扩展</h3>
+            <ul>
+              <li>继续核实史料原书并校准占位量值</li>
+              <li>匠籍、女性视角与更多地域父快照</li>
+              <li>从 12 个代表旬位扩展到完整 36 旬精度</li>
+              <li>可走动像素场景与多人同县世界</li>
+            </ul>
+          </article>
+        </div>
+        <div class="honesty">史料诚实红线：未经权威来源核实的数字只作为玩法占位，不包装成“明代真实精确值”；任何路线都不生成成功分、孝顺分或人生排名。</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <span>MING LIFE SIM · 主设计与代码仓库</span>
+      <a href="https://github.com/Syfyivan/ming-life-sim">GitHub 源码</a>
+    </div>
+  </footer>
+</body>
+</html>

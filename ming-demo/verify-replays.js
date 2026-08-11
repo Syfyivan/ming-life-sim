@@ -3583,6 +3583,10 @@ function runEstablishmentAtlasRegression() {
   const switched = api.setFoundingSnapshot ? api.setFoundingSnapshot('jiangnan_military_second_son') : false;
   const switchedHtml = normalizeHtml(elements.get('stage').innerHTML);
   const switchedState = clone(api.getState());
+  const switchedLedger = clone(api.getLedger());
+  const openingEntry = switchedLedger.filter((entry) => entry.name === '十六成丁·立身开账').slice(-1)[0] || null;
+  const openingCopper = openingEntry ? openingEntry.deltas.find((delta) => delta.k === '铜钱') : null;
+  const openingRice = openingEntry ? openingEntry.deltas.find((delta) => delta.k === '存米') : null;
   return {
     stageHtml,
     switchedHtml,
@@ -3593,6 +3597,11 @@ function runEstablishmentAtlasRegression() {
       户籍类型: switchedState.户籍类型,
       身份: switchedState.身份
     },
+    openingLedger: openingEntry ? {
+      note: openingEntry.note,
+      copper: openingCopper ? openingCopper.val : null,
+      rice: openingRice ? openingRice.val : null
+    } : null,
     ok: stageHtml.includes('古代 → 明代 → 江南民籍次子立身的十二个月 → 一生 → 下一代')
       && stageHtml.includes('立身 → 成家 → 当户 → 养老 → 死亡与传承 → 下一代重开')
       && stageHtml.includes('父快照入口')
@@ -3604,10 +3613,62 @@ function runEstablishmentAtlasRegression() {
       && defaultSnapshot === 'jiangnan_farmer_second_son'
       && switched
       && switchedHtml.includes('江南军户次子')
-      && switchedHtml.includes('军户供养是真实流出')
+      && switchedHtml.includes('原籍军装盘缠')
+      && switchedHtml.includes('制度外流')
       && switchedState.父快照类型 === '江南军户次子'
       && switchedState.户籍类型 === '军籍'
       && switchedState.身份 === '军籍·次子待立身'
+      && !!openingEntry
+      && openingEntry.note.includes('当前父快照：军户次子')
+      && !openingEntry.note.includes('当前父快照：民籍次子')
+      && !!openingCopper
+      && openingCopper.val === 900
+      && !!openingRice
+      && openingRice.val === 2
+      && (window.__INV || []).length === 0
+  };
+}
+
+function runFoundingSnapshotLockRegression() {
+  const { api, elements, window } = createHarness();
+  api.enterPhase('establishment');
+  const startingSnapshot = api.getFoundingSnapshotId();
+  const chosen = api.chooseByName('路径三 · 入城学徒');
+  const stateAfterChoice = clone(api.getState());
+  const switchedAfterChoice = api.setFoundingSnapshot('jiangnan_military_second_son');
+  const stateAfterSwitchAttempt = clone(api.getState());
+  const stageHtml = normalizeHtml(elements.get('stage').innerHTML);
+  const ledger = clone(api.getLedger());
+  const lastLedger = ledger[ledger.length - 1] || null;
+
+  return {
+    startingSnapshot,
+    chosen,
+    switchedAfterChoice,
+    stateAfterChoice: {
+      父快照类型: stateAfterChoice.父快照类型,
+      户籍类型: stateAfterChoice.户籍类型,
+      路线: stateAfterChoice.路线
+    },
+    stateAfterSwitchAttempt: {
+      父快照类型: stateAfterSwitchAttempt.父快照类型,
+      户籍类型: stateAfterSwitchAttempt.户籍类型,
+      路线: stateAfterSwitchAttempt.路线
+    },
+    lastLedgerName: lastLedger ? lastLedger.name : '',
+    stageHtml,
+    ok: startingSnapshot === 'jiangnan_farmer_second_son'
+      && chosen
+      && switchedAfterChoice === false
+      && api.getFoundingSnapshotId() === startingSnapshot
+      && stateAfterChoice.父快照类型 === '江南民籍次子'
+      && stateAfterSwitchAttempt.父快照类型 === stateAfterChoice.父快照类型
+      && stateAfterSwitchAttempt.户籍类型 === stateAfterChoice.户籍类型
+      && stateAfterSwitchAttempt.路线 === '入城学徒'
+      && !!lastLedger
+      && String(lastLedger.name || '').includes('路径三 · 入城学徒')
+      && stageHtml.includes('结算 · 立身 · 五路分叉')
+      && !stageHtml.includes('switch-choice')
       && (window.__INV || []).length === 0
   };
 }
@@ -31851,6 +31912,60 @@ function runDesignDocClosureRegression() {
   };
 }
 
+function runRepositoryDeliveryRegression() {
+  const requiredFiles = [
+    {
+      file: 'index.html',
+      mustInclude: [
+        '明·江南一生｜明代人生模拟',
+        './ming-demo/',
+        './ming-life-sim-gdd/ming-life-sim-gdd.html',
+        './ming-design-spec/ming-design-spec.html',
+        './ming-life-tree/ming-life-tree.html',
+        '当前文字版已经闭环；未来版本继续长大。'
+      ]
+    },
+    {
+      file: 'README.md',
+      mustInclude: [
+        '## 当前可运行范围',
+        'npm run verify',
+        '指定 `--suite` / `--test` 的聚焦验证不会再覆盖完整摘要'
+      ]
+    },
+    {
+      file: 'package.json',
+      mustInclude: [
+        '"verify"',
+        '"verify:all"',
+        'current-workflow-closure',
+        '--compact'
+      ]
+    }
+  ];
+  const missingFiles = [];
+  const missingSnippets = [];
+
+  requiredFiles.forEach((spec) => {
+    const filePath = path.join(DESIGN_DOC_ROOT, spec.file);
+    const content = readTextIfExists(filePath);
+    if (content == null) {
+      missingFiles.push(spec.file);
+      return;
+    }
+    spec.mustInclude.forEach((snippet) => {
+      if (!content.includes(snippet)) missingSnippets.push(`${spec.file} :: ${snippet}`);
+    });
+  });
+
+  return {
+    checkedFiles: requiredFiles.map((spec) => spec.file),
+    missingFiles,
+    missingSnippets,
+    ok: missingFiles.length === 0 && missingSnippets.length === 0
+  };
+}
+
 function collectFailures(node, path = 'summary') {
   const failures = [];
   if (Array.isArray(node)) {
@@ -33906,6 +34021,7 @@ const TEST_BUILDERS = {
   examContinuationPositionBufferRegression: runExamContinuationPositionBufferRegression,
   lifecycleProfileRegression: runLifecycleProfileRegression,
   establishmentAtlasRegression: runEstablishmentAtlasRegression,
+  foundingSnapshotLockRegression: runFoundingSnapshotLockRegression,
   militaryFoundingRouteRegression: runMilitaryFoundingRouteRegression,
   militaryFoundingLifecycleRegression: runMilitaryFoundingLifecycleRegression,
   householdFallbackSeasonalRegression: runHouseholdFallbackSeasonalRegression,
@@ -34087,7 +34203,8 @@ const TEST_BUILDERS = {
   currentStateIdentityDeepReplayRegression: runCurrentStateIdentityDeepReplayRegression,
   directRestartCarryLifecycleCanonicalizationRegression: runDirectRestartCarryLifecycleCanonicalizationRegression,
   legacyRouteAwareCarryCanonicalizationRegression: runLegacyRouteAwareCarryCanonicalizationRegression,
-  designDocClosureRegression: runDesignDocClosureRegression
+  designDocClosureRegression: runDesignDocClosureRegression,
+  repositoryDeliveryRegression: runRepositoryDeliveryRegression
 };
 
 const TEST_SUITES = {
@@ -34257,6 +34374,7 @@ const TEST_SUITES = {
   // 3) route-aware 字段能贯穿 marriage → household → elder → death → restartWithHeir；
   // 4) 旧路径核心回归与设计文档闭环仍然成立。
   'current-lifecycle-closure': [
+    'foundingSnapshotLockRegression',
     'militaryFoundingRouteRegression',
     'militaryFoundingLifecycleRegression',
     'entryReplay',
@@ -34296,7 +34414,8 @@ const TEST_SUITES = {
     'inheritanceDebtRemainderRegression',
     'pendingRentWithoutWholeFieldInheritanceRegression',
     'routeAwareRestartDeepReplayMatrixRegression',
-    'designDocClosureRegression'
+    'designDocClosureRegression',
+    'repositoryDeliveryRegression'
   ],
   // 对应当前这轮“全生命周期链路”开发的最小可发套件：
   // 1) 五路入口与旧路径回归不破；
@@ -34304,6 +34423,7 @@ const TEST_SUITES = {
   // 3) route-aware 承接能贯穿 marriage → family → household → elder → death → restartWithHeir；
   // 4) 独子 / 次子 / 旁支、重开按钮身份、委托田租、旧债、供读底子与旧门路衰减都在深回放里持续可见。
   'current-workflow-closure': [
+    'foundingSnapshotLockRegression',
     'militaryFoundingLifecycleRegression',
     'entryReplay',
     'deepReplay',
@@ -34348,7 +34468,8 @@ const TEST_SUITES = {
     'inheritanceDebtRemainderRegression',
     'pendingRentWithoutWholeFieldInheritanceRegression',
     'routeAwareRestartDeepReplayMatrixRegression',
-    'designDocClosureRegression'
+    'designDocClosureRegression',
+    'repositoryDeliveryRegression'
   ],
   'legacy-paths': [
     'legacyRegression',
@@ -34365,6 +34486,7 @@ const TEST_SUITES = {
     'wageLegacyGenerationRegression'
   ],
   regressions: [
+    'foundingSnapshotLockRegression',
     'legacyRegression',
     'fieldInheritanceRegression',
     'wageFieldRegression',
@@ -34378,8 +34500,9 @@ const TEST_SUITES = {
     'siblingContinuationCarryRegression',
     'wageLegacyGenerationRegression'
   ],
-  docs: ['designDocClosureRegression'],
+  docs: ['designDocClosureRegression', 'repositoryDeliveryRegression'],
   required: [
+    'foundingSnapshotLockRegression',
     'militaryFoundingRouteRegression',
     'militaryFoundingLifecycleRegression',
     'entryReplay',
@@ -34430,7 +34553,8 @@ const TEST_SUITES = {
     'inheritanceRemainderRegression',
     'inheritanceDebtRemainderRegression',
     'pendingRentWithoutWholeFieldInheritanceRegression',
-    'designDocClosureRegression'
+    'designDocClosureRegression',
+    'repositoryDeliveryRegression'
   ]
 };
 
@@ -34442,6 +34566,8 @@ function parseRequestedTests(argv) {
   const requestedTests = [];
   const requestedSuites = [];
   let listOnly = false;
+  let helpOnly = false;
+  let compact = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--test') {
@@ -34462,6 +34588,14 @@ function parseRequestedTests(argv) {
       listOnly = true;
       continue;
     }
+    if (arg === '--help' || arg === '-h') {
+      helpOnly = true;
+      continue;
+    }
+    if (arg === '--compact') {
+      compact = true;
+      continue;
+    }
     if (Object.prototype.hasOwnProperty.call(TEST_SUITES, arg)) {
       requestedSuites.push(arg);
       continue;
@@ -34472,16 +34606,25 @@ function parseRequestedTests(argv) {
     }
     throw new Error(`未知参数：${arg}`);
   }
-  return { requestedTests, requestedSuites, listOnly };
+  return { requestedTests, requestedSuites, listOnly, helpOnly, compact };
 }
 
 function resolveRequestedTests(argv) {
   const parsed = parseRequestedTests(argv);
+  if (parsed.helpOnly) {
+    return { helpOnly: true, listOnly: false, compact: parsed.compact, fullRun: false, tests: [] };
+  }
   if (parsed.listOnly) {
-    return { listOnly: true, tests: [] };
+    return { helpOnly: false, listOnly: true, compact: parsed.compact, fullRun: false, tests: [] };
   }
   if (!parsed.requestedTests.length && !parsed.requestedSuites.length) {
-    return { listOnly: false, tests: Object.keys(TEST_BUILDERS) };
+    return {
+      helpOnly: false,
+      listOnly: false,
+      compact: parsed.compact,
+      fullRun: true,
+      tests: Object.keys(TEST_BUILDERS)
+    };
   }
   // 兼容 `--suite <单测名>`：
   // 生命周期与旧路径回放现在既有“套件”也有若干可单独运行的汇总测试。
@@ -34502,7 +34645,13 @@ function resolveRequestedTests(argv) {
     if (Object.prototype.hasOwnProperty.call(TEST_SUITES, name)) return TEST_SUITES[name];
     return [name];
   });
-  return { listOnly: false, tests: uniq(suiteTests.concat(parsed.requestedTests)) };
+  return {
+    helpOnly: false,
+    listOnly: false,
+    compact: parsed.compact,
+    fullRun: false,
+    tests: uniq(suiteTests.concat(parsed.requestedTests))
+  };
 }
 
 function buildSummary(testNames) {
@@ -34520,6 +34669,21 @@ function buildSummary(testNames) {
 
 function main() {
   const selection = resolveRequestedTests(process.argv.slice(2));
+  if (selection.helpOnly) {
+    console.log([
+      '明代人生模拟回放验证',
+      '',
+      '用法：',
+      '  node ming-demo/verify-replays.js                         运行全部测试并更新完整摘要',
+      '  node ming-demo/verify-replays.js --suite required        运行指定套件，不改完整摘要',
+      '  node ming-demo/verify-replays.js --test entryReplay      运行指定测试，不改完整摘要',
+      '  node ming-demo/verify-replays.js --list                  列出测试与套件',
+      '  node ming-demo/verify-replays.js --compact               只输出通过数与失败项',
+      '',
+      '可组合多个 --suite / --test；只有未指定测试或套件的完整运行会更新 replay-summary.json。'
+    ].join('\n'));
+    return;
+  }
   if (selection.listOnly) {
     console.log(JSON.stringify({
       tests: Object.keys(TEST_BUILDERS),
@@ -34529,12 +34693,22 @@ function main() {
   }
   const summary = buildSummary(selection.tests);
 
-  fs.writeFileSync(SUMMARY_PATH, JSON.stringify(summary, null, 2) + '\n');
+  if (selection.fullRun) {
+    fs.writeFileSync(SUMMARY_PATH, JSON.stringify(summary, null, 2) + '\n');
+  }
   const failures = collectFailures(summary);
+  if (selection.compact) {
+    console.log(JSON.stringify({
+      ok: failures.length === 0,
+      tests: selection.tests.length,
+      failed: failures,
+      summaryWritten: selection.fullRun
+    }, null, 2));
+  }
   if (failures.length) {
     throw new Error(`验证失败：${failures.join(', ')}`);
   }
-  console.log(JSON.stringify(summary, null, 2));
+  if (!selection.compact) console.log(JSON.stringify(summary, null, 2));
 }
 
 main();

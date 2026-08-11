@@ -122,7 +122,7 @@ footer .sources li { margin-bottom: .5rem; overflow-wrap: break-word; }
   <h1>明·江南一生</h1>
   <p class="sub">结构化社会人生模拟 · 设计规则说明书（Ming Adaptation Spec）</p>
   <div class="meta">
-    背景：约 1550–1600 · 江南民籍佃农之家 ｜ 引擎：Vanilla JS 单文件 ｜ 验证：jsdom 268 步 / 5 代 全绿
+    背景：约 1550–1600 · 江南民籍与军籍次子 ｜ 引擎：Vanilla JS 单文件 ｜ 验证：Node VM 回放 + 浏览器验收
   </div>
   <a class="live" href="https://syfyivan.github.io/ming-demo/" target="_blank" rel="noopener">▸ 打开线上 Demo</a>
 </header>
@@ -182,7 +182,7 @@ footer .sources li { margin-bottom: .5rem; overflow-wrap: break-word; }
         <tr><td><b>⑥ 有限资源</b></td><td>行动受资源与时间双重约束</td><td>每阶段给定<mark class="key">行动点(AP)</mark>：成家 4 点、当户 4 点、养老 3 点；叠加三币种存量约束，逼出真实取舍。</td></tr>
         <tr><td><b>⑦ 反价值排名</b></td><td>不给活法排序、不做道德评判</td><td>删除全部孝顺/毅力/成败分。破家、绝嗣是「真实分支」不是「游戏失败」；务农不写成低人一等。</td></tr>
         <tr><td><b>⑧ 时间与死亡</b></td><td>寿命有限且随机，死亡是结算不是终局</td><td>寿命按概率 roll（56/62/68/74 岁）；死亡触发遗产结算 → 生成下一代期初 → 递归重开。</td></tr>
-        <tr><td><b>⑨ 输出格式</b></td><td>结构化、可回放、可审计的输出</td><td>人生流水账逐笔记录（含守恒 delta）；死亡生成 <code>_carry</code> 快照；全流程可被 jsdom 无头回放审计。</td></tr>
+        <tr><td><b>⑨ 输出格式</b></td><td>结构化、可回放、可审计的输出</td><td>人生流水账逐笔记录（含守恒 delta）；死亡生成 <code>_carry</code> 快照；全流程可被 Node VM 无头回放审计。</td></tr>
       </tbody>
     </table>
   </div>
@@ -211,8 +211,8 @@ footer .sources li { margin-bottom: .5rem; overflow-wrap: break-word; }
 
 <section id="s4">
   <h2><span class="num">四</span>人生阶段：行动点循环</h2>
-  <p class="lead">把「选一张卡」升级成「几年里分配有限行动点，末了一次性结算」。</p>
-  <p>三个成年阶段都不再是单选套餐，而是统一的 <code>{ap, actions(), settle(log)}</code> 结构：玩家在若干行动点内自由组合安排，累积筹码，最后按当前筹码一次性 roll 概率结果。下面是完整生命周期链路：</p>
+  <p class="lead">把「选一张卡」升级成「在每个代表旬位分配有限行动点，当旬落账，跨阶段继续承接」。</p>
+  <p>当前运行时不再只在三个年龄点做一次性结算：五条立身路，以及后续成家、养家、当户、养老，都按“春夏秋冬 × 上中下三个代表旬位”推进。每旬选择会先落进流水账，再由阶段末端的概率结果读取此前累积。下面的链路图和 AP 表保留为结构基线，准确的旬位与动作以当前运行时和回放为准。</p>
   <figure class="diagram">
     <pre class="mermaid">
 flowchart TD
@@ -234,7 +234,7 @@ flowchart TD
     <figcaption>图 1 · 明·江南一生 完整生命周期链路（每阶段读取共享状态账，末端递归重开）</figcaption>
   </figure>
 
-  <h3>三阶段行动点一览</h3>
+  <h3>三个关键阶段的行动点基线</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>阶段</th><th>AP</th><th>可选安排（节选）</th><th>末端 roll</th></tr></thead>
@@ -337,22 +337,22 @@ flowchart TD
 
 <section id="s9">
   <h2><span class="num">九</span>验证方法学</h2>
-  <p class="lead">不靠「我觉得没问题」，靠无头浏览器把整条人生自动点完、逐笔审计。</p>
-  <p>用 jsdom 加载真实 <code>index.html</code> + <code>game.js</code>，自动按优先级点击控件，连玩 5 代，同时断言四件事全部为零：</p>
+  <p class="lead">不靠「我觉得没问题」，靠 Node VM 回放把整条人生自动走完，再用真实浏览器验收玩家界面。</p>
+  <p><code>ming-demo/verify-replays.js</code> 在隔离的 DOM 夹具里加载真实 <code>game.js</code>，按固定种子驱动路线和多代承接；脚本不需要安装第三方包。当前验收分为四层：</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>断言项</th><th>含义</th><th>最新结果</th></tr></thead>
+      <thead><tr><th>验证层</th><th>锁定内容</th><th>失败口径</th></tr></thead>
       <tbody>
-        <tr><td>DEAD</td><td>死按钮 / 卡死（无可点控件或界面 8 次无变化）</td><td><span class="pill p">0</span></td></tr>
-        <tr><td>CONSERV_FAILS</td><td>守恒断裂（<code>存米 A→B</code> 行首值 ≠ 上一行末值）</td><td><span class="pill p">0</span> / 92 次核对</td></tr>
-        <tr><td>INV_VIOLATIONS</td><td><code>window.__INV</code> 中的不变量违规</td><td><span class="pill p">0</span></td></tr>
-        <tr><td>JSDOM_ERRORS</td><td>运行时抛错（VirtualConsole 捕获）</td><td><span class="pill p">0</span></td></tr>
+        <tr><td>完整人生回放</td><td>五路从立身依次进入成家、养家、当户、养老、死亡与下一代</td><td>阶段缺失、顺序错误或无可继续动作</td></tr>
+        <tr><td>守恒与承接</td><td>三币种、田亩、债务、身份、委托田租与供读底子的同代及跨代连续性</td><td>任一带 <code>ok</code> 的断言为 <code>false</code></td></tr>
+        <tr><td>路线细节回归</td><td>五路首年、成年人四季三旬、婚配分叉、军籍外流和继承身份归一化</td><td>指定旬位、状态或账目不再出现</td></tr>
+        <tr><td>设计文档闭环</td><td>路线正文、军籍专档、多代账本与运行时验收锚点同时存在</td><td>文件缺失或关键规格片段掉线</td></tr>
       </tbody>
     </table>
   </div>
   <div class="callout green">
-    <span class="tag">最终验收</span>
-    <code>STEPS=268 · GENS=5 · DEAD=0 · CONSERV_FAILS=0 · INV_VIOLATIONS=0 · JSDOM_ERRORS=0 → PASS</code>。已 <code>cp → hexo generate → git push</code> 上线。
+    <span class="tag">交付命令</span>
+    <code>npm run verify</code> 运行当前闭环的聚焦套件；<code>npm run verify:all</code> 运行全部回放并更新完整摘要。指定套件或单项时不会覆盖 <code>replay-summary.json</code>。
   </div>
 </section>
 

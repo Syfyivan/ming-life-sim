@@ -107,8 +107,8 @@ const REQUIRED_DESIGN_DOCS = [
     file: 'ming-military-founding-snapshot.md',
     mustInclude: [
       '第二父快照总览：江南军户次子',
-      '当前剩余缺口已不在“军籍是否接通主链”',
-      '本轮已把五路军籍正文与五路军籍账本全部补齐',
+      '本快照在当前文字版范围内闭环',
+      '五路军籍正文与五路军籍账本均已成册',
       'runMilitaryFoundingRouteRegression',
       'runMilitaryFoundingLifecycleRegression'
     ]
@@ -196,10 +196,10 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-military-founding-snapshot.md',
     mustInclude: [
       '第二父快照总览：江南军户次子',
-      '当前剩余缺口已不在“军籍是否接通主链”',
+      '本快照在当前文字版范围内闭环',
       'runMilitaryFoundingRouteRegression',
       'runMilitaryFoundingLifecycleRegression',
-      '本轮已把五路军籍正文与五路军籍账本全部补齐'
+      '五路军籍正文与五路军籍账本均已成册'
     ]
   },
   {

@@ -1,6 +1,6 @@
 # 明代多代账本样板 · 陈阿二一生（徽商式亦贾亦儒·家族分工路 → 下一代继承）
 
-状态：`shaping`
+状态：`text-scope-complete / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 

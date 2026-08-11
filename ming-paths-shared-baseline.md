@@ -1,6 +1,6 @@
 # 明代五路共享基线（同祖父快照 + 量化锚点）
 
-状态：`shaping`
+状态：`text-scope-complete / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 

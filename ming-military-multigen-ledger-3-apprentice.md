@@ -1,6 +1,6 @@
 # 明代多代账本样板·路径三军籍版：入城学徒（江南军户次子）
 
-状态：`doc-first-expanded / runtime-partially-aligned / research-open`
+状态：`text-scope-complete / research-open`
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 
