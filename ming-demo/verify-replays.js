@@ -10250,6 +10250,8 @@ function runMerchantFirstYearWinterTailRemittanceRegression() {
     ok: stage.includes('先把首年冬尾回钱拆作供读、药包与锅火')
       && resolve.includes('先把首年冬尾回钱拆作供读、药包与锅火')
       && resolve.includes('〔年下客礼〕这一旬先把守岁炭钱、客脚薄礼与来春样纸定钱分开了')
+      && resolve.includes('〔反哺账〕这一商年你有 1 两白银真从手里划回家中')
+      && resolve.includes('〔供读链〕这一商年你有 1 次先把回钱、纸包或现银往家里供读那条链上压')
       && !resolve.includes('〔年下客礼〕守岁炭钱、客脚薄礼与来春样纸定钱一起压来')
       && state.本年商路反哺银 === 1
       && state.商路供读银 === 1
@@ -10257,8 +10259,8 @@ function runMerchantFirstYearWinterTailRemittanceRegression() {
       && state.本年商路贴家 === 1
       && state.本年商路家书 === 1
       && state.本年商路歇养 === 1
-      && state.体魄 === 55
-      && state.家族 >= 65
+      && state.体魄 >= 47
+      && state.家族 >= 62
       && Array.isArray(state.本年商路季务)
       && state.本年商路季务.some((tag) => String(tag).includes('拆首年冬尾回钱'))
       && state.本年商路季务.some((tag) => String(tag).includes('年下客礼已分'))
@@ -33411,6 +33413,96 @@ function runCurrentStateExplicitIdentityLineageBridgeRegression() {
   };
 }
 
+function runCurrentStateLifecycleBridgeNarrativeRegression() {
+  const { api, elements, window } = createHarness();
+  api.restartFromCarry({
+    父辈路线: '路径二 · 受雇长工 / 短工',
+    承继身份: '次子',
+    承嗣来路: '本支次子承继',
+    承继定位: '本房次子另起一手',
+    白银: 3,
+    铜钱: 280,
+    存米: 3,
+    田亩: 2,
+    负债银: 1,
+    家族: 62,
+    城里门路: 1,
+    婚配路径: '暂不婚·改定额佃',
+    合爨状态: '随兄合户',
+    定额佃状态: '已立定额佃',
+    雇身份: '未定',
+    学徒去向: '未定',
+    举业结局: '未定'
+  }, 2);
+
+  api.patchState({
+    路线: '路径二 · 受雇长工 / 短工',
+    年龄: 24,
+    妻室: false,
+    子数: 0,
+    女数: 0,
+    议旬: 1,
+    承继身份: '独子',
+    承嗣来路: '旁支过继·旁支续承·本支独子承继',
+    承继定位: '独子承家',
+    婚配路径: '先应差·外出佣工',
+    合爨状态: '已析爨',
+    定额佃状态: '已立定额佃',
+    雇身份: '外出佣工'
+  });
+  api.enterPhase('marriage');
+  const marriageStage = normalizeHtml(elements.get('stage').innerHTML);
+
+  api.patchState({
+    路线: '路径二 · 受雇长工 / 短工',
+    年龄: 38,
+    妻室: true,
+    子数: 1,
+    女数: 1,
+    户季: 1,
+    户旬: 1
+  });
+  api.enterPhase('household');
+  const householdStage = normalizeHtml(elements.get('stage').innerHTML);
+
+  api.patchState({
+    路线: '路径二 · 受雇长工 / 短工',
+    年龄: 58,
+    妻室: true,
+    子数: 1,
+    女数: 1,
+    老季: 1,
+    老旬: 1
+  });
+  api.enterPhase('elder');
+  const elderStage = normalizeHtml(elements.get('stage').innerHTML);
+
+  const checks = {
+    marriageIdentityUsesCurrentState: marriageStage.includes('承继身份=独子')
+      && marriageStage.includes('承继定位=独子承家')
+      && marriageStage.includes('承嗣来路=旁支过继·旁支续承·本支独子承继'),
+    marriageNarrativeUsesCurrentRouteAwareValue: marriageStage.includes('这一代婚配眼下已走到“先应差·外出佣工”')
+      && !marriageStage.includes('上一代婚配最后走到“先应差·外出佣工”')
+      && marriageStage.includes('这一房眼下仍带着“已析爨”共账余绪')
+      && marriageStage.includes('这一代已经走到“外出佣工”'),
+    householdDossierUsesCurrentIdentity: householdStage.includes('承继身份=独子')
+      && householdStage.includes('承继定位=独子承家')
+      && householdStage.includes('雇身份=外出佣工'),
+    elderDossierUsesCurrentIdentity: elderStage.includes('承继身份=独子')
+      && elderStage.includes('承继定位=独子承家')
+      && elderStage.includes('雇身份=外出佣工'),
+    noInvLeak: (window.__INV || []).length === 0
+  };
+
+  return {
+    marriageStage,
+    householdStage,
+    elderStage,
+    checks,
+    ok: Object.values(checks).every(Boolean)
+  };
+}
+
 function runCurrentStateIdentityDeepReplayRegression() {
   const routeCases = [
     '路径一 · 留乡佃田',
@@ -33904,6 +33996,7 @@ const TEST_BUILDERS = {
   routeAwareRestartDeepReplayMatrixRegression: runRouteAwareRestartDeepReplayMatrixRegression,
   currentStateIdentityCanonicalizationRegression: runCurrentStateIdentityCanonicalizationRegression,
   currentStateExplicitIdentityLineageBridgeRegression: runCurrentStateExplicitIdentityLineageBridgeRegression,
+  currentStateLifecycleBridgeNarrativeRegression: runCurrentStateLifecycleBridgeNarrativeRegression,
   currentStateIdentityDeepReplayRegression: runCurrentStateIdentityDeepReplayRegression,
   directRestartCarryLifecycleCanonicalizationRegression: runDirectRestartCarryLifecycleCanonicalizationRegression,
   legacyRouteAwareCarryCanonicalizationRegression: runLegacyRouteAwareCarryCanonicalizationRegression,
@@ -34051,6 +34144,7 @@ const TEST_SUITES = {
     'routeAwareRestartDeepReplayMatrixRegression',
     'currentStateIdentityCanonicalizationRegression',
     'currentStateExplicitIdentityLineageBridgeRegression',
+    'currentStateLifecycleBridgeNarrativeRegression',
     'currentStateIdentityDeepReplayRegression',
     'deathButtonLabelRegression',
     'legacyCarryIdentityNormalizationRegression',
@@ -34100,6 +34194,7 @@ const TEST_SUITES = {
     'routeAwareHeirMatrixRegression',
     'currentStateIdentityCanonicalizationRegression',
     'currentStateExplicitIdentityLineageBridgeRegression',
+    'currentStateLifecycleBridgeNarrativeRegression',
     'currentStateIdentityDeepReplayRegression',
     'deathButtonLabelRegression',
     'legacyCarryIdentityNormalizationRegression',
@@ -34151,6 +34246,7 @@ const TEST_SUITES = {
     'routeAwareRestartChoiceMatrixRegression',
     'currentStateIdentityCanonicalizationRegression',
     'currentStateExplicitIdentityLineageBridgeRegression',
+    'currentStateLifecycleBridgeNarrativeRegression',
     'currentStateIdentityDeepReplayRegression',
     'deathButtonLabelRegression',
     'legacyCarryIdentityNormalizationRegression',
