@@ -341,7 +341,7 @@
       供读状态: '家中供读', 供读压力: 0, 读书成本档: 0, 本年下场: false, 本年应试结果: '未下场', 本年应场受阻次数: 0,
       生员身份: false, 生员层级: '无', 优免启用: false, 举业结局: '未定', 识字转业值: 0, _advanceExamYear: false, _advanceExamSeason: false,
       本年馆课次数: 0, 本年半读次数: 0, 本年寄读次数: 0, 本年投塾次数: 0, 本年识字旬数: 0, 本年评文次数: 0, 本年保结次数: 0, 本年保帖底样次数: 0, 本年誊抄次数: 0, 本年归家次数: 0, 本年备役次数: 0, 本年将养次数: 0, 本年供读缓冲已用: 0, 本年举业季务: [],
-      本年束脩支出文: 0, 本年纸墨支出文: 0, 本年保结支出文: 0, 本年盘缠支出文: 0, 本年零耗支出文: 0, 本年衣药支出文: 0, 本年役扰支出文: 0, 本年债息增银: 0, 本年役扰已结: false, 本年债息已结: false, 本年已落举业支出文: 0, 本年家中供读次: 0, 本年家中供读文: 0, 本年家中供读公账文: 0, 本年家中供读米: 0, 本年公账贴补次: 0, 本年公账贴补文: 0, 本年粜米供读文: 0, 本年粜米供读已用文: 0, 本年现钱供读已用文: 0, 本年硬银供读已用两: 0, 本年举业债补供读两: 0, 本年举业自筹文: 0, 本年举业自筹已用文: 0, 本年举业自筹缓压: 0, 本年待用公账文: 0, 本年待用米脚文: 0, 本年待用母纺文: 0, 本年待用兄让文: 0, 本年待用自筹文: 0, 本年家中贴补次: 0, 本年家中贴补米: 0, 本年母纺贴补次: 0, 本年母纺贴补文: 0, 本年母纺供读已用文: 0, 本年兄婚让读次: 0, 本年兄婚让读文: 0, 本年兄婚供读已用文: 0, 本年落第次数: 0, 本年身子亏空: 0, 本年延婚牵扯: 0, 本年婚事让开次数: 0, 本年供读转折旬数: 0, 本年婚事转折旬数: 0, 本年身耗转折旬数: 0,
+      本年束脩支出文: 0, 本年纸墨支出文: 0, 本年保结支出文: 0, 本年盘缠支出文: 0, 本年零耗支出文: 0, 本年衣药支出文: 0, 本年役扰支出文: 0, 本年债息增银: 0, 本年役扰已结: false, 本年债息已结: false, 本年已落举业支出文: 0, 本年家中供读次: 0, 本年家中续供次: 0, 本年家中供读文: 0, 本年家中供读公账文: 0, 本年家中供读米: 0, 本年公账贴补次: 0, 本年公账贴补文: 0, 本年粜米供读文: 0, 本年粜米供读已用文: 0, 本年现钱供读已用文: 0, 本年硬银供读已用两: 0, 本年举业债补供读两: 0, 本年举业自筹文: 0, 本年举业自筹已用文: 0, 本年举业自筹缓压: 0, 本年待用公账文: 0, 本年待用米脚文: 0, 本年待用母纺文: 0, 本年待用兄让文: 0, 本年待用自筹文: 0, 本年家中贴补次: 0, 本年家中贴补米: 0, 本年母纺贴补次: 0, 本年母纺贴补文: 0, 本年母纺供读已用文: 0, 本年兄婚让读次: 0, 本年兄婚让读文: 0, 本年兄婚供读已用文: 0, 本年落第次数: 0, 本年回榜口风次数: 0, 本年身子亏空: 0, 本年延婚牵扯: 0, 本年婚事让开次数: 0, 本年供读转折旬数: 0, 本年婚事转折旬数: 0, 本年身耗转折旬数: 0,
       举业累计投塾次数: 0, 举业累计识字旬数: 0, 举业累计保结次数: 0, 举业累计保帖底样次数: 0, 举业累计落第次数: 0, 举业累计应场受阻次数: 0, 举业累计身子亏空: 0, 举业累计延婚牵扯: 0, 举业累计婚事让开次数: 0, 举业累计供读转折旬数: 0, 举业累计婚事转折旬数: 0, 举业累计身耗转折旬数: 0,
       // 人生链路字段
       妻室: false, 子数: 0, 女数: 0, 负债银: 0, 口食田: 0, 分家: false, 应役: '未役',
@@ -815,6 +815,44 @@
       旧门路衰减: S.旧门路衰减
     };
   }
+  function syncCurrentRouteAwareState() {
+    if (!S) {
+      return {
+        婚配路径: '未定',
+        合爨状态: '未合爨',
+        定额佃状态: '未立',
+        雇身份: '未定',
+        学徒去向: '未定',
+        举业结局: '未定',
+        委托营生: '无',
+        委托租谷: 0,
+        委托待收租谷: 0
+      };
+    }
+    S.婚配路径 = normalizeRouteAwareStateValue('婚配路径', S.婚配路径, '未定');
+    S.合爨状态 = normalizeRouteAwareStateValue('合爨状态', S.合爨状态, '未合爨');
+    S.定额佃状态 = normalizeRouteAwareStateValue('定额佃状态', S.定额佃状态, '未立');
+    S.雇身份 = normalizeRouteAwareStateValue('雇身份', S.雇身份, '未定');
+    S.学徒去向 = normalizeRouteAwareStateValue('学徒去向', S.学徒去向, '未定');
+    S.举业结局 = normalizeRouteAwareStateValue('举业结局', S.举业结局, '未定');
+    S.委托营生 = normalizeCarryString(S.委托营生, '无');
+    S.委托租谷 = Math.max(0, Number(S.委托租谷 || 0));
+    S.委托待收租谷 = Math.max(0, Number(S.委托待收租谷 || 0));
+    if (S.委托营生 === '无' && (S.委托租谷 > 0 || S.委托待收租谷 > 0)) {
+      S.委托营生 = '出佃收租';
+    }
+    return {
+      婚配路径: S.婚配路径,
+      合爨状态: S.合爨状态,
+      定额佃状态: S.定额佃状态,
+      雇身份: S.雇身份,
+      学徒去向: S.学徒去向,
+      举业结局: S.举业结局,
+      委托营生: S.委托营生,
+      委托租谷: S.委托租谷,
+      委托待收租谷: S.委托待收租谷
+    };
+  }
   function inheritedRoleBirthLead(carry) {
     var role = currentInheritanceRole(carry);
     if (role === '旁支继子') return '你如今以旁支继子续这一房香火，全赖父母养育。';
@@ -925,6 +963,7 @@
     };
   }
   function lifecycleInheritanceBridge() {
+    syncCurrentRouteAwareState();
     var role = lifecycleDisplayedInheritanceRole();
     var routeAwareState = snapshotRouteAwareCarryState();
     var visibleMarriagePath = routeAwareState.婚配路径;
@@ -2385,9 +2424,9 @@
     if (y === 1) {
       return {
         tag: '首年识字投塾',
-        note: '首年先把“三百千”底子、塾门回话和谁真肯供读坐实。束脩、帖样与纸墨先落账，多半也只是把门缝推开，不等于已稳稳能下场。',
+        note: '首年先把“三百千”底子、塾门回话和谁真肯供读坐实。春头保帖底样、夏头履历草单、秋中续供回话与冬头回榜口风，如今都要在同一年里先见账；束脩、帖样与纸墨先落账，多半也只是把门缝推开，不等于已稳稳能下场。',
         dossier: '首年重心=识字/投塾/供读开账',
-        summary: '这一年最看识字底子、塾门与供读来源能不能先坐实；花出去的钱多半只是把书路门缝推开，还谈不上“已经走稳”。'
+        summary: '这一年最看识字底子、塾门、续供口风与回榜回话能不能先坐实；花出去的钱多半只是把书路门缝推开，还谈不上“已经走稳”。'
       };
     }
     if (y === 2) {
@@ -2873,7 +2912,7 @@
       }
     }
     if (season.id === 'spring' && xun === 1) apply({
-      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_guarantee_prep', 'e_spring_open_packet', 'e_year2_spring_focus', 'e_year3_spring_focus']),
+      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_guarantee_prep', 'e_spring_open_packet', 'e_year1_spring_focus', 'e_year2_spring_focus', 'e_year3_spring_focus']),
       doneTag: '春课开销已理',
       doneLog: '〔春课开销〕这一旬先把拜师帖、启蒙纸样、塾馆茶水与家里开春锅火分开了；春课刚起头时最容易被当作“不过几文钱”的那层开销，没有再悄悄把今年第一口供读钱磨薄。',
       cost: 30,
@@ -2884,7 +2923,7 @@
       hardship: 'clan'
     });
     if (season.id === 'spring' && xun === 1) apply({
-      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_spring_open_packet', 'e_spring_open_shoe', 'e_year2_spring_focus', 'e_year3_spring_focus']),
+      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_spring_open_packet', 'e_spring_open_shoe', 'e_year1_spring_focus', 'e_year2_spring_focus', 'e_year3_spring_focus']),
       doneTag: '春头草鞋已分',
       doneLog: '〔春头草鞋〕这一旬先把草鞋脚费、早春盐药、塾门递话与开春锅火分开了；举业首旬不再只剩拜师帖和塾馆茶水，连“脚还没走稳、门路先要跑”的那层春头细账也被压回了同一年里。',
       cost: 40,
@@ -2942,7 +2981,7 @@
       hardship: 'body'
     });
     if (season.id === 'summer' && xun === 1) apply({
-      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_guarantee_prep', 'e_home', 'e_summer_open_packet', 'e_year2_summer_focus', 'e_year3_summer_focus']),
+      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_guarantee_prep', 'e_home', 'e_summer_open_packet', 'e_year1_summer_focus', 'e_year2_summer_focus', 'e_year3_summer_focus']),
       doneTag: '伏夏馆账已顾',
       doneLog: '〔伏夏馆账〕这一旬先把夏课束脩、凉茶脚费与家里消暑小耗分开了；伏夏刚起头时最容易把“继续读书”磨成一句空话的那层馆账，没有继续滚大。',
       cost: 30,
@@ -2953,7 +2992,7 @@
       hardship: 'clan'
     });
     if (season.id === 'summer' && xun === 1) apply({
-      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_summer_open_packet', 'e_summer_open_cure', 'e_year2_summer_focus', 'e_year3_summer_focus']),
+      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_school', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_summer_open_packet', 'e_summer_open_cure', 'e_year1_summer_focus', 'e_year2_summer_focus', 'e_year3_summer_focus']),
       doneTag: '伏夏凉药已分',
       doneLog: '〔伏夏凉药〕这一旬先把凉药门包、草鞋汗巾、塾门回话与暑天锅火分开了；夏课上旬不再只剩束脩馆账，连“塾门还没坐稳、身子和脚路先被暑气磨着走”的那层伏夏肩账也被压回了这一旬。',
       cost: 45,
@@ -3000,7 +3039,7 @@
     hardship: 'clan'
   });
     if (season.id === 'autumn' && xun === 1) apply({
-      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_autumn_open_packet', 'e_year2_autumn_focus', 'e_year3_autumn_focus']),
+      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_autumn_open_packet', 'e_year1_autumn_focus', 'e_year2_autumn_focus', 'e_year3_autumn_focus']),
       doneTag: '秋前盘缠已理',
       doneLog: '〔秋前盘缠〕这一旬先把应试盘缠、拜帖小礼与家里秋收锅火分开了；秋试刚起头时最容易被一句“先把书读下去”盖过去的那层临场后手，没有再混成一团。',
       cost: 40,
@@ -3011,7 +3050,7 @@
       hardship: 'clan'
     });
     if (season.id === 'autumn' && xun === 1) apply({
-      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_autumn_open_packet', 'e_autumn_open_cloth', 'e_year2_autumn_focus', 'e_year3_autumn_focus']),
+      handledIds: examSupportHandledIds(['e_enroll', 'e_tutor', 'e_half', 'e_literacy', 'e_home', 'e_rest', 'e_autumn_open_packet', 'e_autumn_open_cloth', 'e_year1_autumn_focus', 'e_year2_autumn_focus', 'e_year3_autumn_focus']),
       doneTag: '秋头夹衣已分',
       doneLog: '〔秋头夹衣〕这一旬先把夹衣、试鞋草履、递话脚费和秋凉锅火分开了；秋试上旬不再只剩“先凑盘缠”，连保结未稳时最先追上门的换季小耗也被压回了这一旬。',
       cost: 55,
@@ -3023,7 +3062,7 @@
       hardship: 'body'
     });
     if (season.id === 'autumn' && xun === 2) apply({
-      handledIds: examSupportHandledIds(['e_guarantee', 'e_copy', 'e_home', 'e_autumn_packet', 'e_autumn_cough', 'e_year1_autumn_focus', 'e_year2_autumn_mid_focus', 'e_year3_autumn_mid_focus']),
+      handledIds: examSupportHandledIds(['e_guarantee', 'e_copy', 'e_home', 'e_autumn_packet', 'e_autumn_cough', 'e_year1_autumn_mid_focus', 'e_year2_autumn_mid_focus', 'e_year3_autumn_mid_focus']),
       doneTag: '秋后纸墨已拆',
       doneLog: '〔秋后纸墨〕这一旬先把保结薄礼、学生家回话脚费和润笔纸墨拆开了；秋试前最容易把“还能不能再往前推一口气”磨薄的那层碎耗，没有继续滚大。',
       cost: 45,
@@ -3177,14 +3216,14 @@
       'e_spring_open_packet', 'e_spring_packet', 'e_spring_tail_packet',
       'e_summer_open_packet', 'e_summer_packet', 'e_summer_tail_packet', 'e_summer_tail_reply',
       'e_autumn_open_packet', 'e_autumn_packet', 'e_autumn_tail_packet', 'e_autumn_register',
-      'e_year2_spring_focus', 'e_year3_spring_focus',
+      'e_year1_spring_focus', 'e_year2_spring_focus', 'e_year3_spring_focus',
       'e_year1_spring_mid_focus', 'e_year2_spring_mid_focus', 'e_year3_spring_mid_focus',
       'e_year1_spring_tail_focus', 'e_year2_spring_tail_focus', 'e_year3_spring_tail_focus',
-      'e_year2_summer_focus', 'e_year3_summer_focus',
+      'e_year1_summer_focus', 'e_year2_summer_focus', 'e_year3_summer_focus',
       'e_year1_summer_mid_focus', 'e_year2_summer_mid_focus', 'e_year3_summer_mid_focus',
       'e_year1_summer_tail_focus', 'e_year2_summer_tail_focus', 'e_year3_summer_tail_focus',
       'e_year1_autumn_focus', 'e_year2_autumn_focus', 'e_year3_autumn_focus',
-      'e_year2_autumn_mid_focus', 'e_year3_autumn_mid_focus',
+      'e_year1_autumn_mid_focus', 'e_year2_autumn_mid_focus', 'e_year3_autumn_mid_focus',
       'e_year1_autumn_tail_focus', 'e_year2_autumn_tail_focus', 'e_year3_autumn_tail_focus',
       'e_winter_open_packet', 'e_winter_mid_packet', 'e_winter_debt_note', 'e_winter_packet', 'e_winter_tail_note',
       'e_year1_winter_focus', 'e_year2_winter_focus', 'e_year3_winter_focus',
@@ -3210,7 +3249,7 @@
       'e_home', 'e_fail_talk',
       'e_summer_cough', 'e_autumn_cough', 'e_winter_cough',
       'e_year1_autumn_focus', 'e_year2_autumn_focus', 'e_year3_autumn_focus',
-      'e_year2_autumn_mid_focus', 'e_year3_autumn_mid_focus',
+      'e_year1_autumn_mid_focus', 'e_year2_autumn_mid_focus', 'e_year3_autumn_mid_focus',
       'e_year1_autumn_tail_focus', 'e_year2_autumn_tail_focus', 'e_year3_autumn_tail_focus',
       'e_year1_winter_focus', 'e_year2_winter_focus', 'e_year3_winter_focus',
       'e_year1_winter_mid_focus', 'e_year2_winter_mid_focus', 'e_year3_winter_mid_focus',
@@ -3267,6 +3306,7 @@
     S.本年已落举业支出文 = 0;
     S.本年家中供读次 = 0;
     S.本年家中供读文 = 0;
+    S.本年家中续供次 = 0;
     S.本年家中供读公账文 = 0;
     S.本年家中供读米 = 0;
     S.本年公账贴补次 = 0;
@@ -3295,6 +3335,7 @@
     S.本年兄婚供读已用文 = 0;
     S.本年保帖底样次数 = 0;
     S.本年落第次数 = 0;
+    S.本年回榜口风次数 = 0;
     S.本年身子亏空 = 0;
     S.本年延婚牵扯 = 0;
     S.本年婚事让开次数 = 0;
@@ -7672,13 +7713,29 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               once: true
             });
           }
+          if (S.商年 === 1) {
+            A.push({
+              id: 'm_winter_head_first_remit',
+              name: '先把首年冬头回钱拆作供读、拖欠与锅火',
+              cost: 1,
+              eff: '白银-1·反哺+1·供读专账+1·供读+1·催账+1·拖欠+1·贴家+1·家书+1·家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? '·商信誉+1' : ''),
+              desc: '第一商年冬清账上旬最怕一笔回钱刚落手，供读纸样、旧拖欠回签、锅火后手、递话家书和来春样纸定钱就一起追来。先把这层“首年冬头先稳供读、旧欠还是锅火”拆开，让首年冬头也能当场把真回钱压回同一年里，而不再只靠冬中冬尾补写去向。',
+              can: S.白银 >= 1 && supportCapacity >= 1 && (S.累计回钱银 > 0 || S.未回款银 > 0 || S.本年商路供读 > 0 || S.本年商路催账 > 0 || S.本年商路拖欠 > 0 || S.本年商路贴家 > 0),
+              why: S.白银 >= 1
+                ? (supportCapacity >= 1
+                  ? ((S.累计回钱银 > 0 || S.未回款银 > 0 || S.本年商路供读 > 0 || S.本年商路催账 > 0 || S.本年商路拖欠 > 0 || S.本年商路贴家 > 0) ? '' : '需先有回钱、供读、拖欠或贴家后手可拆')
+                  : '眼下还没有可拆去向的商路回账或浮账')
+                : '白银不足1两',
+              once: true
+            });
+          }
           if (S.商年 === 3) {
             A.push({
               id: 'm_winter_head_third_remit',
               name: '先把三年冬头回钱拆作供读、差票与锅火',
               cost: 1,
-              eff: '白银-1·反哺+1·供读专账+1·供读+1·贴家+1·备役+1·家书+1·家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? '·商信誉+1' : ''),
-              desc: '第三商年冬清账上旬最怕一笔回钱刚落手，供读纸样、差票回话、锅火后手、客脚年礼和递话家书就一起追来。先把这层“三年冬头先收哪几本账”拆开，让供读、贴家、差役与回话都在冬头先见真账，而不再主要拖到冬尾。',
+              eff: '白银-1·反哺+1·供读专账+1·供读+1·贴家+1·备役+1·家书+1·歇养+1·体魄+1·家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? '·商信誉+1' : ''),
+              desc: '第三商年冬清账上旬最怕一笔回钱刚落手，供读纸样、差票回话、锅火后手、药包、客脚年礼和递话家书就一起追来。先把这层“三年冬头先收哪几本账”拆开，让供读、贴家、差役、身子与回话都在冬头先见真账，而不再主要拖到冬尾。',
               can: S.白银 >= 1 && supportCapacity >= 1 && (S.累计回钱银 > 0 || S.未回款银 > 0 || S.本年商路备役 > 0 || S.本年商路贴家 > 0 || S.本年商路供读 > 0),
               why: S.白银 >= 1
                 ? (supportCapacity >= 1
@@ -9167,6 +9224,25 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['想先把冬头回钱拆作锅火与差票，但这一旬现银已先被别处占住，只得暂缓，免得把白银记成负数。', 'bad']);
               }
               break;
+            case 'm_winter_head_first_remit':
+              if (spendSilver(1)) {
+                S.累计反哺银 += 1;
+                S.本年商路反哺银 += 1;
+                S.商路供读银 += 1;
+                S.供读压力 = Math.max(0, S.供读压力 - 1);
+                S.本年商路供读 += 1;
+                S.本年商路催账 += 1;
+                S.本年商路拖欠 += 1;
+                S.本年商路贴家 += 1;
+                S.本年商路家书 += 1;
+                S.家族 += supportProfile.familyGain;
+                if (supportProfile.trustGain > 0) S.商信誉 += supportProfile.trustGain;
+                pushMerchantSeasonTag(season.name + xunLabel + '拆首年冬头回钱');
+                log.push(['先把首年冬头回钱拆作供读、拖欠与锅火：白银-1、反哺+1、供读专账+1、供读+1、催账+1、拖欠+1、贴家+1、家书+1、家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? ('、商信誉+' + supportProfile.trustGain) : '') + '。第一商年冬头这笔真回钱没有再只写成“先贴家”或“回头再清旧账”，而是当场把供读、旧欠、锅火和家书次序一起压回了这一旬。', 'good']);
+              } else {
+                log.push(['想先把首年冬头回钱拆作供读、拖欠与锅火，但这一旬现银已先被别处占住，只得暂缓，免得把白银记成负数。', 'bad']);
+              }
+              break;
             case 'm_winter_second_head_trial':
               if (spendSilver(1)) {
                 S.累计反哺银 += 1;
@@ -9192,10 +9268,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 S.本年商路贴家 += 1;
                 S.本年商路备役 += 1;
                 S.本年商路家书 += 1;
+                S.本年商路歇养 += 1;
+                S.体魄 += 1;
                 S.家族 += supportProfile.familyGain;
                 if (supportProfile.trustGain > 0) S.商信誉 += supportProfile.trustGain;
                 pushMerchantSeasonTag(season.name + xunLabel + '拆三年冬头回钱');
-                log.push(['先把三年冬头回钱拆作供读、差票与锅火：白银-1、反哺+1、供读专账+1、供读+1、贴家+1、备役+1、家书+1、家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? ('、商信誉+' + supportProfile.trustGain) : '') + '。第三商年冬头这笔真回钱没有再只写成“先贴家”或“等冬尾再分”，而是当场把供读、锅火、差票与家书次序一起压回了这一旬。', 'good']);
+                log.push(['先把三年冬头回钱拆作供读、差票与锅火：白银-1、反哺+1、供读专账+1、供读+1、贴家+1、备役+1、家书+1、歇养+1、体魄+1、家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? ('、商信誉+' + supportProfile.trustGain) : '') + '。第三商年冬头这笔真回钱没有再只写成“先贴家”或“等冬尾再分”，而是当场把供读、锅火、差票、药包与家书次序一起压回了这一旬。', 'good']);
               } else {
                 log.push(['想先把三年冬头回钱拆作供读、差票与锅火，但这一旬现银已先被别处占住，只得暂缓，免得把白银记成负数。', 'bad']);
               }
@@ -9964,7 +10042,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         + (examCarryHook.note ? (' ' + examCarryHook.note) : ''),
       narrative: '你已<span class="em">' + age + '岁</span>，这一举业年走到<span class="em">' + season.name + xunLabel + '</span>。' + yearFocus.note + ' ' + yearBudgetLead + ' ' + season.actionLead + xunLead + (isLate ? '这一旬最像清账：若哪笔钱、哪口气、哪段家计没先留住，到了年关就会一起反噬。' : '同一年里，识字底子、投塾回话、保结、盘缠、家里锅火、婚事口风和身子亏空都在争同一笔钱。') + ' 你这一旬有 <span class="em">4 个行动点</span>，最好别只顾课业本身。',
       dossier: function () {
-          return lifeDossier(yearFocus.dossier + '｜当前举程=' + season.name + '·' + xunLabel + '｜投塾=' + examEnrollmentLabel(S.投塾进度) + '｜举链=' + examChainStageLabel() + '｜童试层级=' + examTierLabel(S.童试层级, S.生员身份) + '｜本次应场=' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '｜保结=' + examGuaranteeLabel(S.保结进度) + '｜资格细账=' + examGuaranteeDetailLabel() + '｜文章火候=' + S.文章火候 + '｜识字底子=' + examLiteracyFoundationLabel() + '｜供读状态=' + examSupportStateDetail() + '｜婚事口风=' + examDelayStatusLabel() + '｜三年婚事承压=' + examLifetimeDelayLabel() + '｜身耗=' + examBodyStatusLabel() + '｜本年应试=' + examAttemptResultLabel(S.本年应试结果, S.本年应场受阻次数) + '｜本年投塾=' + S.本年投塾次数 + '｜识字旬=' + S.本年识字旬数 + '｜馆课=' + S.本年馆课次数 + '｜半读=' + S.本年半读次数 + '｜评文=' + S.本年评文次数 + '｜保帖底样=' + (S.本年保帖底样次数 || 0) + '旬｜保结奔走=' + S.本年保结次数 + '｜应场受阻=' + (S.本年应场受阻次数 || 0) + '回｜誊抄=' + S.本年誊抄次数 + '｜归家缓家=' + S.本年归家次数 + '回/' + S.本年家中贴补米 + '石｜公账贴补=' + (S.本年公账贴补次 || 0) + '回/' + (S.本年公账贴补文 || 0) + '文（已落' + (S.本年家中供读公账文 || 0) + '）｜母纺贴补=' + (S.本年母纺贴补次 || 0) + '回/' + (S.本年母纺贴补文 || 0) + '文（已落' + (S.本年母纺供读已用文 || 0) + '）｜兄婚让读=' + (S.本年兄婚让读次 || 0) + '回/' + (S.本年兄婚让读文 || 0) + '文（已落' + (S.本年兄婚供读已用文 || 0) + '）｜婚事让开=' + (S.本年婚事让开次数 || 0) + '旬｜供读转折=' + (S.本年供读转折旬数 || 0) + '旬｜婚事转折=' + (S.本年婚事转折旬数 || 0) + '旬｜身耗转折=' + (S.本年身耗转折旬数 || 0) + '旬｜家中供读=' + S.本年家中供读次 + '回/' + S.本年家中供读文 + '文/' + S.本年家中供读米 + '石（公账已落' + (S.本年家中供读公账文 || 0) + '｜旧现钱已落' + (S.本年现钱供读已用文 || 0) + '｜硬银已落' + (S.本年硬银供读已用两 || 0) + '两｜粜米已落' + (S.本年粜米供读已用文 || 0) + '｜母纺已落' + (S.本年母纺供读已用文 || 0) + '｜兄让已落' + (S.本年兄婚供读已用文 || 0) + '｜债补' + (S.本年举业债补供读两 || 0) + '两）｜笔墨自筹=' + (S.本年举业自筹文 || 0) + '文（已落' + (S.本年举业自筹已用文 || 0) + '）' + ((S.本年举业自筹缓压 || 0) > 0 ? ('｜笔墨已缓供读' + (S.本年举业自筹缓压 || 0) + '线') : '') + ((S.本年供读缓冲已用 || 0) > 0 ? ('｜家内续读缓冲已用' + (S.本年供读缓冲已用 || 0) + '次') : '') + '｜已落举业支出=' + S.本年已落举业支出文 + '文｜束脩=' + S.本年束脩支出文 + '文｜纸墨=' + S.本年纸墨支出文 + '文｜保结脚费=' + S.本年保结支出文 + '文｜盘缠=' + S.本年盘缠支出文 + '文｜零耗=' + S.本年零耗支出文 + '文｜衣药=' + S.本年衣药支出文 + '文｜役扰=' + (S.本年役扰支出文 || 0) + '文' + ((S.本年役扰已结 || false) ? '｜役钱已见光' : '') + '｜债息=' + (S.本年债息增银 || 0) + '两' + ((S.本年债息已结 || false) ? '｜债息已滚' : '') + '｜落第=' + S.本年落第次数 + '｜延婚牵扯=' + S.本年延婚牵扯 + '｜身子亏空=' + S.本年身子亏空 + '｜累计投塾=' + (S.举业累计投塾次数 || 0) + '｜累计识字=' + (S.举业累计识字旬数 || 0) + '｜累计保帖底样=' + (S.举业累计保帖底样次数 || 0) + '｜累计保结=' + (S.举业累计保结次数 || 0) + '｜累计应场受阻=' + (S.举业累计应场受阻次数 || 0) + '｜累计落第=' + (S.举业累计落第次数 || 0) + '｜累计延婚=' + (S.举业累计延婚牵扯 || 0) + '｜累计让开婚事=' + (S.举业累计婚事让开次数 || 0) + '｜累计身耗=' + (S.举业累计身子亏空 || 0) + (S.生员身份 ? '｜已是生员' : '') + '。'
+          return lifeDossier(yearFocus.dossier + '｜当前举程=' + season.name + '·' + xunLabel + '｜投塾=' + examEnrollmentLabel(S.投塾进度) + '｜举链=' + examChainStageLabel() + '｜童试层级=' + examTierLabel(S.童试层级, S.生员身份) + '｜本次应场=' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '｜保结=' + examGuaranteeLabel(S.保结进度) + '｜资格细账=' + examGuaranteeDetailLabel() + '｜文章火候=' + S.文章火候 + '｜识字底子=' + examLiteracyFoundationLabel() + '｜供读状态=' + examSupportStateDetail() + '｜婚事口风=' + examDelayStatusLabel() + '｜三年婚事承压=' + examLifetimeDelayLabel() + '｜身耗=' + examBodyStatusLabel() + '｜本年应试=' + examAttemptResultLabel(S.本年应试结果, S.本年应场受阻次数) + '｜本年投塾=' + S.本年投塾次数 + '｜识字旬=' + S.本年识字旬数 + '｜馆课=' + S.本年馆课次数 + '｜半读=' + S.本年半读次数 + '｜评文=' + S.本年评文次数 + '｜保帖底样=' + (S.本年保帖底样次数 || 0) + '旬｜保结奔走=' + S.本年保结次数 + '｜应场受阻=' + (S.本年应场受阻次数 || 0) + '回｜誊抄=' + S.本年誊抄次数 + '｜归家缓家=' + S.本年归家次数 + '回/' + S.本年家中贴补米 + '石｜公账贴补=' + (S.本年公账贴补次 || 0) + '回/' + (S.本年公账贴补文 || 0) + '文（已落' + (S.本年家中供读公账文 || 0) + '）｜母纺贴补=' + (S.本年母纺贴补次 || 0) + '回/' + (S.本年母纺贴补文 || 0) + '文（已落' + (S.本年母纺供读已用文 || 0) + '）｜兄婚让读=' + (S.本年兄婚让读次 || 0) + '回/' + (S.本年兄婚让读文 || 0) + '文（已落' + (S.本年兄婚供读已用文 || 0) + '）｜婚事让开=' + (S.本年婚事让开次数 || 0) + '旬｜供读转折=' + (S.本年供读转折旬数 || 0) + '旬｜婚事转折=' + (S.本年婚事转折旬数 || 0) + '旬｜身耗转折=' + (S.本年身耗转折旬数 || 0) + '旬｜家中供读=' + S.本年家中供读次 + '回/' + S.本年家中供读文 + '文/' + S.本年家中供读米 + '石（公账已落' + (S.本年家中供读公账文 || 0) + '｜旧现钱已落' + (S.本年现钱供读已用文 || 0) + '｜硬银已落' + (S.本年硬银供读已用两 || 0) + '两｜粜米已落' + (S.本年粜米供读已用文 || 0) + '｜母纺已落' + (S.本年母纺供读已用文 || 0) + '｜兄让已落' + (S.本年兄婚供读已用文 || 0) + '｜债补' + (S.本年举业债补供读两 || 0) + '两）｜续供回话=' + (S.本年家中续供次 || 0) + '旬｜回榜口风=' + (S.本年回榜口风次数 || 0) + '旬｜笔墨自筹=' + (S.本年举业自筹文 || 0) + '文（已落' + (S.本年举业自筹已用文 || 0) + '）' + ((S.本年举业自筹缓压 || 0) > 0 ? ('｜笔墨已缓供读' + (S.本年举业自筹缓压 || 0) + '线') : '') + ((S.本年供读缓冲已用 || 0) > 0 ? ('｜家内续读缓冲已用' + (S.本年供读缓冲已用 || 0) + '次') : '') + '｜已落举业支出=' + S.本年已落举业支出文 + '文｜束脩=' + S.本年束脩支出文 + '文｜纸墨=' + S.本年纸墨支出文 + '文｜保结脚费=' + S.本年保结支出文 + '文｜盘缠=' + S.本年盘缠支出文 + '文｜零耗=' + S.本年零耗支出文 + '文｜衣药=' + S.本年衣药支出文 + '文｜役扰=' + (S.本年役扰支出文 || 0) + '文' + ((S.本年役扰已结 || false) ? '｜役钱已见光' : '') + '｜债息=' + (S.本年债息增银 || 0) + '两' + ((S.本年债息已结 || false) ? '｜债息已滚' : '') + '｜落第=' + S.本年落第次数 + '｜延婚牵扯=' + S.本年延婚牵扯 + '｜身子亏空=' + S.本年身子亏空 + '｜累计投塾=' + (S.举业累计投塾次数 || 0) + '｜累计识字=' + (S.举业累计识字旬数 || 0) + '｜累计保帖底样=' + (S.举业累计保帖底样次数 || 0) + '｜累计保结=' + (S.举业累计保结次数 || 0) + '｜累计应场受阻=' + (S.举业累计应场受阻次数 || 0) + '｜累计落第=' + (S.举业累计落第次数 || 0) + '｜累计延婚=' + (S.举业累计延婚牵扯 || 0) + '｜累计让开婚事=' + (S.举业累计婚事让开次数 || 0) + '｜累计身耗=' + (S.举业累计身子亏空 || 0) + (S.生员身份 ? '｜已是生员' : '') + '。'
           + (examCarryHook.dossier ? ('｜' + examCarryHook.dossier) : ''));
       },
       events: [
@@ -10056,26 +10134,50 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               ? examStudyTrackReady()
               : (S.识字 || (S.识字进度 || 0) >= 2));
           if (upperGuaranteePrepReady) {
-            A.push({
-              id: 'e_guarantee_prep',
-              name: examYear >= 2
-                ? (season.id === 'spring' ? '先在春头理保帖底样' : '先在夏头温保结履历')
-                : (season.id === 'spring' ? '先在春头认保帖底样' : '先在夏头抄履历草单'),
-              cost: 1,
-              eff: examYear >= 2
-                ? ('铜钱-' + guaranteePrepCost + '·保帖底样+1·把保结前手提前压进上旬')
-                : ('铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·把保结前手提前压进上旬'),
-              desc: examYear >= 2
-                ? (season.id === 'spring'
-                  ? '从第二举业年起，春头就得先把保结帖样、履历草单和递话口风摊开，不能再等到春中才补。家里愿续供的那口钱比首年更短，保结前手若不提早落账，秋里容易又回到临门抱脚。'
-                  : '到了第二、三举业年，伏夏一开头就得把保结履历、廪保口风和递话门包先压回这一旬。否则秋里真跑资格时，保结、人情和暑天身耗又会一起抢同一口现钱。')
-                : (season.id === 'spring'
-                  ? '首年春头还没真跑到廪保门前，但题样、姓名排行、里甲履历和递话门包得先认熟。若这层底稿不在春头先压回账里，秋里真要递帖样时就又会像从零起手。'
-                  : '首年伏夏一开头就得把履历草单、保帖称呼和递话口风先理顺。它不直接算“保结已通”，却能让秋里真跑资格时，不再连名字排行和帖样细账也一起临门抱脚。'),
-              can: S.铜钱 >= guaranteePrepCost,
-              why: S.铜钱 >= guaranteePrepCost ? '' : ('铜钱不足' + guaranteePrepCost + '文'),
-              once: true
-            });
+            if (examYear === 1 && season.id === 'spring') {
+              A.push({
+                id: 'e_year1_spring_focus',
+                name: '先在春头认保帖底样',
+                cost: 1,
+                eff: '铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·投塾进度+1·把首年春头底稿压回上旬',
+                desc: '首年春头还没真跑到廪保门前，但题样、姓名排行、里甲履历、塾帖回话和递话门包得先认熟。先把这层“识字底子还浅、塾门也还未坐实”的肩部旬账拆出来，秋里真递帖样时就不再连底稿和投塾口风一起从零起手。',
+                can: S.铜钱 >= guaranteePrepCost,
+                why: S.铜钱 >= guaranteePrepCost ? '' : ('铜钱不足' + guaranteePrepCost + '文'),
+                once: true
+              });
+            } else if (examYear === 1 && season.id === 'summer') {
+              A.push({
+                id: 'e_year1_summer_focus',
+                name: '先在夏头抄履历草单',
+                cost: 1,
+                eff: '铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·投塾进度+1·把首年伏夏底稿压回上旬',
+                desc: '首年伏夏一开头就得把履历草单、保帖称呼、塾门回声和递话口风先理顺。它不直接算“保结已通”，却能让秋里真跑资格时，不再连名字排行、塾门回话和帖样细账也一起临门发硬。',
+                can: S.铜钱 >= guaranteePrepCost,
+                why: S.铜钱 >= guaranteePrepCost ? '' : ('铜钱不足' + guaranteePrepCost + '文'),
+                once: true
+              });
+            } else {
+              A.push({
+                id: 'e_guarantee_prep',
+                name: examYear >= 2
+                  ? (season.id === 'spring' ? '先在春头理保帖底样' : '先在夏头温保结履历')
+                  : (season.id === 'spring' ? '先在春头认保帖底样' : '先在夏头抄履历草单'),
+                cost: 1,
+                eff: examYear >= 2
+                  ? ('铜钱-' + guaranteePrepCost + '·保帖底样+1·把保结前手提前压进上旬')
+                  : ('铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·把保结前手提前压进上旬'),
+                desc: examYear >= 2
+                  ? (season.id === 'spring'
+                    ? '从第二举业年起，春头就得先把保结帖样、履历草单和递话口风摊开，不能再等到春中才补。家里愿续供的那口钱比首年更短，保结前手若不提早落账，秋里容易又回到临门抱脚。'
+                    : '到了第二、三举业年，伏夏一开头就得把保结履历、廪保口风和递话门包先压回这一旬。否则秋里真跑资格时，保结、人情和暑天身耗又会一起抢同一口现钱。')
+                  : (season.id === 'spring'
+                    ? '首年春头还没真跑到廪保门前，但题样、姓名排行、里甲履历和递话门包得先认熟。若这层底稿不在春头先压回账里，秋里真要递帖样时就又会像从零起手。'
+                    : '首年伏夏一开头就得把履历草单、保帖称呼和递话口风先理顺。它不直接算“保结已通”，却能让秋里真跑资格时，不再连名字排行和帖样细账也一起临门抱脚。'),
+                can: S.铜钱 >= guaranteePrepCost,
+                why: S.铜钱 >= guaranteePrepCost ? '' : ('铜钱不足' + guaranteePrepCost + '文'),
+                once: true
+              });
+            }
           }
           if (examYear === 2 && season.id === 'spring') {
             A.push({
@@ -11215,6 +11317,35 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['想先把次年馆批与保帖底样拆开，但这一旬铜钱已先被别处占住，只得让第二举业年春头这层续馆回话和底稿细账继续贴着锅火一起追钱。', 'bad']);
               }
               break;
+            case 'e_year1_spring_focus':
+              if (spendCopper(guaranteePrepCost)) {
+                var yearOneSpringUpperBuckets = {
+                  本年保结支出文: 15,
+                  本年纸墨支出文: 15,
+                  本年零耗支出文: Math.max(0, guaranteePrepCost - 30)
+                };
+                noteExamOutlay(guaranteePrepCost, { buckets: yearOneSpringUpperBuckets });
+                var yearOneSpringUpperWasLiterate = !!S.识字;
+                S.本年保帖底样次数 += 1;
+                S.投塾进度 = Math.max(1, S.投塾进度 || 0);
+                S.本年投塾次数 += 1;
+                S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+                S.本年识字旬数 += 1;
+                var yearOneSpringUpperBecameLiterate = (!S.识字 && S.识字进度 >= 2);
+                if (yearOneSpringUpperBecameLiterate) S.识字 = true;
+                S.家族 += 1;
+                S.本年延婚牵扯 += 1;
+                didStudy = true;
+                pushExamSeasonTag(stepTag + '首年春头底样');
+                pushExamSeasonTag(stepTag + '首年春头塾帖');
+                log.push(['先在春头认保帖底样：铜钱-' + guaranteePrepCost + '、保帖底样+1、识字进度+1、投塾进度+1、家族+1。首年春头先把题样、姓名排行、里甲履历、塾帖回话和递话门包拆开，这层“底稿还浅、塾门也未坐实”的肩账终于不再只混在通用塾帖脚费里。'
+                  + (yearOneSpringUpperBecameLiterate
+                    ? ' 这一旬也把底子推到开蒙识字。'
+                    : (yearOneSpringUpperWasLiterate ? ' 识字底子更稳，后头抄样与履历才不像空口。' : ' 虽还未满开蒙，但已不再只是照着描字。')), 'good']);
+              } else {
+                log.push(['想先在春头把保帖底样、塾帖回话和递话门包拆开，但这一旬铜钱已先被别处占住，只得让首年春头这层底稿和塾门口风继续一起挤着锅火追钱。', 'bad']);
+              }
+              break;
             case 'e_year2_summer_focus':
               if (spendCopper(50)) {
                 noteExamOutlay(50, { buckets: { 本年保结支出文: 20, 本年纸墨支出文: 15, 本年零耗支出文: 15 } });
@@ -11225,6 +11356,35 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['先把二年伏夏馆批与履历口风分开：铜钱-50、保帖底样+1、家族+1、供读压力-1。第二举业年伏夏上旬先把旧馆批语、履历草单、廪保口风和凉茶脚费拆开，秋前这层“续馆回话还在、保结底稿又得重理”的细账没再继续贴着通用馆账一起发硬。', 'good']);
               } else {
                 log.push(['想先把二年伏夏馆批与履历口风拆开，但这一旬铜钱已先被别处占住，只得让第二举业年伏夏这层续馆回话和履历底稿继续贴着馆账一起追钱。', 'bad']);
+              }
+              break;
+            case 'e_year1_summer_focus':
+              if (spendCopper(guaranteePrepCost)) {
+                var yearOneSummerUpperBuckets = {
+                  本年保结支出文: 15,
+                  本年纸墨支出文: 10,
+                  本年零耗支出文: Math.max(0, guaranteePrepCost - 25)
+                };
+                noteExamOutlay(guaranteePrepCost, { buckets: yearOneSummerUpperBuckets });
+                var yearOneSummerUpperWasLiterate = !!S.识字;
+                S.本年保帖底样次数 += 1;
+                S.投塾进度 = Math.max(1, S.投塾进度 || 0);
+                S.本年投塾次数 += 1;
+                S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+                S.本年识字旬数 += 1;
+                var yearOneSummerUpperBecameLiterate = (!S.识字 && S.识字进度 >= 2);
+                if (yearOneSummerUpperBecameLiterate) S.识字 = true;
+                S.家族 += 1;
+                S.本年延婚牵扯 += 1;
+                didStudy = true;
+                pushExamSeasonTag(stepTag + '首年夏头履历');
+                pushExamSeasonTag(stepTag + '首年夏头塾门');
+                log.push(['先在夏头抄履历草单：铜钱-' + guaranteePrepCost + '、保帖底样+1、识字进度+1、投塾进度+1、家族+1。首年伏夏上旬先把履历草单、保帖称呼、塾门回声和递话口风拆开，这层“秋前资格底稿要不要先坐稳”的肩账终于不再只混在通用馆账里。'
+                  + (yearOneSummerUpperBecameLiterate
+                    ? ' 这一旬也把底子推到开蒙识字，履历草单终于不再只是照着描。'
+                    : (yearOneSummerUpperWasLiterate ? ' 识字底子更稳，后头抄样与履历也不再那么虚。' : ' 虽还未满开蒙，但已不再只是囫囵认字。')), 'good']);
+              } else {
+                log.push(['想先在夏头把履历草单、塾门回声和递话口风拆开，但这一旬铜钱已先被别处占住，只得让首年伏夏这层履历底稿和塾门口风继续一起追钱。', 'bad']);
               }
               break;
             case 'e_year3_spring_focus':
@@ -11258,6 +11418,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               if (spendCopper(50)) {
                 noteExamOutlay(50, { buckets: { 本年零耗支出文: 30, 本年纸墨支出文: 20 } });
                 S.家族 += 1;
+                S.本年家中续供次 = (S.本年家中续供次 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 pushExamSeasonTag(stepTag + '二年春中续馆');
                 log.push(['先把二年春中馆批回话与家中供读分开：铜钱-50、家族+1、供读压力-1。第二举业年春中先把旧馆批语、评文回话、家里续供钱与递话脚费拆开，这层“书路还要不要续、家里还肯不肯再供”终于没再只混在通用评文账里。', 'good']);
@@ -11305,6 +11466,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 noteExamOutlay(60, { buckets: { 本年保结支出文: 20, 本年纸墨支出文: 20, 本年零耗支出文: 20 } });
                 S.本年保帖底样次数 += 1;
                 S.家族 += 1;
+                S.本年家中续供次 = (S.本年家中续供次 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 pushExamSeasonTag(stepTag + '二年夏中续供');
                 log.push(['先把二年夏中履历回批与家中续供分开：铜钱-60、保帖底样+1、家族+1、供读压力-1。第二举业年伏夏中旬先把履历回批、家中续供、潮纸脚费和塾馆茶汤拆开，这层“秋前保结底稿到底接不接得上”和“家里还肯不肯续供到伏夏后半截”的细账没再继续只混在通用馆课零耗里。', 'good']);
@@ -11664,6 +11826,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 noteExamOutlay(65, { buckets: { 本年保结支出文: 25, 本年纸墨支出文: 20, 本年零耗支出文: 20 } });
                 S.本年保帖底样次数 += 1;
                 S.家族 += 1;
+                S.本年家中续供次 = (S.本年家中续供次 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 pushExamSeasonTag(stepTag + '二年秋中保签');
                 log.push(['先把二年秋中保帖回签与家中续供分开：铜钱-65、保帖底样+1、家族+1、供读压力-1。第二举业年秋中先把保帖回签、学生家回话、家里续供钱与递话脚费拆开，这层“春夏攒下的保结底稿到底能不能真接成资格”的细账没再继续贴着通用保结钱一起追上来。', 'good']);
@@ -11676,6 +11839,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 noteExamOutlay(60, { buckets: { 本年保结支出文: 25, 本年纸墨支出文: 20, 本年零耗支出文: 15 } });
                 S.本年保帖底样次数 += 1;
                 S.家族 += 1;
+                S.本年家中续供次 = (S.本年家中续供次 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 pushExamSeasonTag(stepTag + '首年秋中保帖');
                 log.push(['先把首年秋中保帖回话与秋后纸墨分开：铜钱-60、保帖底样+1、家族+1、供读压力-1。首年秋中先把保帖回话、学生家脚费、秋后纸墨和家里续供钱拆开，这层“夏里刚把读法坐住、秋里资格细账已真开始咬现钱”的中腰细账终于没再只混在通用保结薄礼里。', 'good']);
@@ -11727,6 +11891,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 noteExamOutlay(65, { buckets: { 本年零耗支出文: 30, 本年纸墨支出文: 35 } });
                 S.文章火候 += 1;
                 S.家族 += 1;
+                S.本年回榜口风次数 = (S.本年回榜口风次数 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 didStudy = true;
                 pushExamSeasonTag(stepTag + '首年冬头回榜');
@@ -11894,6 +12059,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 noteExamOutlay(70, { buckets: { 本年零耗支出文: 35, 本年纸墨支出文: 35 } });
                 S.本年保帖底样次数 += 1;
                 S.家族 += 1;
+                S.本年家中续供次 = (S.本年家中续供次 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 pushExamSeasonTag(stepTag + '二年冬中回札');
                 log.push(['先把二年冬中保帖回信与灯炭帖样分开：铜钱-70、保帖底样+1、家族+1、供读压力-1。第二举业年冬中先把保帖回信、灯炭帖样、递话门包和年关锅火拆开，这层“今年保结口风还要继续留痕、明春续帖也得提早留后手”的细账没再只混成一句年终回话。', 'good']);
@@ -11921,6 +12087,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 noteExamOutlay(60, { buckets: { 本年零耗支出文: 20, 本年纸墨支出文: 20, 本年衣药支出文: 20 } });
                 S.文章火候 += 1;
                 S.家族 += 1;
+                S.本年家中续供次 = (S.本年家中续供次 || 0) + 1;
                 if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 didStudy = true;
                 pushExamSeasonTag(stepTag + '首年冬中回帖');
@@ -12232,6 +12399,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         if ((S.本年保帖底样次数 || 0) > 0) {
           log.push(['〔保帖底样〕这一年有 ' + (S.本年保帖底样次数 || 0) + ' 旬先把保结帖样、履历草单和廪保口风压回了春夏旬内；旧年的底样只算留痕，不直接顶替今年这一步，所以到秋里真跑保结时，不再像凭空起手，也不再把往年旧稿当作当年已理。', 'good']);
         }
+        if ((S.本年家中续供次 || 0) > 0) {
+          log.push(['〔续供回话〕这一年有 ' + (S.本年家中续供次 || 0) + ' 旬明着把家里续供口风、馆批回话或保帖回签从锅火灯炭里拆开；家里肯不肯继续压这口钱，不再只在年终总账里模糊带过。', 'good']);
+        }
+        if ((S.本年回榜口风次数 || 0) > 0) {
+          log.push(['〔回榜口风〕这一年有 ' + (S.本年回榜口风次数 || 0) + ' 旬先把回榜风声、旧馆回札与来春帖样压回冬头；无论那口回话偏向落第还是只是榜口未定，都先在同年见了账，不再拖到下一年才突然算作“早已知道”。', 'good']);
+        }
 
         if (didStudy && S.供读底子 > 0) {
           S.供读压力 = Math.max(0, S.供读压力 - 1);
@@ -12404,6 +12577,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function marriageRoutePack() {
+    syncCurrentRouteAwareState();
     var baseShowBonus = (S.识字 ? 0.12 : 0) + (S.技艺 !== '无' ? 0.12 : 0);
     var baseShowCan = S.识字 || S.技艺 !== '无';
     var baseShowLog = '亮出' + (S.识字 ? '识字' : '') + (S.识字 && S.技艺 !== '无' ? '、' : '') + (S.技艺 !== '无' ? '手艺' : '') + '身价（成算增）';
@@ -12912,6 +13086,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function householdRoutePack() {
+    syncCurrentRouteAwareState();
     var pack = { note: '', dossier: '', event: null, baseAdj: 0, extraActions: [] };
     if (isFarmRouteState() || isWageRouteState()) {
       if (isFarmRouteState()) {
@@ -20329,6 +20504,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             once: true
           });
           A.push({
+            id: 'h_autumn_head_remit',
+            name: '先把秋头回钱拆作供读与药包',
+            cost: 1,
+            eff: '白银-1·反哺+1·供读专账+1·供读+1·通融+1·体魄+1·家族+2',
+            desc: '秋定租刚起头时，最怕刚催回一点真回钱，供读纸包、归乡药包、递话脚费和锅火后手就先一起扑上来。先把这口秋头回银拆开，不让“秋钱回了”转头又只剩一句空话。',
+            can: S.白银 >= 1,
+            why: S.白银 >= 1 ? '' : '白银不足1两',
+            once: true
+          });
+          A.push({
             id: 'h_autumn_head_cloth_merchant',
             name: '先把秋头回签与孩子夹衣分开',
             cost: 1,
@@ -20857,6 +21042,21 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 actionCount += 1;
               } else {
                 log.push(['想在' + stepLabel + '先把秋头回签与牙帖脚费分开，但这一旬铜钱已被别处占住，只得暂缓。', 'bad']);
+              }
+              break;
+            case 'h_autumn_head_remit':
+              if (spendSilver(1)) {
+                S.累计反哺银 += 1;
+                S.商路供读银 += 1;
+                S.本年户供读 += 1;
+                S.本年户通融 += 1;
+                S.家族 += 2;
+                S.体魄 += 1;
+                pushHouseholdSeasonTag('秋头回钱拆开');
+                log.push(['你在' + stepLabel + '先把秋头回钱拆作供读与药包：白银-1、累计反哺+1、供读专账+1、供读+1、通融+1、体魄+1、家族+2。秋钱刚回手时，这一房没再把供读纸包、归乡药包、递话脚费和锅火后手一并糊到秋中秋尾，而是当场先把去向压回了秋头。', 'good']);
+                actionCount += 1;
+              } else {
+                log.push(['想在' + stepLabel + '先把秋头回钱拆作供读与药包，但这一旬白银已被别处占住，只得暂缓。', 'bad']);
               }
               break;
             case 'h_autumn_head_cloth_merchant':
@@ -22935,6 +23135,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function elderRoutePack() {
+    syncCurrentRouteAwareState();
     var pack = { note: '', dossier: '', event: null, negotiateAdj: 0, extraActions: [] };
     if (isFarmRouteState() || isWageRouteState()) {
       pack.note = isFarmRouteState()
@@ -24340,6 +24541,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     }
     var life = currentLifeProfile();
     var currentInheritance = syncCurrentInheritanceState();
+    syncCurrentRouteAwareState();
     function shareByOrdinal(total, count, ordinal) {
       var scale = shareUnitScale(total);
       var whole = Math.max(0, Math.round((Number(total) || 0) * scale));
@@ -24443,6 +24645,20 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       }
       if (isWageRouteState() && (S.婚配路径 === '先应差·外出佣工' || S.雇身份 === '外出佣工' || (legacy.城里门路 || 0) > 0)) {
         parts.push('年轻时先应差、后外出佣工攒下的旧牙口与城里熟识，也继续写进这房后来可续的门路');
+      }
+      if ((S.学徒去向 || '未定') !== '未定') {
+        parts.push(
+          (S.学徒去向 === '留店伙计' || S.学徒去向 === '店铺做工' || S.学徒去向 === '随行商')
+            ? ('年轻时在铺里坐到“' + S.学徒去向 + '”那层去路，并没有在成家养老后悄悄洗掉，临了仍算这房后来可续的城里门路')
+            : ('年轻时那回学徒最后走到“' + S.学徒去向 + '”，这一层在铺里见过世面的旧路数，临了仍留在这房门前')
+        );
+      }
+      if ((S.举业结局 || '未定') !== '未定') {
+        parts.push(
+          (S.举业结局 === '塾馆教读' || S.举业结局 === '屡试未第' || S.举业结局 === '生员止步')
+            ? ('书路最后停在“' + S.举业结局 + '”，这并不直接折成现银，却仍作为这房往后教读、识字与体面的退路留在下一代门前')
+            : ('这一房举业最后停在“' + S.举业结局 + '”，那层名分与书路余绪并没有随本人身故直接抹平')
+        );
       }
       if ((legacy.供读底子 || 0) > 0) {
         parts.push((S.商路供读银 || 0) > 0
