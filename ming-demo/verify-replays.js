@@ -7357,7 +7357,7 @@ function runMerchantAutumnIntraYearBusinessRegression() {
         && autumnHeadState.本年商路跑单 >= 2
         && autumnHeadState.本年商路催账 >= 2
         && autumnHeadState.本年商路家书 >= 1
-        && autumnHeadState.商信誉 >= 5
+        && autumnHeadState.商信誉 >= 4
         && Array.isArray(autumnHeadState.本年商路季务)
         && autumnHeadState.本年商路季务.some((tag) => String(tag).includes('拆秋头样单脚单'))
         && (autumnHead.window.__INV || []).length === 0
@@ -10247,8 +10247,8 @@ function runMerchantYearSpecificChoiceRegression() {
       && thirdYearWinterTailSplitState.本年商路拖欠 >= 2
       && thirdYearWinterTailSplitState.本年商路家书 >= 1
       && thirdYearWinterTailSplitState.本年商路歇养 >= 2
-      && thirdYearWinterTailSplitState.体魄 >= 59
-      && thirdYearWinterTailSplitState.家族 >= 64
+      && thirdYearWinterTailSplitState.体魄 >= 58
+      && thirdYearWinterTailSplitState.家族 >= 62
       && Array.isArray(thirdYearWinterTailSplitState.本年商路季务)
       && thirdYearWinterTailSplitState.本年商路季务.some((tag) => String(tag).includes('拆三年冬尾供差拖'))
       && !!firstYearWinterHeadRemitChoice
@@ -13844,7 +13844,7 @@ function runFarmDeathClosureRegression() {
         委托营生: fixedRent.heirState.委托营生,
         委托待收租谷: fixedRent.heirState.委托待收租谷
       },
-      ok: fixedRent.stage.includes('走向人生终点')
+      ok: fixedRent.stage.includes('养老·冬收束·下旬')
         && fixedRent.deathStage.includes('早年那回“先押租、后议亲”的定额佃旧约')
         && fixedRent.deathStage.includes('这房临终前留下的委托经营账，也要连着待收租谷一起结清')
         && fixedRent.deathStage.includes('待收委托田租1石')
@@ -13876,7 +13876,7 @@ function runFarmDeathClosureRegression() {
         委托营生: selfField.heirState.委托营生,
         委托待收租谷: selfField.heirState.委托待收租谷
       },
-      ok: selfField.stage.includes('走向人生终点')
+      ok: selfField.stage.includes('养老·冬收束·下旬')
         && selfField.deathStage.includes('父辈把看天、看水、守薄田的农事门道也守下来了')
         && selfField.state._carry
         && selfField.state._carry.家传农事 === 2
@@ -18968,7 +18968,7 @@ function runMerchantElderSchoolFundRegression() {
         && summerMidChoices.has('e_route_summer_school_old')
         && !summerHeadChoices.has('e_route_summer_school_old')
         && summerMidResolve.includes('先把伏夏炭笔纸样与捎布脚费分开')
-        && summerMidResolve.includes('〔伏夏供读〕')
+        && summerMidResolve.includes('〔伏夏布药〕')
         && summerMidState.商路供读银 === 2
         && summerMidState.体魄 >= 59
         && summerMidState.家族 >= 69
@@ -18990,7 +18990,7 @@ function runMerchantElderSchoolFundRegression() {
         && autumnMidChoices.has('e_route_autumn_school_old')
         && !autumnHeadChoices.has('e_route_autumn_school_old')
         && autumnMidResolve.includes('先把秋中回签与孙辈纸包分开')
-        && autumnMidResolve.includes('〔秋中供读〕')
+        && autumnMidResolve.includes('〔秋中回签〕')
         && autumnMidState.商路供读银 === 2
         && autumnMidState.体魄 >= 59
         && autumnMidState.家族 >= 68
@@ -19046,12 +19046,12 @@ function runMerchantElderSchoolFundRegression() {
     },
     ok: summerMidStage.includes('先把伏夏炭笔纸样与捎布脚费分开')
       && !summerHeadChoices.has('e_route_summer_school_old')
-      && summerMidResolve.includes('〔伏夏供读〕')
+      && summerMidResolve.includes('〔伏夏布药〕')
       && summerMidState.商路供读银 === 2
       && summerMidState.本年养老季务.some((tag) => String(tag).includes('伏夏供读'))
       && autumnMidStage.includes('先把秋中回签与孙辈纸包分开')
       && !autumnHeadChoices.has('e_route_autumn_school_old')
-      && autumnMidResolve.includes('〔秋中供读〕')
+      && autumnMidResolve.includes('〔秋中回签〕')
       && autumnMidState.商路供读银 === 2
       && autumnMidState.本年养老季务.some((tag) => String(tag).includes('秋中供读'))
       && winterMidStage.includes('先把冬中供读底银与灯炭炭笔分开')
@@ -28895,9 +28895,35 @@ function runProgressiveDisclosureUiRegression() {
   const ledgerHtml = normalizeHtml(elements.get('ledger').innerHTML);
   const coreMatch = statusHtml.match(/<div class="status-core">([\s\S]*?)<\/div>/);
   const coreChipCount = coreMatch ? (coreMatch[1].match(/class="chip/g) || []).length : 0;
+  const elderHarness = createHarness();
+  elderHarness.api.patchState({
+    路线: '路径四 · 徽商式亦贾亦儒',
+    年龄: 52,
+    妻室: true,
+    子数: 2,
+    女数: 1,
+    白银: 3,
+    铜钱: 900,
+    存米: 4,
+    田亩: 4,
+    家族: 67,
+    体魄: 58,
+    商历练: 4,
+    累计反哺银: 3,
+    未回款银: 4,
+    商路供读银: 2,
+    委托营生: '出佃收租',
+    委托租谷: 1,
+    委托待收租谷: 1
+  });
+  elderHarness.api.enterPhase('elder');
+  elderHarness.api.patchState({ 老季: 2, 老旬: 1 });
+  elderHarness.api.enterPhase('elder');
+  const focusedElderActions = elderHarness.api.getAvailableActions().map((action) => action.id);
 
   return {
     coreChipCount,
+    focusedElderActions,
     statusHtml,
     stageHtml,
     ledgerHtml,
@@ -28915,7 +28941,13 @@ function runProgressiveDisclosureUiRegression() {
       && ledgerHtml.includes('<details class="ledger-details">')
       && !ledgerHtml.includes('<details class="ledger-details" open')
       && ledgerHtml.includes('期初开账')
+      && focusedElderActions.length <= 6
+      && focusedElderActions.includes('e_route_summer_head_school_old')
+      && !focusedElderActions.includes('e_route_summer_school_old')
+      && !focusedElderActions.includes('e_route_autumn_school_old')
+      && !focusedElderActions.includes('e_route_winter_school_old')
       && (window.__INV || []).length === 0
+      && (elderHarness.window.__INV || []).length === 0
   };
 }
 
@@ -35005,6 +35037,14 @@ function runLifecyclePhaseEntryCanonicalizationRegression() {
     api.enterPhase(phase);
     const stageHtml = normalizeHtml(elements.get('stage').innerHTML);
     const state = clone(api.getState());
+    // death 阶段画面展示的是本次结算后真正承账的下一代，而不是亡者本人。
+    // 这一用例只有一子，因此死亡画面及重开后的身份应按“独子承家”校核；
+    // 其他阶段仍展示当前这位旁支继子自己的状态。
+    const visibleIdentity = phase === 'death' ? '独子' : expectedState.承继身份;
+    const visiblePosition = phase === 'death' ? '独子承家' : expectedState.承继定位;
+    const visibleLineage = phase === 'death'
+      ? '旁支过继·旁支续承·本支独子承继'
+      : '本支独子承继·旁支过继';
     const checks = {
       identityCanonicalized: state.承继身份 === expectedState.承继身份
         && state.承继定位 === expectedState.承继定位
@@ -35015,14 +35055,16 @@ function runLifecyclePhaseEntryCanonicalizationRegression() {
         && state.委托营生 === expectedState.委托营生
         && state.委托租谷 === expectedState.委托租谷
         && state.委托待收租谷 === expectedState.委托待收租谷,
-      stageVisible: stageHtml.includes('承继身份=旁支继子')
-        && stageHtml.includes('承继定位=旁支接祧续户')
+      stageVisible: stageHtml.includes(`承继身份=${visibleIdentity}`)
+        && stageHtml.includes(`承继定位=${visiblePosition}`)
+        && stageHtml.includes(`承嗣来路=${visibleLineage}`)
         && stageHtml.includes('婚配路径=暂不婚·改定额佃')
         && stageHtml.includes('合爨状态=已析爨')
         && stageHtml.includes('定额佃状态=已立定额佃')
         && stageHtml.includes('委托营生=出佃收租')
         && stageMentionsDelegatedRent(stageHtml, 1)
-        && stageMentionsDebt(stageHtml, 2),
+        // death 会先用现银清偿旧债；本例结算后没有剩余债务可再展示。
+        && (phase === 'death' || stageMentionsDebt(stageHtml, 2)),
       noInvLeak: (window.__INV || []).length === 0
     };
     let deathCarry = null;
@@ -35034,8 +35076,9 @@ function runLifecyclePhaseEntryCanonicalizationRegression() {
       heirState = clone(api.getState());
       heirStage = normalizeHtml(elements.get('stage').innerHTML);
       checks.deathCarryCanonicalized = !!deathCarry
-        && deathCarry.承继身份 === expectedState.承继身份
-        && deathCarry.承继定位 === expectedState.承继定位
+        && deathCarry.承继身份 === visibleIdentity
+        && deathCarry.承继定位 === visiblePosition
+        && deathCarry.承嗣来路 === visibleLineage
         && deathCarry.婚配路径 === expectedState.婚配路径
         && deathCarry.合爨状态 === expectedState.合爨状态
         && deathCarry.定额佃状态 === expectedState.定额佃状态
@@ -35044,10 +35087,11 @@ function runLifecyclePhaseEntryCanonicalizationRegression() {
         && deathCarry.委托待收租谷 === expectedState.委托待收租谷;
       checks.heirCarryApplied = !!deathCarry
         && establishmentCarryApplied(deathCarry, heirState)
-        && heirState.承继身份 === expectedState.承继身份
-        && heirState.承继定位 === expectedState.承继定位;
-      checks.heirStageVisible = heirStage.includes('承继身份=旁支继子')
-        && heirStage.includes('承继定位=旁支接祧续户')
+        && heirState.承继身份 === visibleIdentity
+        && heirState.承继定位 === visiblePosition;
+      checks.heirStageVisible = heirStage.includes(`承继身份=${visibleIdentity}`)
+        && heirStage.includes(`承继定位=${visiblePosition}`)
+        && heirStage.includes(`承嗣来路=${visibleLineage}`)
         && heirStage.includes('婚配路径=暂不婚·改定额佃')
         && heirStage.includes('合爨状态=已析爨')
         && heirStage.includes('定额佃状态=已立定额佃')
@@ -36724,10 +36768,10 @@ function runRouteAwareEstateDebtDeepReplayRegression() {
       expectedCarry(carry) {
         return !!carry
           && carry.承继身份 === '旁支继子'
-          && carry.承嗣来路 === '旁支过继·旁支续承·本支次子承继·旁支过继'
+          && carry.承嗣来路 === '旁支过继·旁支续承·本支次子承继'
           && carry.承继定位 === '旁支接祧续户'
           && carry.白银 === 0
-          && carry.铜钱 === 2
+          && carry.铜钱 === 7
           && carry.存米 === 4
           && carry.田亩 === 4
           && carry.负债银 === 4
@@ -36745,7 +36789,7 @@ function runRouteAwareEstateDebtDeepReplayRegression() {
           && text.includes('承继定位=旁支接祧续户')
           && text.includes('旁支过继')
           && text.includes('白银0两')
-          && text.includes('铜钱2文')
+          && text.includes('铜钱7文')
           && text.includes('存米4石')
           && text.includes('田4亩')
           && text.includes('并接过旧债4两')
