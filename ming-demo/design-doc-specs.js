@@ -1,0 +1,308 @@
+const REQUIRED_ROUTE_DOCS = [
+  'ming-path-1-tenant-farming.md',
+  'ming-path-2-wage-labor.md',
+  'ming-path-3-apprentice.md',
+  'ming-path-4-merchant.md',
+  'ming-path-5-civil-exam.md'
+];
+
+const REQUIRED_LEDGER_DOCS = [
+  'ming-multigen-ledger-1-tenant-farming.md',
+  'ming-multigen-ledger-2-wage-labor.md',
+  'ming-multigen-ledger-3-apprentice.md',
+  'ming-multigen-ledger-4-merchant.md',
+  'ming-multigen-ledger-5-civil-exam.md'
+];
+
+const REQUIRED_LEDGER_SYNC_DOCS = [
+  {
+    file: 'ming-multigen-ledger-1-tenant-farming.md',
+    mustInclude: [
+      '〔春尾香纸〕',
+      '先把春中水口脚费与清明香纸分开',
+      '先把冬中佃账回签与灯炭谷种分开',
+      '先把伏夏看田饭钱与凉药草帽分开',
+      '先把秋尾看田饭钱与催租脚费分开',
+      '先把冬中灯炭与来春谷秧分开'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-2-wage-labor.md',
+    mustInclude: [
+      '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
+      '先把冬头回签与孩子炭笔分开 / 〔冬头炭笔〕',
+      '先把年下回签与来春草鞋分开 / 〔冬尾草鞋〕'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-3-apprentice.md',
+    mustInclude: [
+      '先把春中回铺回话与灯油盐药分开 / 〔旧铺回话〕',
+      '先把秋中铺账脚费与租路饭钱分开 / 〔秋中铺账〕',
+      '先把年下回铺回签与来春脚单分开 / 〔冬尾铺签〕'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-4-merchant.md',
+    mustInclude: [
+      '先把伏夏柜边回帖与孩子纸样分开 / 〔伏夏供读回帖〕',
+      '先把秋头回签与孩子夹衣分开 / 〔秋头夹衣〕',
+      '先把明春牙帖与里书回签分开 / 〔冬尾牙帖〕',
+      '先把春头药包与锅火家书分开 / 〔春头药包〕',
+      '先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕',
+      '先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕',
+      '先把春头代管脚单与熟号回话分开',
+      '先把伏夏家书脚费与布药纸包分开',
+      '先把冬中纸样炭笔与柜边回帖分开',
+      '先把伏夏中回钱拆作供读与拖欠',
+      '先把二年夏尾试本与拖欠回话分开',
+      '先把三年秋尾回钱拆作供读、差票与锅火'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-5-civil-exam.md',
+    mustInclude: [
+      '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
+      '先把秋中馆账脚费与租路饭钱分开 / 〔秋中馆脚〕',
+      '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕'
+    ]
+  }
+];
+
+const REQUIRED_DESIGN_DOCS = [
+  {
+    file: 'ming-paths-index.md',
+    mustInclude: [
+      '立身五路已向后接到完整一生与多代账本',
+      '五路多代样板（全部完成）',
+      '不评分',
+      '交互图谱入口已接入运行时',
+      '古代 → 明代 → 江南民籍次子立身的十二个月 → 一生 → 下一代',
+      '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
+      '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
+      '先把伏夏柜边回帖与孩子纸样分开 / 〔伏夏供读回帖〕',
+      '先把秋头回签与孩子夹衣分开 / 〔秋头夹衣〕',
+      '先把春头药包与锅火家书分开 / 〔春头药包〕',
+      '先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕',
+      '先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕',
+      '先把春头代管脚单与熟号回话分开',
+      '先把伏夏家书脚费与布药纸包分开',
+      '先把冬中纸样炭笔与柜边回帖分开',
+      '先把伏夏中回钱拆作供读与拖欠',
+      '先把二年夏尾试本与拖欠回话分开',
+      '先把三年秋尾回钱拆作供读、差票与锅火'
+    ]
+  },
+  {
+    file: 'ming-lifecycle-extension.md',
+    mustInclude: [
+      '成家 → 当户 → 诸子均分 → 养老 → 死亡传承',
+      '五路可递归重开',
+      '共享同一套时间/三币种/镜像/未取得守恒规则'
+    ]
+  },
+  {
+    file: 'ming-military-founding-snapshot.md',
+    mustInclude: [
+      '第二父快照总览：江南军户次子',
+      '当前剩余缺口已不在“军籍是否接通主链”',
+      '本轮已把五路军籍正文与五路军籍账本全部补齐',
+      'runMilitaryFoundingRouteRegression',
+      'runMilitaryFoundingLifecycleRegression'
+    ]
+  },
+  {
+    file: 'ming-path-1-tenant-farming.md',
+    mustInclude: [
+      '路线一：留乡佃田',
+      '十二个月节奏总览',
+      '〔春尾香纸〕',
+      '先把春中水口脚费与清明香纸分开',
+      '先把伏夏看田饭钱与凉药草帽分开',
+      '先把秋尾看田饭钱与催租脚费分开',
+      '先把冬中灯炭与来春谷秧分开',
+      'farmElderSeasonalDensityRegression'
+    ]
+  },
+  {
+    file: 'ming-path-2-wage-labor.md',
+    mustInclude: [
+      '路径二：受雇长工 / 短工',
+      '一年四季、每季上中下三旬',
+      '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
+      '先把冬头回签与孩子炭笔分开 / 〔冬头炭笔〕'
+    ]
+  },
+  {
+    file: 'ming-path-3-apprentice.md',
+    mustInclude: ['路径三进一步拆成**一年四季、每季三旬**', '养老']
+  },
+  {
+    file: 'ming-path-4-merchant.md',
+    mustInclude: [
+      '四季三旬',
+      '商路运行时继续把',
+      '先把伏夏柜边回帖与孩子纸样分开',
+      '〔伏夏供读回帖〕',
+      '先把秋头回签与孩子夹衣分开',
+      '〔秋头夹衣〕',
+      '先把春头药包与锅火家书分开',
+      '〔春头药包〕',
+      '先把伏夏孙辈纸样与凉药门包分开',
+      '〔伏夏头供读〕',
+      '先把夏尾客签与拖欠药包分开',
+      '〔夏尾拖账〕',
+      '先把春头代管脚单与熟号回话分开',
+      '先把伏夏家书脚费与布药纸包分开',
+      '先把冬中纸样炭笔与柜边回帖分开',
+      '先把伏夏中回钱拆作供读与拖欠',
+      '先把二年夏尾试本与拖欠回话分开',
+      '先把三年秋尾回钱拆作供读、差票与锅火'
+    ]
+  },
+  {
+    file: 'ming-path-5-civil-exam.md',
+    mustInclude: [
+      '举业路成年后的 `养家` 阶段继续拆成 **四季三旬**',
+      '举业路老年的 `养老` 阶段',
+      '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
+      '先把秋头馆回与孩子夹衣分开 / 〔秋头夹衣〕',
+      '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕'
+    ]
+  }
+];
+
+const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
+  {
+    file: 'ming-paths-index.md',
+    mustInclude: [
+      '父快照入口”卡，当前可切 `江南民籍次子 / 江南军户次子`',
+      '五路军籍独立正文 + 五路军籍独立多代账本',
+      'ming-military-founding-snapshot.md',
+      '军籍已具备独立总览'
+    ]
+  },
+  {
+    file: 'ming-lifecycle-extension.md',
+    mustInclude: [
+      'ming-military-founding-snapshot.md',
+      '（军籍者）'
+    ]
+  },
+  {
+    file: 'ming-military-founding-snapshot.md',
+    mustInclude: [
+      '第二父快照总览：江南军户次子',
+      '当前剩余缺口已不在“军籍是否接通主链”',
+      'runMilitaryFoundingRouteRegression',
+      'runMilitaryFoundingLifecycleRegression',
+      '本轮已把五路军籍正文与五路军籍账本全部补齐'
+    ]
+  },
+  {
+    file: 'ming-military-path-2-wage-labor.md',
+    mustInclude: [
+      '路径二军籍版：受雇长工 / 短工',
+      '第一工年十二旬',
+      '军装 / 盘缠 / 原籍差派后手',
+      '养家`：`先把春头回签与门包盐药分开'
+    ]
+  },
+  {
+    file: 'ming-military-multigen-ledger-2-wage-labor.md',
+    mustInclude: [
+      '路径二军籍版：受雇长工 / 短工',
+      '下一代承接边界',
+      '军户旧负担',
+      'ming-military-path-2-wage-labor.md'
+    ]
+  },
+  {
+    file: 'ming-path-1-tenant-farming.md',
+    mustInclude: [
+      '## 八、第二父快照补记：江南军户次子',
+      '后续 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-path-1-tenant-farming.md'
+    ]
+  },
+  {
+    file: 'ming-path-2-wage-labor.md',
+    mustInclude: [
+      '## 14. 第二父快照补记：江南军户次子',
+      '军户供养在本路里仍按真实外流处理',
+      'ming-military-path-2-wage-labor.md'
+    ]
+  },
+  {
+    file: 'ming-path-3-apprentice.md',
+    mustInclude: [
+      '## 14. 第二父快照补记：江南军户次子',
+      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-path-3-apprentice.md'
+    ]
+  },
+  {
+    file: 'ming-path-4-merchant.md',
+    mustInclude: [
+      '## 14. 第二父快照补记：江南军户次子',
+      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-path-4-merchant.md'
+    ]
+  },
+  {
+    file: 'ming-path-5-civil-exam.md',
+    mustInclude: [
+      '## 14. 第二父快照补记：江南军户次子',
+      '军户供养在本路里仍按真实外流处理',
+      'ming-military-path-5-civil-exam.md'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-1-tenant-farming.md',
+    mustInclude: [
+      '## 六、第二父快照补记：江南军户次子',
+      '不只停在立身入口，而会沿路一继续接到 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-multigen-ledger-1-tenant-farming.md'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-2-wage-labor.md',
+    mustInclude: [
+      '## 六、第二父快照补记：江南军户次子',
+      '不只停在立身入口，而会沿路二继续接到 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-multigen-ledger-2-wage-labor.md'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-3-apprentice.md',
+    mustInclude: [
+      '## 六、第二父快照补记：江南军户次子',
+      '不只停在立身入口，而会沿路三继续接到 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-multigen-ledger-3-apprentice.md'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-4-merchant.md',
+    mustInclude: [
+      '## 六、第二父快照补记：江南军户次子',
+      '不只停在立身入口，而会沿路四继续接到 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-multigen-ledger-4-merchant.md'
+    ]
+  },
+  {
+    file: 'ming-multigen-ledger-5-civil-exam.md',
+    mustInclude: [
+      '## 六、第二父快照补记：江南军户次子',
+      '不只停在立身入口，而会沿路五继续接到 `养家 → 当户 → 养老` 的年度开账',
+      'ming-military-multigen-ledger-5-civil-exam.md'
+    ]
+  }
+];
+
+module.exports = {
+  REQUIRED_ROUTE_DOCS,
+  REQUIRED_LEDGER_DOCS,
+  REQUIRED_LEDGER_SYNC_DOCS,
+  REQUIRED_DESIGN_DOCS,
+  REQUIRED_MILITARY_SNAPSHOT_DOCS
+};
