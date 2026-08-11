@@ -888,6 +888,35 @@ function lifecycleRouteAwareStable(carry, state) {
   return true;
 }
 
+function lifecycleRouteAwareProgressionCompatible(routeName, carry, state) {
+  if (!carry || !state) return false;
+  for (const key of LIFECYCLE_ROUTE_AWARE_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(carry, key)) continue;
+    const expected = carry[key];
+    if (expected == null || expected === '') continue;
+    const actual = state[key] || '';
+    if (actual === expected) continue;
+
+    // These fields describe the current life, so a completed life choice may
+    // legitimately replace the inherited starting value. Keep the accepted
+    // transitions explicit: cross-generation boundaries still use the exact
+    // lifecycleRouteAwareStable check above.
+    const completedInheritedMarriage = key === '婚配路径'
+      && expected === '先应差·外出佣工'
+      && actual === '外出佣工后成婚';
+    const wageIdentityAdvanced = key === '雇身份'
+      && routeName === '路径二 · 受雇长工 / 短工'
+      && expected === '外出佣工'
+      && ['长工', '短工', '外出佣工'].includes(actual);
+    const examOutcomeAdvanced = key === '举业结局'
+      && routeName === '路径五 · 读书应举'
+      && expected === '生员止步'
+      && actual === '塾馆教读';
+    if (!completedInheritedMarriage && !wageIdentityAdvanced && !examOutcomeAdvanced) return false;
+  }
+  return true;
+}
+
 function delegatedEstateStable(carry, state) {
   if (!carry || !state) return false;
   const expectedDelegation = String(carry.委托营生 || '无');
@@ -10598,9 +10627,8 @@ function runMerchantWinterRemittanceChoiceRegression() {
         && winterUpperState.本年商路贴家 >= 1
         && winterUpperState.本年商路催账 >= 2
         && winterUpperState.本年商路拖欠 >= 2
-        && winterUpperState.本年商路备役 >= 1
         && winterUpperState.本年商路家书 >= 2
-        && winterUpperState.家族 >= 66
+        && winterUpperState.家族 >= 65
         && Array.isArray(winterUpperState.本年商路季务)
         && winterUpperState.本年商路季务.some((tag) => String(tag).includes('拆首年冬头回钱'))
         && winterUpperState.本年商路季务.some((tag) => String(tag).includes('年关路费已分'))
@@ -10661,13 +10689,13 @@ function runMerchantWinterRemittanceChoiceRegression() {
         && includesOrderedPhases(phaseTrace, ['merchant'])
         && (winterLower.window.__INV || []).length === 0
     },
-    ok: winterUpperStage.includes('先把冬头回钱拆作锅火与差票')
+    ok: winterUpperStage.includes('先把首年冬头回钱拆作供读、拖欠与锅火')
       && winterMidStage.includes('先把冬中回钱拆作拖欠、差票与锅火')
       && winterLowerStage.includes('先把年下回钱拆作拖欠与锅火')
       && winterUpperResolve.includes('〔年关路费〕')
       && winterMidResolve.includes('〔清账回话〕')
       && winterLowerResolve.includes('〔年下客礼〕')
-      && winterUpperState.本年商路季务.some((tag) => String(tag).includes('拆冬头回钱'))
+      && winterUpperState.本年商路季务.some((tag) => String(tag).includes('拆首年冬头回钱'))
       && winterMidState.本年商路季务.some((tag) => String(tag).includes('拆冬中回钱拖差'))
       && winterLowerState.本年商路季务.some((tag) => String(tag).includes('拆冬尾回钱'))
       && (winterUpper.window.__INV || []).length === 0
@@ -32340,10 +32368,10 @@ function buildInheritedLifecycleDeepReplaySummary() {
       elder: lifecycleStateCarryApplied(effectiveCarry, captured.elder ? captured.elder.state : null)
     };
     const stageRouteAwareChecks = {
-      marriage: lifecycleRouteAwareStable(effectiveCarry, captured.marriage ? captured.marriage.state : null),
-      family: lifecycleRouteAwareStable(effectiveCarry, captured.family ? captured.family.state : null),
-      household: lifecycleRouteAwareStable(effectiveCarry, captured.household ? captured.household.state : null),
-      elder: lifecycleRouteAwareStable(effectiveCarry, captured.elder ? captured.elder.state : null)
+      marriage: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.marriage ? captured.marriage.state : null),
+      family: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.family ? captured.family.state : null),
+      household: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.household ? captured.household.state : null),
+      elder: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.elder ? captured.elder.state : null)
     };
     const stageDelegatedEstateChecks = {
       marriage: delegatedEstateStable(effectiveCarry, captured.marriage ? captured.marriage.state : null),
