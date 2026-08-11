@@ -10687,11 +10687,30 @@ function runMerchantYearSpecificActionOrderRegression() {
     本年商路问价: 1,
     本年商路跑单: 1
   });
+  const thirdYearSpringHead = inspectOrder(3, 1, 1, {
+    本年商路供读: 1,
+    本年商路贴家: 1,
+    本年商路备役: 1,
+    商路供读银: 1
+  });
   const firstYearSummerHead = inspectOrder(1, 2, 1, {
     本年商路供读: 1,
     本年商路催账: 1,
     本年商路拖欠: 1,
     本年商路歇养: 1
+  });
+  const secondYearSummerHead = inspectOrder(2, 2, 1, {
+    本年商路供读: 1,
+    本年商路催账: 1,
+    本年商路备役: 1,
+    本年商路贴家: 1
+  });
+  const thirdYearSummerHead = inspectOrder(3, 2, 1, {
+    本年商路供读: 1,
+    本年商路催账: 1,
+    本年商路拖欠: 1,
+    本年商路备役: 1,
+    本年商路贴家: 1
   });
   const secondYearWinterHead = inspectOrder(2, 4, 1, {
     本年商路问价: 1,
@@ -10762,7 +10781,10 @@ function runMerchantYearSpecificActionOrderRegression() {
 
   return {
     secondYearSpringHead: secondYearSpringHead.order.slice(0, 4),
+    thirdYearSpringHead: thirdYearSpringHead.order.slice(0, 4),
     firstYearSummerHead: firstYearSummerHead.order.slice(0, 5),
+    secondYearSummerHead: secondYearSummerHead.order.slice(0, 5),
+    thirdYearSummerHead: thirdYearSummerHead.order.slice(0, 5),
     secondYearWinterHead: secondYearWinterHead.order.slice(0, 5),
     secondYearWinterMid: secondYearWinterMid.order.slice(0, 4),
     firstYearAutumnHead: firstYearAutumnHead.order.slice(0, 5),
@@ -10774,9 +10796,20 @@ function runMerchantYearSpecificActionOrderRegression() {
     firstYearWinterTail: firstYearWinterTail.order.slice(0, 5),
     ok: secondYearSpringHead.order[0] === 'm_spring_second_head_remit'
       && secondYearSpringHead.order[1] === 'm_spring_second_head_route'
+      && secondYearSpringHead.order[2] === 'm_spring_head_duty'
+      && thirdYearSpringHead.order[0] === 'm_spring_third_head_remit'
+      && thirdYearSpringHead.order[1] === 'm_spring_head_duty'
+      && thirdYearSpringHead.order[2] === 'm_spring_school_split'
       && firstYearSummerHead.order[0] === 'm_summer_head_remit_drag'
       && firstYearSummerHead.order[1] === 'm_summer_head_remit_duty'
       && firstYearSummerHead.order[2] === 'm_summer_head_remit_body'
+      && secondYearSummerHead.order[0] === 'm_summer_second_head_remit'
+      && secondYearSummerHead.order[1] === 'm_summer_second_route'
+      && secondYearSummerHead.order[2] === 'm_summer_head_supply_duty'
+      && thirdYearSummerHead.order[0] === 'm_summer_third_head_remit'
+      && thirdYearSummerHead.order[1] === 'm_summer_third_head_split'
+      && thirdYearSummerHead.order[2] === 'm_summer_head_remit_duty'
+      && thirdYearSummerHead.order[3] === 'm_summer_head_supply_duty'
       && secondYearWinterHead.order[0] === 'm_winter_second_head_trial'
       && secondYearWinterHead.order[1] === 'm_winter_second_head_supply'
       && secondYearWinterHead.order[2] === 'm_winter_second_head_drag'
@@ -29871,6 +29904,7 @@ function runExamYearSpecificChoiceRegression() {
     return {
       stage,
       resolve: normalizeHtml(elements.get('stage').innerHTML),
+      statusAfter: normalizeHtml(elements.get('status').innerHTML),
       state: clone(api.getState()),
       inv: window.__INV || []
     };
@@ -30073,7 +30107,9 @@ function runExamYearSpecificChoiceRegression() {
     yearTwoSpringTail: {
       stage: yearTwoSpringTail.stage,
       resolve: yearTwoSpringTail.resolve,
+      statusAfter: yearTwoSpringTail.statusAfter,
       本年保帖底样次数: yearTwoSpringTail.state.本年保帖底样次数,
+      本年馆保回话次数: yearTwoSpringTail.state.本年馆保回话次数,
       本年举业季务: yearTwoSpringTail.state.本年举业季务,
       家族: yearTwoSpringTail.state.家族,
       供读压力: yearTwoSpringTail.state.供读压力
@@ -30081,7 +30117,9 @@ function runExamYearSpecificChoiceRegression() {
     yearTwoSummerTail: {
       stage: yearTwoSummerTail.stage,
       resolve: yearTwoSummerTail.resolve,
+      statusAfter: yearTwoSummerTail.statusAfter,
       本年保帖底样次数: yearTwoSummerTail.state.本年保帖底样次数,
+      本年馆保回话次数: yearTwoSummerTail.state.本年馆保回话次数,
       本年举业季务: yearTwoSummerTail.state.本年举业季务,
       家族: yearTwoSummerTail.state.家族,
       供读压力: yearTwoSummerTail.state.供读压力
@@ -30117,7 +30155,10 @@ function runExamYearSpecificChoiceRegression() {
     yearTwoAutumnTail: {
       stage: yearTwoAutumnTail.stage,
       resolve: yearTwoAutumnTail.resolve,
+      statusAfter: yearTwoAutumnTail.statusAfter,
       本年保帖底样次数: yearTwoAutumnTail.state.本年保帖底样次数,
+      本年馆保回话次数: yearTwoAutumnTail.state.本年馆保回话次数,
+      本年婚话回札次数: yearTwoAutumnTail.state.本年婚话回札次数,
       本年举业季务: yearTwoAutumnTail.state.本年举业季务,
       家族: yearTwoAutumnTail.state.家族,
       供读压力: yearTwoAutumnTail.state.供读压力,
@@ -30148,7 +30189,10 @@ function runExamYearSpecificChoiceRegression() {
     yearTwoWinterTail: {
       stage: yearTwoWinterTail.stage,
       resolve: yearTwoWinterTail.resolve,
+      statusAfter: yearTwoWinterTail.statusAfter,
       本年保帖底样次数: yearTwoWinterTail.state.本年保帖底样次数,
+      本年馆保回话次数: yearTwoWinterTail.state.本年馆保回话次数,
+      本年婚话回札次数: yearTwoWinterTail.state.本年婚话回札次数,
       本年举业季务: yearTwoWinterTail.state.本年举业季务,
       家族: yearTwoWinterTail.state.家族,
       供读压力: yearTwoWinterTail.state.供读压力,
@@ -30195,9 +30239,11 @@ function runExamYearSpecificChoiceRegression() {
     yearThreeSummerTail: {
       stage: yearThreeSummerTail.stage,
       resolve: yearThreeSummerTail.resolve,
+      statusAfter: yearThreeSummerTail.statusAfter,
       体魄: yearThreeSummerTail.state.体魄,
       家族: yearThreeSummerTail.state.家族,
       本年将养次数: yearThreeSummerTail.state.本年将养次数,
+      本年婚话回札次数: yearThreeSummerTail.state.本年婚话回札次数,
       本年婚事让开次数: yearThreeSummerTail.state.本年婚事让开次数,
       本年延婚牵扯: yearThreeSummerTail.state.本年延婚牵扯,
       本年举业季务: yearThreeSummerTail.state.本年举业季务
@@ -30233,9 +30279,11 @@ function runExamYearSpecificChoiceRegression() {
     yearThreeAutumnTail: {
       stage: yearThreeAutumnTail.stage,
       resolve: yearThreeAutumnTail.resolve,
+      statusAfter: yearThreeAutumnTail.statusAfter,
       体魄: yearThreeAutumnTail.state.体魄,
       家族: yearThreeAutumnTail.state.家族,
       本年将养次数: yearThreeAutumnTail.state.本年将养次数,
+      本年婚话回札次数: yearThreeAutumnTail.state.本年婚话回札次数,
       本年婚事让开次数: yearThreeAutumnTail.state.本年婚事让开次数,
       本年延婚牵扯: yearThreeAutumnTail.state.本年延婚牵扯,
       本年举业季务: yearThreeAutumnTail.state.本年举业季务
@@ -30294,17 +30342,21 @@ function runExamYearSpecificChoiceRegression() {
       && yearTwoSpringTail.stage.includes('先把二年春尾馆信与清明帖样分开')
       && yearTwoSpringTail.resolve.includes('先把二年春尾馆信与清明帖样分开')
       && yearTwoSpringTail.state.本年保帖底样次数 >= 1
+      && (yearTwoSpringTail.state.本年馆保回话次数 || 0) >= 1
       && yearTwoSpringTail.state.家族 >= 65
       && yearTwoSpringTail.state.供读压力 <= 1
       && Array.isArray(yearTwoSpringTail.state.本年举业季务)
       && yearTwoSpringTail.state.本年举业季务.some((tag) => String(tag).includes('二年春尾帖样'))
+      && yearTwoSpringTail.statusAfter.includes('馆保已回')
       && yearTwoSummerTail.stage.includes('先把二年夏尾馆信与秋前保帖分开')
       && yearTwoSummerTail.resolve.includes('先把二年夏尾馆信与秋前保帖分开')
       && yearTwoSummerTail.state.本年保帖底样次数 >= 1
+      && (yearTwoSummerTail.state.本年馆保回话次数 || 0) >= 1
       && yearTwoSummerTail.state.家族 >= 65
       && yearTwoSummerTail.state.供读压力 <= 1
       && Array.isArray(yearTwoSummerTail.state.本年举业季务)
       && yearTwoSummerTail.state.本年举业季务.some((tag) => String(tag).includes('二年夏尾续帖'))
+      && yearTwoSummerTail.statusAfter.includes('馆保已回')
       && yearTwoSummerMid.stage.includes('先把二年夏中履历回批与家中续供分开')
       && yearTwoSummerMid.resolve.includes('先把二年夏中履历回批与家中续供分开')
       && yearTwoSummerMid.state.本年保帖底样次数 >= 1
@@ -30333,12 +30385,16 @@ function runExamYearSpecificChoiceRegression() {
       && yearTwoAutumnTail.stage.includes('先把二年秋尾保帖回信与婚话簿册分开')
       && yearTwoAutumnTail.resolve.includes('先把二年秋尾保帖回信与婚话簿册分开')
       && yearTwoAutumnTail.state.本年保帖底样次数 >= 1
+      && (yearTwoAutumnTail.state.本年馆保回话次数 || 0) >= 1
+      && (yearTwoAutumnTail.state.本年婚话回札次数 || 0) >= 1
       && yearTwoAutumnTail.state.家族 >= 65
       && yearTwoAutumnTail.state.供读压力 <= 1
       && yearTwoAutumnTail.state.本年婚事让开次数 >= 1
       && yearTwoAutumnTail.state.本年延婚牵扯 <= 1
       && Array.isArray(yearTwoAutumnTail.state.本年举业季务)
       && yearTwoAutumnTail.state.本年举业季务.some((tag) => String(tag).includes('二年秋尾婚簿'))
+      && yearTwoAutumnTail.statusAfter.includes('馆保已回')
+      && yearTwoAutumnTail.statusAfter.includes('婚札已到')
       && yearTwoWinter.stage.includes('先把二年冬头保帖回札与婚话帖样分开')
       && yearTwoWinter.resolve.includes('先把二年冬头保帖回札与婚话帖样分开')
       && yearTwoWinter.state.本年保帖底样次数 >= 1
@@ -30361,12 +30417,16 @@ function runExamYearSpecificChoiceRegression() {
       && yearTwoWinterTail.stage.includes('先把二年冬尾来春保帖与婚期门包分开')
       && yearTwoWinterTail.resolve.includes('先把二年冬尾来春保帖与婚期门包分开')
       && yearTwoWinterTail.state.本年保帖底样次数 >= 1
+      && (yearTwoWinterTail.state.本年馆保回话次数 || 0) >= 1
+      && (yearTwoWinterTail.state.本年婚话回札次数 || 0) >= 1
       && yearTwoWinterTail.state.家族 >= 65
       && yearTwoWinterTail.state.供读压力 <= 1
       && yearTwoWinterTail.state.本年婚事让开次数 >= 1
       && yearTwoWinterTail.state.本年延婚牵扯 <= 1
       && Array.isArray(yearTwoWinterTail.state.本年举业季务)
       && yearTwoWinterTail.state.本年举业季务.some((tag) => String(tag).includes('二年冬尾婚门'))
+      && yearTwoWinterTail.statusAfter.includes('馆保已回')
+      && yearTwoWinterTail.statusAfter.includes('婚札已到')
       && yearThreeSpring.stage.includes('先把三年春头婚话与保帖底样分开')
       && yearThreeSpring.resolve.includes('先把三年春头婚话与保帖底样分开')
       && yearThreeSpring.state.本年保帖底样次数 >= 1
@@ -30414,10 +30474,12 @@ function runExamYearSpecificChoiceRegression() {
       && yearThreeSummerTail.state.体魄 >= 54
       && yearThreeSummerTail.state.家族 >= 65
       && yearThreeSummerTail.state.本年将养次数 >= 1
+      && (yearThreeSummerTail.state.本年婚话回札次数 || 0) >= 1
       && yearThreeSummerTail.state.本年婚事让开次数 >= 1
       && yearThreeSummerTail.state.本年延婚牵扯 <= 3
       && Array.isArray(yearThreeSummerTail.state.本年举业季务)
       && yearThreeSummerTail.state.本年举业季务.some((tag) => String(tag).includes('三年夏尾婚帖'))
+      && yearThreeSummerTail.statusAfter.includes('婚札已到')
       && yearThree.stage.includes('先把三年回场盘缠与婚话脚费分开')
       && yearThree.resolve.includes('先把三年回场盘缠与婚话脚费分开')
       && yearThree.state.本年婚事让开次数 >= 1
@@ -30439,10 +30501,12 @@ function runExamYearSpecificChoiceRegression() {
       && yearThreeAutumnTail.state.体魄 >= 54
       && yearThreeAutumnTail.state.家族 >= 65
       && yearThreeAutumnTail.state.本年将养次数 >= 1
+      && (yearThreeAutumnTail.state.本年婚话回札次数 || 0) >= 1
       && yearThreeAutumnTail.state.本年婚事让开次数 >= 1
       && yearThreeAutumnTail.state.本年延婚牵扯 <= 3
       && Array.isArray(yearThreeAutumnTail.state.本年举业季务)
       && yearThreeAutumnTail.state.本年举业季务.some((tag) => String(tag).includes('三年秋尾婚簿'))
+      && yearThreeAutumnTail.statusAfter.includes('婚札已到')
       && yearThreeWinter.stage.includes('先把三年冬头婚期回札与来春回场帖样分开')
       && yearThreeWinter.resolve.includes('先把三年冬头婚期回札与来春回场帖样分开')
       && yearThreeWinter.state.本年婚事让开次数 >= 1
@@ -30828,6 +30892,7 @@ function runExamYearOneSpecificChoiceRegression() {
     return {
       stage,
       resolve: normalizeHtml(elements.get('stage').innerHTML),
+      statusAfter: normalizeHtml(elements.get('status').innerHTML),
       state: clone(api.getState()),
       inv: window.__INV || []
     };
@@ -30910,20 +30975,24 @@ function runExamYearOneSpecificChoiceRegression() {
     springUpper: {
       stage: springUpper.stage,
       resolve: springUpper.resolve,
+      statusAfter: springUpper.statusAfter,
       识字: springUpper.state.识字,
       识字进度: springUpper.state.识字进度,
       投塾进度: springUpper.state.投塾进度,
       本年识字旬数: springUpper.state.本年识字旬数,
       本年保帖底样次数: springUpper.state.本年保帖底样次数,
+      本年馆保回话次数: springUpper.state.本年馆保回话次数,
       本年举业季务: springUpper.state.本年举业季务
     },
     springMid: {
       stage: springMid.stage,
       resolve: springMid.resolve,
+      statusAfter: springMid.statusAfter,
       识字进度: springMid.state.识字进度,
       文章火候: springMid.state.文章火候,
       家族: springMid.state.家族,
       供读压力: springMid.state.供读压力,
+      本年馆保回话次数: springMid.state.本年馆保回话次数,
       本年举业季务: springMid.state.本年举业季务
     },
     springTail: {
@@ -30947,11 +31016,13 @@ function runExamYearOneSpecificChoiceRegression() {
     summerUpper: {
       stage: summerUpper.stage,
       resolve: summerUpper.resolve,
+      statusAfter: summerUpper.statusAfter,
       识字: summerUpper.state.识字,
       识字进度: summerUpper.state.识字进度,
       投塾进度: summerUpper.state.投塾进度,
       本年识字旬数: summerUpper.state.本年识字旬数,
       本年保帖底样次数: summerUpper.state.本年保帖底样次数,
+      本年馆保回话次数: summerUpper.state.本年馆保回话次数,
       本年举业季务: summerUpper.state.本年举业季务
     },
     summerTail: {
@@ -30966,9 +31037,11 @@ function runExamYearOneSpecificChoiceRegression() {
     autumnUpper: {
       stage: autumnUpper.stage,
       resolve: autumnUpper.resolve,
+      statusAfter: autumnUpper.statusAfter,
       本年保帖底样次数: autumnUpper.state.本年保帖底样次数,
       体魄: autumnUpper.state.体魄,
       家族: autumnUpper.state.家族,
+      本年婚话回札次数: autumnUpper.state.本年婚话回札次数,
       本年婚事让开次数: autumnUpper.state.本年婚事让开次数,
       本年延婚牵扯: autumnUpper.state.本年延婚牵扯,
       本年举业季务: autumnUpper.state.本年举业季务
@@ -31025,16 +31098,20 @@ function runExamYearOneSpecificChoiceRegression() {
       && springUpper.state.投塾进度 >= 1
       && springUpper.state.本年识字旬数 >= 1
       && springUpper.state.本年保帖底样次数 >= 1
+      && (springUpper.state.本年馆保回话次数 || 0) >= 1
       && Array.isArray(springUpper.state.本年举业季务)
       && springUpper.state.本年举业季务.some((tag) => String(tag).includes('首年春头底样'))
+      && springUpper.statusAfter.includes('馆保已回')
       && springMid.stage.includes('先把首年春中识字纸样与塾门回批分开')
       && springMid.resolve.includes('先把首年春中识字纸样与塾门回批分开')
       && springMid.state.识字进度 >= 2
       && springMid.state.文章火候 >= 1
       && springMid.state.家族 >= 65
       && springMid.state.供读压力 <= 2
+      && (springMid.state.本年馆保回话次数 || 0) >= 1
       && Array.isArray(springMid.state.本年举业季务)
       && springMid.state.本年举业季务.some((tag) => String(tag).includes('首年春中识样'))
+      && springMid.statusAfter.includes('馆保已回')
       && springTail.stage.includes('先把首年春尾塾帖回信与清明纸样分开')
       && springTail.resolve.includes('先把首年春尾塾帖回信与清明纸样分开')
       && springTail.state.投塾进度 >= 1
@@ -31058,8 +31135,10 @@ function runExamYearOneSpecificChoiceRegression() {
       && summerUpper.state.投塾进度 >= 1
       && summerUpper.state.本年识字旬数 >= 1
       && summerUpper.state.本年保帖底样次数 >= 1
+      && (summerUpper.state.本年馆保回话次数 || 0) >= 1
       && Array.isArray(summerUpper.state.本年举业季务)
       && summerUpper.state.本年举业季务.some((tag) => String(tag).includes('首年夏头履历'))
+      && summerUpper.statusAfter.includes('馆保已回')
       && summerTail.stage.includes('先把首年夏尾塾门回信与秋前保帖分开')
       && summerTail.resolve.includes('先把首年夏尾塾门回信与秋前保帖分开')
       && summerTail.state.本年保帖底样次数 >= 1
@@ -31073,10 +31152,12 @@ function runExamYearOneSpecificChoiceRegression() {
       && autumnUpper.state.本年保帖底样次数 >= 1
       && autumnUpper.state.体魄 >= 54
       && autumnUpper.state.家族 >= 65
+      && (autumnUpper.state.本年婚话回札次数 || 0) >= 1
       && autumnUpper.state.本年婚事让开次数 >= 1
       && autumnUpper.state.本年延婚牵扯 <= 1
       && Array.isArray(autumnUpper.state.本年举业季务)
       && autumnUpper.state.本年举业季务.some((tag) => String(tag).includes('首年秋头婚保'))
+      && autumnUpper.statusAfter.includes('婚札已到')
       && autumnMid.stage.includes('先把首年秋中保帖回话与秋后纸墨分开')
       && autumnMid.resolve.includes('先把首年秋中保帖回话与秋后纸墨分开')
       && autumnMid.state.本年保帖底样次数 >= 1
@@ -37275,6 +37356,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
     if (!stageHtml || !state) return false;
     const fragments = [];
     if (state.承继身份) fragments.push(`承继身份=${state.承继身份}`);
+    if (state.父快照ID) fragments.push(`父快照ID=${state.父快照ID}`);
+    if (state.父快照类型) fragments.push(`父快照类型=${state.父快照类型}`);
+    if (state.户籍类型) fragments.push(`户籍类型=${state.户籍类型}`);
     if (state.父辈路线 && state.父辈路线 !== '未定') fragments.push(`父辈路线=${state.父辈路线}`);
     if (state.承嗣来路) fragments.push(`承嗣来路=${state.承嗣来路}`);
     if (state.承继定位) fragments.push(`承继定位=${state.承继定位}`);
@@ -37327,6 +37411,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       patch: {
         路线: '留乡佃田',
         父辈路线: '路径一 · 留乡佃田',
+        父快照ID: 'jiangnan_farmer_second_son',
+        父快照类型: '江南民籍次子',
+        户籍类型: '民籍',
         白银: 2,
         铜钱: 180,
         存米: 4,
@@ -37359,6 +37446,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       patch: {
         路线: '受雇长工 / 短工',
         父辈路线: '路径二 · 受雇长工 / 短工',
+        父快照ID: 'jiangnan_farmer_second_son',
+        父快照类型: '江南民籍次子',
+        户籍类型: '民籍',
         白银: 1,
         铜钱: 220,
         存米: 3,
@@ -37392,6 +37482,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       patch: {
         路线: '入城学徒',
         父辈路线: '路径三 · 入城学徒',
+        父快照ID: 'jiangnan_farmer_second_son',
+        父快照类型: '江南民籍次子',
+        户籍类型: '民籍',
         白银: 2,
         铜钱: 240,
         存米: 3,
@@ -37424,6 +37517,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       patch: {
         路线: '徽商式亦贾亦儒',
         父辈路线: '路径四 · 徽商式亦贾亦儒',
+        父快照ID: 'jiangnan_farmer_second_son',
+        父快照类型: '江南民籍次子',
+        户籍类型: '民籍',
         白银: 4,
         铜钱: 320,
         存米: 4,
@@ -37461,6 +37557,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       patch: {
         路线: '读书应举',
         父辈路线: '路径五 · 读书应举',
+        父快照ID: 'jiangnan_farmer_second_son',
+        父快照类型: '江南民籍次子',
+        户籍类型: '民籍',
         白银: 2,
         铜钱: 260,
         存米: 3,
@@ -37571,6 +37670,10 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       familyVisible: stageCoversLifecycleState(family.stage, family.state),
       householdVisible: stageCoversLifecycleState(household.stage, household.state),
       elderVisible: stageCoversLifecycleState(elder.stage, elder.state),
+      marriageFoundingStable: foundingCarryApplied(routeCase.patch, marriage.state),
+      familyFoundingStable: foundingCarryApplied(routeCase.patch, family.state),
+      householdFoundingStable: foundingCarryApplied(routeCase.patch, household.state),
+      elderFoundingStable: foundingCarryApplied(routeCase.patch, elder.state),
       marriageParentRouteCanonicalized: phaseParentRouteCanonicalized(marriage.state, routeCase),
       familyParentRouteCanonicalized: phaseParentRouteCanonicalized(family.state, routeCase),
       householdParentRouteCanonicalized: phaseParentRouteCanonicalized(household.state, routeCase),
@@ -37582,6 +37685,7 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       deathCarryCanonicalized: carryIdentityCanonicalized(deathCarry),
       deathVisible: deathStageCoversCarry(deathCarry, deathStage),
       deathButtonCorrect: deathButtonLabel === expectedHeirButtonLabel(deathCarry),
+      deathFoundingStable: foundingCarryApplied(routeCase.patch, deathCarry),
       deathParentRouteCanonicalized: !!deathCarry && deathCarry.父辈路线 === expectedParentRoute,
       heirCarryApplied: establishmentCarryApplied(deathCarry, heirState),
       heirParentRouteCanonicalized: heirState.父辈路线 === expectedParentRoute,
@@ -37595,6 +37699,7 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       replayedCarryCanonicalized: carryIdentityCanonicalized(replayedCarry),
       replayedDeathVisible: deathStageCoversCarry(replayedCarry, replayedDeathStage),
       replayedDeathButtonCorrect: replayedDeathButtonLabel === expectedHeirButtonLabel(replayedCarry),
+      replayedFoundingStable: foundingCarryApplied(routeCase.patch, replayedCarry),
       replayedCarryParentRouteCanonicalized: !!replayedCarry && replayedCarry.父辈路线 === expectedParentRoute,
       replayedHeirCarryApplied: establishmentCarryApplied(replayedCarry, replayedHeirState),
       replayedHeirParentRouteCanonicalized: replayedHeirState.父辈路线 === expectedParentRoute,
@@ -37617,6 +37722,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       householdIdentity: lifecycleIdentitySlice(household.state),
       elderIdentity: lifecycleIdentitySlice(elder.state),
       deathCarry: deathCarry ? {
+        父快照ID: deathCarry.父快照ID,
+        父快照类型: deathCarry.父快照类型,
+        户籍类型: deathCarry.户籍类型,
         父辈路线: deathCarry.父辈路线,
         承继身份: deathCarry.承继身份,
         承嗣来路: deathCarry.承嗣来路,
@@ -37627,6 +37735,9 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
         委托待收租谷: deathCarry.委托待收租谷
       } : null,
       replayedCarry: replayedCarry ? {
+        父快照ID: replayedCarry.父快照ID,
+        父快照类型: replayedCarry.父快照类型,
+        户籍类型: replayedCarry.户籍类型,
         父辈路线: replayedCarry.父辈路线,
         承继身份: replayedCarry.承继身份,
         承嗣来路: replayedCarry.承嗣来路,
