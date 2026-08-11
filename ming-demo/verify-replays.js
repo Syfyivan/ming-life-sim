@@ -27623,6 +27623,37 @@ function runExamStatusVisibilityRegression() {
   };
 }
 
+function runProgressiveDisclosureUiRegression() {
+  const { elements, window } = createHarness();
+  const statusHtml = normalizeHtml(elements.get('status').innerHTML);
+  const stageHtml = normalizeHtml(elements.get('stage').innerHTML);
+  const ledgerHtml = normalizeHtml(elements.get('ledger').innerHTML);
+  const coreMatch = statusHtml.match(/<div class="status-core">([\s\S]*?)<\/div>/);
+  const coreChipCount = coreMatch ? (coreMatch[1].match(/class="chip/g) || []).length : 0;
+
+  return {
+    coreChipCount,
+    statusHtml,
+    stageHtml,
+    ledgerHtml,
+    ok: coreChipCount === 5
+      && statusHtml.includes('<details class="status-more">')
+      && !statusHtml.includes('<details class="status-more" open')
+      && statusHtml.includes('更多状态')
+      && statusHtml.includes('父快照')
+      && stageHtml.includes('<div class="story-card">')
+      && stageHtml.includes('<details class="story-more">')
+      && stageHtml.includes('<details class="context-note">')
+      && stageHtml.includes('<details class="dossier">')
+      && stageHtml.includes('<details class="more-events">')
+      && stageHtml.includes('五条立身道路卡')
+      && ledgerHtml.includes('<details class="ledger-details">')
+      && !ledgerHtml.includes('<details class="ledger-details" open')
+      && ledgerHtml.includes('期初开账')
+      && (window.__INV || []).length === 0
+  };
+}
+
 function runExamYearFocusRegression() {
   function inspectYearFocus(year, season, xun) {
     const { api, elements, window } = createHarness();
@@ -34768,6 +34799,7 @@ const TEST_BUILDERS = {
   examDelaySplitRegression: runExamDelaySplitRegression,
   examMidDelaySplitRegression: runExamMidDelaySplitRegression,
   examStatusVisibilityRegression: runExamStatusVisibilityRegression,
+  progressiveDisclosureUiRegression: runProgressiveDisclosureUiRegression,
   examYearFocusRegression: runExamYearFocusRegression,
   examYearSpecificChoiceRegression: runExamYearSpecificChoiceRegression,
   examYearOneSpecificChoiceRegression: runExamYearOneSpecificChoiceRegression,
@@ -35035,6 +35067,7 @@ const TEST_SUITES = {
   // 3) route-aware 承接能贯穿 marriage → family → household → elder → death → restartWithHeir；
   // 4) 独子 / 次子 / 旁支、重开按钮身份、委托田租、旧债、供读底子与旧门路衰减都在深回放里持续可见。
   'current-workflow-closure': [
+    'progressiveDisclosureUiRegression',
     'foundingSnapshotLockRegression',
     'militaryFoundingLifecycleRegression',
     'entryReplay',
@@ -35118,6 +35151,7 @@ const TEST_SUITES = {
   ],
   docs: ['designDocClosureRegression', 'repositoryDeliveryRegression'],
   required: [
+    'progressiveDisclosureUiRegression',
     'foundingSnapshotLockRegression',
     'militaryFoundingRouteRegression',
     'militaryFoundingLifecycleRegression',
