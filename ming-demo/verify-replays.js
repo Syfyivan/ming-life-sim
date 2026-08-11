@@ -9156,6 +9156,14 @@ function runMerchantYearSpecificChoiceRegression() {
   const secondYearWinterHeadResolve = normalizeHtml(secondYearWinterHead.elements.get('stage').innerHTML);
   const secondYearWinterHeadState = clone(secondYearWinterHead.api.getState());
 
+  const secondYearWinterHeadSupply = setupAt(2, 4, 1, { 铜钱: 220, 白银: 2, 累计回钱银: 1, 未回款银: 1, 本年商路议本: 1, 本年商路供读: 1, 本年商路家书: 1 });
+  const secondYearWinterHeadSupplyStage = normalizeHtml(secondYearWinterHeadSupply.elements.get('stage').innerHTML);
+  const secondYearWinterHeadSupplyChoice = availableMap(secondYearWinterHeadSupply.api).get('m_winter_second_head_supply');
+  pickByPlan(secondYearWinterHeadSupply.api, ['m_winter_second_head_supply']);
+  secondYearWinterHeadSupply.api.commit();
+  const secondYearWinterHeadSupplyResolve = normalizeHtml(secondYearWinterHeadSupply.elements.get('stage').innerHTML);
+  const secondYearWinterHeadSupplyState = clone(secondYearWinterHeadSupply.api.getState());
+
   const secondYearWinterHeadDrag = setupAt(2, 4, 1, { 铜钱: 220, 白银: 2, 累计回钱银: 1, 未回款银: 1, 本年商路议本: 1, 本年商路催账: 1, 本年商路拖欠: 1 });
   const secondYearWinterHeadDragStage = normalizeHtml(secondYearWinterHeadDrag.elements.get('stage').innerHTML);
   const secondYearWinterHeadDragChoice = availableMap(secondYearWinterHeadDrag.api).get('m_winter_second_head_drag');
@@ -9166,6 +9174,7 @@ function runMerchantYearSpecificChoiceRegression() {
 
   const firstYearWinterHeadMirror = setupAt(1, 4, 1, { 铜钱: 220, 白银: 2, 累计回钱银: 1, 未回款银: 1, 本年商路问价: 1, 本年商路跑单: 1 });
   const firstYearHasSecondWinterHeadTrial = availableMap(firstYearWinterHeadMirror.api).has('m_winter_second_head_trial');
+  const firstYearHasSecondWinterHeadSupply = availableMap(firstYearWinterHeadMirror.api).has('m_winter_second_head_supply');
 
   const firstYearWinterHeadRemit = setupAt(1, 4, 1, { 铜钱: 220, 白银: 2, 累计回钱银: 1, 未回款银: 1, 本年商路供读: 1, 本年商路催账: 1, 本年商路拖欠: 1, 本年商路贴家: 1 });
   const firstYearWinterHeadRemitStage = normalizeHtml(firstYearWinterHeadRemit.elements.get('stage').innerHTML);
@@ -10454,6 +10463,22 @@ function runMerchantYearSpecificChoiceRegression() {
       && secondYearWinterHeadState.商信誉 >= 3
       && Array.isArray(secondYearWinterHeadState.本年商路季务)
       && secondYearWinterHeadState.本年商路季务.some((tag) => String(tag).includes('拆二年冬头回钱'))
+      && !!secondYearWinterHeadSupplyChoice
+      && !firstYearHasSecondWinterHeadSupply
+      && secondYearWinterHeadSupplyChoice.eff.includes('铜钱-100')
+      && secondYearWinterHeadSupplyChoice.eff.includes('供读+1')
+      && secondYearWinterHeadSupplyStage.includes('先把二年冬头试本样纸与供读回签分开')
+      && secondYearWinterHeadSupplyResolve.includes('先把二年冬头试本样纸与供读回签分开')
+      && secondYearWinterHeadSupplyResolve.includes('〔年关路费〕这一旬先把灯油、客脚、年礼、冬头拖欠和来春第一程水脚分开记了')
+      && secondYearWinterHeadSupplyState.铜钱 === 120
+      && secondYearWinterHeadSupplyState.本年商路议本 >= 2
+      && secondYearWinterHeadSupplyState.本年商路供读 >= 2
+      && secondYearWinterHeadSupplyState.本年商路贴家 >= 1
+      && secondYearWinterHeadSupplyState.本年商路家书 >= 2
+      && secondYearWinterHeadSupplyState.家族 >= 65
+      && secondYearWinterHeadSupplyState.商信誉 >= 3
+      && Array.isArray(secondYearWinterHeadSupplyState.本年商路季务)
+      && secondYearWinterHeadSupplyState.本年商路季务.some((tag) => String(tag).includes('拆二年冬头试供'))
       && !!secondYearWinterHeadDragChoice
       && secondYearWinterHeadDragChoice.eff.includes('铜钱-95')
       && secondYearWinterHeadDragStage.includes('先把二年冬头试本回话与拖欠回签分开')
@@ -10668,6 +10693,13 @@ function runMerchantYearSpecificActionOrderRegression() {
     本年商路拖欠: 1,
     本年商路歇养: 1
   });
+  const secondYearWinterHead = inspectOrder(2, 4, 1, {
+    本年商路问价: 1,
+    本年商路跑单: 1,
+    本年商路议本: 1,
+    本年商路供读: 1,
+    本年商路家书: 1
+  });
   const secondYearWinterMid = inspectOrder(2, 4, 2, {
     本年商路供读: 1,
     本年商路议本: 1,
@@ -10731,6 +10763,7 @@ function runMerchantYearSpecificActionOrderRegression() {
   return {
     secondYearSpringHead: secondYearSpringHead.order.slice(0, 4),
     firstYearSummerHead: firstYearSummerHead.order.slice(0, 5),
+    secondYearWinterHead: secondYearWinterHead.order.slice(0, 5),
     secondYearWinterMid: secondYearWinterMid.order.slice(0, 4),
     firstYearAutumnHead: firstYearAutumnHead.order.slice(0, 5),
     firstYearAutumnMid: firstYearAutumnMid.order.slice(0, 5),
@@ -10744,6 +10777,9 @@ function runMerchantYearSpecificActionOrderRegression() {
       && firstYearSummerHead.order[0] === 'm_summer_head_remit_drag'
       && firstYearSummerHead.order[1] === 'm_summer_head_remit_duty'
       && firstYearSummerHead.order[2] === 'm_summer_head_remit_body'
+      && secondYearWinterHead.order[0] === 'm_winter_second_head_trial'
+      && secondYearWinterHead.order[1] === 'm_winter_second_head_supply'
+      && secondYearWinterHead.order[2] === 'm_winter_second_head_drag'
       && secondYearWinterMid.order[0] === 'm_winter_second_mid_remit'
       && secondYearWinterMid.order[1] === 'm_winter_second_mid_trial'
       && firstYearAutumnHead.order[0] === 'm_autumn_head_remit_body'
@@ -10765,6 +10801,7 @@ function runMerchantYearSpecificActionOrderRegression() {
       && firstYearWinterTail.order[2] === 'm_winter_tail_supply_duty'
       && secondYearSpringHead.stage.includes('先把二年春头回钱拆作试本与锅火')
       && firstYearSummerHead.stage.includes('先把伏夏头回钱拆作供读与拖欠')
+      && secondYearWinterHead.stage.includes('先把二年冬头试本样纸与供读回签分开')
       && secondYearWinterMid.stage.includes('先把二年冬中回钱拆作试本、供读与拖欠')
       && firstYearAutumnHead.stage.includes('先把秋头回钱拆作供读与药包')
       && firstYearAutumnMid.stage.includes('先把秋中回钱拆作供读与拖欠')
@@ -10776,6 +10813,7 @@ function runMerchantYearSpecificActionOrderRegression() {
       && firstYearWinterTail.stage.includes('先把首年冬尾回钱拆作供读、药包与锅火')
       && secondYearSpringHead.inv.length === 0
       && firstYearSummerHead.inv.length === 0
+      && secondYearWinterHead.inv.length === 0
       && secondYearWinterMid.inv.length === 0
       && firstYearAutumnHead.inv.length === 0
       && firstYearAutumnMid.inv.length === 0

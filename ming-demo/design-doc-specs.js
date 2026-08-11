@@ -65,7 +65,9 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
     mustInclude: [
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把秋中馆账脚费与租路饭钱分开 / 〔秋中馆脚〕',
-      '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕'
+      '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
+      'runExamSupportLedgerYearEndCarryRegression',
+      '供读旧账=三年共供读'
     ]
   }
 ];
@@ -92,7 +94,13 @@ const REQUIRED_DESIGN_DOCS = [
       '先把伏夏中回钱拆作供读与拖欠',
       '先把二年秋尾试本与拖欠回话分开',
       '先把二年夏尾试本与拖欠回话分开',
-      '先把三年秋尾回钱拆作供读、差票与锅火'
+      '先把三年秋尾回钱拆作供读、差票与锅火',
+      'runExamSupportLedgerYearEndCarryRegression',
+      'runParentRouteCarryCanonicalizationRegression',
+      'militaryFoundingInheritanceRegression',
+      '死亡 → 下一代重开 → 新一代立身重选',
+      '父快照ID / 父快照类型 / 户籍类型',
+      '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
     ]
   },
   {
@@ -100,7 +108,13 @@ const REQUIRED_DESIGN_DOCS = [
     mustInclude: [
       '成家 → 当户 → 诸子均分 → 养老 → 死亡传承',
       '五路可递归重开',
-      '共享同一套时间/三币种/镜像/未取得守恒规则'
+      '共享同一套时间/三币种/镜像/未取得守恒规则',
+      'militaryFoundingInheritanceRegression',
+      '父快照ID / 父快照类型 / 户籍类型',
+      'runExamSupportLedgerYearEndCarryRegression',
+      '供读旧账=三年共供读',
+      'runParentRouteCarryCanonicalizationRegression',
+      '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
     ]
   },
   {
@@ -110,7 +124,10 @@ const REQUIRED_DESIGN_DOCS = [
       '本快照在当前文字版范围内闭环',
       '五路军籍正文与五路军籍账本均已成册',
       'runMilitaryFoundingRouteRegression',
-      'runMilitaryFoundingLifecycleRegression'
+      'runMilitaryFoundingLifecycleRegression',
+      'militaryFoundingInheritanceRegression',
+      '死亡 → 下一代重开 → 新一代立身',
+      '父快照ID / 父快照类型 / 户籍类型'
     ]
   },
   {
@@ -170,7 +187,9 @@ const REQUIRED_DESIGN_DOCS = [
       '举业路老年的 `养老` 阶段',
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把秋头馆回与孩子夹衣分开 / 〔秋头夹衣〕',
-      '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕'
+      '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
+      'runExamSupportLedgerYearEndCarryRegression',
+      '供读旧账=三年共供读'
     ]
   }
 ];
@@ -182,14 +201,18 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
       '父快照入口”卡，当前可切 `江南民籍次子 / 江南军户次子`',
       '五路军籍独立正文 + 五路军籍独立多代账本',
       'ming-military-founding-snapshot.md',
-      '军籍已具备独立总览'
+      '军籍已具备独立总览',
+      'militaryFoundingInheritanceRegression',
+      '父快照ID / 父快照类型 / 户籍类型'
     ]
   },
   {
     file: 'ming-lifecycle-extension.md',
     mustInclude: [
       'ming-military-founding-snapshot.md',
-      '（军籍者）'
+      '（军籍者）',
+      'militaryFoundingInheritanceRegression',
+      '父快照ID / 父快照类型 / 户籍类型'
     ]
   },
   {
@@ -199,7 +222,9 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
       '本快照在当前文字版范围内闭环',
       'runMilitaryFoundingRouteRegression',
       'runMilitaryFoundingLifecycleRegression',
-      '五路军籍正文与五路军籍账本均已成册'
+      '五路军籍正文与五路军籍账本均已成册',
+      'militaryFoundingInheritanceRegression',
+      '父快照ID / 父快照类型 / 户籍类型'
     ]
   },
   {
