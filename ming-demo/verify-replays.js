@@ -27605,7 +27605,7 @@ function runExamStatusVisibilityRegression() {
       && initialStatus.includes('未下场')
       && initialStatus.includes('未落账')
       && initialStatus.includes('已落支出 <b>0</b>文')
-      && initialStage.includes('冬里只继续收余账')
+      && initialStage.includes('一年从春课、夏课走到秋试、冬清账')
       && resolveStage.includes('先把拜师帖与开春锅火分开')
       && postState.读书方式 === '塾馆'
       && postState.投塾进度 >= 1
