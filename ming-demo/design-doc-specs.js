@@ -74,6 +74,16 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
 
 const REQUIRED_DESIGN_DOCS = [
   {
+    file: 'ming-player-experience-contract.md',
+    mustInclude: [
+      '生活细节多，不等于按钮必须多',
+      '最多 6 个方向',
+      '25—36 次决定',
+      '本旬已选，待结算',
+      '资格指引只推荐当前真能执行的动作'
+    ]
+  },
+  {
     file: 'ming-paths-index.md',
     mustInclude: [
       '立身五路已向后接到完整一生与多代账本',

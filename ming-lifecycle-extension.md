@@ -4,7 +4,7 @@
 
 世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.1`
 
-> **时间口径**：当前文字 Demo 把一年压缩为“春、夏、秋、冬 × 上中下三个代表旬位”，即 12 个操作回合。这里的“逐旬”是原型中的代表性旬位，不等同于已经实现历史历法下完整的 36 旬；后者仍是成品 GDD 目标。
+> **时间口径**：底层把一年压缩为“春、夏、秋、冬 × 上中下三个代表旬位”，即 12 个结算位置；玩家层每季只亲自作一次主决定，其余位置按本季方向自动演算。这里的“逐旬”不等同于已经实现历史历法下完整的 36 旬；后者仍是成品 GDD 目标。前台节奏与选项边界以 `ming-player-experience-contract.md` 为准。
 
 配套文档：`ming-ordinary-life-design.md`（骨架）、`ming-paths-shared-baseline.md`（立身基线）、`ming-path-1~5-*.md`（立身五路）、`ming-paths-index.md`（总索引）、`ming-military-founding-snapshot.md`（第二父快照总览）。
 
