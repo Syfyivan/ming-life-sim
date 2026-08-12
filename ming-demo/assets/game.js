@@ -6299,6 +6299,123 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (phase === 'childhood') return '';
     return heirRestartIdentityLabel(S._carry || null, S.子数 || 0, S._heirOrdinal || 0);
   }
+
+  // 选项层只讲“现在为什么做、做完接到哪里”；史料风的细账仍留在结算与账本里。
+  // 这样不会丢掉模拟深度，也不要求玩家先学会一套明代文书词才能做决定。
+  function plainActionName(name, id) {
+    if (id === 'e_literacy') return '再练一旬识字和认题';
+    if (id === 'e_guarantee') return '正式找人担保报名';
+    if (id === 'e_guarantee_prep') return '先准备报名担保文书';
+    if (/^e_year\d_/.test(id || '')) {
+      if (/婚/.test(name)) return '先把婚事和读书的钱分开';
+      if (/识字/.test(name)) return '先把识字练习和老师回话的钱分开';
+      if (/供读|家中/.test(name)) return '先把老师回话和家里供书的钱分开';
+      if (/保结|保帖|履历/.test(name)) return '先把报名文书和跑腿的钱分开';
+      return '先把这一旬的读书杂费分开';
+    }
+    var exact = {
+      '请塾师评文改卷': '请老师批改文章',
+      '伏夏专心评文改卷': '夏天专心打磨文章',
+      '再请塾师评文改卷': '再请老师批改文章',
+      '先抄保结帖样与履历草单': '先准备报名担保文书',
+      '先把保结履历与廪保口风理开': '先准备报名材料并问清担保人',
+      '先把春中评文回话与税则脚费分开': '先留出批改文章和跑腿的钱',
+      '先把春中护嗓灯油与草鞋递话分开': '先留出药、灯油和跑腿的钱',
+      '歇息养身': '休息养身'
+    };
+    if (exact[name]) return exact[name];
+    return String(name || '')
+      .replace(/保结保帖样?|保结帖样/g, '报名担保文书')
+      .replace(/评文/g, '批改文章')
+      .replace(/保结/g, '报名担保')
+      .replace(/保帖/g, '担保文书')
+      .replace(/帖样/g, '文书样本')
+      .replace(/履历草单/g, '经历草稿')
+      .replace(/馆批|回批/g, '老师回话')
+      .replace(/塾门/g, '私塾')
+      .replace(/馆课/g, '塾馆功课')
+      .replace(/题样/g, '识字题目')
+      .replace(/回札|回签/g, '回信')
+      .replace(/束脩/g, '学费')
+      .replace(/脚费/g, '跑腿钱')
+      .replace(/盘缠/g, '路费')
+      .replace(/下场|应场/g, '参加考试')
+      .replace(/入泮/g, '考中秀才');
+  }
+
+  function plainActionEffect(eff) {
+    return String(eff || '')
+      .replace(/文章火候/g, '文章水平')
+      .replace(/保帖底样/g, '报名文书底稿')
+      .replace(/保结/g, '报名担保')
+      .replace(/识字转业值/g, '抄写谋生底子')
+      .replace(/供读压力/g, '家里供书压力')
+      .replace(/将养/g, '养身准备')
+      .replace(/缓婚事口风/g, '缓一缓婚事');
+  }
+
+  function actionKind(a) {
+    var key = ((a && a.id) || '') + '·' + ((a && a.name) || '');
+    if (/essay|literacy|enroll|school|guarantee|exam|study|识字|读书|文章|报名|考试|保结/.test(key)) return '主线';
+    if (/rest|mend|cure|medicine|cough|body|养身|歇息|休息|药|护嗓|补衣|补鞋/.test(key)) return '养身';
+    if (/copy|work|wage|sell|earn|抄书|看账|补贴|做工|卖米|赚钱/.test(key)) return '挣钱';
+    if (/home|family|mother|brother|grain|marriage|回家|家计|供读|贴家|婚/.test(key)) return '顾家';
+    if (/packet|split|note|reply|prep|准备|脚费|跑腿|灯油|帖|回话|担保/.test(key)) return '准备';
+    return '其他';
+  }
+
+  function actionConnectionText(a, isPrimary) {
+    var id = (a && a.id) || '';
+    if (phase === 'civilExam') {
+      if (id === 'e_literacy') return '起点：先把识字底子坐实，后面才能进私塾、做文书。';
+      if (id === 'e_enroll' || id === 'e_school') return '接上一步：已有识字底子；先坐实读书去处，才能继续磨文章。';
+      if (id === 'e_essay') return '接上一步：读书去处已定；这一步提高文章水平，为报名考试做准备。';
+      if (id === 'e_guarantee_prep') return '前后关系：先备好报名文书 → 秋里才能正式找人担保。';
+      if (id === 'e_guarantee') return '前后关系：已有文书底稿 → 找人正式担保 → 才能报名考试。';
+      if (id === 'e_copy') return '岔路：换现钱并积累抄写谋生的后路；不直接取得考试资格。';
+      if (id === 'e_rest' || id === 'e_mend') return '保底：先保住身体；不直接推进读书主线。';
+      if (/^e_year\d_/.test(id)) return '承接本年细账：先拆开眼前冲突，避免读书进度被家计打断。';
+      if (actionKind(a) === '养身') return '保底：这一步保身体，不直接推进考试资格。';
+      if (actionKind(a) === '挣钱') return '岔路：这一步先解决现钱，不直接推进考试资格。';
+    }
+    if (actionKind(a) === '养身') return '保底安排：保住体魄，避免后面的行动被身体卡住。';
+    if (actionKind(a) === '挣钱') return '生计安排：先换现钱，通常不直接推进当前主线。';
+    if (actionKind(a) === '顾家') return '家计安排：先稳住家里，会改变后续的供养和压力。';
+    if (isPrimary) return '承接前面：这是系统按你已完成的门槛和当前缺口，排在前面的一步。';
+    return '可选安排：不是当前最紧的一步，但可以用来调整资源。';
+  }
+
+  function decisionGuideText() {
+    if (phase === 'civilExam') return '这一旬先定一件事：继续推读书主线，还是拿时间换钱、顾家或养身。';
+    if (phase === 'merchant') return '这一旬先定一件事：推商路主线，还是先顾回钱、家里或身体。';
+    if (phase === 'apprentice') return '这一旬先定一件事：推学艺主线，还是先顾工钱、人情或身体。';
+    return '这一程先定最要紧的事；其他生计、家计和养身安排收在下面。';
+  }
+
+  function actionSourceNameAttr(name) {
+    return String(name || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderLifeActionCard(a, isPrimary) {
+    var picked = lifePicks.filter(function (p) { return p.id === a.id; }).length;
+    var disabled = a.can === false || a.cost > lifeRemainAP() || (picked > 0 && a.once);
+    var role = isPrimary ? '当前关键' : actionKind(a);
+    return '<button class="act' + (isPrimary ? ' act-primary' : '') + '" data-id="' + a.id + '" data-source-name="' + actionSourceNameAttr(a.name) + '" data-source-desc="' + actionSourceNameAttr(a.desc) + '"' + (disabled ? ' disabled' : '') + '>' +
+      '<span class="a-role">' + role + '</span>' +
+      '<span class="a-top"><span class="a-name">' + plainActionName(a.name, a.id) + '</span>' +
+      '<span class="a-cost">' + a.cost + '点</span></span>' +
+      '<span class="a-eff">▸ ' + plainActionEffect(a.eff) + '</span>' +
+      (a.prob ? '<span class="a-eff" style="color:var(--info)">概率 ' + a.prob + '</span>' : '') +
+      '<span class="a-link">' + actionConnectionText(a, isPrimary) + '</span>' +
+      (a.can === false ? '<span class="a-blocked">暂时不能选：' + (a.why || '条件未满足') + '</span>' : '') +
+      (picked ? '<span class="a-picked">已选 ×' + picked + '</span>' : '') +
+      '</button>';
+  }
+
   function renderLifeStage() {
     var st = curStage; if (!st) return;
     var h = '';
@@ -6334,20 +6451,30 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       if (st.dossier) h += st.dossier();
       h += '<div class="ap-head"><h3>' + st.prompt + '</h3>' +
         '<span class="ap-dots">剩余 <b>' + lifeRemainAP() + '</b> / ' + lifeAP() + ' 点</span></div>';
-      h += '<div class="actions">';
-      lifeActions().forEach(function (a) {
-        var picked = lifePicks.filter(function (p) { return p.id === a.id; }).length;
-        var disabled = a.can === false || a.cost > lifeRemainAP() || (picked > 0 && a.once);
-        h += '<button class="act" data-id="' + a.id + '"' + (disabled ? ' disabled' : '') + '>' +
-          '<span class="a-top"><span class="a-name">' + a.name + '</span>' +
-          '<span class="a-cost">' + a.cost + '点</span></span>' +
-          '<span class="a-eff">▸ ' + a.eff + '</span>' +
-          (a.prob ? '<span class="a-eff" style="color:var(--info)">概率 ' + a.prob + '</span>' : '') +
-          '<span class="a-desc">' + a.desc + (a.can === false ? '（' + (a.why || '不可选') + '）' : '') + '</span>' +
-          (picked ? '<span class="a-picked">已选 ×' + picked + '</span>' : '') +
-          '</button>';
+      var actionList = lifeActions();
+      var primaryActions = actionList.slice(0, Math.min(3, actionList.length));
+      var extraActions = actionList.slice(primaryActions.length);
+      var extraPicked = extraActions.some(function (a) {
+        return lifePicks.some(function (p) { return p.id === a.id; });
       });
+      var extraKinds = [];
+      extraActions.forEach(function (a) {
+        var kindLabel = actionKind(a);
+        if (extraKinds.indexOf(kindLabel) < 0) extraKinds.push(kindLabel);
+      });
+      h += '<div class="choice-guide"><strong>' + decisionGuideText() + '</strong>' +
+        '<span>你之前的选择会改变门槛和排序；下面 ' + primaryActions.length + ' 项是按当前进度排出的关键步骤。</span></div>';
+      h += '<div class="action-group-head"><strong>这一步最关键</strong><span>先看这里就够了</span></div>';
+      h += '<div class="actions primary-actions">';
+      primaryActions.forEach(function (a) { h += renderLifeActionCard(a, true); });
       h += '</div>';
+      if (extraActions.length) {
+        h += '<details class="more-actions"' + (extraPicked ? ' open' : '') + '>' +
+          '<summary><strong>其他安排</strong><span>' + extraActions.length + '项' + (extraKinds.length ? (' · ' + extraKinds.join(' / ')) : '') + '</span></summary>' +
+          '<div class="actions more-actions-body">';
+        extraActions.forEach(function (a) { h += renderLifeActionCard(a, false); });
+        h += '</div></details>';
+      }
       h += '<div class="commit">';
       h += '<button id="btn-lcommit">' + (st.commitLabel || '定夺这一程 →') + '</button>';
       h += '<span class="hint">' + (lifePicks.length ? ('已排：' + lifePicks.map(function (p) { return p.name; }).join('、')) : '点上面的安排来定夺这一程；行动点用不完也可提前结算。') + '</span>';
@@ -13615,16 +13742,6 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           else if (S.本年应试结果 === '落第') log.push(['〔应试回话〕本年这回下场的回话已在当旬坐实：落第。年终只继续结供读、口粮与差役后手，不再把落第拖到最后一笔。', 'bad']);
           else if (S.本年应试结果 !== '未下场') log.push(['〔应试回话〕本年这回下场的结果已在当旬坐实：' + S.本年应试结果 + '。冬里按新进度继续收余账。', 'good']);
         }
-        if (S.本年下场
-          && S.本年应试结果 !== '未下场'
-          && S.本年应试结果 !== '落第'
-          && S.本年应试结果 !== '成生员') {
-          var yearOutcome = examYearOutcomeLabel();
-          if (yearOutcome === '县试未冠' || yearOutcome === '府试未冠') {
-            S.本年应试结果 = yearOutcome;
-          }
-        }
-
         if (S.本年投塾次数 > 0) {
           log.push(['〔投塾〕这一年为塾门、递帖与回话往返了 ' + S.本年投塾次数 + ' 旬；先把“能不能在这家塾里继续坐下去”坐实，馆课、评文和保结才不是空写。', 'good']);
         }

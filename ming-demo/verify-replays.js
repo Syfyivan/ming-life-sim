@@ -3300,8 +3300,8 @@ function runLineageDecayRegression() {
       && !!heavyMerchant.supportAction
       && !!lightWage.actionEffects.w_out
       && !!heavyWage.actionEffects.w_out
-      && lightMerchant.stageHtml.includes('薄一线')
-      && heavyMerchant.stageHtml.includes('连薄几层')
+      && lightMerchant.stageHtml.includes('旧商路只剩薄薄一层')
+      && heavyMerchant.stageHtml.includes('旧商路已连薄2层')
       && lightMerchant.entryAction.can === false
       && heavyMerchant.entryAction.can === false
       && lightMerchant.entryAction.why.includes('可另划供读的商路回账或浮账')
@@ -26975,7 +26975,7 @@ function runExamAttemptGuaranteeMomentumRegression() {
       && weakResolve.includes('帖样已熟、保链已起、资格已通')
       && !weakResolve.includes('馆保回话已见')
       && strongPost.本年下场 === true
-      && strongPost.本年应试结果 === '县试未冠'
+      && strongPost.本年应试结果 === '县试已过'
       && strongPost.童试层级 === 1
       && strongResolve.includes('帖样已熟、保链已起、资格已通、馆保回话已见')
       && (weakWindow.__INV || []).length === 0
@@ -30372,10 +30372,38 @@ function runProgressiveDisclosureUiRegression() {
   elderHarness.api.patchState({ 老季: 2, 老旬: 1 });
   elderHarness.api.enterPhase('elder');
   const focusedElderActions = elderHarness.api.getAvailableActions().map((action) => action.id);
+  const examHarness = createHarness();
+  chooseRoute(examHarness.api, '路径五 · 读书应举');
+  examHarness.api.patchState({
+    识字: true,
+    识字进度: 3,
+    铜钱: 925,
+    存米: 3,
+    家族: 61,
+    体魄: 60,
+    举业年: 1,
+    举季: 1,
+    举旬: 2,
+    举段: 2,
+    投塾进度: 1,
+    读书方式: '塾馆',
+    文章火候: 3,
+    保结进度: 0,
+    保帖底样: 0,
+    本年馆课次数: 1,
+    本年评文次数: 0,
+    供读状态: '尚可供读'
+  });
+  examHarness.api.enterPhase('civilExam');
+  const focusedExamStage = normalizeHtml(examHarness.elements.get('stage').innerHTML);
+  const primaryExamBlock = focusedExamStage.match(/<div class="actions primary-actions">([\s\S]*?)<\/div>/);
+  const primaryExamActionCount = primaryExamBlock ? (primaryExamBlock[1].match(/class="act act-primary"/g) || []).length : 0;
 
   return {
     coreChipCount,
     focusedElderActions,
+    primaryExamActionCount,
+    focusedExamStage,
     statusHtml,
     stageHtml,
     ledgerHtml,
@@ -30398,8 +30426,20 @@ function runProgressiveDisclosureUiRegression() {
       && !focusedElderActions.includes('e_route_summer_school_old')
       && !focusedElderActions.includes('e_route_autumn_school_old')
       && !focusedElderActions.includes('e_route_winter_school_old')
+      && primaryExamActionCount === 3
+      && focusedExamStage.includes('<div class="choice-guide">')
+      && focusedExamStage.includes('你之前的选择会改变门槛和排序')
+      && focusedExamStage.includes('<details class="more-actions">')
+      && !focusedExamStage.includes('<details class="more-actions" open')
+      && focusedExamStage.includes('先把识字练习和老师回话的钱分开')
+      && focusedExamStage.includes('先准备报名担保文书')
+      && focusedExamStage.includes('再练一旬识字和认题')
+      && !focusedExamStage.includes('担担保')
+      && focusedExamStage.includes('前后关系：先备好报名文书 → 秋里才能正式找人担保')
+      && focusedExamStage.includes('其他安排')
       && (window.__INV || []).length === 0
       && (elderHarness.window.__INV || []).length === 0
+      && (examHarness.window.__INV || []).length === 0
   };
 }
 
