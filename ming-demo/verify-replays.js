@@ -29282,6 +29282,12 @@ function runExamSupportLedgerYearEndCarryRegression() {
     本年母纺贴补次: 1,
     本年兄婚让读次: 1,
     本年举业自筹文: 120,
+    本年束脩支出文: 140,
+    本年纸墨支出文: 90,
+    本年保结支出文: 70,
+    本年盘缠支出文: 120,
+    本年衣药支出文: 50,
+    本年零耗支出文: 60,
     本年落第次数: 1,
     本年延婚牵扯: 2,
     本年身子亏空: 1,
@@ -29296,6 +29302,12 @@ function runExamSupportLedgerYearEndCarryRegression() {
     举业累计母纺贴补次: 1,
     举业累计兄婚让读次: 0,
     举业累计举业自筹文: 80,
+    举业累计束脩支出文: 180,
+    举业累计纸墨支出文: 130,
+    举业累计保结支出文: 90,
+    举业累计盘缠支出文: 140,
+    举业累计衣药支出文: 70,
+    举业累计零耗支出文: 110,
     举业累计落第次数: 1,
     举业累计延婚牵扯: 4,
     举业累计身子亏空: 2
@@ -29303,8 +29315,10 @@ function runExamSupportLedgerYearEndCarryRegression() {
   api.enterPhase('civilExam');
 
   const winterLowerStage = normalizeHtml(elements.get('stage').innerHTML);
-  const expectedCurrentSummary = '今岁共供读3旬（公账1次、米脚1石、母纺1次、兄让1次、续供回话2旬、自筹120文）';
-  const expectedLifetimeSummary = '三年共供读7旬（公账2次、米脚2石、母纺2次、兄让1次、续供回话3旬、自筹200文）';
+  const expectedCurrentSummary = '今岁共供读4旬（公账1次、米脚1石、母纺1次、兄让1次、续供回话2旬、自筹120文）';
+  const expectedLifetimeSummary = '三年共供读8旬（公账2次、米脚2石、母纺2次、兄让1次、续供回话3旬、自筹200文）';
+  const expectedCurrentOutlaySummary = '今岁已耗685文（学费140文、纸墨110文、报名担保70文、路费120文、衣药110文、零耗135文）';
+  const expectedLifetimeOutlaySummary = '三年共耗1405文（学费320文、纸墨240文、报名担保160文、路费260文、衣药180文、零耗245文）';
 
   api.commit();
   const resolveWinterLower = normalizeHtml(elements.get('stage').innerHTML);
@@ -29327,19 +29341,33 @@ function runExamSupportLedgerYearEndCarryRegression() {
       举业累计母纺贴补次: postWinterLower.举业累计母纺贴补次,
       举业累计兄婚让读次: postWinterLower.举业累计兄婚让读次,
       举业累计举业自筹文: postWinterLower.举业累计举业自筹文,
+      举业累计束脩支出文: postWinterLower.举业累计束脩支出文,
+      举业累计纸墨支出文: postWinterLower.举业累计纸墨支出文,
+      举业累计保结支出文: postWinterLower.举业累计保结支出文,
+      举业累计盘缠支出文: postWinterLower.举业累计盘缠支出文,
+      举业累计衣药支出文: postWinterLower.举业累计衣药支出文,
+      举业累计零耗支出文: postWinterLower.举业累计零耗支出文,
       _marriageAgeAdj: postWinterLower._marriageAgeAdj
     },
     phaseTrace: phaseTrace.map((step) => `${step.phase}@${step.age}`).join(' → '),
     ok: winterLowerStage.includes('冬清账')
       && resolveWinterLower.includes(`〔供读明账〕${expectedCurrentSummary}`)
+      && resolveWinterLower.includes(`〔支出拆账〕${expectedCurrentOutlaySummary}`)
       && resolveWinterLower.includes(`〔三年供读〕${expectedLifetimeSummary}`)
-      && postWinterLower.举业累计家中供读次 === 7
+      && resolveWinterLower.includes(`〔三年耗账〕${expectedLifetimeOutlaySummary}`)
+      && postWinterLower.举业累计家中供读次 === 8
       && postWinterLower.举业累计家中续供次 === 3
       && postWinterLower.举业累计公账贴补次 === 2
       && postWinterLower.举业累计家中供读米 === 2
       && postWinterLower.举业累计母纺贴补次 === 2
       && postWinterLower.举业累计兄婚让读次 === 1
       && postWinterLower.举业累计举业自筹文 === 200
+      && postWinterLower.举业累计束脩支出文 === 320
+      && postWinterLower.举业累计纸墨支出文 === 240
+      && postWinterLower.举业累计保结支出文 === 160
+      && postWinterLower.举业累计盘缠支出文 === 260
+      && postWinterLower.举业累计衣药支出文 === 180
+      && postWinterLower.举业累计零耗支出文 === 245
       && postWinterLower._marriageAgeAdj >= 2
       && marriageStage.includes(`供读旧账=${expectedLifetimeSummary}`)
       && marriageStage.includes('女方家也会细看这几年的供读旧账是不是靠兄婚让读、母纺私账或家里口粮硬拖出来的')
@@ -33273,6 +33301,12 @@ function runExamPlayerFacingStatusLedgerRegression() {
     本年母纺贴补次: 1,
     本年兄婚让读次: 1,
     本年举业自筹文: 160,
+    本年束脩支出文: 130,
+    本年纸墨支出文: 95,
+    本年保结支出文: 80,
+    本年盘缠支出文: 110,
+    本年衣药支出文: 60,
+    本年零耗支出文: 75,
     本年供读转折旬数: 3,
     本年婚事转折旬数: 2,
     本年身耗转折旬数: 1,
@@ -33294,6 +33328,13 @@ function runExamPlayerFacingStatusLedgerRegression() {
       && status.includes('兄让1次')
       && status.includes('续供回话2旬')
       && status.includes('自筹160文'),
+    outlayBreakdownChipVisible: status.includes('支出拆账'),
+    outlayBreakdownVisible: status.includes('束脩130文')
+      && status.includes('纸墨95文')
+      && status.includes('保结80文')
+      && status.includes('盘缠110文')
+      && status.includes('衣药60文')
+      && status.includes('零耗75文'),
     replyChipVisible: status.includes('回签'),
     replySummaryVisible: status.includes('馆保2/婚札1'),
     signalTurnsStillVisible: status.includes('年内转折')
