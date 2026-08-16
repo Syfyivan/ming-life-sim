@@ -2583,6 +2583,16 @@
   function examCurrentSupportSourceSummary() {
     return examSupportSourceSummary(examCurrentSupportSourceCounts(), { includeSelfTurns: true });
   }
+  function examCurrentReplySummary() {
+    return '馆保' + Math.max(0, Number(S.本年馆保回话次数) || 0)
+      + '/婚札' + Math.max(0, Number(S.本年婚话回札次数) || 0);
+  }
+  function examCurrentReplyLabel() {
+    var tutorReplies = Math.max(0, Number(S.本年馆保回话次数) || 0);
+    var marriageReplies = Math.max(0, Number(S.本年婚话回札次数) || 0);
+    if (tutorReplies <= 0 && marriageReplies <= 0) return '未见回签';
+    return examCurrentReplySummary();
+  }
   function examLifetimeSupportSourceSummary() {
     return examSupportSourceSummary(examLifetimeSupportSourceCounts(), {
       lifetime: true,
@@ -4726,7 +4736,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       }
     }
     if (season.id === 'spring' && xun === 1) apply({
-      handledIds: ['m_shop', 'm_goods', 'm_market', 'm_letter', 'm_spring_head_packet', 'm_spring_school_split', 'm_spring_head_duty', 'm_spring_head_body', 'm_spring_second_head_route', 'm_spring_second_head_remit', 'm_spring_third_head_remit'],
+      handledIds: ['m_shop', 'm_goods', 'm_market', 'm_letter', 'm_spring_head_packet', 'm_spring_school_split', 'm_spring_head_duty', 'm_spring_head_body', 'm_spring_second_head_route', 'm_spring_second_head_remit', 'm_spring_third_head_remit', 'm_spring_third_head_split'],
       doneTag: '开路碎费已理',
       doneLog: '〔开路碎费〕这一旬先把头程脚费、样纸、门包、归乡药包和柜上零碎认清了；春开路没有再被“刚起头的小钱和身家后手”悄悄咬薄。',
       cost: 35,
@@ -4737,7 +4747,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       hardship: 'trust'
     });
     if (season.id === 'spring' && xun === 2) apply({
-      handledIds: ['m_book', 'm_market', 'm_letter', 'm_packet', 'm_spring_home_split', 'm_spring_mid_school', 'm_spring_mid_body', 'm_spring_second_mid_trial', 'm_spring_second_mid_remit', 'm_spring_third_mid_remit'],
+      handledIds: ['m_book', 'm_market', 'm_letter', 'm_packet', 'm_spring_home_split', 'm_spring_mid_school', 'm_spring_mid_body', 'm_spring_second_mid_trial', 'm_spring_second_mid_remit', 'm_spring_third_mid_remit', 'm_spring_third_mid_split'],
       doneTag: '开路回话已压',
       doneLog: '〔开路回话〕这一旬先把样价抄单、回话脚费、柜边包纸与春中药包拆开了；春里第二程不再只剩“继续学生意”，而是真把人情回话、家里锅火和身子后手一起压回同一年里。',
       cost: 30,
@@ -4748,7 +4758,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       hardship: 'trust'
     });
     if (season.id === 'spring' && xun === 3) apply({
-      handledIds: ['m_letter', 'm_home', 'm_reserve', 'm_market', 'm_spring_tail_split', 'm_spring_tail_goods', 'm_spring_tail_supply', 'm_spring_tail_body', 'm_spring_second_dispatch', 'm_spring_second_tail_remit', 'm_spring_third_tail_remit'],
+      handledIds: ['m_letter', 'm_home', 'm_reserve', 'm_market', 'm_spring_tail_split', 'm_spring_tail_goods', 'm_spring_tail_supply', 'm_spring_tail_body', 'm_spring_second_dispatch', 'm_spring_second_tail_remit', 'm_spring_third_tail_remit', 'm_spring_third_tail_split'],
       doneTag: '春尾脚费已留',
       doneLog: '〔春尾脚费〕这一旬先把回乡带话脚费、柜边包纸、归乡药包和递话门包分开了；春开路收尾不再只剩一句“过了春再说”，连身子与家里催问也被压回同一年里。',
       cost: 30,
@@ -5523,6 +5533,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       h += '<span class="chip">供读 <b>' + examSupportStateDetail() + '</b></span>';
       h += '<span class="chip">年内回话 <b>' + examSupportRenewalLabel() + '</b></span>';
       h += '<span class="chip">供养 <b>' + examVisibleSupportLedger() + '</b></span>';
+      h += '<span class="chip">供读明账 <b>' + examCurrentSupportSourceSummary() + '</b></span>';
+      h += '<span class="chip">回签 <b>' + examCurrentReplyLabel() + '</b></span>';
       h += '<span class="chip">已落支出 <b>' + examVisibleOutlayTotal() + '</b>文</span>';
       h += '<span class="chip">本年举务 <b>' + examVisibleSeasonalLedgerCount() + '</b></span>';
       h += '<span class="chip">最近细账 <b>' + examVisibleLatestSeasonalLedger() + '</b></span>';
@@ -7118,15 +7130,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var strategic = [
       'e_literacy', 'e_enroll', 'e_tutor', 'e_half', 'e_school', 'e_essay',
       'e_guarantee_prep', 'e_guarantee', 'e_exam', 'e_copy', 'e_home', 'e_rest', 'e_mend',
+      'e_delay_upper', 'e_delay_split', 'e_winter_debt_note', 'e_winter_tail_note', 'e_fail_talk', 'e_fail_tutor_bridge',
       'w_long', 'w_short', 'w_out', 'w_skill', 'w_book', 'w_home', 'w_rest',
       'a_seek', 'a_bond', 'a_sign', 'a_drudge', 'a_learn', 'a_run', 'a_book', 'a_market', 'a_home', 'a_rest',
       'm_shop', 'm_goods', 'm_market', 'm_wharf', 'm_run', 'm_try', 'm_book', 'm_collect', 'm_home', 'm_rest'
     ];
     if (strategic.indexOf(id) >= 0) return false;
+    if (/^e_year\d_/.test(id)) return false;
     // 这类按钮的本质是账本明细，不是人生方向。它们仍留在引擎和回放里，
     // 但不再占据玩家的选择清单。
-    return /^e_year\d_/.test(id)
-      || /^先把/.test(name)
+    return /^先把/.test(name)
       || /^把.+(?:分开|拆开|拆作|理开)/.test(name)
       || /^先留(?!一角差役钱)/.test(name)
       || /^先备.+(?:脚费|门包|样纸|纸墨|灯油|薄礼)/.test(name);
@@ -8652,6 +8665,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 : '白银不足1两',
               once: true
             });
+            A.push({
+              id: 'm_spring_third_head_split',
+              name: '先把三年春头供读拖账与柜签门包分开',
+              cost: 1,
+              eff: '铜钱-75·认货+1·家书+1·供读+1·催账+1·拖欠+1·家族+1·商信誉+1',
+              desc: '第三商年春开路第一旬最怕供读纸样、旧拖欠口风、柜签门包、递话脚费和柜边茶水一起追钱。先把这层“三年春头不只银账先动，连柜上门面与供读拖账也得同旬拆开”压回账面，让认货、供读、催账和家里口风从春头就开始互相咬住。',
+              can: S.铜钱 >= 75 && (S.本年商路供读 > 0 || S.本年商路拖欠 > 0 || S.本年商路家书 > 0 || S.累计回钱银 > 0 || S.未回款银 > 0),
+              why: S.铜钱 >= 75
+                ? ((S.本年商路供读 > 0 || S.本年商路拖欠 > 0 || S.本年商路家书 > 0 || S.累计回钱银 > 0 || S.未回款银 > 0) ? '' : '需先有供读、拖欠、家书或回账口风可拆')
+                : '铜钱不足75文',
+              once: true
+            });
           }
         }
         if (season.id === 'spring' && xun === 2) {
@@ -8702,6 +8727,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 : '白银不足1两',
               once: true
             });
+            A.push({
+              id: 'm_spring_third_mid_split',
+              name: '先把三年春中供读差钱与回话药包分开',
+              cost: 1,
+              eff: '铜钱-80·核账+1·家书+1·供读+1·备役+1·歇养+1·体魄+1·家族+1·商信誉+1',
+              desc: '第三商年春开路中旬最怕供读纸样、差钱口风、熟号回话、药包脚费和柜边包纸一起追钱。先把这层“三年春中供读、差役、回话与身子并行”的铜钱肩位拆开，让核账、家书和药包不再只等真回钱动作替它们兜住。',
+              can: S.铜钱 >= 80 && (S.本年商路供读 > 0 || S.本年商路备役 > 0 || S.本年商路贴家 > 0 || S.本年商路家书 > 0 || S.本年商路歇养 > 0),
+              why: S.铜钱 >= 80
+                ? ((S.本年商路供读 > 0 || S.本年商路备役 > 0 || S.本年商路贴家 > 0 || S.本年商路家书 > 0 || S.本年商路歇养 > 0) ? '' : '需先有供读、差钱、贴家、家书或药包后手可拆')
+                : '铜钱不足80文',
+              once: true
+            });
           }
         }
         if (season.id === 'spring' && xun === 3) {
@@ -8750,6 +8787,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                   ? ((S.累计回钱银 > 0 || S.未回款银 > 0 || S.本年商路供读 > 0 || S.本年商路拖欠 > 0 || S.本年商路贴家 > 0 || S.本年商路歇养 > 0) ? '' : '需先有回钱、供读、拖欠、贴家或药包后手可拆')
                   : '眼下还没有可拆去向的商路回账或浮账')
                 : '白银不足1两',
+              once: true
+            });
+            A.push({
+              id: 'm_spring_third_tail_split',
+              name: '先把三年春尾供读拖账与回签脚费分开',
+              cost: 1,
+              eff: '铜钱-85·跑单+1·家书+1·供读+1·催账+1·拖欠+1·歇养+1·体魄+1·家族+1·商信誉+1',
+              desc: '第三商年春开路收尾这一旬最怕供读纸包、旧拖欠回签、归乡脚费、回签家书和药包门包一起追钱。先把这层“三年春尾连回签脚费也得同旬拆开”的铜钱肩位压回账面，让春尾不只剩一笔银账收口，而是真把供读、拖欠、家书和身子一起留在这一旬。',
+              can: S.铜钱 >= 85 && (S.本年商路供读 > 0 || S.本年商路拖欠 > 0 || S.本年商路贴家 > 0 || S.本年商路家书 > 0 || S.本年商路歇养 > 0),
+              why: S.铜钱 >= 85
+                ? ((S.本年商路供读 > 0 || S.本年商路拖欠 > 0 || S.本年商路贴家 > 0 || S.本年商路家书 > 0 || S.本年商路歇养 > 0) ? '' : '需先有供读、拖欠、贴家、家书或药包后手可拆')
+                : '铜钱不足85文',
               once: true
             });
           }
@@ -9632,19 +9681,19 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           preferredOrder = S.商年 === 2
             ? ['m_spring_second_head_remit', 'm_spring_second_head_route', 'm_spring_head_duty']
             : (S.商年 === 3
-              ? ['m_spring_third_head_remit', 'm_spring_head_duty', 'm_spring_school_split']
+              ? ['m_spring_third_head_remit', 'm_spring_third_head_split', 'm_spring_head_duty', 'm_spring_school_split']
               : ['m_spring_head_duty', 'm_spring_head_body', 'm_spring_school_split', 'm_spring_head_packet']);
         } else if (season.id === 'spring' && xun === 2) {
           preferredOrder = S.商年 === 2
             ? ['m_spring_second_mid_remit', 'm_spring_second_mid_trial']
             : (S.商年 === 3
-              ? ['m_spring_third_mid_remit']
+              ? ['m_spring_third_mid_remit', 'm_spring_third_mid_split']
               : ['m_spring_mid_school', 'm_spring_mid_body', 'm_spring_home_split', 'm_packet']);
         } else if (season.id === 'spring' && xun === 3) {
           preferredOrder = S.商年 === 2
             ? ['m_spring_second_tail_remit', 'm_spring_second_dispatch']
             : (S.商年 === 3
-              ? ['m_spring_third_tail_remit']
+              ? ['m_spring_third_tail_remit', 'm_spring_third_tail_split']
               : ['m_spring_tail_supply', 'm_spring_tail_body', 'm_spring_tail_goods', 'm_spring_tail_split']);
         } else if (season.id === 'summer' && xun === 1) {
           preferredOrder = S.商年 === 2
@@ -9893,6 +9942,21 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['想先把三年春头回钱拆作供读、拖欠与锅火，但这一旬现银已先被别处占住，只得暂缓，免得把白银记成负数。', 'bad']);
               }
               break;
+            case 'm_spring_third_head_split':
+              if (spendCopper(75)) {
+                S.本年商路认货 += 1;
+                S.本年商路家书 += 1;
+                S.本年商路供读 += 1;
+                S.本年商路催账 += 1;
+                S.本年商路拖欠 += 1;
+                S.家族 += 1;
+                S.商信誉 += 1;
+                pushMerchantSeasonTag(season.name + xunLabel + '拆三年春头柜签');
+                log.push(['先把三年春头供读拖账与柜签门包分开：铜钱-75、认货+1、家书+1、供读+1、催账+1、拖欠+1、家族+1、商信誉+1。第三商年刚进春路，这层柜签门包、供读纸样和旧拖欠回话也被压回了春头，不再只靠那一笔真回钱替整旬兜底。', 'good']);
+              } else {
+                log.push(['想先把三年春头供读拖账与柜签门包分开，但这旬铜钱已先被别处占住，只得让柜签门包、供读纸样和旧拖欠回话继续一起追这口现钱。', 'bad']);
+              }
+              break;
             case 'm_spring_second_mid_trial':
               if (spendCopper(75)) {
                 S.本年商路认货 += 1;
@@ -9944,6 +10008,23 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['先把三年春中回钱拆作供读、差钱与药包：白银-1、反哺+1、供读专账+1、供读+1、备役+1、家书+1、歇养+1、体魄+1、贴家+1、家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? ('、商信誉+' + supportProfile.trustGain) : '') + '。第三商年春中这笔真回钱没有再只写成“先贴家里”，而是当场把供读、差钱、药包和锅火次序一起压回了伏夏前的中腰。', 'good']);
               } else {
                 log.push(['想先把三年春中回钱拆作供读、差钱与药包，但这一旬现银已先被别处占住，只得暂缓，免得把白银记成负数。', 'bad']);
+              }
+              break;
+            case 'm_spring_third_mid_split':
+              if (spendCopper(80)) {
+                S.本年商路核账 += 1;
+                S.账房进度 += 1;
+                S.本年商路家书 += 1;
+                S.本年商路供读 += 1;
+                S.本年商路备役 += 1;
+                S.本年商路歇养 += 1;
+                S.体魄 += 1;
+                S.家族 += 1;
+                S.商信誉 += 1;
+                pushMerchantSeasonTag(season.name + xunLabel + '拆三年春中药包');
+                log.push(['先把三年春中供读差钱与回话药包分开：铜钱-80、核账+1、家书+1、供读+1、备役+1、歇养+1、体魄+1、家族+1、商信誉+1。第三商年春中这层供读纸样、差钱回话、熟号口风和药包脚费先被压回了这一旬，不再只靠真回钱动作替供读、差役与身子兜底。', 'good']);
+              } else {
+                log.push(['想先把三年春中供读差钱与回话药包分开，但这旬铜钱已先被别处占住，只得让供读纸样、差钱口风、回话脚费和药包继续一起追这口现钱。', 'bad']);
               }
               break;
             case 'm_spring_tail_split':
@@ -10045,6 +10126,23 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['先把三年春尾回钱拆作供读、拖欠与锅火：白银-1、反哺+1、供读专账+1、供读+1、催账+1、拖欠+1、贴家+1、家书+1、歇养+1、体魄+1、家族+' + supportProfile.familyGain + (supportProfile.trustGain > 0 ? ('、商信誉+' + supportProfile.trustGain) : '') + '。第三商年春尾这笔真回钱没有再只写成“先贴家里”或“等伏夏再分”，而是当场把供读、拖欠、锅火与家书次序一起压回了春尾收口。', 'good']);
               } else {
                 log.push(['想先把三年春尾回钱拆作供读、拖欠与锅火，但这一旬现银已先被别处占住，只得暂缓，免得把白银记成负数。', 'bad']);
+              }
+              break;
+            case 'm_spring_third_tail_split':
+              if (spendCopper(85)) {
+                S.本年商路跑单 += 1;
+                S.本年商路家书 += 1;
+                S.本年商路供读 += 1;
+                S.本年商路催账 += 1;
+                S.本年商路拖欠 += 1;
+                S.本年商路歇养 += 1;
+                S.体魄 += 1;
+                S.家族 += 1;
+                S.商信誉 += 1;
+                pushMerchantSeasonTag(season.name + xunLabel + '拆三年春尾回签');
+                log.push(['先把三年春尾供读拖账与回签脚费分开：铜钱-85、跑单+1、家书+1、供读+1、催账+1、拖欠+1、歇养+1、体魄+1、家族+1、商信誉+1。第三商年春尾这层供读纸包、旧拖欠回签、回签家书和归乡脚费也被压回了这一旬，春尾不再只剩一笔银账收口。', 'good']);
+              } else {
+                log.push(['想先把三年春尾供读拖账与回签脚费分开，但这旬铜钱已先被别处占住，只得让供读纸包、拖欠回签、回签家书和归乡脚费继续一起追这口现钱。', 'bad']);
               }
               break;
             case 'm_summer_head_packet':
@@ -15997,6 +16095,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             why: (S.白银 >= 1 || S.铜钱 >= 200) ? '' : '现钱不够拆作锅火与脚费'
           });
           pack.extraActions.push({
+            id: 'f_route_winter_mid_remit',
+            name: '先把冬中回钱拆作供读、拖欠与炭药',
+            cost: 1,
+            eff: '白银-1·累计反哺+1·贴家+1·供读专账+1·供读+1·衣药+1·催账+1·捎信+1·家族+3',
+            desc: '冬藏中旬最怕一笔回钱刚落手，供读纸包、旧拖欠回签、炭药脚费和递话小礼就一起追来。你先把这口冬中真回钱拆作供读、拖欠与炭药，让年关供读、旧欠与过冬身子都在冬中同旬见光，不再主要拖到冬尾或明春才一起翻账。',
+            can: S.白银 >= 1,
+            why: S.白银 >= 1 ? '' : '白银不足1两'
+          });
+          pack.extraActions.push({
             id: 'f_route_winter_clear',
             name: '先把清账回话与柜边门包分开',
             cost: 1,
@@ -17485,7 +17592,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             if (season.id === 'spring') familyMerchantPreferredOrder = ['f_route_spring_ritual', 'f_route_spring_mid_reply', 'f_route_split', 'f_child', 'f_market', 'f_sell'];
             else if (season.id === 'summer') familyMerchantPreferredOrder = ['f_route_summer_packet', 'f_route_summer_reply', 'f_route_sample', 'f_child', 'f_market', 'f_sell'];
             else if (season.id === 'autumn') familyMerchantPreferredOrder = ['f_route_autumn_mid_remit', 'f_route_autumn_split', 'f_route_autumn_mid_reply', 'f_route_autumn_mid_clothes', 'f_child', 'f_market', 'f_sell'];
-            else if (season.id === 'winter') familyMerchantPreferredOrder = ['f_route_winter_coal', 'f_route_winter_split', 'f_route_winter_clear', 'f_child', 'f_market', 'f_sell'];
+            else if (season.id === 'winter') familyMerchantPreferredOrder = ['f_route_winter_mid_remit', 'f_route_winter_coal', 'f_route_winter_split', 'f_route_winter_clear', 'f_child', 'f_market', 'f_sell'];
           } else {
             if (season.id === 'spring') familyMerchantPreferredOrder = ['f_route_spring_bundle', 'f_route_spring_reply', 'f_route_collect', 'f_duty', 'f_mend', 'f_repay'];
             else if (season.id === 'summer') familyMerchantPreferredOrder = ['f_route_collect', 'f_route_summer_reply', 'f_route_summer_guest', 'f_route_summer_remit_supply', 'f_duty', 'f_mend'];
@@ -17990,6 +18097,22 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['把年关回钱拆作锅火与脚费：铜钱-200、贴家+1、备役+1、捎信+1、家族+1。现钱不厚，也先被你拆作家用与明春脚费的两小口。', 'good']);
               } else {
                 log.push(['想把年关回钱拆作锅火与脚费，但这一旬现钱已先被别处占住，只得暂缓。', 'bad']);
+              }
+              break;
+            case 'f_route_winter_mid_remit':
+              if (spendSilver(1)) {
+                S.累计反哺银 += 1;
+                S.商路供读银 += 1;
+                S.家族 += 3;
+                S.本年家贴家 += 1;
+                S.本年家供读 += 1;
+                S.本年家衣药 += 1;
+                S.本年家催账 += 1;
+                S.本年家捎信 += 1;
+                pushFamilySeasonTag(stepTag + '拆冬中回钱');
+                log.push(['先把冬中回钱拆作供读、拖欠与炭药：白银-1、累计反哺+1、贴家+1、供读专账+1、供读+1、衣药+1、催账+1、捎信+1、家族+3。冬中这笔真回钱没有再只留给锅火或脚费，而是当场把供读、旧拖欠、炭药与回话次序一起压回了这一旬。', 'good']);
+              } else {
+                log.push(['想先把冬中回钱拆作供读、拖欠与炭药，但这一旬白银已被别处占住，只得暂缓，免得把年关回钱记成负数。', 'bad']);
               }
               break;
             case 'f_route_winter_clear':
@@ -19109,7 +19232,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         }
         if (season.id === 'winter' && xun === 2) {
           var lunarHandled = !!(picked.f_kitchen || picked.f_mend || picked.f_rest
-            || picked.f_route_winter_split || picked.f_route_winter_book || picked.f_route_winter_wharf
+            || picked.f_route_winter_split || picked.f_route_winter_mid_remit || picked.f_route_winter_book || picked.f_route_winter_wharf
             || picked.f_route_winter_clear || picked.f_route_winter_coal
             || picked.f_route_shop_book || picked.f_route_wage_winter_book || picked.f_route_wage_winter_register
             || picked.f_route_wage_winter_reply || picked.f_route_wage_winter_gift || picked.f_route_school_winter_book);
@@ -19677,6 +19800,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             S.家族 = Math.max(0, S.家族 - 1);
             pushFamilySeasonTag(stepTag + '薄礼硬顶');
             log.push(['〔熟号薄礼〕这一旬连熟号薄礼与回话脚费都腾挪不开，只得先硬顶过去；旧门路又薄了一线（家族-1）。', 'bad']);
+          }
+        }
+        if ((route.indexOf('路径四') === 0 || route.indexOf('徽商') === 0) && season.id === 'winter' && xun === 2) {
+          if (picked.f_route_winter_mid_remit) {
+            pushFamilySeasonTag(stepTag + '冬中回钱已分');
+            log.push(['〔冬中回钱〕这一旬先把供读纸包、旧拖欠回签、炭药脚费和递话小礼分开了；商路养家冬中不再只剩炭钱、样纸和清账门包，连一笔真回钱该先救哪边也开始同旬见光。', 'good']);
           }
         }
         if ((route.indexOf('路径四') === 0 || route.indexOf('徽商') === 0) && season.id === 'winter' && xun === 2) {
@@ -26317,6 +26446,46 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           else if (season.id === 'winter' && xun === 2) elderExamPreferredOrder = ['e_tutor_winter_mid_old', 'e_tutor_post_old', 'e_write_old', 'e_rest'];
           else if (season.id === 'winter' && xun === 3) elderExamPreferredOrder = ['e_tutor_winter_bundle_old', 'e_tutor_winter_tail_note_old', 'e_write_old', 'e_rest'];
           sortActionsByPreferredOrder(visibleActions, elderExamPreferredOrder);
+        } else if (isFarmRouteState()) {
+          var elderFarmPreferredOrder = [];
+          if (season.id === 'spring' && xun === 1) elderFarmPreferredOrder = ['e_negotiate', 'e_field_keep', 'e_rest'];
+          else if (season.id === 'spring' && xun === 2) elderFarmPreferredOrder = ['e_field_keep', 'e_field_spring_mid_old', 'e_rest'];
+          else if (season.id === 'summer' && xun === 1) elderFarmPreferredOrder = ['e_med', 'e_field_keep', 'e_rest'];
+          else if (season.id === 'summer' && xun === 2) elderFarmPreferredOrder = ['e_field_summer_old', 'e_field_keep', 'e_rest'];
+          else if (season.id === 'autumn' && xun === 1) elderFarmPreferredOrder = ['e_rent', 'e_rest'];
+          else if (season.id === 'autumn' && xun === 3) elderFarmPreferredOrder = ['e_field_autumn_tail_old', 'e_rent', 'e_rest'];
+          else if (season.id === 'winter' && xun === 1) elderFarmPreferredOrder = ['e_sell', 'e_rest'];
+          else if (season.id === 'winter' && xun === 2) elderFarmPreferredOrder = ['e_field_winter_mid_old', 'e_sell', 'e_rest'];
+          sortActionsByPreferredOrder(visibleActions, elderFarmPreferredOrder);
+        } else if (isWageRouteState()) {
+          var elderWagePreferredOrder = [];
+          if (season.id === 'spring' && xun === 2) elderWagePreferredOrder = ['e_wage_note_old', 'e_rest'];
+          else if (season.id === 'spring' && xun === 3) elderWagePreferredOrder = ['e_wage_spring_packet_old', 'e_rest'];
+          else if (season.id === 'summer' && xun === 1) elderWagePreferredOrder = ['e_wage_summer_soup_old', 'e_rest', 'e_med'];
+          else if (season.id === 'summer' && xun === 2) elderWagePreferredOrder = ['e_wage_bundle_old', 'e_rest', 'e_med'];
+          else if (season.id === 'summer' && xun === 3) elderWagePreferredOrder = ['e_wage_summer_tail_old', 'e_rest'];
+          else if (season.id === 'autumn' && xun === 1) elderWagePreferredOrder = ['e_wage_receipt_old', 'e_wage_autumn_head_old', 'e_rent'];
+          else if (season.id === 'autumn' && xun === 2) elderWagePreferredOrder = ['e_wage_collect_old', 'e_wage_autumn_mid_old', 'e_rent'];
+          else if (season.id === 'autumn' && xun === 3) elderWagePreferredOrder = ['e_wage_autumn_tail_old', 'e_rest'];
+          else if (season.id === 'winter' && xun === 1) elderWagePreferredOrder = ['e_wage_winter_head_old', 'e_wage_gift_old', 'e_sell'];
+          else if (season.id === 'winter' && xun === 2) elderWagePreferredOrder = ['e_wage_winter_reply_old', 'e_rest'];
+          else if (season.id === 'winter' && xun === 3) elderWagePreferredOrder = ['e_wage_winter_tail_old', 'e_wage_route_old', 'e_rest'];
+          sortActionsByPreferredOrder(visibleActions, elderWagePreferredOrder);
+        } else if (S.路线.indexOf('入城学徒') === 0 || S.学徒去向 !== '未定') {
+          var elderApprenticePreferredOrder = [];
+          if (season.id === 'spring' && xun === 1) elderApprenticePreferredOrder = ['e_negotiate', 'e_city', 'e_rest'];
+          else if (season.id === 'spring' && xun === 2) elderApprenticePreferredOrder = ['e_city', 'e_shop_spring_reply_old', 'e_rest'];
+          else if (season.id === 'spring' && xun === 3) elderApprenticePreferredOrder = ['e_shop_spring_packet_old', 'e_rest'];
+          else if (season.id === 'summer' && xun === 1) elderApprenticePreferredOrder = ['e_shop_summer_note_old', 'e_rest', 'e_med'];
+          else if (season.id === 'summer' && xun === 2) elderApprenticePreferredOrder = ['e_shop_bundle_old', 'e_rest', 'e_med'];
+          else if (season.id === 'summer' && xun === 3) elderApprenticePreferredOrder = ['e_shop_summer_tail_old', 'e_rest'];
+          else if (season.id === 'autumn' && xun === 1) elderApprenticePreferredOrder = ['e_rent', 'e_shop_autumn_note_old'];
+          else if (season.id === 'autumn' && xun === 2) elderApprenticePreferredOrder = ['e_shop_collect_old', 'e_shop_autumn_mid_old', 'e_rent'];
+          else if (season.id === 'autumn' && xun === 3) elderApprenticePreferredOrder = ['e_shop_autumn_tail_old', 'e_rest'];
+          else if (season.id === 'winter' && xun === 1) elderApprenticePreferredOrder = ['e_shop_gift_old', 'e_sell', 'e_rest'];
+          else if (season.id === 'winter' && xun === 2) elderApprenticePreferredOrder = ['e_shop_winter_reply_old', 'e_rest'];
+          else if (season.id === 'winter' && xun === 3) elderApprenticePreferredOrder = ['e_shop_winter_tail_old', 'e_shop_route_old', 'e_rest'];
+          sortActionsByPreferredOrder(visibleActions, elderApprenticePreferredOrder);
         }
         return visibleActions;
       },
