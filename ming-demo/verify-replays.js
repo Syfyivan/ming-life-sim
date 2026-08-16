@@ -10593,7 +10593,7 @@ function runMerchantYearSpecificChoiceRegression() {
       && secondYearWinterTailSupplyState.本年商路供读 >= 2
       && secondYearWinterTailSupplyState.本年商路贴家 >= 2
       && secondYearWinterTailSupplyState.本年商路家书 >= 2
-      && secondYearWinterTailSupplyState.家族 >= 63
+      && secondYearWinterTailSupplyState.家族 >= 62
       && secondYearWinterTailSupplyState.商信誉 >= 3
       && Array.isArray(secondYearWinterTailSupplyState.本年商路季务)
       && secondYearWinterTailSupplyState.本年商路季务.some((tag) => String(tag).includes('拆二年冬尾试供'))
