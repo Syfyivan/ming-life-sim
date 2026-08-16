@@ -3736,6 +3736,269 @@ function inspectMarriageProfile(patch) {
   };
 }
 
+function runMerchantLifecycleSplitSummaryRegression() {
+  function setupMerchantHouseholdStage(season, xun, extraPatch) {
+    const { api, elements, window } = createHarness();
+    api.setRandomSequence(householdSafeSeq(0.1, 0.9));
+    api.patchState(Object.assign({
+      路线: '路径四 · 徽商式亦贾亦儒',
+      识字: true,
+      年龄: 38,
+      妻室: true,
+      子数: 2,
+      女数: 1,
+      白银: 3,
+      铜钱: 620,
+      存米: 4,
+      田亩: 4,
+      家族: 67,
+      体魄: 58,
+      负债银: 0,
+      识货进度: 2,
+      账房进度: 2,
+      商信誉: 2,
+      商历练: 3,
+      未回款银: 2,
+      累计反哺银: 1,
+      商路供读银: 0,
+      委托营生: '兄代管薄田',
+      委托租谷: 1,
+      委托待收租谷: 1,
+      本年户核账: 0,
+      本年户催账: 0,
+      本年户备役: 0,
+      本年户通融: 0,
+      本年户委托: 1,
+      本年户供读: 0,
+      本年户季务: []
+    }, extraPatch || {}));
+    api.enterPhase('household');
+    api.patchState({
+      户季: season,
+      户旬: xun,
+      本年户核账: 0,
+      本年户催账: 0,
+      本年户备役: 0,
+      本年户通融: 0,
+      本年户委托: 1,
+      本年户供读: 0,
+      本年户季务: []
+    });
+    api.enterPhase('household');
+    return { api, elements, window };
+  }
+
+  function setupMerchantElderStage(season, xun, extraPatch) {
+    const { api, elements, window } = createHarness();
+    api.setRandomSequence(new Array(40).fill(0.01));
+    api.patchState(Object.assign({
+      路线: '路径四 · 徽商式亦贾亦儒',
+      识字: true,
+      年龄: 54,
+      妻室: true,
+      子数: 2,
+      女数: 1,
+      体魄: 58,
+      白银: 3,
+      铜钱: 980,
+      存米: 4,
+      田亩: 4,
+      口食田: 1,
+      家族: 67,
+      负债银: 0,
+      商历练: 4,
+      商身份: '坐店行商',
+      累计反哺银: 3,
+      未回款银: 4,
+      商路供读银: 2,
+      委托营生: '出佃收租',
+      委托租谷: 1,
+      委托待收租谷: 1,
+      本年养老协商: 0,
+      本年养老收租: 0,
+      本年养老卖田: 0,
+      本年养老医药: 0,
+      本年养老守田: 0,
+      本年养老旧识: 0,
+      本年养老铺账: 0,
+      本年养老节礼: 0,
+      本年养老季务: []
+    }, extraPatch || {}));
+    api.enterPhase('elder');
+    api.patchState({
+      老季: season,
+      老旬: xun,
+      本年养老协商: 0,
+      本年养老收租: 0,
+      本年养老卖田: 0,
+      本年养老医药: 0,
+      本年养老守田: 0,
+      本年养老旧识: 0,
+      本年养老铺账: 0,
+      本年养老节礼: 0,
+      本年养老季务: []
+    });
+    api.enterPhase('elder');
+    return { api, elements, window };
+  }
+
+  function inspectMerchantStage() {
+    const { api, elements, window } = createHarness();
+    api.patchState({
+      路线: '路径四 · 徽商式亦贾亦儒',
+      识字: true,
+      年龄: 18,
+      白银: 3,
+      铜钱: 720,
+      存米: 3,
+      家族: 62,
+      体魄: 61,
+      识货进度: 2,
+      账房进度: 2,
+      商信誉: 2,
+      商历练: 3,
+      累计回钱银: 3,
+      累计反哺银: 1,
+      未回款银: 2,
+      商路供读银: 1,
+      本年商路议本: 1,
+      本年商路贴家: 1,
+      本年商路供读: 1,
+      本年商路备役: 1,
+      本年商路拖欠: 1,
+      本年商路歇养: 1,
+      本年商路季务: ['冬中回钱已拆']
+    });
+    api.enterPhase('merchant');
+    api.patchState({
+      商年: 2,
+      商季: 4,
+      商段: 2,
+      本年商路议本: 1,
+      本年商路贴家: 1,
+      本年商路供读: 1,
+      本年商路备役: 1,
+      本年商路拖欠: 1,
+      本年商路歇养: 1,
+      本年商路季务: ['冬中回钱已拆']
+    });
+    api.enterPhase('merchant');
+    const stage = normalizeHtml(elements.get('stage').innerHTML);
+    return {
+      stage,
+      ok: stage.includes('当前年内分流=试本肩位1次｜锅火/贴家1次｜供读1次｜差役1次｜拖欠1次｜药包/歇养1次。')
+        && stage.includes('本年回钱分流=试本肩位1次｜锅火/贴家1次｜供读1次｜差役1次｜拖欠1次｜药包/歇养1次。')
+        && (window.__INV || []).length === 0
+    };
+  }
+
+  function inspectMerchantFamilyStage() {
+    const { api, elements, window } = createHarness();
+    api.patchState({
+      路线: '路径四 · 徽商式亦贾亦儒',
+      识字: true,
+      年龄: 27,
+      妻室: true,
+      子数: 1,
+      女数: 1,
+      白银: 2,
+      铜钱: 1260,
+      存米: 4,
+      家族: 64,
+      体魄: 60,
+      负债银: 1,
+      识货进度: 2,
+      账房进度: 2,
+      商信誉: 2,
+      商历练: 3,
+      未回款银: 2,
+      累计回钱银: 3,
+      累计反哺银: 1,
+      商路供读银: 1
+    });
+    api.enterPhase('family');
+    api.patchState({
+      家年: 1,
+      家季: 4,
+      家旬: 2,
+      本年家贴家: 1,
+      本年家供读: 1,
+      本年家备役: 1,
+      本年家催账: 1,
+      本年家还债: 1,
+      本年家衣药: 1,
+      本年家将养: 1,
+      本年家捎信: 1,
+      本年家季务: ['冬中回钱已拆']
+    });
+    api.enterPhase('family');
+    const stage = normalizeHtml(elements.get('stage').innerHTML);
+    return {
+      stage,
+      ok: stage.includes('当前年内分流=锅火/贴家1次｜供读1次｜差役1次｜催账/还债2次｜衣药/将养2次｜家书/递话1次。')
+        && stage.includes('本年家内分流=锅火/贴家1次｜供读1次｜差役1次｜催账/还债2次｜衣药/将养2次｜家书/递话1次')
+        && (window.__INV || []).length === 0
+    };
+  }
+
+  function inspectMerchantHouseholdStage() {
+    const { api, elements, window } = setupMerchantHouseholdStage(4, 2, { 铜钱: 760, 白银: 2 });
+    api.patchState({
+      本年户核账: 2,
+      本年户催账: 1,
+      本年户备役: 1,
+      本年户通融: 2,
+      本年户委托: 1,
+      本年户供读: 1,
+      本年户季务: ['冬中纸样拆开']
+    });
+    api.enterPhase('household');
+    const stage = normalizeHtml(elements.get('stage').innerHTML);
+    return {
+      stage,
+      ok: stage.includes('当前年内分流=核账2次｜催账1次｜备役1次｜通融2次｜委托1次｜供读1次。')
+        && stage.includes('本年户分流=核账2次｜催账1次｜备役1次｜通融2次｜委托1次｜供读1次')
+        && (window.__INV || []).length === 0
+    };
+  }
+
+  function inspectMerchantElderStage() {
+    const { api, elements, window } = setupMerchantElderStage(4, 2, { 铜钱: 980 });
+    api.patchState({
+      本年养老协商: 1,
+      本年养老收租: 1,
+      本年养老医药: 1,
+      本年养老守田: 1,
+      本年养老旧识: 1,
+      本年养老铺账: 1,
+      本年养老节礼: 1,
+      本年养老归乡: 1,
+      本年养老季务: ['冬中供读底银已理']
+    });
+    api.enterPhase('elder');
+    const stage = normalizeHtml(elements.get('stage').innerHTML);
+    return {
+      stage,
+      ok: stage.includes('当前年内分流=轮养协商1次｜收租1次｜医药1次｜守田/卖田1次｜旧识/铺账2次｜节礼/归乡2次。')
+        && stage.includes('本年养老分流=轮养协商1次｜收租1次｜医药1次｜守田/卖田1次｜旧识/铺账2次｜节礼/归乡2次')
+        && (window.__INV || []).length === 0
+    };
+  }
+
+  const merchant = inspectMerchantStage();
+  const family = inspectMerchantFamilyStage();
+  const household = inspectMerchantHouseholdStage();
+  const elder = inspectMerchantElderStage();
+
+  return {
+    merchant: { stage: merchant.stage, ok: merchant.ok },
+    family: { stage: family.stage, ok: family.ok },
+    household: { stage: household.stage, ok: household.ok },
+    elder: { stage: elder.stage, ok: elder.ok },
+    ok: merchant.ok && family.ok && household.ok && elder.ok
+  };
+}
+
 function runLifecycleProfileRegression() {
   const farm = inspectMarriageProfile({
     路线: '留乡佃田',
@@ -33722,6 +33985,164 @@ function runLifecyclePreferredActionOrderRegression() {
     return { api, elements, window };
   }
 
+  function runMerchantLifecycleSplitSummaryRegression() {
+    function inspectMerchantStage() {
+      const { api, elements, window } = createHarness();
+      api.patchState({
+        路线: '路径四 · 徽商式亦贾亦儒',
+        识字: true,
+        年龄: 18,
+        白银: 3,
+        铜钱: 720,
+        存米: 3,
+        家族: 62,
+        体魄: 61,
+        识货进度: 2,
+        账房进度: 2,
+        商信誉: 2,
+        商历练: 3,
+        累计回钱银: 3,
+        累计反哺银: 1,
+        未回款银: 2,
+        商路供读银: 1,
+        本年商路议本: 1,
+        本年商路贴家: 1,
+        本年商路供读: 1,
+        本年商路备役: 1,
+        本年商路拖欠: 1,
+        本年商路歇养: 1,
+        本年商路季务: ['冬中回钱已拆']
+      });
+      api.enterPhase('merchant');
+      api.patchState({
+        商年: 2,
+        商季: 4,
+        商段: 2,
+        本年商路议本: 1,
+        本年商路贴家: 1,
+        本年商路供读: 1,
+        本年商路备役: 1,
+        本年商路拖欠: 1,
+        本年商路歇养: 1,
+        本年商路季务: ['冬中回钱已拆']
+      });
+      api.enterPhase('merchant');
+      const stage = normalizeHtml(elements.get('stage').innerHTML);
+      return {
+        stage,
+        ok: stage.includes('当前年内分流=试本肩位1次｜锅火/贴家1次｜供读1次｜差役1次｜拖欠1次｜药包/歇养1次。')
+          && stage.includes('本年回钱分流=试本肩位1次｜锅火/贴家1次｜供读1次｜差役1次｜拖欠1次｜药包/歇养1次。')
+          && (window.__INV || []).length === 0
+      };
+    }
+
+    function inspectMerchantFamilyStage() {
+      const { api, elements, window } = createHarness();
+      api.patchState({
+        路线: '路径四 · 徽商式亦贾亦儒',
+        识字: true,
+        年龄: 27,
+        妻室: true,
+        子数: 1,
+        女数: 1,
+        白银: 2,
+        铜钱: 1260,
+        存米: 4,
+        家族: 64,
+        体魄: 60,
+        负债银: 1,
+        识货进度: 2,
+        账房进度: 2,
+        商信誉: 2,
+        商历练: 3,
+        未回款银: 2,
+        累计回钱银: 3,
+        累计反哺银: 1,
+        商路供读银: 1
+      });
+      api.enterPhase('family');
+      api.patchState({
+        家年: 1,
+        家季: 4,
+        家旬: 2,
+        本年家贴家: 1,
+        本年家供读: 1,
+        本年家备役: 1,
+        本年家催账: 1,
+        本年家还债: 1,
+        本年家衣药: 1,
+        本年家将养: 1,
+        本年家捎信: 1,
+        本年家季务: ['冬中回钱已拆']
+      });
+      api.enterPhase('family');
+      const stage = normalizeHtml(elements.get('stage').innerHTML);
+      return {
+        stage,
+        ok: stage.includes('当前年内分流=锅火/贴家1次｜供读1次｜差役1次｜催账/还债2次｜衣药/将养2次｜家书/递话1次。')
+          && stage.includes('本年家内分流=锅火/贴家1次｜供读1次｜差役1次｜催账/还债2次｜衣药/将养2次｜家书/递话1次')
+          && (window.__INV || []).length === 0
+      };
+    }
+
+    function inspectMerchantHouseholdStage() {
+      const { api, elements, window } = setupMerchantHousehold(4, 2, { 铜钱: 760, 白银: 2 });
+      api.patchState({
+        本年户核账: 2,
+        本年户催账: 1,
+        本年户备役: 1,
+        本年户通融: 2,
+        本年户委托: 1,
+        本年户供读: 1,
+        本年户季务: ['冬中纸样拆开']
+      });
+      api.enterPhase('household');
+      const stage = normalizeHtml(elements.get('stage').innerHTML);
+      return {
+        stage,
+        ok: stage.includes('当前年内分流=核账2次｜催账1次｜备役1次｜通融2次｜委托1次｜供读1次。')
+          && stage.includes('本年户分流=核账2次｜催账1次｜备役1次｜通融2次｜委托1次｜供读1次')
+          && (window.__INV || []).length === 0
+      };
+    }
+
+    function inspectMerchantElderStage() {
+      const { api, elements, window } = setupMerchantElder(4, 2, { 铜钱: 980 });
+      api.patchState({
+        本年养老协商: 1,
+        本年养老收租: 1,
+        本年养老医药: 1,
+        本年养老守田: 1,
+        本年养老旧识: 1,
+        本年养老铺账: 1,
+        本年养老节礼: 1,
+        本年养老归乡: 1,
+        本年养老季务: ['冬中供读底银已理']
+      });
+      api.enterPhase('elder');
+      const stage = normalizeHtml(elements.get('stage').innerHTML);
+      return {
+        stage,
+        ok: stage.includes('当前年内分流=轮养协商1次｜收租1次｜医药1次｜守田/卖田1次｜旧识/铺账2次｜节礼/归乡2次。')
+          && stage.includes('本年养老分流=轮养协商1次｜收租1次｜医药1次｜守田/卖田1次｜旧识/铺账2次｜节礼/归乡2次')
+          && (window.__INV || []).length === 0
+      };
+    }
+
+    const merchant = inspectMerchantStage();
+    const family = inspectMerchantFamilyStage();
+    const household = inspectMerchantHouseholdStage();
+    const elder = inspectMerchantElderStage();
+
+    return {
+      merchant: { stage: merchant.stage, ok: merchant.ok },
+      family: { stage: family.stage, ok: family.ok },
+      household: { stage: household.stage, ok: household.ok },
+      elder: { stage: elder.stage, ok: elder.ok },
+      ok: merchant.ok && family.ok && household.ok && elder.ok
+    };
+  }
+
   function setupExamElder(season, xun, extraPatch) {
     const { api, elements, window } = createHarness();
     api.setRandomSequence(new Array(40).fill(0.01));
@@ -42238,6 +42659,7 @@ const TEST_BUILDERS = {
   siblingLineageRegression: runSiblingLineageRegression,
   sponsoredExamRegression: runSponsoredExamRegression,
   merchantSchoolFundHeirRegression: runMerchantSchoolFundHeirRegression,
+  merchantLifecycleSplitSummaryRegression: runMerchantLifecycleSplitSummaryRegression,
   merchantTradeCarryRegression: runMerchantTradeCarryRegression,
   merchantInheritedSupportOrderRegression: runMerchantInheritedSupportOrderRegression,
   merchantSameYearSettlementRegression: runMerchantSameYearSettlementRegression,
@@ -42520,6 +42942,7 @@ const TEST_SUITES = {
     'merchantMidFrictionHandledRegression',
     'merchantAutumnRemittanceChoiceRegression',
     'merchantWinterRemittanceChoiceRegression',
+    'merchantLifecycleSplitSummaryRegression',
     'merchantLifecycleDeepReplayRegression',
     'merchantFamilyRouteAwareRegression',
     'merchantFamilySpringLedgerRegression',
@@ -42700,6 +43123,7 @@ const TEST_SUITES = {
     'wageFieldRegression',
     'debtRegression',
     'childlessCollateralEstateRegression',
+    'merchantLifecycleSplitSummaryRegression',
     'merchantLifecycleDeepReplayRegression',
     'merchantDeathClosureRegression',
     'marriageBranchDeepLifecycleRegression',
@@ -42815,6 +43239,7 @@ const TEST_SUITES = {
     'merchantLifecycleDeepReplayRegression',
     'merchantDeathClosureRegression',
     'merchantSchoolFundHeirRegression',
+    'merchantLifecycleSplitSummaryRegression',
     'merchantSameYearSettlementRegression',
     'merchantInheritedSupportOrderRegression',
     'merchantYearSpecificChoiceRegression',
@@ -42852,6 +43277,7 @@ const TEST_SUITES = {
     'merchantFamilySeasonalDensityRegression',
     'merchantFamilyChoiceDensityRegression',
     'merchantFamilyPreferredActionOrderRegression',
+    'merchantLifecycleSplitSummaryRegression',
     'merchantFamilyWinterMidRemittanceChoiceRegression',
     'merchantHouseholdSeasonalDensityRegression',
     'merchantHouseholdChoiceDensityRegression',
@@ -43004,6 +43430,7 @@ const TEST_SUITES = {
     'merchantFamilySeasonalDensityRegression',
     'merchantFamilyChoiceDensityRegression',
     'merchantFamilyPreferredActionOrderRegression',
+    'merchantLifecycleSplitSummaryRegression',
     'merchantFamilyWinterMidRemittanceChoiceRegression',
     'merchantHouseholdSeasonalDensityRegression',
     'merchantHouseholdChoiceDensityRegression',
