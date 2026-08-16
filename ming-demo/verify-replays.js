@@ -29433,6 +29433,13 @@ function runExamYearSpecificRenewalLedgerRegression() {
     pick: 'e_year2_winter_mid_focus',
     extraPatch: { 铜钱: 420, 本年延婚牵扯: 2 }
   });
+  const yearThreeSummerMid = inspectChoice({
+    year: 3,
+    season: 2,
+    xun: 2,
+    pick: 'e_year3_summer_mid_focus',
+    extraPatch: { 铜钱: 430, 本年延婚牵扯: 4, 供读压力: 3 }
+  });
 
   return {
     yearOneSummerTail: {
@@ -29440,6 +29447,7 @@ function runExamYearSpecificRenewalLedgerRegression() {
       resolve: yearOneSummerTail.resolve,
       status: yearOneSummerTail.status,
       state: {
+        供读压力: yearOneSummerTail.state.供读压力,
         本年家中供读次: yearOneSummerTail.state.本年家中供读次,
         本年家中续供次: yearOneSummerTail.state.本年家中续供次
       }
@@ -29449,22 +29457,42 @@ function runExamYearSpecificRenewalLedgerRegression() {
       resolve: yearTwoWinterMid.resolve,
       status: yearTwoWinterMid.status,
       state: {
+        供读压力: yearTwoWinterMid.state.供读压力,
         本年家中供读次: yearTwoWinterMid.state.本年家中供读次,
         本年家中续供次: yearTwoWinterMid.state.本年家中续供次
       }
     },
+    yearThreeSummerMid: {
+      stage: yearThreeSummerMid.stage,
+      resolve: yearThreeSummerMid.resolve,
+      status: yearThreeSummerMid.status,
+      state: {
+        供读压力: yearThreeSummerMid.state.供读压力,
+        本年家中供读次: yearThreeSummerMid.state.本年家中供读次,
+        本年家中续供次: yearThreeSummerMid.state.本年家中续供次
+      }
+    },
     ok: yearOneSummerTail.stage.includes('先把首年夏尾塾门回信与秋前保帖分开')
+      && yearOneSummerTail.state.供读压力 === 1
       && yearOneSummerTail.state.本年家中续供次 === 1
       && yearOneSummerTail.state.本年家中供读次 === 1
       && yearOneSummerTail.status.includes('今岁共供读1旬')
       && yearOneSummerTail.status.includes('续供回话1旬')
       && yearTwoWinterMid.stage.includes('先把二年冬中保帖回信与婚话灯炭分开')
+      && yearTwoWinterMid.state.供读压力 === 1
       && yearTwoWinterMid.state.本年家中续供次 === 1
       && yearTwoWinterMid.state.本年家中供读次 === 1
       && yearTwoWinterMid.status.includes('今岁共供读1旬')
       && yearTwoWinterMid.status.includes('续供回话1旬')
+      && yearThreeSummerMid.stage.includes('先把三年夏中婚话回条与伏夏灯药分开')
+      && yearThreeSummerMid.state.供读压力 === 2
+      && yearThreeSummerMid.state.本年家中续供次 === 1
+      && yearThreeSummerMid.state.本年家中供读次 === 1
+      && yearThreeSummerMid.status.includes('今岁共供读1旬')
+      && yearThreeSummerMid.status.includes('续供回话1旬')
       && yearOneSummerTail.inv.length === 0
       && yearTwoWinterMid.inv.length === 0
+      && yearThreeSummerMid.inv.length === 0
   };
 }
 

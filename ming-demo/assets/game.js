@@ -1591,6 +1591,90 @@
     var available = received + pending + lockedTrial - remitted;
     return Math.max(0, available);
   }
+  function merchantYearSplitSnapshot() {
+    return {
+      trial: Math.max(0, (S.本年商路议本 || 0) + (S.本年商路试贩 || 0)),
+      home: Math.max(0, S.本年商路贴家 || 0),
+      school: Math.max(0, S.本年商路供读 || 0),
+      duty: Math.max(0, S.本年商路备役 || 0),
+      drag: Math.max(0, S.本年商路拖欠 || 0),
+      body: Math.max(0, S.本年商路歇养 || 0)
+    };
+  }
+  function merchantYearSplitText(snapshot) {
+    var split = snapshot || merchantYearSplitSnapshot();
+    var parts = [];
+    if (split.trial > 0) parts.push('试本肩位' + split.trial + '次');
+    if (split.home > 0) parts.push('锅火/贴家' + split.home + '次');
+    if (split.school > 0) parts.push('供读' + split.school + '次');
+    if (split.duty > 0) parts.push('差役' + split.duty + '次');
+    if (split.drag > 0) parts.push('拖欠' + split.drag + '次');
+    if (split.body > 0) parts.push('药包/歇养' + split.body + '次');
+    return parts.length ? parts.join('｜') : '尚未把回钱与后手去向拆成真账';
+  }
+  function merchantFamilySplitSnapshot() {
+    return {
+      home: Math.max(0, S.本年家贴家 || 0),
+      school: Math.max(0, S.本年家供读 || 0),
+      duty: Math.max(0, S.本年家备役 || 0),
+      drag: Math.max(0, (S.本年家催账 || 0) + (S.本年家还债 || 0)),
+      body: Math.max(0, (S.本年家衣药 || 0) + (S.本年家将养 || 0)),
+      letters: Math.max(0, S.本年家捎信 || 0)
+    };
+  }
+  function merchantFamilySplitText(snapshot) {
+    var split = snapshot || merchantFamilySplitSnapshot();
+    var parts = [];
+    if (split.home > 0) parts.push('锅火/贴家' + split.home + '次');
+    if (split.school > 0) parts.push('供读' + split.school + '次');
+    if (split.duty > 0) parts.push('差役' + split.duty + '次');
+    if (split.drag > 0) parts.push('催账/还债' + split.drag + '次');
+    if (split.body > 0) parts.push('衣药/将养' + split.body + '次');
+    if (split.letters > 0) parts.push('家书/递话' + split.letters + '次');
+    return parts.length ? parts.join('｜') : '尚未把家内回钱、催账与衣药后手拆成真账';
+  }
+  function merchantHouseholdSplitSnapshot() {
+    return {
+      audit: Math.max(0, S.本年户核账 || 0),
+      collect: Math.max(0, S.本年户催账 || 0),
+      duty: Math.max(0, S.本年户备役 || 0),
+      trust: Math.max(0, S.本年户通融 || 0),
+      delegate: Math.max(0, S.本年户委托 || 0),
+      school: Math.max(0, S.本年户供读 || 0)
+    };
+  }
+  function merchantHouseholdSplitText(snapshot) {
+    var split = snapshot || merchantHouseholdSplitSnapshot();
+    var parts = [];
+    if (split.audit > 0) parts.push('核账' + split.audit + '次');
+    if (split.collect > 0) parts.push('催账' + split.collect + '次');
+    if (split.duty > 0) parts.push('备役' + split.duty + '次');
+    if (split.trust > 0) parts.push('通融' + split.trust + '次');
+    if (split.delegate > 0) parts.push('委托' + split.delegate + '次');
+    if (split.school > 0) parts.push('供读' + split.school + '次');
+    return parts.length ? parts.join('｜') : '尚未把分书、旧账、委托田面与应役后手拆成真账';
+  }
+  function merchantElderSplitSnapshot() {
+    return {
+      negotiate: Math.max(0, S.本年养老协商 || 0),
+      rent: Math.max(0, S.本年养老收租 || 0),
+      medicine: Math.max(0, S.本年养老医药 || 0),
+      estate: Math.max(0, (S.本年养老守田 || 0) + (S.本年养老卖田 || 0)),
+      ties: Math.max(0, (S.本年养老旧识 || 0) + (S.本年养老铺账 || 0)),
+      returns: Math.max(0, (S.本年养老节礼 || 0) + (S.本年养老归乡 || 0))
+    };
+  }
+  function merchantElderSplitText(snapshot) {
+    var split = snapshot || merchantElderSplitSnapshot();
+    var parts = [];
+    if (split.negotiate > 0) parts.push('轮养协商' + split.negotiate + '次');
+    if (split.rent > 0) parts.push('收租' + split.rent + '次');
+    if (split.medicine > 0) parts.push('医药' + split.medicine + '次');
+    if (split.estate > 0) parts.push('守田/卖田' + split.estate + '次');
+    if (split.ties > 0) parts.push('旧识/铺账' + split.ties + '次');
+    if (split.returns > 0) parts.push('节礼/归乡' + split.returns + '次');
+    return parts.length ? parts.join('｜') : '尚未把轮养、收租、旧识与药包后手拆成真账';
+  }
   function childbearingProfile() {
     var life = currentLifeProfile();
     var profile = {
@@ -8575,6 +8659,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       : (season.id === 'summer' ? (isMid ? 90 : 85) : 80);
     literacyCost = Math.max(60, literacyCost + yearProfile.literacyCostAdj);
     var seasonalCounts = '本年坐店=' + S.本年商路坐店 + '｜跑单=' + S.本年商路跑单 + '｜认货=' + S.本年商路认货 + '｜问价=' + S.本年商路问价 + '｜核账=' + S.本年商路核账 + '｜催账=' + S.本年商路催账 + '｜贴家=' + S.本年商路贴家 + '｜家书=' + S.本年商路家书 + '｜议本=' + S.本年商路议本 + '｜试贩=' + S.本年商路试贩 + '｜回钱银=' + S.本年商路回钱银 + '｜反哺银=' + S.本年商路反哺银 + '｜拖欠=' + S.本年商路拖欠 + '｜供读=' + S.本年商路供读 + '｜身乏=' + S.本年商路身乏 + '｜龃龉=' + S.本年商路龃龉 + '｜役扰=' + S.本年商路役扰;
+    var remitSplit = merchantYearSplitSnapshot();
+    var remitSplitText = merchantYearSplitText(remitSplit);
     var bridge = lifecycleInheritanceBridge();
     var merchantCarryHook = (S.商年 === 1 && season.id === 'spring' && xun === 1) ? routeStageInheritanceHook('merchant') : { note: '', dossier: '' };
     var inheritedMerchantSupportBias = S.商年 === 1
@@ -8619,6 +8705,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       commitLabel: isYearEnd ? '了这一商年 →' : '了这一旬商路 →',
       note: '一个商年从春开路、夏坐店走到秋试手、冬清账。真正要争的不是一次发财判定，而是认货、问价、跑单、催账、贴家、差役、衣药与旧债怎样分同一笔回钱。'
         + ' 本商年重心是“' + yearProfile.label + '”：' + yearProfile.note
+        + ' 当前年内分流=' + remitSplitText + '。'
         + (generation > 1 ? ' ' + tradePreview.note : '')
         + (bridge.note ? ' ' + bridge.note : '')
         + (merchantCarryHook.note ? ' ' + merchantCarryHook.note : ''),
@@ -8632,6 +8719,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       dossier: function () {
         var seasonTags = (S.本年商路季务 && S.本年商路季务.length) ? S.本年商路季务.join('、') : '尚未坐实';
         return lifeDossier('本钱≠利润；货卖出但银没回，不算现钱。当前商程=' + season.name + '·' + xunLabel + '｜商年画像=' + yearProfile.dossier + '｜识货进度=' + S.识货进度 + '｜账房进度=' + S.账房进度 + '｜信誉=' + S.商信誉 + '｜累计回钱=' + (S.累计回钱银 || 0) + '两｜未回款=' + S.未回款银 + '两｜累计反哺=' + S.累计反哺银 + '两｜可调度回家商账=' + supportCapacity + '两（贴家/供读共用）｜试本口风=' + (S.本年商路议本 > 0 ? '已坐实' : '未坐实') + '｜' + seasonalCounts + '｜本年季务=' + seasonTags + '。'
+          + '｜本年回钱分流=' + remitSplitText + '。'
           + (bridge.dossier ? ('｜' + bridge.dossier) : '')
           + (merchantCarryHook.dossier ? ('｜' + merchantCarryHook.dossier) : ''));
       },
@@ -11998,6 +12086,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         if (S.本年商路议本 > 0) log.push(['〔议本账〕这一商年你有 ' + S.本年商路议本 + ' 次先把试本口风坐实；“带本”不再像默认能直接动家里银子，而是要先过一层门包、回话与点头。', 'good']);
         if (S.本年商路回钱银 > 0) log.push(['〔回钱账〕这一商年共有 ' + S.本年商路回钱银 + ' 两白银真从外头回到了手里；不是账面上写着“应得”，而是已经落成现银。', 'good']);
         if (S.本年商路反哺银 > 0) log.push(['〔反哺账〕这一商年你有 ' + S.本年商路反哺银 + ' 两白银真从手里划回家中；“亦贾亦儒”的反哺不是死后评语，而是当年就能点清的现银去向。', 'good']);
+        if (remitSplitText.indexOf('尚未把回钱与后手去向拆成真账') < 0) {
+          log.push(['〔回钱分流〕这一商年已把回钱与后手先后拆作：' + remitSplitText + '。同一笔现银先顾哪头，不再只在年终一把带过。', 'good']);
+        }
         if (S.本年商路供读 > 0) {
           log.push(['〔供读链〕这一商年你有 ' + S.本年商路供读 + ' 次先把回钱、纸包或现银往家里供读那条链上压；这层专账不是平白生出来的，是从你本年跑回来的现钱和脚费里硬分出来的。', 'good']);
         }
@@ -13921,12 +14012,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 S.家族 += 1;
                 S.体魄 += 1;
                 S.本年将养次数 = (S.本年将养次数 || 0) + 1;
+                noteExamSupportRenewal(1, { countSupportTurn: true });
+                if ((S.供读压力 || 0) > 0) S.供读压力 -= 1;
                 if ((S.本年身子亏空 || 0) > 0) S.本年身子亏空 -= 1;
                 if ((S.本年延婚牵扯 || 0) > 0) S.本年延婚牵扯 -= 1;
                 S.本年婚事让开次数 = (S.本年婚事让开次数 || 0) + 1;
                 noteExamMarriageReply();
                 pushExamSeasonTag(stepTag + '三年夏中婚灯');
-                log.push(['先把三年夏中婚话回条与伏夏灯药分开：铜钱-65、家族+1、体魄+1、婚事口风缓一线。第三举业年伏夏中旬先把婚话回条、伏夏灯药、递话门包和暑天锅火拆开，这层“还冲不冲三年秋场”和“婚事还能不能再拖一季”的暑月压力终于没再只贴着潮纸与凉药一起发硬。', 'good']);
+                log.push(['先把三年夏中婚话回条与伏夏灯药分开：铜钱-65、家族+1、体魄+1、供读压力-1、婚事口风缓一线。第三举业年伏夏中旬先把婚话回条、伏夏灯药、递话门包和暑天锅火拆开，这层“还冲不冲三年秋场”和“婚事还能不能再拖一季”的暑月压力终于没再只贴着潮纸与凉药一起发硬，也真记成了这一年的续供回话。', 'good']);
               } else {
                 log.push(['想先把三年夏中婚话回条与伏夏灯药拆开，但这一旬铜钱已先被别处占住，只得让第三举业年伏夏中旬这层婚话回条与伏夏灯药继续一起追钱。', 'bad']);
               }
@@ -15986,8 +16079,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           });
         }
       } else if (route.indexOf('路径四') === 0 || route.indexOf('徽商') === 0) {
-        pack.note = '商路成家后最磨人的，不是“这一程赚没赚”，而是银在路上时家里这一旬怎么过。';
-        pack.dossier = '累计回钱=' + (S.累计回钱银 || 0) + '两｜累计反哺=' + S.累计反哺银 + '两｜未回款=' + S.未回款银 + '两｜商路供读=' + S.商路供读银 + '两｜账房=' + S.账房进度 + '｜信誉=' + S.商信誉;
+        var familyMerchantSplitText = merchantFamilySplitText();
+        pack.note = '商路成家后最磨人的，不是“这一程赚没赚”，而是银在路上时家里这一旬怎么过。 当前年内分流=' + familyMerchantSplitText + '。';
+        pack.dossier = '累计回钱=' + (S.累计回钱银 || 0) + '两｜累计反哺=' + S.累计反哺银 + '两｜未回款=' + S.未回款银 + '两｜商路供读=' + S.商路供读银 + '两｜账房=' + S.账房进度 + '｜信誉=' + S.商信誉 + '｜本年家内分流=' + familyMerchantSplitText;
         pack.event = { t: 'rand', tag: '[商路]', txt: (season.id === 'spring' && xun === 3)
           ? '春起下旬最像把“问来的路数”真拆成家里日用：春路回钱、清明香纸、熟号门包、孩子纸包与锅火后手会在这一旬一起追钱，哪口先拆给哪边都不能再糊成一句“回头再说”。'
           : (season.id === 'autumn' && xun === 2)
@@ -22945,6 +23039,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     } else {
       eventTxt = '冬应役的下旬没有突然掉下来的“结果”。你前头一年有没有先把旧账、水脚、薄田、供读、抄簿回帖与差钱分开，都会在这一旬里一起现形。';
     }
+    var householdMerchantSplitText = merchantHouseholdSplitText();
     return {
       title: '当户 · ' + season.name,
       label: '当户',
@@ -22953,12 +23048,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       ap: 2,
       commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
       note: '商路当户要把分家薄田、旧商账、供读后手与应役现银分段落账。货路、人情与未回款都可能还在，但年关真正能用的只有已经回手的米银。'
+        + ' 当前年内分流=' + householdMerchantSplitText + '。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (hp.note ? ' ' + hp.note : ''),
       narrative: season.actionLead + '你已<span class="em">' + S.年龄 + '岁</span>，正式立户。' + season.note + ' 这一旬不是“再做一件大事”，而是把哪笔钱、哪层人情、哪口薄田先落到账上。'
         + (bridge.narrative ? (' ' + bridge.narrative) : ''),
       dossier: function () {
         return lifeDossier('商路当户拆为四季三旬｜户程=' + stepLabel + '｜未回款=' + (S.未回款银 || 0) + '两｜委托营生=' + S.委托营生 + '｜委托租谷=' + (S.委托租谷 || 0) + '｜商路供读=' + (S.商路供读银 || 0) + '｜应役=' + S.应役 + '｜本年户季务=' + ((S.本年户季务 || []).join(' / ') || '无')
+          + '｜本年户分流=' + householdMerchantSplitText
           + (bridge.dossier ? '｜' + bridge.dossier : '')
           + (hp.dossier ? '｜' + hp.dossier : ''));
       },
@@ -26212,6 +26309,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (bridge.event) events.push(bridge.event);
     if (ep.event) events.push(ep.event);
 
+    var elderMerchantSplitText = merchantElderSplitText();
     return {
       title: '养老·' + season.name + '·' + xunLabel,
       label: '养老',
@@ -26224,13 +26322,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       ap: (season.id === 'winter' ? 3 : 2),
       commitLabel: isSeasonEnd ? '了这一季养老账 →' : '收住这一旬养老账 →',
       note: '功能容量随龄下降，劳作让位于休息医药。奉养是与诸子协商的结果、不是默认义务；口食田与委托田租要靠人去收，旧识照应也要靠钱去维。〔机制事实，标准为占位〕'
+        + ' 当前年内分流=' + elderMerchantSplitText + '。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (ep.note ? ' ' + ep.note : ''),
       narrative: '你已<span class="em">' + S.年龄 + '岁</span>。这一程是<span class="em">' + season.name + '·' + xunLabel + '</span>，这一旬 <span class="em">' + (season.id === 'winter' ? 3 : 2) + ' 个行动点</span>，仍要把奉养、医药、租谷与年关后手一笔笔拆开过。你年轻时走的那条路，此时会变成旧识、旧账、名色和体面。'
         + (bridge.narrative ? (' ' + bridge.narrative) : ''),
       dossier: function () {
         var base = S.子数 > 0 ? ('诸子 ' + S.子数 + ' 人各有小家，奉养多寡要看协商成算。') : '无子可依，奉养这条路走不通，须自筹。';
-        var seasonFoot = '老程=' + season.name + '·' + xunLabel + '｜本年养老季务=' + ((S.本年养老季务 || []).length);
+        var seasonFoot = '老程=' + season.name + '·' + xunLabel + '｜本年养老季务=' + ((S.本年养老季务 || []).length) + '｜本年养老分流=' + elderMerchantSplitText;
         return lifeDossier(joinUniqueDossierParts([base, bridge.dossier, ep.dossier, seasonFoot]));
       },
       events: events,
