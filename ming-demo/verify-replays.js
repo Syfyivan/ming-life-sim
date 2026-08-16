@@ -34354,6 +34354,11 @@ function runExamPlayerFacingStatusLedgerRegression() {
       && status.includes('盘缠110文')
       && status.includes('衣药60文')
       && status.includes('零耗75文'),
+    guaranteeMomentumChipVisible: status.includes('资格动量'),
+    guaranteeMomentumVisible: status.includes('帖样已熟')
+      && status.includes('保链已起')
+      && status.includes('资格已通')
+      && status.includes('馆保回话已见'),
     replyChipVisible: status.includes('回签'),
     replySummaryVisible: status.includes('馆保2/婚札1'),
     signalTurnsStillVisible: status.includes('年内转折')
@@ -34553,6 +34558,52 @@ function runLifecyclePreferredActionOrderRegression() {
       本年家季务: []
     });
     api.enterPhase('family');
+    return { api, elements, window };
+  }
+
+  function setupWageHousehold(season, xun, extraPatch) {
+    const { api, elements, window } = createHarness();
+    api.setRandomSequence(householdSafeSeq(0.1, 0.9));
+    api.patchState(Object.assign({
+      路线: '路径二 · 受雇长工/短工',
+      年龄: 38,
+      妻室: true,
+      子数: 2,
+      女数: 1,
+      白银: 3,
+      铜钱: 780,
+      存米: 4,
+      田亩: 4,
+      家族: 66,
+      体魄: 59,
+      负债银: 0,
+      雇工历练: 3,
+      雇技进度: 2,
+      婚配路径: '先应差·外出佣工',
+      雇身份: '外出佣工',
+      城里门路: 2,
+      委托营生: '分得薄田自耕',
+      本年户核账: 0,
+      本年户催账: 0,
+      本年户备役: 0,
+      本年户通融: 0,
+      本年户委托: 1,
+      本年户供读: 0,
+      本年户季务: []
+    }, extraPatch || {}));
+    api.enterPhase('household');
+    api.patchState({
+      户季: season,
+      户旬: xun,
+      本年户核账: 0,
+      本年户催账: 0,
+      本年户备役: 0,
+      本年户通融: 0,
+      本年户委托: 1,
+      本年户供读: 0,
+      本年户季务: []
+    });
+    api.enterPhase('household');
     return { api, elements, window };
   }
 
@@ -35152,6 +35203,18 @@ function runLifecyclePreferredActionOrderRegression() {
       () => setupMerchantHousehold(4, 2, { 铜钱: 620 }),
       ['h_winter_register', 'h_winter_school_packet'],
       '先把冬中纸样炭笔与柜边回帖分开'
+    ),
+    inspectOrder(
+      'wageHouseholdAutumnHead',
+      () => setupWageHousehold(3, 1, { 铜钱: 980 }),
+      ['h_wage_autumn_packet', 'h_wage_collect', 'h_wage_autumn_note'],
+      '先把秋头回签与草鞋脚费分开'
+    ),
+    inspectOrder(
+      'wageHouseholdWinterLower',
+      () => setupWageHousehold(4, 3, { 铜钱: 980 }),
+      ['h_wage_winter_tail', 'h_wage_collect', 'h_wage_winter_route'],
+      '先把年下回签与来春草鞋分开'
     ),
     inspectOrder(
       'examHouseholdSpringHead',
@@ -44588,6 +44651,7 @@ const TEST_SUITES = {
     'directRestartCarryLifecycleCanonicalizationRegression',
     'parentRouteCarryCanonicalizationRegression',
     'deathRemainderCarryRegression',
+    'deathOutcomeSummaryConsistencyRegression',
     'collateralDirectHeirLineageRegression',
     'collateralContinuationLineageOrderRegression',
     'legacyCollateralLineageBackfillRegression',
