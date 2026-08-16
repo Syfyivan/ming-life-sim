@@ -9702,18 +9702,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               : ['m_winter_tail_first_remit', 'm_winter_tail_remit_drag', 'm_winter_tail_supply_duty', 'm_winter_tail_counter_note', 'm_winter_tail_home_body', 'm_winter_drag_split', 'm_winter_body_split']);
         }
         if (inheritedMerchantSupportBias) preferredOrder = prependPreferredOrder(merchantInheritedSupportPriorityIds(), preferredOrder);
-        if (preferredOrder.length) {
-          var preferredRank = {};
-          var baseOrder = {};
-          preferredOrder.forEach(function (id, idx) { preferredRank[id] = idx; });
-          A.forEach(function (action, idx) { baseOrder[action.id] = idx; });
-          A.sort(function (a, b) {
-            var aRank = Object.prototype.hasOwnProperty.call(preferredRank, a.id) ? preferredRank[a.id] : 999;
-            var bRank = Object.prototype.hasOwnProperty.call(preferredRank, b.id) ? preferredRank[b.id] : 999;
-            if (aRank !== bRank) return aRank - bRank;
-            return baseOrder[a.id] - baseOrder[b.id];
-          });
-        }
+        sortActionsByPreferredOrder(A, preferredOrder);
         return A;
       },
       settle: function (log) {
@@ -17489,8 +17478,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           var familyMerchantPreferredOrder = [];
           if (xun === 1) {
             if (season.id === 'spring') familyMerchantPreferredOrder = ['f_work', 'f_route_spring_price', 'f_route_spring_packet', 'f_route_spring_child_note', 'f_repair', 'f_registry', 'f_child'];
-            else if (season.id === 'summer') familyMerchantPreferredOrder = ['f_route_wharf', 'f_route_summer_register', 'f_route_summer_cool', 'f_route_summer_home_note', 'f_route_summer_heat', 'f_route_summer_ledger', 'f_work', 'f_repair', 'f_child'];
-            else if (season.id === 'autumn') familyMerchantPreferredOrder = ['f_route_autumn_quote', 'f_route_autumn_receipt', 'f_route_autumn_clothes', 'f_route_autumn_packet', 'f_route_autumn_head_remit', 'f_work', 'f_repair', 'f_child'];
+            else if (season.id === 'summer') familyMerchantPreferredOrder = ['f_work', 'f_route_summer_register', 'f_route_summer_home_note', 'f_route_summer_heat', 'f_route_summer_ledger', 'f_route_wharf', 'f_route_summer_cool', 'f_repair', 'f_child'];
+            else if (season.id === 'autumn') familyMerchantPreferredOrder = ['f_work', 'f_route_autumn_head_remit', 'f_route_autumn_clothes', 'f_route_autumn_receipt', 'f_route_autumn_packet', 'f_route_autumn_quote', 'f_repair', 'f_child'];
             else if (season.id === 'winter') familyMerchantPreferredOrder = ['f_route_winter_book', 'f_route_winter_medicine', 'f_route_guest_gift', 'f_work', 'f_repair', 'f_child'];
           } else if (xun === 2) {
             if (season.id === 'spring') familyMerchantPreferredOrder = ['f_route_spring_ritual', 'f_route_spring_mid_reply', 'f_route_split', 'f_child', 'f_market', 'f_sell'];
@@ -17501,7 +17490,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             if (season.id === 'spring') familyMerchantPreferredOrder = ['f_route_spring_bundle', 'f_route_spring_reply', 'f_route_collect', 'f_duty', 'f_mend', 'f_repay'];
             else if (season.id === 'summer') familyMerchantPreferredOrder = ['f_route_collect', 'f_route_summer_reply', 'f_route_summer_guest', 'f_route_summer_remit_supply', 'f_duty', 'f_mend'];
             else if (season.id === 'autumn') familyMerchantPreferredOrder = ['f_route_receipt', 'f_route_autumn_tail', 'f_route_autumn_gate', 'f_route_collect', 'f_duty', 'f_mend'];
-            else if (season.id === 'winter') familyMerchantPreferredOrder = ['f_route_winter_wharf', 'f_route_winter_guest_sign', 'f_route_winter_receipt', 'f_route_winter_packet', 'f_route_winter_copy', 'f_route_winter_stamp', 'f_route_school', 'f_route_collect', 'f_duty', 'f_mend'];
+            else if (season.id === 'winter') familyMerchantPreferredOrder = ['f_route_winter_reply', 'f_route_winter_copy', 'f_route_winter_receipt', 'f_route_winter_packet', 'f_route_winter_wharf', 'f_route_winter_guest_sign', 'f_route_winter_stamp', 'f_route_school', 'f_route_collect', 'f_duty', 'f_mend'];
           }
           sortActionsByPreferredOrder(A, familyMerchantPreferredOrder);
         }
@@ -23103,6 +23092,20 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           });
         }
         A.push({ id: 'h_rest', name: '将养身子', cost: 1, eff: '体魄+5', desc: '中年这口身子就是账本的一部分，别把应役前先熬垮。', can: true });
+        var preferredOrder = [];
+        if (season.id === 'spring' && xun === 1) preferredOrder = ['h_spring_head_reply', 'h_spring_packet', 'h_literate', 'h_wharf'];
+        else if (season.id === 'spring' && xun === 2) preferredOrder = ['h_spring_reply', 'h_spring_incense', 'h_spring_deed', 'h_trust_field'];
+        else if (season.id === 'spring' && xun === 3) preferredOrder = ['h_spring_tail_reply', 'h_spring_tail_incense', 'h_spring_split', 'h_collect'];
+        else if (season.id === 'summer' && xun === 1) preferredOrder = ['h_summer_head_register', 'h_summer_head_reply', 'h_summer_home_packet', 'h_summer_cool'];
+        else if (season.id === 'summer' && xun === 2) preferredOrder = ['h_summer_mid_reply', 'h_summer_market', 'h_summer_packet', 'h_school_fund'];
+        else if (season.id === 'summer' && xun === 3) preferredOrder = ['h_summer_guest_sign', 'h_summer_tail', 'h_side'];
+        else if (season.id === 'autumn' && xun === 1) preferredOrder = ['h_autumn_head_remit', 'h_autumn_head_cloth_merchant', 'h_autumn_sign', 'h_autumn_receipt', 'h_school_fund'];
+        else if (season.id === 'autumn' && xun === 2) preferredOrder = ['h_autumn_mid_remit', 'h_autumn_mid_cloth', 'h_autumn_mid_reply', 'h_autumn_split', 'h_school_fund'];
+        else if (season.id === 'autumn' && xun === 3) preferredOrder = ['h_autumn_tail_remit', 'h_autumn_reply', 'h_autumn_register', 'h_autumn_tail', 'h_pay'];
+        else if (season.id === 'winter' && xun === 1) preferredOrder = ['h_winter_medicine', 'h_winter_gift', 'h_wharf', 'h_pay'];
+        else if (season.id === 'winter' && xun === 2) preferredOrder = ['h_winter_register', 'h_winter_school_packet', 'h_winter_clear', 'h_winter_route_split', 'h_pay'];
+        else if (season.id === 'winter' && xun === 3) preferredOrder = ['h_winter_post', 'h_winter_register_tail', 'h_winter_tail', 'h_winter_sample', 'h_winter_coal', 'h_pay'];
+        sortActionsByPreferredOrder(A, preferredOrder);
         return A;
       },
       settle: function (log) {
