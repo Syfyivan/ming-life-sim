@@ -53,6 +53,7 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕',
       '先把春头代管脚单与熟号回话分开',
       '先把伏夏家书脚费与布药纸包分开',
+      '先把伏夏回钱拆作供读、差帖与凉药',
       '先把冬中纸样炭笔与柜边回帖分开',
       '先把伏夏中回钱拆作供读与拖欠',
       '先把二年秋尾试本与拖欠回话分开',
@@ -63,6 +64,8 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把三年春中回钱拆作供读、差钱与药包',
       '先把三年夏尾回钱拆作供读、拖欠与差票',
       '先把首年冬中回钱拆作供读、回话与药包',
+      '先把二年春尾试本回签与供读家书分开',
+      '先把三年春中婚话回签与馆课灯药分开',
       '先把冬中柜边回帖与供读回签分开',
       '先把冬尾柜边回签与来春样纸分开',
       '先把秋尾差票与回钱脚费分开',
@@ -106,6 +109,7 @@ const REQUIRED_DESIGN_DOCS = [
       '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把伏夏柜边回帖与孩子纸样分开 / 〔伏夏供读回帖〕',
+      '先把伏夏回钱拆作供读、差帖与凉药 / 〔伏夏回钱〕',
       '先把秋头回签与孩子夹衣分开 / 〔秋头夹衣〕',
       '先把春头药包与锅火家书分开 / 〔春头药包〕',
       '先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕',
@@ -122,6 +126,8 @@ const REQUIRED_DESIGN_DOCS = [
       '先把三年春中回钱拆作供读、差钱与药包',
       '先把三年夏尾回钱拆作供读、拖欠与差票',
       '先把首年冬中回钱拆作供读、回话与药包',
+      '先把二年春尾试本回签与供读家书分开',
+      '先把三年春中婚话回签与馆课灯药分开',
       '先把冬中柜边回帖与供读回签分开',
       '先把冬尾柜边回签与来春样纸分开',
       '先把秋尾差票与回钱脚费分开',
@@ -133,6 +139,7 @@ const REQUIRED_DESIGN_DOCS = [
       'merchantWinterCounterNoteRegression',
       'runParentRouteCarryCanonicalizationRegression',
       'militaryFoundingInheritanceRegression',
+      'currentStateMilitaryFoundingCarryRegression',
       '死亡 → 下一代重开 → 新一代立身重选',
       '父快照ID / 父快照类型 / 户籍类型',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
@@ -145,9 +152,14 @@ const REQUIRED_DESIGN_DOCS = [
       '五路可递归重开',
       '共享同一套时间/三币种/镜像/未取得守恒规则',
       'militaryFoundingInheritanceRegression',
+      'currentStateMilitaryFoundingCarryRegression',
       '父快照ID / 父快照类型 / 户籍类型',
       'runExamSupportLedgerYearEndCarryRegression',
+      'runExamYearThreeSpringShoulderVisibilityRegression',
       '供读旧账=三年共供读',
+      '先把伏夏回钱拆作供读、差帖与凉药',
+      '先把二年春尾试本回签与供读家书分开',
+      '先把三年春中婚话回签与馆课灯药分开',
       'runParentRouteCarryCanonicalizationRegression',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
     ]
@@ -161,6 +173,7 @@ const REQUIRED_DESIGN_DOCS = [
       'runMilitaryFoundingRouteRegression',
       'runMilitaryFoundingLifecycleRegression',
       'militaryFoundingInheritanceRegression',
+      'currentStateMilitaryFoundingCarryRegression',
       '死亡 → 下一代重开 → 新一代立身',
       '父快照ID / 父快照类型 / 户籍类型'
     ]
@@ -208,8 +221,10 @@ const REQUIRED_DESIGN_DOCS = [
       '〔夏尾拖账〕',
       '先把春头代管脚单与熟号回话分开',
       '先把伏夏家书脚费与布药纸包分开',
+      '先把伏夏回钱拆作供读、差帖与凉药',
       '先把冬中纸样炭笔与柜边回帖分开',
       '先把伏夏中回钱拆作供读与拖欠',
+      '先把二年春尾试本回签与供读家书分开',
       '先把二年秋尾试本与拖欠回话分开',
       '先把二年夏尾试本与拖欠回话分开',
       '先把三年秋尾回钱拆作供读、差票与锅火'
@@ -226,6 +241,8 @@ const REQUIRED_DESIGN_DOCS = [
       '先把秋头馆回与孩子夹衣分开 / 〔秋头夹衣〕',
       '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
       'runExamSupportLedgerYearEndCarryRegression',
+      'runExamYearThreeSpringShoulderVisibilityRegression',
+      '先把三年春中婚话回签与馆课灯药分开',
       '供读旧账=三年共供读'
     ]
   }

@@ -46,10 +46,11 @@
 
 ## 四、生命周期承接
 
-这份快照当前最重要的进展，是它已经穿过立身入口，继续进入后半生。`verify-replays.js` 现已用 `runMilitaryFoundingRouteRegression` 与 `runMilitaryFoundingLifecycleRegression` 两组回放，专门锁住两件事：
+这份快照当前最重要的进展，是它已经穿过立身入口，继续进入后半生。`verify-replays.js` 现已用 `runMilitaryFoundingRouteRegression`、`runMilitaryFoundingLifecycleRegression` 与 `currentStateMilitaryFoundingCarryRegression` 三组回放，专门锁住三件事：
 
 1. 军籍父快照在五路首年分路里不掉线，五条入口能读到正确的军籍压力；
-2. 进入 `养家 → 当户 → 养老` 后，军装 / 盘缠后手仍会沿年度开账继续真实扣出，而不是到了成年后半生就悄悄退回民籍口径。
+2. 进入 `养家 → 当户 → 养老` 后，军装 / 盘缠后手仍会沿年度开账继续真实扣出，而不是到了成年后半生就悄悄退回民籍口径；
+3. 当前态若已带着 `父快照ID / 父快照类型 / 户籍类型=军籍` 直切 `family / household / elder / death`，阶段首页、死亡结算与重开后第一屏也都继续沿军籍父快照承接，不会先露出一层默认民籍模板再被后续结算纠正。
 
 因此，这条链现在已经形成了**入口一致、生命周期一致、扣账一致**的最小闭环。当前文档里还未展开的，只是把这条闭环进一步写厚，而不是再证明它是否存在。
 
@@ -68,7 +69,7 @@
 当前真正还开放的，已经**不是军籍第二父快照的主链接通或文档结构**，而主要是后续精修与史料核实：
 
 1. 五路军籍正文与五路军籍多代账本现已全部独立成册，后续不再把“补结构”当作主任务，而是只继续补新发现的薄旬、薄肩位与 route-aware 边角状态。
-2. `死亡 → 下一代重开 → 新一代立身` 这一跳现已由 `militaryFoundingInheritanceRegression` 锁住，`父快照ID / 父快照类型 / 户籍类型` 不再在跨代时回落成默认民籍口径；后续若继续扩父快照，应复用这套既有夹具与守恒校验，而不是回到手抄矩阵。
+2. `死亡 → 下一代重开 → 新一代立身` 这一跳现已由 `militaryFoundingInheritanceRegression` 锁住，`父快照ID / 父快照类型 / 户籍类型` 不再在跨代时回落成默认民籍口径；而 `currentStateMilitaryFoundingCarryRegression` 又把这层约束前推到后半生阶段首页，避免“字段最终没丢，但当前态直切时先短暂露出民籍口径”的假闭环。后续若继续扩父快照，应复用这套既有夹具与守恒校验，而不是回到手抄矩阵。
 3. 尚未把军籍相关量值从玩法占位推进到更接近史料约束的区间口径；军装、盘缠、代役与原籍责任的具体量化仍待核原书。
 
 因此，当前最准确的收口说法应当是：**军籍第二父快照的“主链可运行 + 可验证 + 文档有锚点 + 五路全部成册”已经闭合。** 更直白地说：军籍现已扩成与默认民籍样板并排可读的五路完整正文与五路独立多代流水；同时，先前最容易掉线的 `死亡 → 下一代重开 → 新一代立身` 这一跳，现在也已由通用回放 `militaryFoundingInheritanceRegression` 锁住，`父快照ID / 父快照类型 / 户籍类型` 不再在跨代时回落成默认民籍口径，军装盘缠这层制度外流也会继续落到下一代开局与分路扣账。当前待补的已不再是结构缺口，而是各路细节厚度、父快照扩展与史料约束。
@@ -115,7 +116,7 @@
 
 第二父快照当前分为三层：
 
-1. **运行时已闭环**：`runMilitaryFoundingRouteRegression` 与 `runMilitaryFoundingLifecycleRegression` 已锁住入口切换、五路分路、生命周期扣账与身份稳定。
+1. **运行时已闭环**：`runMilitaryFoundingRouteRegression`、`runMilitaryFoundingLifecycleRegression` 与 `currentStateMilitaryFoundingCarryRegression` 已锁住入口切换、五路分路、生命周期扣账、当前态直切后半生时的身份稳定，以及军籍父快照在阶段首页与重开前后的持续可见。
 2. **文档已经成册**：`ming-paths-index.md`、`ming-lifecycle-extension.md`、五路独立军籍正文与五路独立军籍多代账本共同覆盖军籍影响范围。
 3. **完成边界清楚**：当前文字版不再有待拆的军籍文档；量值仍保留史料诚实标记，更多旬位与身份属于未来扩展。
 

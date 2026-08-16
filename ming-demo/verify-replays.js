@@ -25499,6 +25499,7 @@ function runExamLifecycleCarryDossierRegression() {
     举业累计身子亏空: 3,
     举业累计馆保回话次数: 5,
     举业累计婚话回札次数: 4,
+    举业累计回榜口风次数: 2,
     举业累计供读转折旬数: 4,
     举业累计婚事转折旬数: 3,
     举业累计身耗转折旬数: 2,
@@ -25559,23 +25560,27 @@ function runExamLifecycleCarryDossierRegression() {
   const elderStage = normalizeHtml(elderHarness.elements.get('stage').innerHTML);
 
   const marriageOk = marriageStage.includes('累计场外=2')
-    && marriageStage.includes('回签=馆保5/婚札4')
+    && marriageStage.includes('回签=馆保5/婚札4/榜口2')
     && marriageStage.includes('翻账=供4/婚3/身2')
     && marriageStage.includes('供读旧账=三年共供读8旬')
-    && marriageStage.includes('也会连着看前头这些旧账：场外受阻已累到2回');
+    && marriageStage.includes('也会连着看前头这些旧账：场外受阻已累到2回')
+    && marriageStage.includes('馆保/婚话/榜口回签已记成“馆保5/婚札4/榜口2”');
   const familyOk = familyStage.includes('累计场外=2')
-    && familyStage.includes('回签=馆保5/婚札4')
+    && familyStage.includes('回签=馆保5/婚札4/榜口2')
     && familyStage.includes('翻账=供4/婚3/身2')
-    && familyStage.includes('前头三学年的旧账如今也还在：场外受阻已累到2回');
+    && familyStage.includes('前头三学年的旧账如今也还在：场外受阻已累到2回')
+    && familyStage.includes('馆保/婚话/榜口回签已记成“馆保5/婚札4/榜口2”');
   const householdOk = householdStage.includes('累计场外=2')
-    && householdStage.includes('回签=馆保5/婚札4')
+    && householdStage.includes('回签=馆保5/婚札4/榜口2')
     && householdStage.includes('翻账=供4/婚3/身2')
     && householdStage.includes('供读旧账=三年共供读8旬')
-    && householdStage.includes('前头三学年的旧账到了当户也还在：场外受阻已累到2回');
+    && householdStage.includes('前头三学年的旧账到了当户也还在：场外受阻已累到2回')
+    && householdStage.includes('馆保/婚话/榜口回签已记成“馆保5/婚札4/榜口2”');
   const elderOk = elderStage.includes('累计场外=2')
-    && elderStage.includes('回签=馆保5/婚札4')
+    && elderStage.includes('回签=馆保5/婚札4/榜口2')
     && elderStage.includes('翻账=供4/婚3/身2')
-    && elderStage.includes('晚景认的还是这本旧账：场外受阻已累到2回');
+    && elderStage.includes('晚景认的还是这本旧账：场外受阻已累到2回')
+    && elderStage.includes('馆保/婚话/榜口回签已记成“馆保5/婚札4/榜口2”');
 
   return {
     stageLabels: {
@@ -34759,6 +34764,7 @@ function runExamPlayerFacingStatusLedgerRegression() {
     本年保帖底样次数: 2,
     本年馆保回话次数: 2,
     本年婚话回札次数: 1,
+    本年回榜口风次数: 1,
     本年家中供读次: 4,
     本年家中续供次: 2,
     本年公账贴补次: 1,
@@ -34807,6 +34813,8 @@ function runExamPlayerFacingStatusLedgerRegression() {
       && status.includes('馆保回话已见'),
     replyChipVisible: status.includes('回签'),
     replySummaryVisible: status.includes('馆保2/婚札1'),
+    rumorChipVisible: status.includes('榜口'),
+    rumorSummaryVisible: status.includes('回榜1旬'),
     signalTurnsStillVisible: status.includes('年内转折')
       && status.includes('供3·婚2·身1'),
     winterMidStageStillVisible: stage.includes('冬清账')
