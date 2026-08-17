@@ -672,6 +672,8 @@
     else if ((carry.家传书香 || 0) > 0) tags.push('家里还存一点书香与识字底子');
     if ((carry.亦贾亦儒底子 || 0) > 0) tags.push('这一房已隐约有了亦贾亦儒的分工念头');
     if ((carry.供读底子 || 0) > 0) tags.push('家里还留着几手供读专账的老规矩');
+    if ((carry.承继供读旧账 || '')) tags.push('上一代留下的供读旧账“' + carry.承继供读旧账 + '”还压在门前');
+    if ((carry.承继三年锅火 || '')) tags.push('上一代留下的三年锅火“' + carry.承继三年锅火 + '”也还得并着算');
     if ((carry.负债银 || 0) > 0) tags.push('这一房还背着旧债' + carry.负债银 + '两');
     return tags;
   }
