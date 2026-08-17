@@ -28465,6 +28465,18 @@ function runExamSeasonalCarryCostRegression() {
   const autumnLowerResolve = normalizeHtml(autumnLower.elements.get('stage').innerHTML);
   const autumnLowerState = clone(autumnLower.api.getState());
 
+  const summerLower = setupAt(2, 3, {
+    铜钱: 260,
+    存米: 2,
+    读书方式: '塾馆',
+    本年举业已结口粮石: 0
+  });
+  const summerLowerStage = normalizeHtml(summerLower.elements.get('stage').innerHTML);
+  pickByPlan(summerLower.api, ['e_copy', 'e_summer_tail_packet']);
+  summerLower.api.commit();
+  const summerLowerResolve = normalizeHtml(summerLower.elements.get('stage').innerHTML);
+  const summerLowerState = clone(summerLower.api.getState());
+
   const winterMid = setupAt(4, 2, {
     铜钱: 240,
     负债银: 2,
@@ -28477,7 +28489,36 @@ function runExamSeasonalCarryCostRegression() {
   const winterMidResolve = normalizeHtml(winterMid.elements.get('stage').innerHTML);
   const winterMidState = clone(winterMid.api.getState());
 
+  const winterLower = setupAt(4, 3, {
+    铜钱: 240,
+    存米: 1,
+    读书方式: '塾馆',
+    本年举业已结口粮石: 1
+  });
+  const winterLowerStage = normalizeHtml(winterLower.elements.get('stage').innerHTML);
+  pickByPlan(winterLower.api, ['e_exam', 'e_winter_packet']);
+  winterLower.api.commit();
+  const winterLowerResolve = normalizeHtml(winterLower.elements.get('stage').innerHTML);
+  const winterLowerState = clone(winterLower.api.getState());
+
   return {
+    summerLower: {
+      stage: summerLowerStage,
+      resolve: summerLowerResolve,
+      state: {
+        存米: summerLowerState.存米,
+        本年举业已结口粮石: summerLowerState.本年举业已结口粮石,
+        本年举业季务: summerLowerState.本年举业季务
+      },
+      ok: summerLowerStage.includes('夏课')
+        && summerLowerStage.includes('下旬')
+        && summerLowerResolve.includes('〔夏尾口粮〕')
+        && summerLowerState.存米 === 1
+        && summerLowerState.本年举业已结口粮石 === 1
+        && Array.isArray(summerLowerState.本年举业季务)
+        && summerLowerState.本年举业季务.some((tag) => String(tag).includes('夏尾口粮'))
+        && (summerLower.window.__INV || []).length === 0
+    },
     autumnLower: {
       stage: autumnLowerStage,
       resolve: autumnLowerResolve,
@@ -28515,12 +28556,35 @@ function runExamSeasonalCarryCostRegression() {
         && winterMidState.本年举业季务.some((tag) => String(tag).includes('冬中债息'))
         && (winterMid.window.__INV || []).length === 0
     },
-    ok: autumnLowerResolve.includes('〔秋尾差钱〕')
+    winterLower: {
+      stage: winterLowerStage,
+      resolve: winterLowerResolve,
+      state: {
+        存米: winterLowerState.存米,
+        本年举业已结口粮石: winterLowerState.本年举业已结口粮石,
+        本年举业季务: winterLowerState.本年举业季务
+      },
+      ok: winterLowerStage.includes('冬清账')
+        && winterLowerStage.includes('下旬')
+        && winterLowerResolve.includes('〔冬尾口粮〕')
+        && winterLowerState.存米 === 0
+        && winterLowerState.本年举业已结口粮石 === 2
+        && Array.isArray(winterLowerState.本年举业季务)
+        && winterLowerState.本年举业季务.some((tag) => String(tag).includes('冬尾口粮'))
+        && (winterLower.window.__INV || []).length === 0
+    },
+    ok: summerLowerResolve.includes('〔夏尾口粮〕')
+      && autumnLowerResolve.includes('〔秋尾差钱〕')
       && winterMidResolve.includes('〔冬中债息〕')
+      && winterLowerResolve.includes('〔冬尾口粮〕')
+      && summerLowerState.本年举业已结口粮石 === 1
       && autumnLowerState.本年役扰已结 === true
       && winterMidState.本年债息已结 === true
+      && winterLowerState.本年举业已结口粮石 === 2
+      && (summerLower.window.__INV || []).length === 0
       && (autumnLower.window.__INV || []).length === 0
       && (winterMid.window.__INV || []).length === 0
+      && (winterLower.window.__INV || []).length === 0
   };
 }
 
@@ -45781,6 +45845,11 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
         && state.承嗣来路 === '本支次子承继·旁支过继'
         && state.承继定位 === '旁支接祧续户';
     }
+    if (scenario.mode === 'sibling-collateral-heir') {
+      return state.承继身份 === '旁支继子'
+        && state.承嗣来路 === '旁支过继·弟妹接续'
+        && state.承继定位 === '旁支接祧续户';
+    }
     if (scenario.mode === 'explicit-collateral-heir') {
       return state.承继身份 === '旁支继子'
         && state.承嗣来路 === '本支独子承继·旁支过继'
@@ -45789,6 +45858,26 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
     return state.承继身份 === '次子'
       && state.承嗣来路 === '本支次子承继'
       && state.承继定位 === routeCase.patch.承继定位;
+  }
+  function scenarioDeathCarryMatches(stateOrCarry, scenario) {
+    if (!stateOrCarry || !scenario) return false;
+    if (scenario.mode === 'sibling-collateral-heir') {
+      const role = String(stateOrCarry.承继身份 || '');
+      const via = String(stateOrCarry.承嗣来路 || '');
+      // “弟妹接续”的历史链在 deep replay 里允许继续分化：
+      // 1) 本代又绝嗣，则下一手仍是旁支继子；
+      // 2) 本代留下独子 / 长子 / 次子，则这房会在旁支里继续生出直系承嗣。
+      // 不变的是：旁支起点与“弟妹接续”这层历史不能丢，且若已转成直系，
+      // 就必须显式补回“旁支续承 + 对应直系标签”，不能只剩一份模糊身份。
+      if (!via.includes('旁支过继') || !via.includes('弟妹接续')) return false;
+      if (!carryIdentityCanonicalized(stateOrCarry)) return false;
+      if (role === '旁支继子') return true;
+      if (role === '独子') return via.includes('旁支续承') && via.includes('本支独子承继');
+      if (role === '长子') return via.includes('旁支续承') && via.includes('本支长子承继');
+      if (role === '次子') return via.includes('旁支续承') && via.includes('本支次子承继');
+      return false;
+    }
+    return carryIdentityCanonicalized(stateOrCarry);
   }
   function phaseParentRouteCanonicalized(state, routeCase) {
     if (!state || !routeCase) return false;
@@ -46001,6 +46090,15 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
         承嗣来路: '本支独子承继·旁支过继',
         承继定位: '独子承家'
       }
+    },
+    {
+      name: '弟妹接续旁支当前态',
+      mode: 'sibling-collateral-heir',
+      patch: {
+        承继身份: '旁支继子',
+        承嗣来路: '旁支过继·弟妹接续',
+        承继定位: '本房次子另起一手'
+      }
     }
   ];
 
@@ -46087,12 +46185,14 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       householdIdentityCanonicalized: phaseIdentityMatchesScenario(household.state, routeCase, scenario),
       elderIdentityCanonicalized: phaseIdentityMatchesScenario(elder.state, routeCase, scenario),
       deathCarryCanonicalized: carryIdentityCanonicalized(deathCarry),
+      deathCarryScenarioStable: scenarioDeathCarryMatches(deathCarry, scenario),
       deathVisible: deathStageCoversCarry(deathCarry, deathStage),
       deathButtonCorrect: deathButtonLabel === expectedHeirButtonLabel(deathCarry),
       deathFoundingStable: foundingCarryApplied(routeCase.patch, deathCarry),
       deathParentRouteCanonicalized: !!deathCarry && deathCarry.父辈路线 === expectedParentRoute,
       heirCarryApplied: establishmentCarryApplied(deathCarry, heirState),
       heirParentRouteCanonicalized: heirState.父辈路线 === expectedParentRoute,
+      heirScenarioStable: scenario.mode !== 'sibling-collateral-heir' || scenarioDeathCarryMatches(heirState, scenario),
       heirHintsOk,
       reroutedPhaseOk: reroutedPhase === routePhaseKey(routeCase.routeName),
       reroutedCarryApplied: runtimeCarryApplied(routeCase.routeName, deathCarry, reroutedState),
@@ -46101,12 +46201,14 @@ function runCurrentStateLifecyclePhaseMatrixRegression() {
       deepReplayClosed: includesOrderedPhases(replayedPhaseTrace, ['establishment', routePhaseKey(routeCase.routeName), 'marriage', 'family', 'household', 'elder', 'death']),
       deepReplayAgeNeverDrops: phaseTraceAgeNeverDrops(replayedPhaseTrace),
       replayedCarryCanonicalized: carryIdentityCanonicalized(replayedCarry),
+      replayedCarryScenarioStable: scenarioDeathCarryMatches(replayedCarry, scenario),
       replayedDeathVisible: deathStageCoversCarry(replayedCarry, replayedDeathStage),
       replayedDeathButtonCorrect: replayedDeathButtonLabel === expectedHeirButtonLabel(replayedCarry),
       replayedFoundingStable: foundingCarryApplied(routeCase.patch, replayedCarry),
       replayedCarryParentRouteCanonicalized: !!replayedCarry && replayedCarry.父辈路线 === expectedParentRoute,
       replayedHeirCarryApplied: establishmentCarryApplied(replayedCarry, replayedHeirState),
       replayedHeirParentRouteCanonicalized: replayedHeirState.父辈路线 === expectedParentRoute,
+      replayedHeirScenarioStable: scenario.mode !== 'sibling-collateral-heir' || scenarioDeathCarryMatches(replayedHeirState, scenario),
       replayedHeirHintsOk: replayedHintsOk,
       replayedRouteAwareStable: lifecycleRouteAwareStable(replayedCarry, replayedHeirState),
       replayedDelegatedEstateStable: delegatedEstateStable(replayedCarry, replayedHeirState),
