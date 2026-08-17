@@ -12,7 +12,7 @@
 
 ## 校验与桥接
 
-举业链与跨代桥接继续以 `runExamSupportLedgerYearEndCarryRegression`、`runExamYearThreeSpringShoulderVisibilityRegression`、`runParentRouteCarryCanonicalizationRegression` 为锚。供读旧账=三年共供读，且举业与商路、家计、婚配、养老都在同一套 route-aware 承接里落账。最新闭环里，商路当户冬中 / 冬尾继续把 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 压回同一年；举业则把“秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查”、`〔秋中供读〕` 与落第后试接教读一并写进可见链路。
+举业链与跨代桥接继续以 `runExamSupportLedgerYearEndCarryRegression`、`runExamYearThreeSpringShoulderVisibilityRegression`、`runParentRouteCarryCanonicalizationRegression` 为锚。供读旧账=三年共供读，且举业与商路、家计、婚配、养老都在同一套 route-aware 承接里落账。最新闭环里，商路首年伏夏三旬也已补成显式细账：`先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，不再主要靠一笔通用回钱兜住盛夏里最容易糊掉的供读、拖欠、回帖与药脚；商路当户冬中 / 冬尾继续把 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 压回同一年；举业则把“秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查”、`〔秋中供读〕` 与落第后试接教读一并写进可见链路。
 
 ## 校验锚点
 
@@ -26,6 +26,9 @@
 - `runExamYearThreeSpringShoulderVisibilityRegression`
 - `供读旧账=三年共供读`
 - `先把伏夏回钱拆作供读、差帖与凉药`
+- `先把首年伏夏头柜边回帖与供读纸样分开`
+- `先把首年伏夏中柜边回帖与供读拖账分开`
+- `先把首年夏尾回客药脚与供读拖账分开`
 - `先把二年春尾试本回签与供读家书分开`
 - `先把三年春中婚话回签与馆课灯药分开`
 - `先把冬中回钱拆作供读、拖欠与药包`

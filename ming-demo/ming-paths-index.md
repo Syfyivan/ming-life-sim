@@ -16,7 +16,7 @@
 
 ## 商路与举业补记
 
-商路与举业的年内拆账已并回默认闭环验证，包含 `merchantYearSpecificActionOrderRegression`、`merchantRouteShoulderChoiceRegression`、`merchantWinterCounterNoteRegression`、`runExamSupportLedgerYearEndCarryRegression`。商路当户冬中 / 冬尾现在也补进默认口径：`先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 不再只停在局部回放。举业链则继续把“秋里先跑互结、具结与廪保口风，冬里可补廪保与资格审查”的分段保结写成显式流程，并把 `〔秋中供读〕`、落第后试接教读与 `runExamGuaranteeStagedChainRegression`、`runExamYearTwoAutumnSupportVisibilityRegression` 一起锁进回放。跨代归一化继续锁定 `runParentRouteCarryCanonicalizationRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`。
+商路与举业的年内拆账已并回默认闭环验证，包含 `merchantYearSpecificActionOrderRegression`、`merchantYearSpecificFrictionCoverageRegression`、`merchantRouteShoulderChoiceRegression`、`merchantWinterCounterNoteRegression`、`runExamSupportLedgerYearEndCarryRegression`。商路首年伏夏三旬如今也补进默认口径：`先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，不再主要靠一笔通用回钱把盛夏中腰和夏尾一起兜住；商路当户冬中 / 冬尾也继续留在默认口径里：`先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 不再只停在局部回放。举业链则继续把“秋里先跑互结、具结与廪保口风，冬里可补廪保与资格审查”的分段保结写成显式流程，并把 `〔秋中供读〕`、落第后试接教读与 `runExamGuaranteeStagedChainRegression`、`runExamYearTwoAutumnSupportVisibilityRegression` 一起锁进回放。跨代归一化继续锁定 `runParentRouteCarryCanonicalizationRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`。
 
 ## 校验锚点
 
@@ -36,6 +36,9 @@
 - `先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕`
 - `先把春头代管脚单与熟号回话分开`
 - `先把伏夏家书脚费与布药纸包分开`
+- `先把首年伏夏头柜边回帖与供读纸样分开`
+- `先把首年伏夏中柜边回帖与供读拖账分开`
+- `先把首年夏尾回客药脚与供读拖账分开`
 - `先把冬中纸样炭笔与柜边回帖分开`
 - `先把伏夏中回钱拆作供读与拖欠`
 - `先把二年秋尾试本与拖欠回话分开`
@@ -62,6 +65,7 @@
 - `runExamGuaranteeStagedChainRegression`
 - `runExamYearTwoAutumnSupportVisibilityRegression`
 - `merchantYearSpecificActionOrderRegression`
+- `merchantYearSpecificFrictionCoverageRegression`
 - `merchantRouteShoulderChoiceRegression`
 - `merchantWinterCounterNoteRegression`
 - `runParentRouteCarryCanonicalizationRegression`
