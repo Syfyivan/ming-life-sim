@@ -28728,6 +28728,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     renderStatus(); renderStage(); renderLedger();
     window.scrollTo({ top: 0 });
   }
+  function rebuildCurrentPhaseStageAfterPatch() {
+    if (phase === 'establishment') curStage = stageEstablishment();
+    else if (phase === 'marriage') curStage = stageMarriage();
+    else if (phase === 'family') curStage = stageFamily();
+    else if (phase === 'household') curStage = stageHousehold();
+    else if (phase === 'elder') curStage = stageElder();
+    else if (phase === 'death') curStage = stageDeath();
+  }
 
   // ── 流水账渲染 ───────────────────────────────────
   function fmtD(o) {
@@ -28833,7 +28841,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         if (!patch || typeof patch !== 'object') return false;
         Object.keys(patch).forEach(function (k) { S[k] = patch[k]; });
         syncCurrentFoundingSnapshotState();
+        syncCurrentParentRouteState();
+        syncCurrentInheritanceState();
+        syncCurrentRouteAwareState();
+        syncCurrentLegacyCarryFloors();
         clampAttr('体魄'); clampAttr('家族');
+        rebuildCurrentPhaseStageAfterPatch();
         renderStatus(); renderStage(); renderLedger();
         return true;
       },
