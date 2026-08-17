@@ -1153,6 +1153,22 @@ function foundingCarryApplied(carry, state) {
   return true;
 }
 
+function deathStageCarryConsistent(expectedCarry, stageCarry) {
+  if (!expectedCarry || !stageCarry) return false;
+  if (!inheritedIdentityPreserved(expectedCarry, stageCarry)) return false;
+  if (!foundingCarryApplied(expectedCarry, stageCarry)) return false;
+  if (!lifecycleRouteAwareStable(expectedCarry, stageCarry)) return false;
+  if (!delegatedEstateStable(expectedCarry, stageCarry)) return false;
+  const exactNumericKeys = ['白银', '铜钱', '存米', '田亩', '负债银']
+    .concat(CARRY_NUMERIC_KEYS, ['委托租谷', '委托待收租谷']);
+  for (const key of exactNumericKeys) {
+    const expected = Number(expectedCarry[key] || 0);
+    const actual = Number(stageCarry[key] || 0);
+    if (actual !== expected) return false;
+  }
+  return true;
+}
+
 function ledgerContainsMilitaryBurden(entries, nameFragment) {
   return (entries || []).some((entry) => {
     const name = String((entry && entry.name) || '');
@@ -35154,6 +35170,76 @@ function runExamYearThreeSpringShoulderVisibilityRegression() {
   };
 }
 
+function runExamYearThreeWinterTailTutorBridgeRegression() {
+  const { api, elements, window } = createHarness();
+  chooseRoute(api, '路径五 · 读书应举');
+  api.patchState({
+    识字: true,
+    识字进度: 3,
+    铜钱: 520,
+    存米: 2,
+    家族: 63,
+    体魄: 50,
+    举业年: 3,
+    举季: 4,
+    举旬: 3,
+    举段: 3,
+    投塾进度: 2,
+    读书方式: '塾馆',
+    文章火候: 3,
+    保结进度: 1,
+    本年馆课次数: 1,
+    本年评文次数: 1,
+    本年保帖底样次数: 1,
+    本年延婚牵扯: 4,
+    本年婚事让开次数: 0,
+    本年家中续供次: 0,
+    本年供读转折旬数: 1,
+    本年身子亏空: 3,
+    供读压力: 3,
+    本年待用公账文: 90,
+    本年待用米脚文: 80,
+    本年待用母纺文: 60,
+    本年待用兄让文: 70,
+    本年兄婚让读次: 1,
+    本年下场: true,
+    本年应试结果: '落第',
+    本年落第次数: 1
+  });
+  api.enterPhase('civilExam');
+  const order = api.getAvailableActions().map((a) => a.id);
+  const visible = api.getPlayerFacingActions().map((a) => a.id);
+  const status = normalizeHtml(elements.get('status').innerHTML);
+  const stage = normalizeHtml(elements.get('stage').innerHTML);
+  const checks = {
+    order0: order[0] === 'e_year3_winter_tail_focus',
+    order1: order[1] === 'e_fail_tutor_bridge_tail',
+    order2: order[2] === 'e_family_cash',
+    order3: order[3] === 'e_tail_grain',
+    order4: order[4] === 'e_tail_mother_help',
+    order5: order[5] === 'e_tail_brother_help',
+    hasWinterTailNote: order.includes('e_winter_tail_note'),
+    hasDelaySplit: order.includes('e_delay_split'),
+    stageKeepsTutorBridge: stage.includes('先把三年冬尾婚期回信与回场门包分开')
+      && stage.includes('落第后再替塾馆誊课带蒙童'),
+    visible0: visible[0] === 'e_year3_winter_tail_focus',
+    visible1: visible[1] === 'e_fail_tutor_bridge_tail',
+    visible2: visible[2] === 'e_family_cash',
+    visible3: visible[3] === 'e_tail_grain',
+    visible4: visible[4] === 'e_tail_mother_help',
+    visible5: visible[5] === 'e_tail_brother_help',
+    statusKeepsLedger: status.includes('供读明账') && status.includes('婚压'),
+    inv: (window.__INV || []).length === 0
+  };
+  return {
+    order: order.slice(0, 8),
+    visible,
+    status,
+    checks,
+    ok: Object.values(checks).every(Boolean)
+  };
+}
+
 function runExamYearOneUpperDelayVisibilityRegression() {
   function inspectHead(season) {
     const { api, elements, window } = createHarness();
@@ -41886,6 +41972,9 @@ function buildInheritedLifecycleDeepReplaySummary() {
     }
     const phaseTrace = clone(api.getPhaseTrace ? api.getPhaseTrace() : []);
     const deathCarry = clone(api.getState()._carry);
+    const deathStageCarry = captured.death && captured.death.state
+      ? clone(captured.death.state._carry || null)
+      : null;
     const deathButtonLabel = extractStageButtonLabel(captured.death ? captured.death.html : '', 'btn-pnext');
     api.restartWithHeir();
     const carryOver = clone(api.getCarryOver());
@@ -41900,35 +41989,35 @@ function buildInheritedLifecycleDeepReplaySummary() {
       family: lifecycleStageIdentityStable(effectiveCarry, captured.family),
       household: lifecycleStageIdentityStable(effectiveCarry, captured.household),
       elder: lifecycleStageIdentityStable(effectiveCarry, captured.elder),
-      death: lifecycleStageIdentityStable(effectiveCarry, captured.death)
+      death: inheritedIdentityPreserved(deathCarry, deathStageCarry)
     };
     const stageVisibilityChecks = {
       marriage: lifecycleStageCoversCarry(captured.marriage ? captured.marriage.html : '', captured.marriage ? captured.marriage.state : null),
       family: lifecycleStageCoversCarry(captured.family ? captured.family.html : '', captured.family ? captured.family.state : null),
       household: lifecycleStageCoversCarry(captured.household ? captured.household.html : '', captured.household ? captured.household.state : null),
       elder: lifecycleStageCoversCarry(captured.elder ? captured.elder.html : '', captured.elder ? captured.elder.state : null),
-      death: lifecycleStageCoversCarry(captured.death ? captured.death.html : '', captured.death ? captured.death.state : null)
+      death: deathStageCoversCarry(deathCarry, captured.death ? captured.death.html : '')
     };
     const stageCarryChecks = {
       marriage: lifecycleStateCarryApplied(effectiveCarry, captured.marriage ? captured.marriage.state : null),
       family: lifecycleStateCarryApplied(effectiveCarry, captured.family ? captured.family.state : null),
       household: lifecycleStateCarryApplied(effectiveCarry, captured.household ? captured.household.state : null),
       elder: lifecycleStateCarryApplied(effectiveCarry, captured.elder ? captured.elder.state : null),
-      death: lifecycleStateCarryApplied(effectiveCarry, captured.death ? captured.death.state : null)
+      death: deathStageCarryConsistent(deathCarry, deathStageCarry)
     };
     const stageRouteAwareChecks = {
       marriage: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.marriage ? captured.marriage.state : null),
       family: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.family ? captured.family.state : null),
       household: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.household ? captured.household.state : null),
       elder: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.elder ? captured.elder.state : null),
-      death: lifecycleRouteAwareProgressionCompatible(routeName, effectiveCarry, captured.death ? captured.death.state : null)
+      death: lifecycleRouteAwareStable(deathCarry, deathStageCarry)
     };
     const stageDelegatedEstateChecks = {
       marriage: delegatedEstateStable(effectiveCarry, captured.marriage ? captured.marriage.state : null),
       family: delegatedEstateStable(effectiveCarry, captured.family ? captured.family.state : null),
       household: delegatedEstateStable(effectiveCarry, captured.household ? captured.household.state : null),
       elder: delegatedEstateStable(effectiveCarry, captured.elder ? captured.elder.state : null),
-      death: delegatedEstateStable(effectiveCarry, captured.death ? captured.death.state : null)
+      death: delegatedEstateStable(deathCarry, deathStageCarry)
     };
     let reroutedPhase = api.getPhase();
     let reroutedState = clone(heirState);
@@ -41963,7 +42052,7 @@ function buildInheritedLifecycleDeepReplaySummary() {
         family: lifecycleIdentitySlice(captured.family ? captured.family.state : null),
         household: lifecycleIdentitySlice(captured.household ? captured.household.state : null),
         elder: lifecycleIdentitySlice(captured.elder ? captured.elder.state : null),
-        death: lifecycleIdentitySlice(captured.death ? captured.death.state : null)
+        death: lifecycleIdentitySlice(deathStageCarry)
       },
       stageCarrySlices: {
         marriage: captured.marriage ? {
@@ -41998,13 +42087,13 @@ function buildInheritedLifecycleDeepReplaySummary() {
           委托租谷: captured.elder.state.委托租谷,
           委托待收租谷: captured.elder.state.委托待收租谷
         } : {},
-        death: captured.death ? {
-          负债银: captured.death.state.负债银,
-          供读底子: captured.death.state.供读底子,
-          旧门路衰减: captured.death.state.旧门路衰减,
-          委托营生: captured.death.state.委托营生,
-          委托租谷: captured.death.state.委托租谷,
-          委托待收租谷: captured.death.state.委托待收租谷
+        death: deathStageCarry ? {
+          负债银: deathStageCarry.负债银,
+          供读底子: deathStageCarry.供读底子,
+          旧门路衰减: deathStageCarry.旧门路衰减,
+          委托营生: deathStageCarry.委托营生,
+          委托租谷: deathStageCarry.委托租谷,
+          委托待收租谷: deathStageCarry.委托待收租谷
         } : {}
       },
       stageRouteAwareSlices: {
@@ -42040,13 +42129,13 @@ function buildInheritedLifecycleDeepReplaySummary() {
           学徒去向: captured.elder.state.学徒去向,
           举业结局: captured.elder.state.举业结局
         } : {},
-        death: captured.death ? {
-          婚配路径: captured.death.state.婚配路径,
-          合爨状态: captured.death.state.合爨状态,
-          定额佃状态: captured.death.state.定额佃状态,
-          雇身份: captured.death.state.雇身份,
-          学徒去向: captured.death.state.学徒去向,
-          举业结局: captured.death.state.举业结局
+        death: deathStageCarry ? {
+          婚配路径: deathStageCarry.婚配路径,
+          合爨状态: deathStageCarry.合爨状态,
+          定额佃状态: deathStageCarry.定额佃状态,
+          雇身份: deathStageCarry.雇身份,
+          学徒去向: deathStageCarry.学徒去向,
+          举业结局: deathStageCarry.举业结局
         } : {}
       },
       stageIdentityChecks,
@@ -42055,6 +42144,7 @@ function buildInheritedLifecycleDeepReplaySummary() {
       stageRouteAwareChecks,
       stageDelegatedEstateChecks,
       deathCarry,
+      deathStageCarry,
       deathButtonLabel,
       carryOver,
       heirHintFragments: hints,
@@ -46579,6 +46669,7 @@ const TEST_BUILDERS = {
   examYearTwoWinterSupportVisibilityRegression: runExamYearTwoWinterSupportVisibilityRegression,
   examYearTwoAutumnSupportVisibilityRegression: runExamYearTwoAutumnSupportVisibilityRegression,
   examYearThreeSpringShoulderVisibilityRegression: runExamYearThreeSpringShoulderVisibilityRegression,
+  examYearThreeWinterTailTutorBridgeRegression: runExamYearThreeWinterTailTutorBridgeRegression,
   examYearOneUpperDelayVisibilityRegression: runExamYearOneUpperDelayVisibilityRegression,
   examYearOneActionOrderRegression: runExamYearOneActionOrderRegression,
   examPlayerFacingSignalRegression: runExamPlayerFacingSignalRegression,
@@ -46774,6 +46865,7 @@ const TEST_SUITES = {
     'examYearTwoAutumnSupportVisibilityRegression',
     'examYearTwoWinterSupportVisibilityRegression',
     'examYearThreeSpringShoulderVisibilityRegression',
+    'examYearThreeWinterTailTutorBridgeRegression',
     'examYearOneUpperDelayVisibilityRegression',
     'examYearOneActionOrderRegression',
     'examPlayerFacingSignalRegression',
@@ -46837,6 +46929,7 @@ const TEST_SUITES = {
     'examYearSpecificActionOrderRegression',
     'examYearTwoWinterSupportVisibilityRegression',
     'examYearThreeSpringShoulderVisibilityRegression',
+    'examYearThreeWinterTailTutorBridgeRegression',
     'examYearOneUpperDelayVisibilityRegression',
     'examPlayerFacingSignalRegression',
     'examPlayerFacingStatusLedgerRegression',
@@ -46957,6 +47050,7 @@ const TEST_SUITES = {
     'examYearTwoAutumnSupportVisibilityRegression',
     'examYearTwoWinterSupportVisibilityRegression',
     'examYearThreeSpringShoulderVisibilityRegression',
+    'examYearThreeWinterTailTutorBridgeRegression',
     'examYearOneUpperDelayVisibilityRegression',
     'examYearOnePlayerFacingSignalRegression',
     'examYearOnePlayerFacingSignalRegression',
@@ -47117,6 +47211,7 @@ const TEST_SUITES = {
     'examYearTwoAutumnSupportVisibilityRegression',
     'examYearTwoWinterSupportVisibilityRegression',
     'examYearThreeSpringShoulderVisibilityRegression',
+    'examYearThreeWinterTailTutorBridgeRegression',
     'examYearOnePlayerFacingSignalRegression',
     'examPlayerFacingSignalRegression',
     'examPlayerFacingStatusLedgerRegression',
@@ -47284,6 +47379,7 @@ const TEST_SUITES = {
     'examYearOneActionOrderRegression',
     'examYearSpecificActionOrderRegression',
     'examYearOneUpperDelayVisibilityRegression',
+    'examYearThreeWinterTailTutorBridgeRegression',
     'examYearOnePlayerFacingSignalRegression',
     'examPlayerFacingSignalRegression',
     'lifecyclePreferredActionOrderRegression',
