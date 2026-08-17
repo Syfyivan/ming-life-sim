@@ -1945,7 +1945,9 @@ function runInheritedLegacyCarryForwardRegression() {
     家传农事: 0,
     亦贾亦儒底子: 1,
     供读底子: 1,
-    旧门路衰减: 1
+    旧门路衰减: 1,
+    承继供读旧账: '三年共供读4旬（公账2次、米脚1石、兄让1次）',
+    承继三年锅火: '累计结3石'
   };
 
   api.restartFromCarry(carry, 2);
@@ -1974,13 +1976,17 @@ function runInheritedLegacyCarryForwardRegression() {
       承继定位: deathCarry.承继定位,
       亦贾亦儒底子: deathCarry.亦贾亦儒底子,
       供读底子: deathCarry.供读底子,
-      旧门路衰减: deathCarry.旧门路衰减
+      旧门路衰减: deathCarry.旧门路衰减,
+      承继供读旧账: deathCarry.承继供读旧账,
+      承继三年锅火: deathCarry.承继三年锅火
     },
     heirState: {
       承继定位: heirState.承继定位,
       亦贾亦儒底子: heirState.亦贾亦儒底子,
       供读底子: heirState.供读底子,
-      旧门路衰减: heirState.旧门路衰减
+      旧门路衰减: heirState.旧门路衰减,
+      承继供读旧账: heirState.承继供读旧账,
+      承继三年锅火: heirState.承继三年锅火
     },
     deathStage,
     establishmentStage,
@@ -1994,14 +2000,24 @@ function runInheritedLegacyCarryForwardRegression() {
       && deathCarry.亦贾亦儒底子 >= 1
       && deathCarry.供读底子 >= 1
       && deathCarry.旧门路衰减 === 1
+      && deathCarry.承继供读旧账 === carry.承继供读旧账
+      && deathCarry.承继三年锅火 === carry.承继三年锅火
       && deathStage.includes('供读底子')
       && deathStage.includes('亦贾亦儒底子')
       && heirState.承继定位 === deathCarry.承继定位
       && heirState.亦贾亦儒底子 === deathCarry.亦贾亦儒底子
       && heirState.供读底子 === deathCarry.供读底子
       && heirState.旧门路衰减 === deathCarry.旧门路衰减
+      && heirState.承继供读旧账 === deathCarry.承继供读旧账
+      && heirState.承继三年锅火 === deathCarry.承继三年锅火
       && establishmentStage.includes('供读专账')
+      && establishmentStage.includes('上一代留下的供读旧账')
+      && establishmentStage.includes(carry.承继供读旧账)
+      && establishmentStage.includes('上一代留下的三年锅火')
+      && establishmentStage.includes(carry.承继三年锅火)
       && examStage.includes('供读')
+      && examStage.includes(carry.承继供读旧账)
+      && examStage.includes(carry.承继三年锅火)
       && (window.__INV || []).length === 0
   };
 }
