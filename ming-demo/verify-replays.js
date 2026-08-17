@@ -38135,6 +38135,83 @@ function runRestartWithHeirButtonPathParityRegression() {
   };
 }
 
+function runCurrentStatePatchSyncRegression() {
+  const { api, elements, window } = createHarness();
+  api.enterPhase('marriage');
+  api.patchState({
+    路线: '徽商式亦贾亦儒',
+    年龄: 24,
+    议旬: 3,
+    承继身份: '旁支继子',
+    承嗣来路: '旁支续承',
+    承继定位: '本房次子另起一手',
+    父辈路线: '路径四 · 徽商式亦贾亦儒',
+    父快照类型: '江南军户次子',
+    户籍类型: '军籍',
+    商路门路: 2,
+    供读底子: 1,
+    旧门路衰减: 1,
+    婚配路径: '暂不婚·改定额佃',
+    合爨状态: '合爨随兄',
+    定额佃状态: '立定额佃',
+    委托营生: '无',
+    委托租谷: 2,
+    委托待收租谷: 1
+  });
+  const state = clone(api.getState());
+  const stageHtml = normalizeHtml(elements.get('stage').innerHTML);
+  const expected = {
+    承继身份: '旁支继子',
+    承嗣来路: '旁支过继·旁支续承',
+    承继定位: '旁支接祧续户',
+    父辈路线: '徽商式亦贾亦儒',
+    父快照类型: '江南军户次子',
+    户籍类型: '军籍',
+    商路门路: 2,
+    供读底子: 1,
+    旧门路衰减: 1,
+    婚配路径: '暂不婚·改定额佃',
+    合爨状态: '随兄合户',
+    定额佃状态: '已立定额佃',
+    委托营生: '出佃收租',
+    委托租谷: 2,
+    委托待收租谷: 1
+  };
+  return {
+    state: {
+      承继身份: state.承继身份,
+      承嗣来路: state.承嗣来路,
+      承继定位: state.承继定位,
+      父辈路线: state.父辈路线,
+      父快照ID: state.父快照ID,
+      父快照类型: state.父快照类型,
+      户籍类型: state.户籍类型,
+      商路门路: state.商路门路,
+      供读底子: state.供读底子,
+      旧门路衰减: state.旧门路衰减,
+      婚配路径: state.婚配路径,
+      合爨状态: state.合爨状态,
+      定额佃状态: state.定额佃状态,
+      委托营生: state.委托营生,
+      委托租谷: state.委托租谷,
+      委托待收租谷: state.委托待收租谷
+    },
+    stageHtml,
+    ok: inheritedIdentityPreserved(expected, state)
+      && foundingCarryApplied(expected, state)
+      && lifecycleRouteAwareStable(expected, state)
+      && delegatedEstateStable(expected, state)
+      && lifecycleLegacyFloorStable(expected, state)
+      && state.父快照ID === 'jiangnan_military_second_son'
+      && stageHtml.includes('父辈路线=徽商式亦贾亦儒')
+      && stageHtml.includes('承继定位=旁支接祧续户')
+      && stageHtml.includes('定额佃状态=已立定额佃')
+      && stageHtml.includes('合爨状态=随兄合户')
+      && stageHtml.includes('待收委托田租=1石')
+      && (window.__INV || []).length === 0
+  };
+}
+
 function runRestartWithHeirCarryNormalizationRegression() {
   const malformedCarry = {
     父快照类型: '江南军户次子',
@@ -45195,6 +45272,7 @@ const TEST_BUILDERS = {
   routeAwareCurrentStateRestartChoiceRegression: runRouteAwareCurrentStateRestartChoiceRegression,
   routeAwareCurrentStateClearRegression: runRouteAwareCurrentStateClearRegression,
   currentStateRouteAwareAliasCanonicalizationRegression: runCurrentStateRouteAwareAliasCanonicalizationRegression,
+  currentStatePatchSyncRegression: runCurrentStatePatchSyncRegression,
   lifecyclePhaseEntryCanonicalizationRegression: runLifecyclePhaseEntryCanonicalizationRegression,
   routeAwareAliasStageNarrativeRegression: runRouteAwareAliasStageNarrativeRegression,
   marriageBranchCarryRegression: runMarriageBranchCarryRegression,
@@ -45577,6 +45655,7 @@ const TEST_SUITES = {
     'routeAwareAliasStageNarrativeRegression',
     'lifecyclePhaseEntryCanonicalizationRegression',
     'currentStateRouteAwareAliasCanonicalizationRegression',
+    'currentStatePatchSyncRegression',
     'marriageBranchCarryRegression',
     'marriageBranchDeepLifecycleRegression',
     'lifecycleCarryBridgeRegression',
@@ -45704,6 +45783,7 @@ const TEST_SUITES = {
     'routeAwareCurrentStateRestartChoiceRegression',
     'routeAwareAliasStageNarrativeRegression',
     'currentStateRouteAwareAliasCanonicalizationRegression',
+    'currentStatePatchSyncRegression',
     'routeAwareHeirMatrixRegression',
     'routeAwareRestartChoiceMatrixRegression',
     'currentStateMilitaryFoundingCarryRegression',
@@ -45844,6 +45924,7 @@ const TEST_SUITES = {
     'routeAwareCurrentStateRestartChoiceRegression',
     'routeAwareAliasStageNarrativeRegression',
     'currentStateRouteAwareAliasCanonicalizationRegression',
+    'currentStatePatchSyncRegression',
     'routeAwareHeirMatrixRegression',
     'routeAwareRestartChoiceMatrixRegression',
     'currentStateMilitaryFoundingCarryRegression',
