@@ -70,7 +70,9 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把冬尾柜边回签与来春样纸分开',
       '先把秋尾差票与回钱脚费分开',
       '先把二年冬尾试本回签与供读家书分开',
-      '先把三年冬尾供读家书与守岁锅火分开'
+      '先把三年冬尾供读家书与守岁锅火分开',
+      '先把冬中回钱拆作供读、拖欠与药包',
+      '先把冬尾药包与供读家书分开'
     ]
   },
   {
@@ -79,7 +81,12 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把秋中馆账脚费与租路饭钱分开 / 〔秋中馆脚〕',
       '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
+      '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
+      '〔秋中供读〕',
+      '落第后试接教读',
       'runExamSupportLedgerYearEndCarryRegression',
+      'runExamGuaranteeStagedChainRegression',
+      'runExamYearTwoAutumnSupportVisibilityRegression',
       '供读旧账=三年共供读'
     ]
   }
@@ -133,7 +140,14 @@ const REQUIRED_DESIGN_DOCS = [
       '先把秋尾差票与回钱脚费分开',
       '先把二年冬尾试本回签与供读家书分开',
       '先把三年冬尾供读家书与守岁锅火分开',
+      '先把冬中回钱拆作供读、拖欠与药包',
+      '先把冬尾药包与供读家书分开',
+      '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
+      '〔秋中供读〕',
+      '落第后试接教读',
       'runExamSupportLedgerYearEndCarryRegression',
+      'runExamGuaranteeStagedChainRegression',
+      'runExamYearTwoAutumnSupportVisibilityRegression',
       'merchantYearSpecificActionOrderRegression',
       'merchantRouteShoulderChoiceRegression',
       'merchantWinterCounterNoteRegression',
@@ -160,6 +174,13 @@ const REQUIRED_DESIGN_DOCS = [
       '先把伏夏回钱拆作供读、差帖与凉药',
       '先把二年春尾试本回签与供读家书分开',
       '先把三年春中婚话回签与馆课灯药分开',
+      '先把冬中回钱拆作供读、拖欠与药包',
+      '先把冬尾药包与供读家书分开',
+      '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
+      '〔秋中供读〕',
+      '落第后试接教读',
+      'runExamGuaranteeStagedChainRegression',
+      'runExamYearTwoAutumnSupportVisibilityRegression',
       'runParentRouteCarryCanonicalizationRegression',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
     ]
@@ -227,7 +248,9 @@ const REQUIRED_DESIGN_DOCS = [
       '先把二年春尾试本回签与供读家书分开',
       '先把二年秋尾试本与拖欠回话分开',
       '先把二年夏尾试本与拖欠回话分开',
-      '先把三年秋尾回钱拆作供读、差票与锅火'
+      '先把三年秋尾回钱拆作供读、差票与锅火',
+      '先把冬中回钱拆作供读、拖欠与药包',
+      '先把冬尾药包与供读家书分开'
     ]
   },
   {
@@ -237,10 +260,15 @@ const REQUIRED_DESIGN_DOCS = [
       '举业路老年的 `养老` 阶段',
       '玩家交互口径（运行时硬约束）',
       '报名成功不自动替玩家参加考试',
+      '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把秋头馆回与孩子夹衣分开 / 〔秋头夹衣〕',
       '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
+      '〔秋中供读〕',
+      '落第后试接教读',
       'runExamSupportLedgerYearEndCarryRegression',
+      'runExamGuaranteeStagedChainRegression',
+      'runExamYearTwoAutumnSupportVisibilityRegression',
       'runExamYearThreeSpringShoulderVisibilityRegression',
       '先把三年春中婚话回签与馆课灯药分开',
       '供读旧账=三年共供读'
@@ -303,7 +331,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-path-1-tenant-farming.md',
     mustInclude: [
       '## 八、第二父快照补记：江南军户次子',
-      '后续 `养家 → 当户 → 养老` 的年度开账',
+      '后续 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-path-1-tenant-farming.md'
     ]
   },
@@ -319,7 +347,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-path-3-apprentice.md',
     mustInclude: [
       '## 14. 第二父快照补记：江南军户次子',
-      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的年度开账',
+      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-path-3-apprentice.md'
     ]
   },
@@ -327,7 +355,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-path-4-merchant.md',
     mustInclude: [
       '## 14. 第二父快照补记：江南军户次子',
-      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的年度开账',
+      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-path-4-merchant.md'
     ]
   },
@@ -343,7 +371,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-1-tenant-farming.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路一继续接到 `养家 → 当户 → 养老` 的年度开账',
+      '不只停在立身入口，而会沿路一继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-1-tenant-farming.md'
     ]
   },
@@ -351,7 +379,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-2-wage-labor.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路二继续接到 `养家 → 当户 → 养老` 的年度开账',
+      '不只停在立身入口，而会沿路二继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-2-wage-labor.md'
     ]
   },
@@ -359,7 +387,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-3-apprentice.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路三继续接到 `养家 → 当户 → 养老` 的年度开账',
+      '不只停在立身入口，而会沿路三继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-3-apprentice.md'
     ]
   },
@@ -367,7 +395,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-4-merchant.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路四继续接到 `养家 → 当户 → 养老` 的年度开账',
+      '不只停在立身入口，而会沿路四继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-4-merchant.md'
     ]
   },
@@ -375,7 +403,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-5-civil-exam.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路五继续接到 `养家 → 当户 → 养老` 的年度开账',
+      '不只停在立身入口，而会沿路五继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-5-civil-exam.md'
     ]
   }

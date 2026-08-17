@@ -1,0 +1,10 @@
+{
+  "name": "ming-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "明代人生模拟文字版仓库交付配置",
+  "scripts": {
+    "verify": "node verify-replays.js --suite current-workflow-closure --compact",
+    "verify:all": "node verify-replays.js --compact"
+  }
+}

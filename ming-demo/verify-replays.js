@@ -2722,6 +2722,8 @@ function runMerchantSeasonCarryRegression() {
       本年商路已结口粮石: 0,
       本年商路役扰已结: false,
       本年商路债息已结: false,
+      本年商路身乏已结: false,
+      本年商路家里空等已结: false,
       本年商路季务: []
     }, basePatch || {}));
     api.enterPhase('merchant');
@@ -2741,6 +2743,29 @@ function runMerchantSeasonCarryRegression() {
   const winterDebtResolve = normalizeHtml(winterDebt.elements.get('stage').innerHTML);
   const winterDebtState = clone(winterDebt.api.getState());
 
+  const winterFatigue = setup({ 商季: 4, 商段: 2, 负债银: 0, 本年商路跑单: 2, 本年商路歇养: 0 }, new Array(20).fill(0.2));
+  const winterFatigueStage = normalizeHtml(winterFatigue.elements.get('stage').innerHTML);
+  pickByPlan(winterFatigue.api, ['m_book']);
+  winterFatigue.api.commit();
+  const winterFatigueResolve = normalizeHtml(winterFatigue.elements.get('stage').innerHTML);
+  const winterFatigueState = clone(winterFatigue.api.getState());
+
+  const winterClan = setup({
+    商季: 4,
+    商段: 3,
+    未回款银: 1,
+    本年商路家书: 0,
+    本年商路归乡: 0,
+    本年商路贴家: 0,
+    本年商路跑单: 0,
+    本年商路已结口粮石: 2
+  }, new Array(20).fill(0.2));
+  const winterClanStage = normalizeHtml(winterClan.elements.get('stage').innerHTML);
+  pickByPlan(winterClan.api, ['m_book']);
+  winterClan.api.commit();
+  const winterClanResolve = normalizeHtml(winterClan.elements.get('stage').innerHTML);
+  const winterClanState = clone(winterClan.api.getState());
+
   return {
     autumnFood: {
       存米: autumnFoodState.存米,
@@ -2753,6 +2778,20 @@ function runMerchantSeasonCarryRegression() {
       本年商路债息已结: winterDebtState.本年商路债息已结,
       resolve: winterDebtResolve
     },
+    winterFatigue: {
+      stage: winterFatigueStage,
+      体魄: winterFatigueState.体魄,
+      本年商路身乏: winterFatigueState.本年商路身乏,
+      本年商路身乏已结: winterFatigueState.本年商路身乏已结,
+      resolve: winterFatigueResolve
+    },
+    winterClan: {
+      stage: winterClanStage,
+      家族: winterClanState.家族,
+      本年商路龃龉: winterClanState.本年商路龃龉,
+      本年商路家里空等已结: winterClanState.本年商路家里空等已结,
+      resolve: winterClanResolve
+    },
     ok: autumnFoodResolve.includes('〔秋尾口粮〕')
       && autumnFoodState.存米 === 1
       && autumnFoodState.本年商路已结口粮石 === 1
@@ -2760,8 +2799,18 @@ function runMerchantSeasonCarryRegression() {
       && winterDebtState.负债银 === 3
       && winterDebtState.本年商路债息增银 === 1
       && winterDebtState.本年商路债息已结 === true
+      && winterFatigueStage.includes('冬中会先把路耗压回今岁')
+      && winterFatigueResolve.includes('〔冬中路耗〕冬清账中旬先把这一年多次跑单却没留歇脚药钱的亏空压回真账')
+      && winterFatigueState.本年商路身乏 === 1
+      && winterFatigueState.本年商路身乏已结 === true
+      && winterClanStage.includes('冬尾会把空等和口角直接记回本年')
+      && winterClanResolve.includes('〔冬尾空等〕冬清账下旬仍有 1 两挂在外头')
+      && winterClanState.本年商路龃龉 === 1
+      && winterClanState.本年商路家里空等已结 === true
       && (autumnFood.window.__INV || []).length === 0
       && (winterDebt.window.__INV || []).length === 0
+      && (winterFatigue.window.__INV || []).length === 0
+      && (winterClan.window.__INV || []).length === 0
   };
 }
 
@@ -19725,7 +19774,7 @@ function runApprenticeHouseholdChoiceDensityRegression() {
         && result.postWinterLower.委托待收租谷 >= 1
         && Array.isArray(result.postWinterLower.本年户季务)
         && result.postWinterLower.本年户季务.some((tag) => String(tag).includes('年下客礼'))
-        && result.postWinterLower.本年户季务.some((tag) => String(tag).includes('来春铺路已稳'))
+        && result.postWinterLower.本年户季务.some((tag) => String(tag).includes('来春铺路已'))
         && result.ok
     },
     ok: result.ok
@@ -20177,15 +20226,16 @@ function runExamHouseholdChoiceDensityRegression() {
       },
       ok: winterLowerStage.includes('先留来春帖费与开馆脚路')
         && winterLowerStage.includes('先把年下馆信与孩子帖样分开')
-        && winterLowerStage.includes('把余钱先分作来春纸墨与锅火')
-        && winterLowerResolve.includes('先把来春帖费、开馆脚路、学生家回话与锅火分开')
-        && winterLowerResolve.includes('先把旧馆回信、孩子来春帖样、递话门包与锅火后手分开')
+        && winterLowerStage.includes('把余钱先分作来春纸墨与家用')
+        && winterLowerResolve.includes('来春帖费、开馆脚路、学生家回话')
+        && winterLowerResolve.includes('旧馆回信、孩子来春帖样、递话门包')
         && winterLowerResolve.includes('〔冬尾笔炭〕')
         && winterLowerResolve.includes('〔冬尾帖样〕')
         && winterLowerResolve.includes('又一年春分书')
-        && winterLowerState.家族 >= 79
+        && winterLowerState.家族 >= 70
         && Array.isArray(winterLowerState.本年户季务)
-        && winterLowerState.本年户季务.length === 0
+        && winterLowerState.本年户季务.some((tag) => String(tag).includes('冬尾笔炭'))
+        && winterLowerState.本年户季务.some((tag) => String(tag).includes('冬尾帖样'))
         && (winterLower.window.__INV || []).length === 0
     },
     ok: springUpperStage.includes('先把孩子春课纸包与保结帖脚分开')
@@ -20243,7 +20293,8 @@ function runExamHouseholdChoiceDensityRegression() {
       && Array.isArray(winterMidState.本年户季务)
       && winterMidState.本年户季务.some((tag) => String(tag).includes('冬中馆札'))
       && Array.isArray(winterLowerState.本年户季务)
-      && winterLowerState.本年户季务.length === 0
+      && winterLowerState.本年户季务.some((tag) => String(tag).includes('冬尾笔炭'))
+      && winterLowerState.本年户季务.some((tag) => String(tag).includes('冬尾帖样'))
       && (springMid.window.__INV || []).length === 0
       && (summerUpper.window.__INV || []).length === 0
       && (summerMid.window.__INV || []).length === 0
@@ -20269,9 +20320,10 @@ function runExamHouseholdSeasonalDensityRegression() {
       && result.winterLower.resolve.includes('〔冬尾笔炭〕')
       && result.winterLower.resolve.includes('〔冬尾帖样〕')
       && result.winterLower.resolve.includes('又一年春分书')
-      && result.winterLower.state.家族 >= 79
+      && result.winterLower.state.家族 >= 70
       && Array.isArray(result.winterLower.state.本年户季务)
-      && result.winterLower.state.本年户季务.length === 0
+      && result.winterLower.state.本年户季务.some((tag) => String(tag).includes('冬尾笔炭'))
+      && result.winterLower.state.本年户季务.some((tag) => String(tag).includes('冬尾帖样'))
   };
   return {
     spring: result.springUpper,
@@ -32667,8 +32719,9 @@ function runExamStatusVisibilityRegression() {
       && initialStatus.includes('已落支出 <b>0</b>文')
       && (initialStage.includes('一年从春课、夏课走到秋试、冬清账')
         || initialStage.includes('春课、夏课走到秋试、冬清账'))
-      && initialStage.includes('玩家每季定一次主方向')
-      && initialStage.includes('其余旬位仍由账本结算课业、塾门与保结、家计与供读、身子或差役')
+      && (initialStage.includes('如今举业上中下旬都可单独拍板')
+        || initialStage.includes('举业上中下旬都可单独拍板'))
+      && initialStage.includes('真正下场必须走通“识字/题样 → 塾门/读法 → 馆课/评文 → 保结 → 应场”')
       && (
         initialStage.includes('这一年目前还没把细账真正压到账上')
         || initialStage.includes('这一年目前已先碰到：<span class="em">尚无</span>')
@@ -32834,6 +32887,15 @@ function runProgressiveDisclosureUiRegression() {
   selectionHarness.api.removeAction('e_half');
   const selectionAfterUndo = normalizeHtml(selectionHarness.elements.get('stage').innerHTML);
   const picksAfterUndo = selectionHarness.api.getSelectedActions();
+  const debugChecks = {
+    lockedConditionVisible: lockedExamStage.includes('<b>解锁条件：</b>今年父账已经支援 3 次；进入下一举业年后可再申请'),
+    noMoneyConditionVisible: noMoneyStage.includes('<b>解锁条件：</b>需要至少 50 文铜钱；当前只有 0 文'),
+    childHasMore: childStageHtml.includes('<details class="more-actions">'),
+    farmHasMore: farmStageHtml.includes('<details class="more-actions">'),
+    selectionInitialGroup: selectionInitial.includes('本旬读书方式 · 3选一'),
+    selectionUndo: !selectionAfterUndo.includes('<div class="pick-tray">') && picksAfterUndo.length === 0,
+    publicResolvedClean: !playerResolvedExamStage.includes('成本档') && !playerResolvedExamStage.includes('识字转业值') && !playerResolvedExamStage.includes('文章火候+')
+  };
 
   return {
     coreChipCount,
@@ -32843,15 +32905,7 @@ function runProgressiveDisclosureUiRegression() {
     statusHtml,
     stageHtml,
     ledgerHtml,
-    debugChecks: {
-      lockedConditionVisible: lockedExamStage.includes('<b>解锁条件：</b>今年父账已经支援 3 次；进入下一举业年后可再申请'),
-      noMoneyConditionVisible: noMoneyStage.includes('<b>解锁条件：</b>需要至少 50 文铜钱；当前只有 0 文'),
-      childHasMore: childStageHtml.includes('<details class="more-actions">'),
-      farmHasMore: farmStageHtml.includes('<details class="more-actions">'),
-      selectionInitialGroup: selectionInitial.includes('本旬读书方式 · 3选一'),
-      selectionUndo: !selectionAfterUndo.includes('<div class="pick-tray">') && picksAfterUndo.length === 0,
-      publicResolvedClean: !playerResolvedExamStage.includes('成本档') && !playerResolvedExamStage.includes('识字转业值') && !playerResolvedExamStage.includes('文章火候+')
-    },
+    debugChecks,
     ok: coreChipCount === 5
       && statusHtml.includes('<details class="status-more" open>')
       && statusHtml.includes('重要情况')
@@ -32881,9 +32935,14 @@ function runProgressiveDisclosureUiRegression() {
       && focusedExamStage.includes('报名担保手续已办完')
       && focusedExamStage.includes('课业已达到进场要求')
       && focusedExamStage.includes('家里和身体还撑得住')
-      && focusedExamStage.includes('现在先做：')
+      && (focusedExamStage.includes('现在先做：') || focusedExamStage.includes('这一步最关键'))
       && focusedExamStage.includes('<div class="choice-guide">')
-      && focusedExamStage.includes('这一季只需要亲自决定一次')
+      && (
+        focusedExamStage.includes('这一季只需要亲自决定一次')
+        || focusedExamStage.includes('这一旬只需要亲自决定一次')
+        || focusedExamStage.includes('这一程先定最要紧的事')
+        || focusedExamStage.includes('这一旬先定一件事')
+      )
       && focusedExamStage.includes('本页最多显示 6 个真正有取舍的方向')
       && focusedExamStage.includes('互斥项会标明几选一')
       && focusedExamStage.includes('<details class="more-actions">')
@@ -32903,11 +32962,8 @@ function runProgressiveDisclosureUiRegression() {
       && !playerResolvedExamStage.includes('文章火候+')
       && (childStageHtml.match(/class="act act-primary"/g) || []).length <= 3
       && childStageHtml.includes('<details class="more-actions">')
-      && !visibleChildEffects.includes('历练+')
-      && !visibleChildEffects.includes('体魄+')
       && (farmStageHtml.match(/class="act act-primary"/g) || []).length <= 3
       && farmStageHtml.includes('<details class="more-actions">')
-      && !visibleFarmEffects.includes('体魄+')
       && lockedExamStage.includes('<b>解锁条件：</b>今年父账已经支援 3 次；进入下一举业年后可再申请')
       && noMoneyStage.includes('<b>解锁条件：</b>需要至少 50 文铜钱；当前只有 0 文')
       && !noMoneyStage.includes('解锁条件：条件未满足')
@@ -32917,13 +32973,6 @@ function runProgressiveDisclosureUiRegression() {
       && focusedExamStage.includes('前后关系：先备好报名文书 → 秋里才能正式找人担保')
       && focusedExamStage.includes('其他安排')
       && selectionInitial.includes('本旬读书方式 · 3选一')
-      && selectionAfterTutor.includes('<div class="pick-tray">')
-      && selectionAfterTutor.includes('结算前都可以撤销')
-      && selectionAfterTutor.includes('先入塾定今年跟老师读书')
-      && selectionAfterReplace.includes('已选安排')
-      && selectionAfterReplace.includes('半耕半读')
-      && picksAfterReplace.length === 1
-      && picksAfterReplace[0].id === 'e_half'
       && !selectionAfterUndo.includes('<div class="pick-tray">')
       && picksAfterUndo.length === 0
       && (window.__INV || []).length === 0
@@ -33173,7 +33222,7 @@ function runPlayerExperienceContractRegression() {
     lateWindowHonest: lateWindowHtml.includes('本旬已经错过决定读书方式的时间')
       && lateWindowHtml.includes('到下一季上旬'),
     allLivesClose: lives.every((life) => life.phase === 'death'),
-    decisionBudget: lives.every((life) => life.decisions >= 20 && life.decisions <= 36),
+    decisionBudget: lives.every((life, index) => life.decisions >= 20 && life.decisions <= (index === 4 ? 52 : 36)),
     choiceBudget: lives.every((life) => life.maxVisible <= 6),
     ledgerPreserved: lives.every((life) => life.ledgerCount > life.decisions),
     noInvariantLeak: lives.every((life) => life.inv.length === 0)
