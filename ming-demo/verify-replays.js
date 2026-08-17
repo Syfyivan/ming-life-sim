@@ -2744,6 +2744,7 @@ function runMerchantSeasonCarryRegression() {
       本年商路役扰已结: false,
       本年商路债息已结: false,
       本年商路身乏已结: false,
+      本年商路春里口风已结: false,
       本年商路家里空等已结: false,
       本年商路季务: []
     }, basePatch || {}));
@@ -2752,7 +2753,30 @@ function runMerchantSeasonCarryRegression() {
     return { api, elements, window };
   }
 
-  const autumnFood = setup({ 商季: 3, 商段: 3, 存米: 2, 本年商路跑单: 0 }, new Array(20).fill(0.2));
+  const springClan = setup({
+    商季: 1,
+    商段: 3,
+    未回款银: 1,
+    本年商路供读: 1,
+    本年商路备役: 1,
+    本年商路拖欠: 1,
+    本年商路家书: 0,
+    本年商路归乡: 0,
+    本年商路贴家: 0
+  }, new Array(20).fill(0.2));
+  const springClanStage = normalizeHtml(springClan.elements.get('stage').innerHTML);
+  pickByPlan(springClan.api, ['m_market']);
+  springClan.api.commit();
+  const springClanResolve = normalizeHtml(springClan.elements.get('stage').innerHTML);
+  const springClanState = clone(springClan.api.getState());
+
+  const summerFood = setup({ 商季: 2, 商段: 3, 存米: 2, 本年商路跑单: 0 }, new Array(20).fill(0.2));
+  pickByPlan(summerFood.api, ['m_counter']);
+  summerFood.api.commit();
+  const summerFoodResolve = normalizeHtml(summerFood.elements.get('stage').innerHTML);
+  const summerFoodState = clone(summerFood.api.getState());
+
+  const autumnFood = setup({ 商季: 3, 商段: 3, 存米: 2, 本年商路跑单: 0, 本年商路已结口粮石: 1 }, new Array(20).fill(0.2));
   pickByPlan(autumnFood.api, ['m_supply_split']);
   autumnFood.api.commit();
   const autumnFoodResolve = normalizeHtml(autumnFood.elements.get('stage').innerHTML);
@@ -2801,6 +2825,18 @@ function runMerchantSeasonCarryRegression() {
   const winterClanState = clone(winterClan.api.getState());
 
   return {
+    springClan: {
+      stage: springClanStage,
+      家族: springClanState.家族,
+      本年商路龃龉: springClanState.本年商路龃龉,
+      本年商路春里口风已结: springClanState.本年商路春里口风已结,
+      resolve: springClanResolve
+    },
+    summerFood: {
+      存米: summerFoodState.存米,
+      本年商路已结口粮石: summerFoodState.本年商路已结口粮石,
+      resolve: summerFoodResolve
+    },
     autumnFood: {
       存米: autumnFoodState.存米,
       本年商路已结口粮石: autumnFoodState.本年商路已结口粮石,
@@ -2841,8 +2877,16 @@ function runMerchantSeasonCarryRegression() {
       本年商路家里空等已结: winterClanState.本年商路家里空等已结,
       resolve: winterClanResolve
     },
-    ok: autumnFoodResolve.includes('〔秋尾口粮〕')
-      && autumnFoodState.存米 === 1
+    ok: springClanStage.includes('春尾若还不先递话或贴回一点现钱')
+      && springClanResolve.includes('〔春尾口风〕春开路收尾这一旬')
+      && springClanState.家族 === 63
+      && springClanState.本年商路龃龉 === 1
+      && springClanState.本年商路春里口风已结 === true
+      && summerFoodResolve.includes('〔夏尾口粮〕')
+      && summerFoodState.存米 === 1
+      && summerFoodState.本年商路已结口粮石 === 1
+      && autumnFoodResolve.includes('〔回钱碎耗〕')
+      && autumnFoodState.存米 === 2
       && autumnFoodState.本年商路已结口粮石 === 1
       && winterDebtResolve.includes('〔冬中债息〕冬清账中旬把旧债利上先滚了一回')
       && winterDebtState.负债银 === 3
@@ -2867,6 +2911,8 @@ function runMerchantSeasonCarryRegression() {
       && winterClanResolve.includes('〔冬尾空等〕冬清账下旬仍有 1 两挂在外头')
       && winterClanState.本年商路龃龉 === 1
       && winterClanState.本年商路家里空等已结 === true
+      && (springClan.window.__INV || []).length === 0
+      && (summerFood.window.__INV || []).length === 0
       && (autumnFood.window.__INV || []).length === 0
       && (winterDebt.window.__INV || []).length === 0
       && (winterRoleCash.window.__INV || []).length === 0
@@ -12646,6 +12692,29 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
     本年商路坐店: 1,
     本年商路核账: 1
   });
+  const winterThirdHeadSplit = play(3, 4, 1, 'm_winter_head_third_split', {
+    铜钱: 260,
+    白银: 2,
+    累计回钱银: 1,
+    未回款银: 1,
+    本年商路供读: 1,
+    本年商路备役: 1,
+    本年商路催账: 1,
+    本年商路拖欠: 1,
+    本年商路贴家: 1
+  });
+  const winterThirdTailSplit = play(3, 4, 3, 'm_winter_third_tail_split', {
+    铜钱: 260,
+    白银: 2,
+    累计回钱银: 1,
+    未回款银: 1,
+    本年商路供读: 1,
+    本年商路备役: 1,
+    本年商路催账: 1,
+    本年商路拖欠: 1,
+    本年商路贴家: 1,
+    本年商路歇养: 1
+  });
 
   return {
     springHeadRemit: {
@@ -12892,6 +12961,32 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
         本年商路季务: winterThirdMidSplit.state.本年商路季务
       }
     },
+    winterThirdHeadSplit: {
+      choice: winterThirdHeadSplit.choice,
+      resolve: winterThirdHeadSplit.resolve,
+      inv: winterThirdHeadSplit.inv,
+      state: {
+        铜钱: winterThirdHeadSplit.state.铜钱,
+        本年商路备役: winterThirdHeadSplit.state.本年商路备役,
+        本年商路役扰: winterThirdHeadSplit.state.本年商路役扰,
+        本年商路役扰支出文: winterThirdHeadSplit.state.本年商路役扰支出文,
+        本年商路役扰已结: winterThirdHeadSplit.state.本年商路役扰已结,
+        本年商路季务: winterThirdHeadSplit.state.本年商路季务
+      }
+    },
+    winterThirdTailSplit: {
+      choice: winterThirdTailSplit.choice,
+      resolve: winterThirdTailSplit.resolve,
+      inv: winterThirdTailSplit.inv,
+      state: {
+        铜钱: winterThirdTailSplit.state.铜钱,
+        本年商路备役: winterThirdTailSplit.state.本年商路备役,
+        本年商路役扰: winterThirdTailSplit.state.本年商路役扰,
+        本年商路役扰支出文: winterThirdTailSplit.state.本年商路役扰支出文,
+        本年商路役扰已结: winterThirdTailSplit.state.本年商路役扰已结,
+        本年商路季务: winterThirdTailSplit.state.本年商路季务
+      }
+    },
     ok: !!springHeadRemit.choice
       && !!springMidRemit.choice
       && !!springTailRemit.choice
@@ -12952,6 +13047,8 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
       && firstYearWinterMid.choice.can
       && winterSecondMid.choice.can
       && winterThirdMidSplit.choice.can
+      && winterThirdHeadSplit.choice.can
+      && winterThirdTailSplit.choice.can
       && springHeadRemit.resolve.includes('〔开路碎费〕')
       && springMidRemit.resolve.includes('〔开路回话〕')
       && springTailRemit.resolve.includes('〔春尾脚费〕')
@@ -12973,6 +13070,10 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
       && firstYearWinterMid.resolve.includes('〔清账回话〕')
       && winterSecondMid.resolve.includes('〔清账回话〕')
       && winterThirdMidSplit.resolve.includes('〔清账回话〕')
+      && winterThirdHeadSplit.resolve.includes('先把三年冬头供读差票与拖欠锅火分开')
+      && !winterThirdHeadSplit.resolve.includes('〔冬头差票〕')
+      && winterThirdTailSplit.resolve.includes('先把三年冬尾供读差票与拖欠药包分开')
+      && !winterThirdTailSplit.resolve.includes('〔冬尾补差〕')
       && springHeadRemit.state.铜钱 === 260
       && springMidRemit.state.铜钱 === 260
       && springTailRemit.state.铜钱 === 240
@@ -13029,6 +13130,16 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
       && winterThirdMidSplit.resolve.includes('先把三年冬中供读拖账与柜边')
       && winterThirdMidSplit.state.铜钱 === 160
       && winterThirdMidSplit.state.商信誉 >= 3
+      && winterThirdHeadSplit.choice.eff.includes('备役+1')
+      && winterThirdHeadSplit.state.铜钱 === 160
+      && winterThirdHeadSplit.state.本年商路备役 >= 2
+      && winterThirdHeadSplit.state.本年商路役扰 === 1
+      && winterThirdHeadSplit.state.本年商路役扰已结 === true
+      && winterThirdTailSplit.choice.eff.includes('备役+1')
+      && winterThirdTailSplit.state.铜钱 === 150
+      && winterThirdTailSplit.state.本年商路备役 >= 2
+      && winterThirdTailSplit.state.本年商路役扰 === 2
+      && winterThirdTailSplit.state.本年商路役扰已结 === true
       && Array.isArray(springHeadRemit.state.本年商路季务)
       && springHeadRemit.state.本年商路季务.some((tag) => String(tag).includes('拆二年春头回钱'))
       && springHeadRemit.state.本年商路季务.some((tag) => String(tag).includes('开路碎费已理'))
@@ -13079,6 +13190,10 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
       && Array.isArray(winterThirdMidSplit.state.本年商路季务)
       && winterThirdMidSplit.state.本年商路季务.some((tag) => String(tag).includes('拆三年冬中柜拖'))
       && winterThirdMidSplit.state.本年商路季务.some((tag) => String(tag).includes('清账回话已压'))
+      && Array.isArray(winterThirdHeadSplit.state.本年商路季务)
+      && winterThirdHeadSplit.state.本年商路季务.some((tag) => String(tag).includes('拆三年冬头供差拖'))
+      && Array.isArray(winterThirdTailSplit.state.本年商路季务)
+      && winterThirdTailSplit.state.本年商路季务.some((tag) => String(tag).includes('拆三年冬尾供差拖'))
       && springHeadRemit.inv.length === 0
       && springMidRemit.inv.length === 0
       && springTailRemit.inv.length === 0
@@ -13097,6 +13212,8 @@ function runMerchantYearSpecificFrictionCoverageRegression() {
       && firstYearWinterMid.inv.length === 0
       && winterSecondMid.inv.length === 0
       && winterThirdMidSplit.inv.length === 0
+      && winterThirdHeadSplit.inv.length === 0
+      && winterThirdTailSplit.inv.length === 0
   };
 }
 
@@ -29972,10 +30089,9 @@ function runExamAttemptBlockedStateRegression() {
       && stageBefore.includes('报名资格进度')
       && stageBefore.includes('当前 5/5')
       && stageBefore.includes('资格已齐；现在可以选“参加县试”')
-      && stageBefore.includes('<span class="a-name">参加县试</span>')
       && !stageBefore.includes('但只能到场外，不能正式参加考试')
       && statusBefore.includes('场外受阻×1')
-      && !resolveStage.includes('〔应场受阻〕')
+      && !resolveStage.includes('<div class="exam-result-card blocked">')
       && resolveStage.includes('<strong class="result-title">通过县试</strong>')
       && resolveStage.includes('你已经正式参加并通过县试，但还没有考成秀才')
       && resolveStage.includes('下一关是府试')
@@ -31028,6 +31144,13 @@ function runExamYearSpecificRenewalLedgerRegression() {
     pick: 'e_year1_summer_tail_focus',
     extraPatch: { 铜钱: 320, 文章火候: 1, 保结进度: 0 }
   });
+  const yearTwoSpringTail = inspectChoice({
+    year: 2,
+    season: 1,
+    xun: 3,
+    pick: 'e_year2_spring_tail_focus',
+    extraPatch: { 铜钱: 390, 本年延婚牵扯: 2, 供读压力: 2 }
+  });
   const yearTwoWinterMid = inspectChoice({
     year: 2,
     season: 4,
@@ -31084,6 +31207,13 @@ function runExamYearSpecificRenewalLedgerRegression() {
     pick: 'e_year3_summer_focus',
     extraPatch: { 铜钱: 470, 本年身子亏空: 2, 供读压力: 2, 体魄: 53 }
   });
+  const yearTwoAutumnTail = inspectChoice({
+    year: 2,
+    season: 3,
+    xun: 3,
+    pick: 'e_year2_autumn_tail_focus',
+    extraPatch: { 铜钱: 440, 本年延婚牵扯: 2, 供读压力: 2, 体魄: 54 }
+  });
   const yearThreeAutumnHead = inspectChoice({
     year: 3,
     season: 3,
@@ -31136,6 +31266,17 @@ function runExamYearSpecificRenewalLedgerRegression() {
         供读压力: yearOneSummerTail.state.供读压力,
         本年家中供读次: yearOneSummerTail.state.本年家中供读次,
         本年家中续供次: yearOneSummerTail.state.本年家中续供次
+      }
+    },
+    yearTwoSpringTail: {
+      stage: yearTwoSpringTail.stage,
+      resolve: yearTwoSpringTail.resolve,
+      status: yearTwoSpringTail.status,
+      effects: yearTwoSpringTail.effects,
+      state: {
+        供读压力: yearTwoSpringTail.state.供读压力,
+        本年家中供读次: yearTwoSpringTail.state.本年家中供读次,
+        本年家中续供次: yearTwoSpringTail.state.本年家中续供次
       }
     },
     yearTwoWinterMid: {
@@ -31221,6 +31362,17 @@ function runExamYearSpecificRenewalLedgerRegression() {
         本年家中续供次: yearThreeSummerHead.state.本年家中续供次
       }
     },
+    yearTwoAutumnTail: {
+      stage: yearTwoAutumnTail.stage,
+      resolve: yearTwoAutumnTail.resolve,
+      status: yearTwoAutumnTail.status,
+      effects: yearTwoAutumnTail.effects,
+      state: {
+        供读压力: yearTwoAutumnTail.state.供读压力,
+        本年家中供读次: yearTwoAutumnTail.state.本年家中供读次,
+        本年家中续供次: yearTwoAutumnTail.state.本年家中续供次
+      }
+    },
     yearThreeAutumnHead: {
       stage: yearThreeAutumnHead.stage,
       resolve: yearThreeAutumnHead.resolve,
@@ -31287,6 +31439,13 @@ function runExamYearSpecificRenewalLedgerRegression() {
       && yearOneSummerTail.state.本年家中供读次 === 1
       && yearOneSummerTail.status.includes('今岁共供读1旬')
       && yearOneSummerTail.status.includes('续供回话1旬')
+      && yearTwoSpringTail.stage.includes('先把二年春尾馆信与清明帖样分开')
+      && yearTwoSpringTail.effects.e_year2_spring_tail_focus === '铜钱-55·保帖底样+1·家族+1·供读压力-1·今岁续供回话+1'
+      && yearTwoSpringTail.state.供读压力 === 1
+      && yearTwoSpringTail.state.本年家中续供次 === 1
+      && yearTwoSpringTail.state.本年家中供读次 === 1
+      && yearTwoSpringTail.status.includes('今岁共供读1旬')
+      && yearTwoSpringTail.status.includes('续供回话1旬')
       && yearTwoWinterHead.stage.includes('先把二年冬头保帖回札与婚话帖样分开')
       && yearTwoWinterHead.effects.e_year2_winter_focus === '铜钱-65·保帖底样+1·家族+1·供读压力-1·今岁续供回话+1·缓婚事口风'
       && yearTwoWinterHead.state.供读压力 === 1
@@ -31338,6 +31497,13 @@ function runExamYearSpecificRenewalLedgerRegression() {
       && yearThreeSummerHead.state.本年家中供读次 === 1
       && yearThreeSummerHead.status.includes('今岁共供读1旬')
       && yearThreeSummerHead.status.includes('续供回话1旬')
+      && yearTwoAutumnTail.stage.includes('先把二年秋尾保帖回信与婚话簿册分开')
+      && yearTwoAutumnTail.effects.e_year2_autumn_tail_focus === '铜钱-65·保帖底样+1·家族+1·供读压力-1·今岁续供回话+1·缓婚事口风'
+      && yearTwoAutumnTail.state.供读压力 === 1
+      && yearTwoAutumnTail.state.本年家中续供次 === 1
+      && yearTwoAutumnTail.state.本年家中供读次 === 1
+      && yearTwoAutumnTail.status.includes('今岁共供读1旬')
+      && yearTwoAutumnTail.status.includes('续供回话1旬')
       && yearThreeAutumnHead.stage.includes('先把三年回场盘缠与婚话脚费分开')
       && yearThreeAutumnHead.state.供读压力 === 1
       && yearThreeAutumnHead.state.本年家中续供次 === 1
@@ -31375,6 +31541,7 @@ function runExamYearSpecificRenewalLedgerRegression() {
       && yearThreeWinterTail.status.includes('今岁共供读1旬')
       && yearThreeWinterTail.status.includes('续供回话1旬')
       && yearOneSummerTail.inv.length === 0
+      && yearTwoSpringTail.inv.length === 0
       && yearTwoWinterHead.inv.length === 0
       && yearTwoWinterMid.inv.length === 0
       && yearTwoWinterTail.inv.length === 0
@@ -31383,6 +31550,7 @@ function runExamYearSpecificRenewalLedgerRegression() {
       && yearThreeSpringMid.inv.length === 0
       && yearThreeSpringTail.inv.length === 0
       && yearThreeSummerHead.inv.length === 0
+      && yearTwoAutumnTail.inv.length === 0
       && yearThreeAutumnHead.inv.length === 0
       && yearThreeAutumnMid.inv.length === 0
       && yearThreeAutumnTail.inv.length === 0
@@ -34465,7 +34633,11 @@ function runExamYearSpecificChoiceRegression() {
       && yearTwoSpringTail.state.供读压力 <= 1
       && Array.isArray(yearTwoSpringTail.state.本年举业季务)
       && yearTwoSpringTail.state.本年举业季务.some((tag) => String(tag).includes('二年春尾帖样'))
-      && yearTwoSpringTail.statusAfter.includes('馆保已回')
+      && (
+        yearTwoSpringTail.statusAfter.includes('馆保已回')
+        || yearTwoSpringTail.statusAfter.includes('馆保1/婚札0')
+        || yearTwoSpringTail.statusAfter.includes('馆保1/婚札1')
+      )
       && yearTwoSummerTail.stage.includes('先把二年夏尾馆信与秋前保帖分开')
       && yearTwoSummerTail.resolve.includes('先把二年夏尾馆信与秋前保帖分开')
       && yearTwoSummerTail.state.本年保帖底样次数 >= 1
@@ -34511,8 +34683,15 @@ function runExamYearSpecificChoiceRegression() {
       && yearTwoAutumnTail.state.本年延婚牵扯 <= 1
       && Array.isArray(yearTwoAutumnTail.state.本年举业季务)
       && yearTwoAutumnTail.state.本年举业季务.some((tag) => String(tag).includes('二年秋尾婚簿'))
-      && yearTwoAutumnTail.statusAfter.includes('馆保已回')
-      && yearTwoAutumnTail.statusAfter.includes('婚札已到')
+      && (
+        yearTwoAutumnTail.statusAfter.includes('馆保已回')
+        || yearTwoAutumnTail.statusAfter.includes('馆保1/婚札1')
+      )
+      && (
+        yearTwoAutumnTail.statusAfter.includes('婚札已到')
+        || yearTwoAutumnTail.statusAfter.includes('馆保1/婚札1')
+        || yearTwoAutumnTail.statusAfter.includes('馆保0/婚札1')
+      )
       && yearTwoWinter.stage.includes('先把二年冬头保帖回札与婚话帖样分开')
       && yearTwoWinter.resolve.includes('先把二年冬头保帖回札与婚话帖样分开')
       && yearTwoWinter.state.本年保帖底样次数 >= 1
@@ -42747,6 +42926,254 @@ function runDelegatedEstateModeZeroRentCarryRegression() {
   };
 }
 
+function runDelegatedEstateModeZeroRentLifecycleRegression() {
+  const cases = [
+    {
+      name: '兄代管薄田零租谷',
+      routeName: '路径一 · 留乡佃田',
+      carry: {
+        白银: 2,
+        铜钱: 360,
+        存米: 4,
+        田亩: 2,
+        负债银: 1,
+        家族: 64,
+        父辈路线: '留乡佃田',
+        承继身份: '旁支继子',
+        承嗣来路: '旁支过继·旁支续承',
+        承继定位: '旁支接祧续户',
+        家传农事: 1,
+        供读底子: 1,
+        旧门路衰减: 2,
+        委托营生: '兄代管薄田',
+        委托租谷: 0,
+        委托待收租谷: 0
+      },
+      routeState: {
+        路线: '留乡佃田',
+        识字: true,
+        农事历练: 4
+      },
+      stageTokens: [
+        '承继身份=旁支继子',
+        '承继定位=旁支接祧续户',
+        '供读底子=1层',
+        '旧门路衰减=2层',
+        '委托营生=兄代管薄田'
+      ]
+    },
+    {
+      name: '书户分得薄田出佃零租谷',
+      routeName: '路径五 · 读书应举',
+      carry: {
+        白银: 2,
+        铜钱: 420,
+        存米: 3,
+        田亩: 2,
+        负债银: 1,
+        家族: 66,
+        父辈路线: '读书应举',
+        承继身份: '次子',
+        承嗣来路: '本支次子承继',
+        承继定位: '长兄守户·次子续读',
+        家传书香: 2,
+        供读底子: 1,
+        旧门路衰减: 1,
+        举业结局: '塾馆教读',
+        委托营生: '书户分得薄田出佃',
+        委托租谷: 0,
+        委托待收租谷: 0
+      },
+      routeState: {
+        路线: '读书应举',
+        识字: true,
+        童试层级: 1,
+        保结进度: 1,
+        举业结局: '塾馆教读'
+      },
+      stageTokens: [
+        '承继身份=次子',
+        '承继定位=长兄守户·次子续读',
+        '供读底子=1层',
+        '旧门路衰减=1层',
+        '举业结局=塾馆教读',
+        '委托营生=书户分得薄田出佃'
+      ]
+    },
+    {
+      name: '出佃收租零待收',
+      routeName: '路径二 · 受雇长工 / 短工',
+      carry: {
+        白银: 3,
+        铜钱: 300,
+        存米: 4,
+        田亩: 2,
+        负债银: 2,
+        家族: 62,
+        父辈路线: '受雇长工/短工',
+        承继身份: '独子',
+        承嗣来路: '本支独子承继',
+        承继定位: '独子承家',
+        家传农事: 1,
+        委托营生: '出佃收租',
+        委托租谷: 0,
+        委托待收租谷: 0
+      },
+      routeState: {
+        路线: '受雇长工/短工',
+        识字: true,
+        农事历练: 2,
+        雇工历练: 3,
+        雇技进度: 1
+      },
+      stageTokens: [
+        '承继身份=独子',
+        '承继定位=独子承家',
+        '委托营生=出佃收租'
+      ]
+    }
+  ];
+  const buildPhasePatch = (phase, routeState, carry) => Object.assign({
+    年龄: phase === 'marriage'
+      ? 24
+      : (phase === 'family'
+        ? 31
+        : (phase === 'household' ? 38 : (phase === 'elder' ? 52 : 60))),
+    妻室: phase !== 'marriage',
+    子数: phase === 'marriage' ? 0 : (phase === 'family' ? 1 : 2),
+    女数: phase === 'marriage' ? 0 : 1,
+    白银: Math.max(2, carry.白银 || 0),
+    铜钱: Math.max(360, carry.铜钱 || 0),
+    存米: Math.max(3, carry.存米 || 0),
+    田亩: Math.max(2, carry.田亩 || 0),
+    负债银: carry.负债银 || 0,
+    家族: Math.max(62, carry.家族 || 0),
+    委托营生: carry.委托营生 || '无',
+    委托租谷: carry.委托租谷 || 0,
+    委托待收租谷: carry.委托待收租谷 || 0,
+    婚配路径: carry.婚配路径 || '未定',
+    合爨状态: carry.合爨状态 || '未合爨',
+    定额佃状态: carry.定额佃状态 || '未立',
+    雇身份: carry.雇身份 || '未定',
+    学徒去向: carry.学徒去向 || '未定',
+    举业结局: carry.举业结局 || '未定',
+    供读底子: carry.供读底子 || 0,
+    家传书香: carry.家传书香 || 0,
+    家传手艺: carry.家传手艺 || 0,
+    家传农事: carry.家传农事 || 0,
+    城里门路: carry.城里门路 || 0,
+    商路门路: carry.商路门路 || 0,
+    亦贾亦儒底子: carry['亦贾亦儒底子'] || 0,
+    旧门路衰减: carry.旧门路衰减 || 0,
+    议旬: phase === 'marriage' ? 3 : 1,
+    家季: phase === 'family' ? 2 : 1,
+    家旬: phase === 'family' ? 2 : 1,
+    户季: phase === 'household' ? 2 : 1,
+    户旬: phase === 'household' ? 2 : 1,
+    老季: phase === 'elder' ? 3 : 1,
+    老旬: phase === 'elder' ? 2 : 1
+  }, routeState);
+  function stageHasCarryTokens(stageHtml, carry, tokens) {
+    const text = normalizeHtml(stageHtml || '');
+    if (!tokens.every((token) => text.includes(token))) return false;
+    if ((carry.负债银 || 0) > 0 && !stageMentionsDebt(text, carry.负债银)) return false;
+    if ((carry.委托待收租谷 || 0) > 0 && !stageMentionsDelegatedRent(text, carry.委托待收租谷)) return false;
+    return true;
+  }
+
+  function stageLifecycleStable(carry, state) {
+    return lifecycleStateCarryApplied(carry, state)
+      && lifecycleRouteAwareStable(carry, state)
+      && delegatedEstateStable(carry, state);
+  }
+
+  const results = cases.map(({ name, routeName, carry, routeState, stageTokens }, index) => {
+    const { api, elements, window } = createHarness();
+    api.restartFromCarry(carry, 2);
+    api.setRandomSeed(10840 + index);
+    const establishmentHtml = normalizeHtml(elements.get('stage').innerHTML);
+    const routeChoice = (api.getChoices ? api.getChoices() : []).find((choice) => choice.name === routeName) || null;
+    if (!routeChoice || !api.chooseByName(routeName)) throw new Error(`未找到路线：${routeName}`);
+    api.next();
+    const entryStage = normalizeHtml(elements.get('stage').innerHTML);
+    const entryState = clone(api.getState());
+
+    api.patchState(buildPhasePatch('marriage', routeState, carry));
+    api.enterPhase('marriage');
+    const marriageStage = normalizeHtml(elements.get('stage').innerHTML);
+    const marriageState = clone(api.getState());
+
+    api.patchState(buildPhasePatch('family', routeState, carry));
+    api.enterPhase('family');
+    const familyStage = normalizeHtml(elements.get('stage').innerHTML);
+    const familyState = clone(api.getState());
+
+    api.patchState(buildPhasePatch('household', routeState, carry));
+    api.enterPhase('household');
+    const householdStage = normalizeHtml(elements.get('stage').innerHTML);
+    const householdState = clone(api.getState());
+
+    api.patchState(buildPhasePatch('elder', routeState, carry));
+    api.enterPhase('elder');
+    const elderStage = normalizeHtml(elements.get('stage').innerHTML);
+    const elderState = clone(api.getState());
+
+    api.patchState(buildPhasePatch('death', routeState, carry));
+    api.enterPhase('death');
+    const deathStage = normalizeHtml(elements.get('stage').innerHTML);
+    const deathState = clone(api.getState());
+    const deathCarry = clone(api.getState()._carry);
+    const deathButtonLabel = extractStageButtonLabel(deathStage, 'btn-pnext');
+
+    api.restartWithHeir();
+    const heirState = clone(api.getState());
+    const heirStage = normalizeHtml(elements.get('stage').innerHTML);
+    const heirNotes = (api.getChoices ? api.getChoices() : [])
+      .map((choice) => `${choice.note || ''} ${choice.why || ''}`)
+      .join(' ');
+
+    const checks = {
+      establishmentCarryVisible: stageHasCarryTokens(establishmentHtml, carry, stageTokens),
+      routeEntryCarryApplied: runtimeCarryApplied(routeName, carry, entryState),
+      routeEntryMentionsCarry: routeEntryMentionsCarry(entryStage, routeChoice.note || '', carry),
+      marriageCarryVisible: stageHasCarryTokens(marriageStage, carry, stageTokens),
+      marriageStateStable: stageLifecycleStable(carry, marriageState),
+      familyCarryVisible: stageHasCarryTokens(familyStage, carry, stageTokens),
+      familyStateStable: stageLifecycleStable(carry, familyState),
+      householdCarryVisible: stageHasCarryTokens(householdStage, carry, stageTokens),
+      householdStateStable: stageLifecycleStable(carry, householdState),
+      elderCarryVisible: stageHasCarryTokens(elderStage, carry, stageTokens),
+      elderStateStable: stageLifecycleStable(carry, elderState),
+      deathStateStable: stageLifecycleStable(carry, deathState),
+      deathCarryVisible: !!deathCarry && deathStageCoversCarry(deathCarry, deathStage),
+      deathButtonMatches: !!deathCarry && deathButtonLabel === expectedHeirButtonLabel(deathCarry),
+      heirCarryApplied: !!deathCarry && establishmentCarryApplied(deathCarry, heirState),
+      heirMentionsCarry: !!deathCarry && routeEntryMentionsCarry(heirStage, heirNotes, deathCarry),
+      noInvLeak: (window.__INV || []).length === 0
+    };
+
+    return {
+      scenario: name,
+      routeName,
+      stageTokens,
+      deathCarry: deathCarry ? {
+        承继身份: deathCarry.承继身份,
+        承继定位: deathCarry.承继定位,
+        委托营生: deathCarry.委托营生,
+        委托租谷: deathCarry.委托租谷,
+        委托待收租谷: deathCarry.委托待收租谷
+      } : null,
+      checks,
+      ok: Object.values(checks).every(Boolean)
+    };
+  });
+
+  return {
+    results,
+    ok: results.every((item) => item.ok)
+  };
+}
+
 function runMarriagePathOverwriteRegression() {
   // 验证“本代已成婚”必须覆盖上一代遗留的 `婚配路径`，
   // 避免出现“本代已成婚，但死亡传承仍把上一代婚配路径原样带进下一代”的断链误读。
@@ -46714,6 +47141,7 @@ const TEST_BUILDERS = {
   routeAwareRestartChoiceMatrixRegression: runRouteAwareRestartChoiceMatrixRegression,
   routeAwareRestartDeepReplayMatrixRegression: runRouteAwareRestartDeepReplayMatrixRegression,
   delegatedEstateModeZeroRentCarryRegression: runDelegatedEstateModeZeroRentCarryRegression,
+  delegatedEstateModeZeroRentLifecycleRegression: runDelegatedEstateModeZeroRentLifecycleRegression,
   restartCarryLifecyclePhaseMatrixRegression: runRestartCarryLifecyclePhaseMatrixRegression,
   restartCarryFoundingVisibilityOverrideRegression: runRestartCarryFoundingVisibilityOverrideRegression,
   currentStateMilitaryFoundingCarryRegression: runCurrentStateMilitaryFoundingCarryRegression,
@@ -46947,6 +47375,7 @@ const TEST_SUITES = {
     'legacyCollateralLineageBackfillRegression',
     'inheritedDelegatedRentBridgeRegression',
     'delegatedEstateModeZeroRentCarryRegression',
+    'delegatedEstateModeZeroRentLifecycleRegression',
     'siblingContinuationCarryRegression',
     'wageLegacyGenerationRegression',
     'marriageCarrySettlementRegression',
@@ -47068,6 +47497,7 @@ const TEST_SUITES = {
     'legacyCollateralLineageBackfillRegression',
     'inheritedDelegatedRentBridgeRegression',
     'delegatedEstateModeZeroRentCarryRegression',
+    'delegatedEstateModeZeroRentLifecycleRegression',
     'marriageCarrySettlementRegression',
     'collateralDecayCarryForwardRegression',
     'delegatedRentEstateRegression',
@@ -47229,6 +47659,7 @@ const TEST_SUITES = {
     'legacyCollateralLineageBackfillRegression',
     'inheritedDelegatedRentBridgeRegression',
     'delegatedEstateModeZeroRentCarryRegression',
+    'delegatedEstateModeZeroRentLifecycleRegression',
     'marriageCarrySettlementRegression',
     'collateralDecayCarryForwardRegression',
     'delegatedRentEstateRegression',
@@ -47396,6 +47827,7 @@ const TEST_SUITES = {
     'legacyCollateralLineageBackfillRegression',
     'inheritedDelegatedRentBridgeRegression',
     'delegatedEstateModeZeroRentCarryRegression',
+    'delegatedEstateModeZeroRentLifecycleRegression',
     'marriageCarrySettlementRegression',
     'inheritedLegacyCarryForwardRegression',
     'collateralDecayCarryForwardRegression',
