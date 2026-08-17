@@ -23,7 +23,18 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把冬中佃账回签与灯炭谷种分开',
       '先把伏夏看田饭钱与凉药草帽分开',
       '先把秋尾看田饭钱与催租脚费分开',
-      '先把冬中灯炭与来春谷秧分开'
+      '先把冬中灯炭与来春谷秧分开',
+      '次子承余数',
+      '绝嗣旁支承旧债',
+      '结清后的真实余产',
+      '分得薄田自耕',
+      '待收委托田租',
+      '早年那回“先押租、后议亲”的定额佃旧约',
+      '这房临终前留下的委托经营账，也要连着待收租谷一起结清',
+      '定额佃状态=已立定额佃',
+      '家传农事=2层',
+      'farmDeathClosureRegression',
+      'routeAwareEstateResidueDeepReplayRegression'
     ]
   },
   {
@@ -39,7 +50,13 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
     mustInclude: [
       '先把春中回铺回话与灯油盐药分开 / 〔旧铺回话〕',
       '先把秋中铺账脚费与租路饭钱分开 / 〔秋中铺账〕',
-      '先把年下回铺回签与来春脚单分开 / 〔冬尾铺签〕'
+      '先把年下回铺回签与来春脚单分开 / 〔冬尾铺签〕',
+      '父辈路线=入城学徒',
+      '旁支过继',
+      '弟妹接续',
+      '本支次子承继',
+      '旁支续承',
+      'siblingLineageRegression'
     ]
   },
   {
@@ -52,10 +69,17 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕',
       '先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕',
       '先把春头代管脚单与熟号回话分开',
+      '先把首年春头柜签门包与供读家书分开',
+      '先把首年春中样价与柜边回话分开',
+      '先把首年春尾脚单与供读药包分开',
       '先把伏夏家书脚费与布药纸包分开',
       '先把首年伏夏头柜边回帖与供读纸样分开',
       '先把首年伏夏中柜边回帖与供读拖账分开',
       '先把首年夏尾回客药脚与供读拖账分开',
+      '先把首年秋头回钱拆作供读、拖欠与药包',
+      '先把首年秋中回签供读与拖欠回话分开',
+      '先把首年秋尾回签家书与供读药包分开',
+      '冬头差票',
       '先把伏夏回钱拆作供读、差帖与凉药',
       '先把冬中纸样炭笔与柜边回帖分开',
       '先把伏夏中回钱拆作供读与拖欠',
@@ -75,7 +99,13 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把二年冬尾试本回签与供读家书分开',
       '先把三年冬尾供读家书与守岁锅火分开',
       '先把冬中回钱拆作供读、拖欠与药包',
+      '冬尾补差',
       '先把冬尾药包与供读家书分开'
+      ,
+      '亦贾亦儒底子',
+      '供读底子',
+      '旧门路衰减',
+      'inheritedLegacyCarryForwardRegression'
     ]
   },
   {
@@ -85,8 +115,11 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把秋中馆账脚费与租路饭钱分开 / 〔秋中馆脚〕',
       '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
       '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
+      '先把首年秋头保帖底样与婚话夹衣分开',
+      '先把首年冬头回榜口风与来春帖样分开',
       '〔秋中供读〕',
       '落第后试接教读',
+      'examYearOneUpperDelayVisibilityRegression',
       'runExamSupportLedgerYearEndCarryRegression',
       'runExamGuaranteeStagedChainRegression',
       'runExamYearTwoAutumnSupportVisibilityRegression',
@@ -119,15 +152,22 @@ const REQUIRED_DESIGN_DOCS = [
       '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把伏夏柜边回帖与孩子纸样分开 / 〔伏夏供读回帖〕',
+      '冬头差票',
       '先把伏夏回钱拆作供读、差帖与凉药 / 〔伏夏回钱〕',
       '先把秋头回签与孩子夹衣分开 / 〔秋头夹衣〕',
       '先把春头药包与锅火家书分开 / 〔春头药包〕',
       '先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕',
       '先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕',
       '先把春头代管脚单与熟号回话分开',
+      '先把首年春头柜签门包与供读家书分开',
+      '先把首年春中样价与柜边回话分开',
+      '先把首年春尾脚单与供读药包分开',
       '先把伏夏家书脚费与布药纸包分开',
       '先把冬中纸样炭笔与柜边回帖分开',
       '先把伏夏中回钱拆作供读与拖欠',
+      '先把首年秋头回钱拆作供读、拖欠与药包',
+      '先把首年秋中回签供读与拖欠回话分开',
+      '先把首年秋尾回签家书与供读药包分开',
       '先把二年秋尾试本与拖欠回话分开',
       '先把二年夏尾试本与拖欠回话分开',
       '先把三年秋尾回钱拆作供读、差票与锅火',
@@ -144,6 +184,7 @@ const REQUIRED_DESIGN_DOCS = [
       '先把二年冬尾试本回签与供读家书分开',
       '先把三年冬尾供读家书与守岁锅火分开',
       '先把冬中回钱拆作供读、拖欠与药包',
+      '冬尾补差',
       '先把冬尾药包与供读家书分开',
       '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
       '〔秋中供读〕',
@@ -158,6 +199,21 @@ const REQUIRED_DESIGN_DOCS = [
       'runParentRouteCarryCanonicalizationRegression',
       'militaryFoundingInheritanceRegression',
       'currentStateMilitaryFoundingCarryRegression',
+      '次子承余数 / 绝嗣旁支承旧债 / 待收委托田租 / 分得薄田自耕',
+      '结清后的真实余产',
+      '早年那回“先押租、后议亲”的定额佃旧约',
+      '这房临终前留下的委托经营账，也要连着待收租谷一起结清',
+      '定额佃状态=已立定额佃',
+      '家传农事=2层',
+      'farmDeathClosureRegression',
+      '亦贾亦儒底子',
+      '供读底子',
+      '旧门路衰减',
+      '父辈路线=入城学徒',
+      '旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承',
+      'inheritedLegacyCarryForwardRegression',
+      'siblingLineageRegression',
+      'routeAwareEstateResidueDeepReplayRegression',
       '死亡 → 下一代重开 → 新一代立身重选',
       '父快照ID / 父快照类型 / 户籍类型',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
@@ -175,20 +231,45 @@ const REQUIRED_DESIGN_DOCS = [
       'runExamSupportLedgerYearEndCarryRegression',
       'runExamYearThreeSpringShoulderVisibilityRegression',
       '供读旧账=三年共供读',
+      '先把首年春头柜签门包与供读家书分开',
+      '先把首年春中样价与柜边回话分开',
+      '先把首年春尾脚单与供读药包分开',
       '先把伏夏回钱拆作供读、差帖与凉药',
       '先把首年伏夏头柜边回帖与供读纸样分开',
       '先把首年伏夏中柜边回帖与供读拖账分开',
       '先把首年夏尾回客药脚与供读拖账分开',
+      '先把首年秋头回钱拆作供读、拖欠与药包',
+      '先把首年秋中回签供读与拖欠回话分开',
+      '先把首年秋尾回签家书与供读药包分开',
+      '冬头差票',
       '先把二年春尾试本回签与供读家书分开',
       '先把三年春中婚话回签与馆课灯药分开',
       '先把冬中回钱拆作供读、拖欠与药包',
+      '冬尾补差',
       '先把冬尾药包与供读家书分开',
       '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
+      '先把首年秋头保帖底样与婚话夹衣分开',
+      '先把首年冬头回榜口风与来春帖样分开',
       '〔秋中供读〕',
       '落第后试接教读',
+      'examYearOneUpperDelayVisibilityRegression',
       'runExamGuaranteeStagedChainRegression',
       'runExamYearTwoAutumnSupportVisibilityRegression',
       'runParentRouteCarryCanonicalizationRegression',
+      '结清后的真实余产',
+      '次子承余数 / 绝嗣旁支承旧债 / 待收委托田租 / 分得薄田自耕',
+      '早年那回“先押租、后议亲”的定额佃旧约',
+      '这房临终前留下的委托经营账，也要连着待收租谷一起结清',
+      '定额佃状态=已立定额佃',
+      '家传农事=2层',
+      'farmDeathClosureRegression',
+      '亦贾亦儒底子',
+      '旧门路衰减',
+      '父辈路线=入城学徒',
+      '旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承',
+      'inheritedLegacyCarryForwardRegression',
+      'siblingLineageRegression',
+      'routeAwareEstateResidueDeepReplayRegression',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
     ]
   },
@@ -216,7 +297,16 @@ const REQUIRED_DESIGN_DOCS = [
       '先把伏夏看田饭钱与凉药草帽分开',
       '先把秋尾看田饭钱与催租脚费分开',
       '先把冬中灯炭与来春谷秧分开',
-      'farmElderSeasonalDensityRegression'
+      'farmElderSeasonalDensityRegression',
+      'farmDeathClosureRegression',
+      '分得薄田自耕',
+      '待收委托田租',
+      '结清后的真实余产',
+      '早年那回“先押租、后议亲”的定额佃旧约',
+      '这房临终前留下的委托经营账，也要连着待收租谷一起结清',
+      '定额佃状态=已立定额佃',
+      '家传农事=2层',
+      'routeAwareEstateResidueDeepReplayRegression'
     ]
   },
   {
@@ -248,10 +338,17 @@ const REQUIRED_DESIGN_DOCS = [
       '先把夏尾客签与拖欠药包分开',
       '〔夏尾拖账〕',
       '先把春头代管脚单与熟号回话分开',
+      '先把首年春头柜签门包与供读家书分开',
+      '先把首年春中样价与柜边回话分开',
+      '先把首年春尾脚单与供读药包分开',
       '先把伏夏家书脚费与布药纸包分开',
       '先把首年伏夏头柜边回帖与供读纸样分开',
       '先把首年伏夏中柜边回帖与供读拖账分开',
       '先把首年夏尾回客药脚与供读拖账分开',
+      '先把首年秋头回钱拆作供读、拖欠与药包',
+      '先把首年秋中回签供读与拖欠回话分开',
+      '先把首年秋尾回签家书与供读药包分开',
+      '冬头差票',
       '先把伏夏回钱拆作供读、差帖与凉药',
       '先把冬中纸样炭笔与柜边回帖分开',
       '先把伏夏中回钱拆作供读与拖欠',
@@ -260,7 +357,12 @@ const REQUIRED_DESIGN_DOCS = [
       '先把二年夏尾试本与拖欠回话分开',
       '先把三年秋尾回钱拆作供读、差票与锅火',
       '先把冬中回钱拆作供读、拖欠与药包',
-      '先把冬尾药包与供读家书分开'
+      '冬尾补差',
+      '先把冬尾药包与供读家书分开',
+      '亦贾亦儒底子',
+      '供读底子',
+      '旧门路衰减',
+      'inheritedLegacyCarryForwardRegression'
     ]
   },
   {
@@ -271,11 +373,14 @@ const REQUIRED_DESIGN_DOCS = [
       '玩家交互口径（运行时硬约束）',
       '报名成功不自动替玩家参加考试',
       '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
+      '先把首年秋头保帖底样与婚话夹衣分开',
+      '先把首年冬头回榜口风与来春帖样分开',
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把秋头馆回与孩子夹衣分开 / 〔秋头夹衣〕',
       '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
       '〔秋中供读〕',
       '落第后试接教读',
+      'examYearOneUpperDelayVisibilityRegression',
       'runExamSupportLedgerYearEndCarryRegression',
       'runExamGuaranteeStagedChainRegression',
       'runExamYearTwoAutumnSupportVisibilityRegression',
@@ -341,7 +446,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-path-1-tenant-farming.md',
     mustInclude: [
       '## 八、第二父快照补记：江南军户次子',
-      '后续 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '后半生 `养家 → 当户 → 养老` 也已按四季三旬拆账',
       'ming-military-path-1-tenant-farming.md'
     ]
   },
@@ -357,7 +462,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-path-3-apprentice.md',
     mustInclude: [
       '## 14. 第二父快照补记：江南军户次子',
-      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '也已把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-path-3-apprentice.md'
     ]
   },
@@ -365,7 +470,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-path-4-merchant.md',
     mustInclude: [
       '## 14. 第二父快照补记：江南军户次子',
-      '并会把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '也已把军装/盘缠后手继续带进 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-path-4-merchant.md'
     ]
   },
@@ -381,7 +486,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-1-tenant-farming.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路一继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '不只停在立身入口，而是已沿路一接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-1-tenant-farming.md'
     ]
   },
@@ -389,7 +494,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-2-wage-labor.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路二继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '不只停在立身入口，而是已沿路二接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-2-wage-labor.md'
     ]
   },
@@ -397,7 +502,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-3-apprentice.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路三继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '不只停在立身入口，而是已沿路三接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-3-apprentice.md'
     ]
   },
@@ -405,7 +510,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-4-merchant.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路四继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '不只停在立身入口，而是已沿路四接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-4-merchant.md'
     ]
   },
@@ -413,7 +518,7 @@ const REQUIRED_MILITARY_SNAPSHOT_DOCS = [
     file: 'ming-multigen-ledger-5-civil-exam.md',
     mustInclude: [
       '## 六、第二父快照补记：江南军户次子',
-      '不只停在立身入口，而会沿路五继续接到 `养家 → 当户 → 养老` 的四季三旬拆账',
+      '不只停在立身入口，而是已沿路五接到 `养家 → 当户 → 养老` 的四季三旬拆账',
       'ming-military-multigen-ledger-5-civil-exam.md'
     ]
   }

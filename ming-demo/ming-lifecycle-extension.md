@@ -12,7 +12,9 @@
 
 ## 校验与桥接
 
-举业链与跨代桥接继续以 `runExamSupportLedgerYearEndCarryRegression`、`runExamYearThreeSpringShoulderVisibilityRegression`、`runParentRouteCarryCanonicalizationRegression` 为锚。供读旧账=三年共供读，且举业与商路、家计、婚配、养老都在同一套 route-aware 承接里落账。最新闭环里，商路首年伏夏三旬也已补成显式细账：`先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，不再主要靠一笔通用回钱兜住盛夏里最容易糊掉的供读、拖欠、回帖与药脚；商路当户冬中 / 冬尾继续把 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 压回同一年；举业则把“秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查”、`〔秋中供读〕` 与落第后试接教读一并写进可见链路。
+举业链与跨代桥接继续以 `runExamSupportLedgerYearEndCarryRegression`、`runExamYearThreeSpringShoulderVisibilityRegression`、`runParentRouteCarryCanonicalizationRegression` 为锚。供读旧账=三年共供读，且举业与商路、家计、婚配、养老都在同一套 route-aware 承接里落账。最新闭环里，商路首年春开路、伏夏与秋试手都已补成显式细账：春头 / 春中 / 春尾的 `先把首年春头柜签门包与供读家书分开`、`先把首年春中样价与柜边回话分开`、`先把首年春尾脚单与供读药包分开`，伏夏三旬的 `先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，以及秋头 / 秋中 / 秋尾的 `先把首年秋头回钱拆作供读、拖欠与药包`、`先把首年秋中回签供读与拖欠回话分开`、`先把首年秋尾回签家书与供读药包分开`，都不再主要靠几笔通用回钱兜住供读、拖欠、回帖、药脚与家计去向；冬清账若没先留备役，`冬头差票`、`冬尾补差` 也会在旬内直接见光，不再整笔拖回年终；商路当户冬中 / 冬尾继续把 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 压回同一年；举业则把“秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查”、`〔秋中供读〕`、落第后试接教读，以及第三举业年冬尾仍可补接塾馆教读一并写进可见链路。首年举业肩部现在还继续把 `先把首年秋头保帖底样与婚话夹衣分开`、`先把首年冬头回榜口风与来春帖样分开` 放在玩家前台，由 `examYearOneUpperDelayVisibilityRegression` 锁定“延婚上移”不会遮掉供读明账与家中续供；跨代桥接则再补上 `亦贾亦儒底子`、`供读底子`、`旧门路衰减` 不会在旁支接祧续户后被洗掉，`父辈路线=入城学徒` 与 `旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承` 这些 lineage token 也必须在死亡页和重开入口同义续接。
+
+死亡 → 重开 这段现在还继续显式承接 `结清后的真实余产`。也就是说，`次子承余数 / 绝嗣旁支承旧债 / 待收委托田租 / 分得薄田自耕` 不再只是死亡页说明文字，而要同时落进 `restartWithHeir` 与五路重选起手提示；`routeAwareEstateResidueDeepReplayRegression` 用来锁定这组 residue bridge，不让 deep replay 再出现“死亡页看得见、下一代状态却掉空”的假闭环。农路后段则再明确一层：`早年那回“先押租、后议亲”的定额佃旧约`、`这房临终前留下的委托经营账，也要连着待收租谷一起结清`、`定额佃状态=已立定额佃` 与 `家传农事=2层`，都要穿过 `farmDeathClosureRegression` 的死亡页与重开起手，不再只停留在老人阶段口述。
 
 ## 校验锚点
 
@@ -25,18 +27,44 @@
 - `runExamSupportLedgerYearEndCarryRegression`
 - `runExamYearThreeSpringShoulderVisibilityRegression`
 - `供读旧账=三年共供读`
+- `先把首年春头柜签门包与供读家书分开`
+- `先把首年春中样价与柜边回话分开`
+- `先把首年春尾脚单与供读药包分开`
 - `先把伏夏回钱拆作供读、差帖与凉药`
 - `先把首年伏夏头柜边回帖与供读纸样分开`
 - `先把首年伏夏中柜边回帖与供读拖账分开`
 - `先把首年夏尾回客药脚与供读拖账分开`
+- `先把首年秋头回钱拆作供读、拖欠与药包`
+- `先把首年秋中回签供读与拖欠回话分开`
+- `先把首年秋尾回签家书与供读药包分开`
+- `冬头差票`
 - `先把二年春尾试本回签与供读家书分开`
 - `先把三年春中婚话回签与馆课灯药分开`
 - `先把冬中回钱拆作供读、拖欠与药包`
+- `冬尾补差`
 - `先把冬尾药包与供读家书分开`
 - `秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查`
+- `先把首年秋头保帖底样与婚话夹衣分开`
+- `先把首年冬头回榜口风与来春帖样分开`
 - `〔秋中供读〕`
 - `落第后试接教读`
+- `examYearOneUpperDelayVisibilityRegression`
+- `第三举业年冬尾仍可补接塾馆教读`
 - `runExamGuaranteeStagedChainRegression`
 - `runExamYearTwoAutumnSupportVisibilityRegression`
 - `runParentRouteCarryCanonicalizationRegression`
+- `结清后的真实余产`
+- `次子承余数 / 绝嗣旁支承旧债 / 待收委托田租 / 分得薄田自耕`
+- `早年那回“先押租、后议亲”的定额佃旧约`
+- `这房临终前留下的委托经营账，也要连着待收租谷一起结清`
+- `定额佃状态=已立定额佃`
+- `家传农事=2层`
+- `farmDeathClosureRegression`
+- `亦贾亦儒底子`
+- `旧门路衰减`
+- `父辈路线=入城学徒`
+- `旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承`
+- `inheritedLegacyCarryForwardRegression`
+- `siblingLineageRegression`
+- `routeAwareEstateResidueDeepReplayRegression`
 - `父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举`
