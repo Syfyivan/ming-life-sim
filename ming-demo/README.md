@@ -13,7 +13,9 @@
 
 ## 验证命令
 
-- `npm run verify`：执行当前闭环最小可发校验入口。
+- `npm run check:syntax`：先做本轮最小静态校验，确认 `assets/game.js`、`verify-replays.js`、`design-doc-specs.js` 语法正常。
+- `npm run verify`：执行当前运行时闭环的最小必要验证，默认走 `current-runtime-closure`，不重复覆盖文档与仓库交付这类稳定块。
+- `npm run verify:workflow`：执行当前工作流闭环，额外包含文档与仓库交付口径，适合准备同步博客仓库前再跑一轮。
 - `npm run verify:all`：执行完整摘要口径。
 - 指定 `--suite` / `--test` 的聚焦验证不会再覆盖完整摘要。
 

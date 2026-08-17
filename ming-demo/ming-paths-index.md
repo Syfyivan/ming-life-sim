@@ -16,7 +16,7 @@
 
 ## 商路与举业补记
 
-商路与举业的年内拆账已并回默认闭环验证，包含 `merchantYearSpecificActionOrderRegression`、`merchantYearSpecificFrictionCoverageRegression`、`merchantRouteShoulderChoiceRegression`、`merchantWinterCounterNoteRegression`、`runExamSupportLedgerYearEndCarryRegression`。商路首年现在把春开路、伏夏与秋试手都压回旬内：春头 / 春中 / 春尾补进 `先把首年春头柜签门包与供读家书分开`、`先把首年春中样价与柜边回话分开`、`先把首年春尾脚单与供读药包分开`，并补上 `春尾口风`，让供读、差钱与旧拖欠若已先压上、却还没递话或贴回一点现钱时，家里口角直接在春尾同旬见账；伏夏三旬保留 `先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，并把第一口家中口粮前移到 `夏尾口粮`，不再主要靠秋尾、冬尾才集中见米账；秋头 / 秋中 / 秋尾再补 `先把首年秋头回钱拆作供读、拖欠与药包`、`先把首年秋中回签供读与拖欠回话分开`、`先把首年秋尾回签家书与供读药包分开`，不再主要靠几笔通用回钱把春尾、盛夏中腰和秋收尾一起兜住；商路第三年冬清账也继续压回旬内：`先把三年冬头供读差票与拖欠锅火分开`、`先把三年冬中供读拖账与柜边回帖分开`、`先把三年冬尾回钱拆作供读、拖欠与差票`、`先把三年冬尾供读家书与守岁锅火分开`、`先把三年冬尾供读差票与拖欠药包分开` 把供读、差票、旧欠、锅火、药包与柜边回签都留在今冬，而不是拖到来春再并账；若没先留备役，`冬头差票`、`冬尾补差` 会直接在当旬见光；商路养家 / 当户 / 养老也都不再只剩“年里大概有回钱”这类摘要，而是分别由 `merchantFamilySeasonalDensityRegression`、`merchantHouseholdSeasonalDensityRegression`、`merchantElderSeasonalDensityRegression` 锁住 `〔伏夏路药〕`、`〔秋路锅火〕`、`先把伏夏柜边回帖与孩子纸样分开`、`先把秋中回签与孩子夹衣分开`、`〔冬中供读〕`、`〔冬尾供读〕` 这些肩部细账，保证供读、夹衣、药包、拖欠与明春门路继续留在当旬前台；商路当户冬中 / 冬尾的 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 也不再只停在局部回放，并且会在状态侧继续显式累进 `本年户衣药` 这类计数，不再把药包细账缩回一句“冬里受累”。举业链则继续把“秋里先跑互结、具结与廪保口风，冬里可补廪保与资格审查”的分段保结写成显式流程，并把 `〔夏尾口粮〕`、`〔冬尾口粮〕`、`本年举业已结口粮石`、`〔秋中供读〕`、落第后试接教读、第三举业年冬尾补接塾馆教读与 `runExamGuaranteeStagedChainRegression`、`runExamYearTwoAutumnSupportVisibilityRegression`、`examYearThreeWinterTailTutorBridgeRegression` 一起锁进回放；这样举业首年的家中口粮也会先在伏夏见第一口、冬清账下旬再收余口，不再整笔拖到年终总账里重复扣。如今连 `〔三年锅火〕` 也并回默认口径：`举业累计已结口粮石` 会跟着供读旧账一起穿过婚议、养老、死亡与下一代入口，不再让“多年供读”只剩纸墨束脩、不见多年锅火。第三举业年冬尾还要把 `先把三年冬尾婚期回信与回场门包分开` 留在玩家前台，先亮出回场门包，再给出塾馆教读退路与家中续供，不让冬尾肩部重新缩回一句“年末再想办法”；首年秋头 / 冬头则再补 `先把首年秋头保帖底样与婚话夹衣分开`、`先把首年冬头回榜口风与来春帖样分开`，由 `examYearOneUpperDelayVisibilityRegression` 保证延婚肩部仍留在玩家前台。跨代归一化继续锁定 `runParentRouteCarryCanonicalizationRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`，并补上 `inheritedLegacyCarryForwardRegression`、`siblingLineageRegression` 与 `apprenticeHomeboundAliasLifecycleRegression` 对“底子不洗白、lineage 不换词、旧学徒去向 `归乡` 统一归一成 `归乡另谋`，且在重开后再换一条立身路时也不掉回旧称呼”的约束。
+商路与举业的年内拆账已并回默认闭环验证，包含 `merchantYearSpecificActionOrderRegression`、`merchantYearSpecificFrictionCoverageRegression`、`merchantRouteShoulderChoiceRegression`、`merchantWinterCounterNoteRegression`、`runExamSupportLedgerYearEndCarryRegression`。商路首年现在把春开路、伏夏与秋试手都压回旬内：春头 / 春中 / 春尾补进 `先把首年春头柜签门包与供读家书分开`、`先把首年春中样价与柜边回话分开`、`先把首年春尾脚单与供读药包分开`，并补上 `春尾口风`，让供读、差钱与旧拖欠若已先压上、却还没先递话或贴回一点现钱时，家里口角直接在春尾同旬见账；伏夏三旬保留 `先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，并把第一口家中口粮前移到 `夏尾口粮`，不再主要靠秋尾、冬尾才集中见米账；秋头 / 秋中 / 秋尾再补 `先把首年秋头回钱拆作供读、拖欠与药包`、`先把首年秋中回签供读与拖欠回话分开`、`先把首年秋尾回签家书与供读药包分开`，不再主要靠几笔通用回钱把春尾、盛夏中腰和秋收尾一起兜住；商路第三年冬清账也继续压回旬内：`先把三年冬头供读差票与拖欠锅火分开`、`先把三年冬中供读拖账与柜边回帖分开`、`先把三年冬尾回钱拆作供读、拖欠与差票`、`先把三年冬尾供读家书与守岁锅火分开`、`先把三年冬尾供读差票与拖欠药包分开` 把供读、差票、旧欠、锅火、药包与柜边回签都留在今冬，而不是拖到来春再并账；若没先留备役，`冬头差票`、`冬尾补差` 会直接在当旬见光。商路议亲三旬现在也并入同一口径：说合 / 回话 / 下聘会显式出现 `先把说合门包与旧账回话分开`、`先把回话拖账与锅火药包分开`、`先把下聘门包与旧账回签分开`、`先把下聘家用与供读底银分开`，把旧账、供读、待收旧租与婚后锅火都压回成婚前的当旬，而不是等婚后再一句“日后慢慢理”；这层由 `merchantMarriageSeasonalDensityRegression` 锁住。商路养家 / 当户 / 养老也都不再只剩“年里大概有回钱”这类摘要，而是分别由 `merchantFamilySeasonalDensityRegression`、`merchantHouseholdSeasonalDensityRegression`、`merchantElderSeasonalDensityRegression` 锁住 `〔伏夏路药〕`、`〔秋路锅火〕`、`先把伏夏柜边回帖与孩子纸样分开`、`先把秋中回签与孩子夹衣分开`、`〔冬中供读〕`、`〔冬尾供读〕`、`先把年下回签与来春草鞋分开`、`〔冬尾草鞋〕` 这些肩部细账，保证供读、夹衣、药包、拖欠与明春门路继续留在当旬前台；商路当户冬中 / 冬尾的 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 也不再只停在局部回放，并且会在状态侧继续显式累进 `本年户衣药` 这类计数，不再把药包细账缩回一句“冬里受累”。举业链则继续把“秋里先跑互结、具结与廪保口风，冬里可补廪保与资格审查”的分段保结写成显式流程，并把 `〔夏尾口粮〕`、`〔冬尾口粮〕`、`本年举业已结口粮石`、`〔秋中供读〕`、落第后试接教读、第三举业年冬尾补接塾馆教读与 `runExamGuaranteeStagedChainRegression`、`runExamYearTwoAutumnSupportVisibilityRegression`、`examYearThreeWinterTailTutorBridgeRegression` 一起锁进回放；这样举业首年的家中口粮也会先在伏夏见第一口、冬清账下旬再收余口，不再整笔拖到年终总账里重复扣。如今连 `〔三年锅火〕` 也并回默认口径：`举业累计已结口粮石` 会跟着供读旧账一起穿过婚议、养老、死亡与下一代入口，不再让“多年供读”只剩纸墨束脩、不见多年锅火。婚议三旬现在也被压回举业默认闭环：说合 / 回话 / 下聘会显式露出 `先把说合门包与供读旧账分开`、`先把说合夹衣与三年锅火分开`、`先把回话婚札与母纺旧账分开`、`先把回话灯药与身耗药包分开`、`先把下聘家用与三年锅火分开`、`先把下聘回话与教读后手分开`，把供读旧账、母纺贴补、兄婚让读、三年锅火与教读退路都压回婚前各旬，而不是等成婚后再抽象说一句“书路拖婚”；这层由 `examMarriageSeasonalLedgerRegression` 锁住。第三举业年冬尾还要把 `先把三年冬尾婚期回信与回场门包分开` 留在玩家前台，先亮出回场门包，再给出塾馆教读退路与家中续供，不让冬尾肩部重新缩回一句“年末再想办法”；首年秋头 / 冬头则再补 `先把首年秋头保帖底样与婚话夹衣分开`、`先把首年冬头回榜口风与来春帖样分开`，由 `examYearOneUpperDelayVisibilityRegression` 保证延婚肩部仍留在玩家前台。跨代归一化继续锁定 `runParentRouteCarryCanonicalizationRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`，并补上 `inheritedLegacyCarryForwardRegression`、`siblingLineageRegression` 与 `apprenticeHomeboundAliasLifecycleRegression` 对“底子不洗白、lineage 不换词、旧学徒去向 `归乡` 统一归一成 `归乡另谋`，且在重开后再换一条立身路时也不掉回旧称呼”的约束。
 
 ## 遗余与重开补记
 
@@ -34,11 +34,15 @@
 - `先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕`
 - `先把伏夏柜边回帖与孩子纸样分开 / 〔伏夏供读回帖〕`
 - `先把伏夏回钱拆作供读、差帖与凉药 / 〔伏夏回钱〕`
-- `先把秋头回签与孩子夹衣分开 / 〔秋头夹衣〕`
+- `先把秋头差帖与孩子夹衣分开 / 〔秋头夹衣〕`
 - `先把春头药包与锅火家书分开 / 〔春头药包〕`
 - `先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕`
 - `先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕`
 - `先把春头代管脚单与熟号回话分开`
+- `先把说合门包与旧账回话分开`
+- `先把回话拖账与锅火药包分开`
+- `先把下聘门包与旧账回签分开`
+- `先把下聘家用与供读底银分开`
 - `先把首年春头柜签门包与供读家书分开`
 - `先把首年春中样价与柜边回话分开`
 - `先把首年春尾脚单与供读药包分开`
@@ -99,6 +103,7 @@
 - `〔伏夏路药〕`
 - `〔秋路锅火〕`
 - `merchantFamilySeasonalDensityRegression`
+- `merchantMarriageSeasonalDensityRegression`
 - `merchantHouseholdSeasonalDensityRegression`
 - `merchantElderSeasonalDensityRegression`
 - `〔冬中供读〕`
