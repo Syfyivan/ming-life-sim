@@ -905,6 +905,8 @@ function deathStageCoversCarry(carry, deathStage) {
   if ((carry.亦贾亦儒底子 || 0) > 0 && !deathStage.includes('亦贾亦儒底子')) return false;
   if ((carry.供读底子 || 0) > 0 && !deathStage.includes('供读底子')) return false;
   if ((carry.旧门路衰减 || 0) > 0 && !deathStage.includes(`旧门路衰减${carry.旧门路衰减}层`)) return false;
+  if ((carry.承继供读旧账 || '') && !deathStage.includes(`供读旧账=${carry.承继供读旧账}`)) return false;
+  if ((carry.承继三年锅火 || '') && !deathStage.includes(`三年锅火=${carry.承继三年锅火}`)) return false;
   if ((carry.婚配路径 || '') && carry.婚配路径 !== '未定' && !deathStage.includes(`婚配路径=${carry.婚配路径}`)) return false;
   if ((carry.合爨状态 || '') && carry.合爨状态 !== '未合爨' && !deathStage.includes(`合爨状态=${carry.合爨状态}`)) return false;
   if ((carry.定额佃状态 || '') && carry.定额佃状态 !== '未立' && !deathStage.includes(`定额佃状态=${carry.定额佃状态}`)) return false;
@@ -945,6 +947,8 @@ function lifecycleStageHtmlCoversState(stageHtml, state) {
   if ((state.家传农事 || 0) > 0) fragments.push(`家传农事=${state.家传农事}层`);
   if ((state.亦贾亦儒底子 || 0) > 0) fragments.push(`亦贾亦儒底子=${state.亦贾亦儒底子}层`);
   if ((state.供读底子 || 0) > 0) fragments.push(`供读底子=${state.供读底子}层`);
+  if ((state.承继供读旧账 || '')) fragments.push(`供读旧账=${state.承继供读旧账}`);
+  if ((state.承继三年锅火 || '')) fragments.push(`三年锅火=${state.承继三年锅火}`);
   if ((state.旧门路衰减 || 0) > 0) fragments.push(`旧门路衰减=${state.旧门路衰减}层`);
   if ((state.委托营生 || '') && state.委托营生 !== '无') fragments.push(`委托营生=${state.委托营生}`);
   if ((state.委托租谷 || 0) > 0) fragments.push(`委托租谷=${state.委托租谷}石/年`);
@@ -979,6 +983,8 @@ function expectedHintFragments(carry) {
   if ((carry.家传手艺 || 0) > 0) fragments.push('手艺');
   if ((carry.亦贾亦儒底子 || 0) > 0) fragments.push('亦贾亦儒');
   if ((carry.供读底子 || 0) > 0) fragments.push('供读');
+  if ((carry.承继供读旧账 || '')) fragments.push(`供读旧账=${carry.承继供读旧账}`);
+  if ((carry.承继三年锅火 || '')) fragments.push(`三年锅火=${carry.承继三年锅火}`);
   if ((carry.婚配路径 || '') === '暂不婚·改定额佃' || (carry.定额佃状态 || '') === '已立定额佃') fragments.push('定额佃');
   if ((carry.合爨状态 || '') === '随兄合户' || (carry.合爨状态 || '') === '已析爨') fragments.push('合爨');
   if ((carry.婚配路径 || '') === '先应差·外出佣工' || (carry.雇身份 || '') === '外出佣工') fragments.push('旧牙口');
@@ -1173,10 +1179,22 @@ function lifecycleLegacyFloorStable(carry, state) {
   return true;
 }
 
+function lifecycleLegacyTextStable(carry, state) {
+  if (!carry || !state) return false;
+  const keys = ['承继供读旧账', '承继三年锅火'];
+  for (const key of keys) {
+    const expected = String(carry[key] || '');
+    const actual = String(state[key] || '');
+    if (expected && actual !== expected) return false;
+  }
+  return true;
+}
+
 function lifecycleStateCarryApplied(carry, state) {
   if (!carry || !state) return false;
   if (!inheritedIdentityPreserved(carry, state)) return false;
-  return lifecycleLegacyFloorStable(carry, state);
+  return lifecycleLegacyFloorStable(carry, state)
+    && lifecycleLegacyTextStable(carry, state);
 }
 
 function lifecycleDelegatedEstateCompatible(carry, state) {
@@ -1190,6 +1208,7 @@ function lifecycleStateCarryCompatible(carry, state) {
   if (!carry || !state) return false;
   if (!lifecycleStageIdentityCompatible(carry, { state })) return false;
   if (!lifecycleLegacyFloorStable(carry, state)) return false;
+  if (!lifecycleLegacyTextStable(carry, state)) return false;
   return lifecycleDelegatedEstateCompatible(carry, state);
 }
 
@@ -1212,6 +1231,7 @@ function deathStageCarryConsistent(expectedCarry, stageCarry) {
   if (!inheritedIdentityPreserved(expectedCarry, stageCarry)) return false;
   if (!foundingCarryApplied(expectedCarry, stageCarry)) return false;
   if (!lifecycleRouteAwareStable(expectedCarry, stageCarry)) return false;
+  if (!lifecycleLegacyTextStable(expectedCarry, stageCarry)) return false;
   if (!delegatedEstateStable(expectedCarry, stageCarry)) return false;
   const exactNumericKeys = ['白银', '铜钱', '存米', '田亩', '负债银']
     .concat(CARRY_NUMERIC_KEYS, ['委托租谷', '委托待收租谷']);
@@ -1238,6 +1258,7 @@ function ledgerContainsMilitaryBurden(entries, nameFragment) {
 function establishmentCarryApplied(carry, state) {
   if (!inheritedIdentityPreserved(carry, state)) return false;
   if (!foundingCarryApplied(carry, state)) return false;
+  if (!lifecycleLegacyTextStable(carry, state)) return false;
   const exactNumericKeys = ['白银', '铜钱', '存米', '田亩', '负债银']
     .concat(CARRY_NUMERIC_KEYS, ['委托租谷', '委托待收租谷']);
   for (const key of exactNumericKeys) {
@@ -1255,6 +1276,7 @@ function runtimeCarryApplied(routeName, carry, state) {
   if (!inheritedIdentityPreserved(carry, state)) return false;
   if (!foundingCarryApplied(carry, state)) return false;
   if (!lifecycleRouteAwareStable(carry, state)) return false;
+  if (!lifecycleLegacyTextStable(carry, state)) return false;
   // 立身五路的入口承接不只要“文案看得到”：
   // 旧债、供读底子、旧门路衰减，以及委托营生/委托租谷/待收租谷这组跨代账，
   // 一旦在 death → restartWithHeir 后已经落进下一代状态，就必须继续原样带进各路起手。
