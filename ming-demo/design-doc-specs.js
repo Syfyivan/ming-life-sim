@@ -67,11 +67,13 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       'apprenticeHouseholdSeasonalDensityRegression',
       'apprenticeElderSeasonalDensityRegression',
       '父辈路线=入城学徒',
+      '归乡另谋',
       '旁支过继',
       '弟妹接续',
       '本支次子承继',
       '旁支续承',
-      'siblingLineageRegression'
+      'siblingLineageRegression',
+      'apprenticeHomeboundAliasLifecycleRegression'
     ]
   },
   {
@@ -145,6 +147,8 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '〔夏尾口粮〕',
       '〔冬尾口粮〕',
       '本年举业已结口粮石',
+      '〔三年锅火〕',
+      '举业累计已结口粮石',
       '〔秋中供读〕',
       '落第后试接教读',
       '先把三年冬尾婚期回信与回场门包分开',
@@ -276,6 +280,8 @@ const REQUIRED_DESIGN_DOCS = [
       '先把三年冬尾婚期回信与回场门包分开',
       'examYearThreeWinterTailTutorBridgeRegression',
       '供读旧账=三年共供读',
+      '〔三年锅火〕',
+      '举业累计已结口粮石',
       '先把首年春头柜签门包与供读家书分开',
       '先把首年春中样价与柜边回话分开',
       '先把首年春尾脚单与供读药包分开',
@@ -327,8 +333,10 @@ const REQUIRED_DESIGN_DOCS = [
       '亦贾亦儒底子',
       '旧门路衰减',
       '父辈路线=入城学徒',
+      '归乡另谋',
       '旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承',
       'inheritedLegacyCarryForwardRegression',
+      'apprenticeHomeboundAliasLifecycleRegression',
       'siblingLineageRegression',
       'routeAwareEstateResidueDeepReplayRegression',
       '委托营生口径不能因零租谷 / 零待收而洗回“无”',
@@ -402,7 +410,9 @@ const REQUIRED_DESIGN_DOCS = [
       '〔春尾铺脚〕这一旬先把清明香纸、抄手纸费、回铺脚费和灶下锅火分开了',
       '〔秋中铺账〕这一旬先把结回旧脚钱、租路饭钱、回话脚费和家里锅火分开了',
       'apprenticeHouseholdSeasonalDensityRegression',
-      'apprenticeElderSeasonalDensityRegression'
+      'apprenticeElderSeasonalDensityRegression',
+      '归乡另谋',
+      'apprenticeHomeboundAliasLifecycleRegression'
     ]
   },
   {
@@ -466,6 +476,8 @@ const REQUIRED_DESIGN_DOCS = [
       '〔夏尾口粮〕',
       '〔冬尾口粮〕',
       '本年举业已结口粮石',
+      '〔三年锅火〕',
+      '举业累计已结口粮石',
       '先把春尾扇药与塾门回帖分开 / 〔春尾扇药〕',
       '先把秋头馆回与孩子夹衣分开 / 〔秋头夹衣〕',
       '先把年下回话与炭药草鞋分开 / 〔冬尾炭鞋〕',
