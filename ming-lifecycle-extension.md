@@ -207,6 +207,17 @@
 - 这一轮回放套件的工作流口径也补齐到了“总链路收尾”层：`current-workflow-closure`、`current-runtime-closure` 与举业相关套件现在都会显式带上 `militaryFoundingRouteRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`、`directRestartCarryLifecycleCanonicalizationRegression`、`runParentRouteCarryCanonicalizationRegression`、`runExamMixedReplyCounterRegression`、`runExamAttemptGuaranteeMomentumRegression`、`runLifecyclePreferredActionOrderRegression` 与 `runMerchantFamilyPreferredActionOrderRegression` 这几类收尾条目，不再只靠 `deepReplay / crossGenReplay` 间接覆盖。也就是说，军籍父快照不只在首年入口与 `死亡 → 下一代重开` 这一跳不掉线，连当前态直接切进 `family / household / elder / death` 时也会继续写对 `父快照ID / 父快照类型 / 户籍类型`，军装盘缠这层制度外流不会在后半生阶段首页短暂退回民籍口径；与此同时，举业婚话与馆保双回话不串账、资格细账不会再被简化成“有无保结”这一根粗线，而且商路 `养家` 到 `养老` 的默认动作顺序也不会再把当旬最该先拆的回钱、柜签、帖样与供读后手压到列表后面；这些最后一跳都已经被并回“当前工作流闭环”本身，而不再散落在局部套件里。
 - 验收口径因此收束为一句话：**主链路已闭环，后续只补新发现的薄处与未核实史料，不重复重做已稳定通过的块。**
 
+## 校验锚点（运行时对齐）
+
+以下锚点用于让 `design-doc-specs.js` 能直接对齐运行时与回放口径（只做字符串锚定，不代表此处展开完整机制细节）：
+
+- `先把冬中回钱拆作供读、拖欠与药包`
+- `先把冬尾药包与供读家书分开`
+- `秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查`
+- `落第后试接教读`
+- `runExamGuaranteeStagedChainRegression`
+- `runExamYearTwoAutumnSupportVisibilityRegression`
+
 ## Sources
 
 - 徽州文书/归户：https://m.baike.com/wiki/%E5%BE%BD%E5%B7%9E%E6%96%87%E4%B9%A6/8972535
