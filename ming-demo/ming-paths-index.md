@@ -16,11 +16,11 @@
 
 ## 商路与举业补记
 
-商路与举业的年内拆账已并回默认闭环验证，包含 `merchantYearSpecificActionOrderRegression`、`merchantYearSpecificFrictionCoverageRegression`、`merchantRouteShoulderChoiceRegression`、`merchantWinterCounterNoteRegression`、`runExamSupportLedgerYearEndCarryRegression`。商路首年现在把春开路、伏夏与秋试手都压回旬内：春头 / 春中 / 春尾补进 `先把首年春头柜签门包与供读家书分开`、`先把首年春中样价与柜边回话分开`、`先把首年春尾脚单与供读药包分开`，伏夏三旬保留 `先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，秋头 / 秋中 / 秋尾再补 `先把首年秋头回钱拆作供读、拖欠与药包`、`先把首年秋中回签供读与拖欠回话分开`、`先把首年秋尾回签家书与供读药包分开`，不再主要靠几笔通用回钱把春尾、盛夏中腰和秋收尾一起兜住；商路冬清账的制度后手也继续压回旬内：若没先留备役，`冬头差票`、`冬尾补差` 会直接在当旬见光；商路当户冬中 / 冬尾也继续留在默认口径里：`先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 不再只停在局部回放。举业链则继续把“秋里先跑互结、具结与廪保口风，冬里可补廪保与资格审查”的分段保结写成显式流程，并把 `〔秋中供读〕`、落第后试接教读、第三举业年冬尾补接塾馆教读与 `runExamGuaranteeStagedChainRegression`、`runExamYearTwoAutumnSupportVisibilityRegression` 一起锁进回放；首年秋头 / 冬头则再补 `先把首年秋头保帖底样与婚话夹衣分开`、`先把首年冬头回榜口风与来春帖样分开`，由 `examYearOneUpperDelayVisibilityRegression` 保证延婚肩部仍留在玩家前台。跨代归一化继续锁定 `runParentRouteCarryCanonicalizationRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`，并补上 `inheritedLegacyCarryForwardRegression` 与 `siblingLineageRegression` 对“底子不洗白、lineage 不换词”的约束。
+商路与举业的年内拆账已并回默认闭环验证，包含 `merchantYearSpecificActionOrderRegression`、`merchantYearSpecificFrictionCoverageRegression`、`merchantRouteShoulderChoiceRegression`、`merchantWinterCounterNoteRegression`、`runExamSupportLedgerYearEndCarryRegression`。商路首年现在把春开路、伏夏与秋试手都压回旬内：春头 / 春中 / 春尾补进 `先把首年春头柜签门包与供读家书分开`、`先把首年春中样价与柜边回话分开`、`先把首年春尾脚单与供读药包分开`，伏夏三旬保留 `先把首年伏夏头柜边回帖与供读纸样分开`、`先把首年伏夏中柜边回帖与供读拖账分开`、`先把首年夏尾回客药脚与供读拖账分开`，秋头 / 秋中 / 秋尾再补 `先把首年秋头回钱拆作供读、拖欠与药包`、`先把首年秋中回签供读与拖欠回话分开`、`先把首年秋尾回签家书与供读药包分开`，不再主要靠几笔通用回钱把春尾、盛夏中腰和秋收尾一起兜住；商路冬清账的制度后手也继续压回旬内：若没先留备役，`冬头差票`、`冬尾补差` 会直接在当旬见光；商路养家 / 当户 / 养老也都不再只剩“年里大概有回钱”这类摘要，而是分别由 `merchantFamilySeasonalDensityRegression`、`merchantHouseholdSeasonalDensityRegression`、`merchantElderSeasonalDensityRegression` 锁住 `〔伏夏路药〕`、`〔秋路锅火〕`、`先把伏夏柜边回帖与孩子纸样分开`、`先把秋中回签与孩子夹衣分开`、`〔冬中供读〕`、`〔冬尾供读〕` 这些肩部细账，保证供读、夹衣、药包、拖欠与明春门路继续留在当旬前台；商路当户冬中 / 冬尾的 `先把冬中回钱拆作供读、拖欠与药包`、`先把冬尾药包与供读家书分开` 也不再只停在局部回放。举业链则继续把“秋里先跑互结、具结与廪保口风，冬里可补廪保与资格审查”的分段保结写成显式流程，并把 `〔秋中供读〕`、落第后试接教读、第三举业年冬尾补接塾馆教读与 `runExamGuaranteeStagedChainRegression`、`runExamYearTwoAutumnSupportVisibilityRegression` 一起锁进回放；首年秋头 / 冬头则再补 `先把首年秋头保帖底样与婚话夹衣分开`、`先把首年冬头回榜口风与来春帖样分开`，由 `examYearOneUpperDelayVisibilityRegression` 保证延婚肩部仍留在玩家前台。跨代归一化继续锁定 `runParentRouteCarryCanonicalizationRegression`、`militaryFoundingInheritanceRegression`、`currentStateMilitaryFoundingCarryRegression`，并补上 `inheritedLegacyCarryForwardRegression` 与 `siblingLineageRegression` 对“底子不洗白、lineage 不换词”的约束。
 
 ## 遗余与重开补记
 
-最新闭环还把 `次子承余数 / 绝嗣旁支承旧债 / 待收委托田租 / 分得薄田自耕` 并回默认口径，不再允许死亡页只会写一句“有田有债”，却把真实余产、应收租谷与自耕薄田在下一代入口里洗回空白。`routeAwareEstateResidueDeepReplayRegression` 继续锁定这组 bridge：死亡页、`restartWithHeir`、五路重选与 deep replay 都要同时看见 `结清后的真实余产`、`待收委托田租` 与 `分得薄田自耕`。农路后段还继续把 `早年那回“先押租、后议亲”的定额佃旧约`、`这房临终前留下的委托经营账，也要连着待收租谷一起结清`、`定额佃状态=已立定额佃` 与 `家传农事=2层` 绑进 `farmDeathClosureRegression`；商路与学徒路则把 `亦贾亦儒底子`、`供读底子`、`旧门路衰减` 以及 `父辈路线=入城学徒`、`旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承` 一并锁进死亡 → 重开 → 换路重选的同义承接。
+最新闭环还把 `次子承余数 / 绝嗣旁支承旧债 / 待收委托田租 / 分得薄田自耕` 并回默认口径，不再允许死亡页只会写一句“有田有债”，却把真实余产、应收租谷与自耕薄田在下一代入口里洗回空白。`routeAwareEstateResidueDeepReplayRegression` 继续锁定这组 bridge：死亡页、`restartWithHeir`、五路重选与 deep replay 都要同时看见 `结清后的真实余产`、`待收委托田租` 与 `分得薄田自耕`。农路后段还继续把 `早年那回“先押租、后议亲”的定额佃旧约`、`这房临终前留下的委托经营账，也要连着待收租谷一起结清`、`定额佃状态=已立定额佃` 与 `家传农事=2层` 绑进 `farmDeathClosureRegression`；商路与学徒路则把 `亦贾亦儒底子`、`供读底子`、`旧门路衰减` 以及 `父辈路线=入城学徒`、`旁支过继 / 弟妹接续 / 本支次子承继 / 旁支续承` 一并锁进死亡 → 重开 → 换路重选的同义承接。最新还补了一层旧田账守恒：哪怕 `委托租谷=0`、`委托待收租谷=0`，只要上一代已经把薄田坐成 `兄代管薄田 / 书户分得薄田出佃 / 出佃收租` 之一，下一代入口也不能把这层 `委托营生` 洗回“无”；这一口径由 `delegatedEstateModeZeroRentCarryRegression` 锁住。
 
 ## 校验锚点
 
@@ -84,6 +84,13 @@
 - `merchantYearSpecificFrictionCoverageRegression`
 - `merchantRouteShoulderChoiceRegression`
 - `merchantWinterCounterNoteRegression`
+- `〔伏夏路药〕`
+- `〔秋路锅火〕`
+- `merchantFamilySeasonalDensityRegression`
+- `merchantHouseholdSeasonalDensityRegression`
+- `merchantElderSeasonalDensityRegression`
+- `〔冬中供读〕`
+- `〔冬尾供读〕`
 - `runParentRouteCarryCanonicalizationRegression`
 - `militaryFoundingInheritanceRegression`
 - `currentStateMilitaryFoundingCarryRegression`
@@ -102,6 +109,9 @@
 - `inheritedLegacyCarryForwardRegression`
 - `siblingLineageRegression`
 - `routeAwareEstateResidueDeepReplayRegression`
+- `委托营生口径不能因零租谷 / 零待收而洗回“无”`
+- `兄代管薄田 / 书户分得薄田出佃 / 出佃收租`
+- `delegatedEstateModeZeroRentCarryRegression`
 - `死亡 → 下一代重开 → 新一代立身重选`
 - `父快照ID / 父快照类型 / 户籍类型`
 - `父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举`

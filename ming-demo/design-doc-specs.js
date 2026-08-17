@@ -34,7 +34,10 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '定额佃状态=已立定额佃',
       '家传农事=2层',
       'farmDeathClosureRegression',
-      'routeAwareEstateResidueDeepReplayRegression'
+      'routeAwareEstateResidueDeepReplayRegression',
+      '委托营生口径不能因零租谷 / 零待收而洗回“无”',
+      '兄代管薄田 / 书户分得薄田出佃 / 出佃收租',
+      'delegatedEstateModeZeroRentCarryRegression'
     ]
   },
   {
@@ -42,7 +45,12 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
     mustInclude: [
       '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
       '先把冬头回签与孩子炭笔分开 / 〔冬头炭笔〕',
-      '先把年下回签与来春草鞋分开 / 〔冬尾草鞋〕'
+      '先把年下回签与来春草鞋分开 / 〔冬尾草鞋〕',
+      '〔春中回话〕这一旬你把旧工头回话、路边饭钱与草鞋碎账先顾住了',
+      '〔春尾工包〕这一旬先把春尾草鞋香纸、回话脚费和家里盐药锅火分开了',
+      'wageFamilySeasonalDensityRegression',
+      'wageHouseholdSeasonalDensityRegression',
+      'wageElderSeasonalDensityRegression'
     ]
   },
   {
@@ -51,6 +59,12 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把春中回铺回话与灯油盐药分开 / 〔旧铺回话〕',
       '先把秋中铺账脚费与租路饭钱分开 / 〔秋中铺账〕',
       '先把年下回铺回签与来春脚单分开 / 〔冬尾铺签〕',
+      '〔秋脚路〕这一旬先把回铺脚路、托人带话与给掌柜照面的薄礼压进后手里',
+      '〔年关铺耗〕年关里旧掌柜的薄礼、回铺脚路、灯油针线与来春头程小脚费已被你先分开',
+      '〔春尾铺脚〕这一旬先把清明香纸、抄手纸费、回铺脚费和灶下锅火分开了',
+      'apprenticeFamilySeasonalDensityRegression',
+      'apprenticeHouseholdSeasonalDensityRegression',
+      'apprenticeElderSeasonalDensityRegression',
       '父辈路线=入城学徒',
       '旁支过继',
       '弟妹接续',
@@ -68,6 +82,8 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把春头药包与锅火家书分开 / 〔春头药包〕',
       '先把伏夏孙辈纸样与凉药门包分开 / 〔伏夏头供读〕',
       '先把夏尾客签与拖欠药包分开 / 〔夏尾拖账〕',
+      '〔伏夏路药〕',
+      '〔秋路锅火〕',
       '先把春头代管脚单与熟号回话分开',
       '先把首年春头柜签门包与供读家书分开',
       '先把首年春中样价与柜边回话分开',
@@ -100,8 +116,12 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
       '先把三年冬尾供读家书与守岁锅火分开',
       '先把冬中回钱拆作供读、拖欠与药包',
       '冬尾补差',
-      '先把冬尾药包与供读家书分开'
-      ,
+      '先把冬尾药包与供读家书分开',
+      'merchantFamilySeasonalDensityRegression',
+      'merchantHouseholdSeasonalDensityRegression',
+      'merchantElderSeasonalDensityRegression',
+      '〔冬中供读〕',
+      '〔冬尾供读〕',
       '亦贾亦儒底子',
       '供读底子',
       '旧门路衰减',
@@ -196,6 +216,13 @@ const REQUIRED_DESIGN_DOCS = [
       'merchantYearSpecificFrictionCoverageRegression',
       'merchantRouteShoulderChoiceRegression',
       'merchantWinterCounterNoteRegression',
+      '〔伏夏路药〕',
+      '〔秋路锅火〕',
+      'merchantFamilySeasonalDensityRegression',
+      'merchantHouseholdSeasonalDensityRegression',
+      'merchantElderSeasonalDensityRegression',
+      '〔冬中供读〕',
+      '〔冬尾供读〕',
       'runParentRouteCarryCanonicalizationRegression',
       'militaryFoundingInheritanceRegression',
       'currentStateMilitaryFoundingCarryRegression',
@@ -214,6 +241,9 @@ const REQUIRED_DESIGN_DOCS = [
       'inheritedLegacyCarryForwardRegression',
       'siblingLineageRegression',
       'routeAwareEstateResidueDeepReplayRegression',
+      '委托营生口径不能因零租谷 / 零待收而洗回“无”',
+      '兄代管薄田 / 书户分得薄田出佃 / 出佃收租',
+      'delegatedEstateModeZeroRentCarryRegression',
       '死亡 → 下一代重开 → 新一代立身重选',
       '父快照ID / 父快照类型 / 户籍类型',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
@@ -247,6 +277,13 @@ const REQUIRED_DESIGN_DOCS = [
       '先把冬中回钱拆作供读、拖欠与药包',
       '冬尾补差',
       '先把冬尾药包与供读家书分开',
+      '〔伏夏路药〕',
+      '〔秋路锅火〕',
+      'merchantFamilySeasonalDensityRegression',
+      'merchantHouseholdSeasonalDensityRegression',
+      'merchantElderSeasonalDensityRegression',
+      '〔冬中供读〕',
+      '〔冬尾供读〕',
       '秋里常先把互结、具结与廪保口风跑起来，冬里还可补廪保与资格审查',
       '先把首年秋头保帖底样与婚话夹衣分开',
       '先把首年冬头回榜口风与来春帖样分开',
@@ -270,6 +307,9 @@ const REQUIRED_DESIGN_DOCS = [
       'inheritedLegacyCarryForwardRegression',
       'siblingLineageRegression',
       'routeAwareEstateResidueDeepReplayRegression',
+      '委托营生口径不能因零租谷 / 零待收而洗回“无”',
+      '兄代管薄田 / 书户分得薄田出佃 / 出佃收租',
+      'delegatedEstateModeZeroRentCarryRegression',
       '父辈路线=留乡佃田 / 受雇长工/短工 / 入城学徒 / 徽商式亦贾亦儒 / 读书应举'
     ]
   },
@@ -306,7 +346,10 @@ const REQUIRED_DESIGN_DOCS = [
       '这房临终前留下的委托经营账，也要连着待收租谷一起结清',
       '定额佃状态=已立定额佃',
       '家传农事=2层',
-      'routeAwareEstateResidueDeepReplayRegression'
+      'routeAwareEstateResidueDeepReplayRegression',
+      '委托营生口径不能因零租谷 / 零待收而洗回“无”',
+      '兄代管薄田',
+      'delegatedEstateModeZeroRentCarryRegression'
     ]
   },
   {
@@ -314,13 +357,28 @@ const REQUIRED_DESIGN_DOCS = [
     mustInclude: [
       '路径二：受雇长工 / 短工',
       '一年四季、每季上中下三旬',
+      '〔春中回话〕这一旬你把旧工头回话、路边饭钱与草鞋碎账先顾住了',
+      '〔伏夏零耗〕这一旬先把凉汤、草鞋、汗药和工棚茶钱顾住了',
+      '〔秋中饭脚〕这一旬你把回乡饭钱、递话脚费与草鞋碎账先分开了',
       '先把秋尾回签与灯油针线分开 / 〔秋尾灯油〕',
-      '先把冬头回签与孩子炭笔分开 / 〔冬头炭笔〕'
+      '先把冬头回签与孩子炭笔分开 / 〔冬头炭笔〕',
+      '〔春尾工包〕这一旬先把春尾草鞋香纸、回话脚费和家里盐药锅火分开了',
+      'wageHouseholdSeasonalDensityRegression',
+      'wageElderSeasonalDensityRegression'
     ]
   },
   {
     file: 'ming-path-3-apprentice.md',
-    mustInclude: ['路径三进一步拆成**一年四季、每季三旬**', '养老']
+    mustInclude: [
+      '路径三进一步拆成**一年四季、每季三旬**',
+      '养老',
+      '〔秋脚路〕这一旬先把回铺脚路、托人带话与给掌柜照面的薄礼压进后手里',
+      '〔年关铺耗〕年关里旧掌柜的薄礼、回铺脚路、灯油针线与来春头程小脚费已被你先分开',
+      '〔春尾铺脚〕这一旬先把清明香纸、抄手纸费、回铺脚费和灶下锅火分开了',
+      '〔秋中铺账〕这一旬先把结回旧脚钱、租路饭钱、回话脚费和家里锅火分开了',
+      'apprenticeHouseholdSeasonalDensityRegression',
+      'apprenticeElderSeasonalDensityRegression'
+    ]
   },
   {
     file: 'ming-path-4-merchant.md',
