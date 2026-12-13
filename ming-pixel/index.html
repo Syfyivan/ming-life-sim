@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明·江南一生｜像素首个切片（佃田首年）</title>
+<style>
+  :root{
+    --bg:#f4efe4;--paper:#fbf7ee;--ink:#231b14;--muted:#675a4a;--accent:#963522;
+    --good:#2d6846;--warn:#8a5d1c;--info:#2d657a;--line:rgba(42,31,20,.14);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at top left,#fffaf0 0,#f4efe4 48%,#e9e0ce 100%);color:var(--ink);font-family:var(--sans);line-height:1.6}
+  .top{position:sticky;top:0;z-index:20;background:rgba(248,243,234,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{margin:0;font-family:var(--serif);font-size:1.15rem;letter-spacing:.08em}
+  .brand span{font-size:.76rem;color:var(--accent);background:rgba(150,53,34,.09);padding:2px 8px;border-radius:999px;font-weight:700}
+  .top-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#782819;color:#fff}
+  .btn:disabled{opacity:.48;cursor:not-allowed}
+  .wrap{max-width:1120px;margin:0 auto;padding:16px}
+  .status-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{background:var(--paper);border:1px solid var(--line);padding:5px 10px;border-radius:999px;font-size:.8rem;color:var(--muted)}
+  .chip b{color:var(--ink);font-family:var(--mono)}
+  .chip.warn b{color:var(--accent)}
+  .chip.good b{color:var(--good)}
+  .save-notice{display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;border:1px solid rgba(150,53,34,.35);background:#fff3ef;font-size:.84rem;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.9fr);gap:16px;align-items:start}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(56,41,25,.05)}
+  .canvas-box{position:relative;border-radius:10px;overflow:hidden;border:2px solid #3c3024;background:#231b14}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+  .walk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+  .loc-tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .loc-tab{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer}
+  .loc-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .hint{font-size:.76rem;color:var(--muted)}
+  .season-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .season-head h2{margin:0;font-family:var(--serif);font-size:1.08rem}
+  .tag{font-size:.75rem;color:var(--info);font-weight:700}
+  .inspect-box{background:#f3ede0;border-left:3px solid var(--info);padding:10px 12px;border-radius:6px;font-size:.84rem;margin:10px 0}
+  .quote-box{background:#edf5f2;border:1px solid rgba(45,104,70,.28);padding:9px 12px;border-radius:8px;font-size:.82rem;margin:10px 0;color:#214a32}
+  .opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;transition:border-color .15s}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.picked{border:2px solid var(--accent);background:#fff8f5}
+  .opt:disabled{opacity:.58;cursor:not-allowed;background:#f5f1e9}
+  .opt-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .opt-name{font-family:var(--serif);font-weight:700;font-size:.94rem;color:var(--ink)}
+  .opt-loc{font-size:.72rem;padding:2px 7px;border-radius:999px;background:#efe8d8;color:var(--muted)}
+  .opt-meta{font-size:.78rem;color:var(--accent);margin-top:3px}
+  .opt-desc{font-size:.79rem;color:var(--muted);margin-top:3px}
+  .opt-why{font-size:.77rem;color:#9b2d1f;font-weight:700;margin-top:4px}
+  .commit-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .summary-box{background:#eef4ea;border:1px solid rgba(45,104,70,.3);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:.83rem}
+  .ledger-list{list-style:none;margin:8px 0 0;padding:0;max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .ledger-list li{font-size:.78rem;padding:7px 9px;background:#f6f1e6;border-radius:8px;border:1px solid rgba(42,31,20,.08)}
+  .ledger-list b{color:var(--ink)}
+  .contract-note{margin-top:14px;font-size:.76rem;color:var(--muted);text-align:center}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>明·江南一生</h1>
+    <span>像素首个切片 · 佃田首年</span>
+  </div>
+  <div class="top-btns">
+    <button class="btn" id="btn-start-birth" type="button">普通入口（从出生开始）</button>
+    <button class="btn" id="btn-start-16" type="button">十六岁快速试玩</button>
+    <button class="btn" id="btn-resume" type="button" style="display:none">继续这段人生</button>
+    <a class="btn" href="../ming-demo/index.html">完整文字版（五路多代）</a>
+    <a class="btn" href="../index.html">项目主页</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="corrupt-banner" class="save-notice"></div>
+  <div id="status-bar" class="status-bar"></div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="canvas-box">
+        <canvas id="pixel-canvas" aria-label="江南像素村落场景：家中、水田、村口"></canvas>
+      </div>
+      <div class="walk-bar">
+        <div class="loc-tabs" id="loc-tabs">
+          <button class="loc-tab active" data-loc="home" type="button">🏠 家中（账桌/口粮）</button>
+          <button class="loc-tab" data-loc="field" type="button">🌾 水田（秧苗/水情）</button>
+          <button class="loc-tab" data-loc="village" type="button">🌉 村口（问价/换工/卖米）</button>
+        </div>
+        <span class="hint">按 A/D 或方向键走动，或点击场景任意地点 · 走动/问价不推进时间</span>
+      </div>
+      <div id="scene-inspect" class="inspect-box"></div>
+      <div id="quote-area"></div>
+    </section>
+
+    <section class="card">
+      <div id="panel-main"></div>
+      <details style="margin-top:14px" open>
+        <summary style="cursor:pointer;font-weight:700;font-size:.86rem">流水账本（逐笔核对守恒 · 无评分）</summary>
+        <ul id="ledger-list" class="ledger-list"></ul>
+      </details>
+    </section>
+  </div>
+
+  <p class="contract-note">
+    依据《明代人生模拟 · 设计完成契约》第五节实现：走动、看田、问价、撤销预选均不推进季节与账目；仅确认本季安排时真实落账并自动存档（无成功分、无道德分）。
+  </p>
+</main>
+
+<script src="./assets/pixel-engine.js"></script>
+<script src="./assets/pixel-canvas.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.__MING_PIXEL_ENGINE;
+  var C = window.__MING_PIXEL_CANVAS;
+  var S = null;
+  var lastQuoteResult = null;
+  var scene = C.createPixelScene(document.getElementById('pixel-canvas'), {
+    onZoneChange: function (zoneId) {
+      if (!S || S.location === zoneId) return;
+      E.moveToLocation(S, zoneId);
+      render();
+    }
+  });
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function boot() {
+    var loaded = E.loadFromStorage(window.localStorage);
+    var corruptEl = document.getElementById('corrupt-banner');
+    var resumeBtn = document.getElementById('btn-resume');
+    if (loaded.ok) {
+      S = loaded.state;
+      resumeBtn.style.display = 'inline-block';
+      corruptEl.style.display = 'none';
+    } else {
+      if (loaded.corrupted) {
+        corruptEl.innerHTML = '检测到旧存档损坏（' + esc((loaded.errors || []).join('；')) + '），原件已完整保留在本地备份键 <code>' + esc(loaded.rawBackupKey) + '</code> 中未覆盖。你可以直接开始一段新试玩。';
+        corruptEl.style.display = 'block';
+      }
+      S = E.createInitialState({ mode: 'birth' });
+    }
+    scene.setState(S);
+    render();
+  }
+
+  function renderStatus() {
+    var seasonText = S.stage === 'childhood' ? ('幼年 · ' + S.age + '岁') : (S.stage === 'year_end' ? '次年开春 · 17岁' : (E.SEASONS[S.seasonIndex].name + ' · ' + S.age + '岁'));
+    var remRent = Math.max(0, S.rentDueRice - S.rentPaidRice);
+    document.getElementById('status-bar').innerHTML =
+      '<span class="chip">时令 <b>' + esc(seasonText) + '</b></span>' +
+      '<span class="chip">身份 <b>' + esc(S.founding.label) + '</b></span>' +
+      '<span class="chip">体魄 <b>' + S.body + '/100</b></span>' +
+      '<span class="chip">白银 <b>' + S.silver + '两</b></span>' +
+      '<span class="chip">铜钱 <b>' + S.copper + '文</b></span>' +
+      '<span class="chip good">存米 <b>' + S.rice + '石</b></span>' +
+      '<span class="chip">佃田 <b>' + S.landMu + '亩</b></span>' +
+      '<span class="chip ' + (remRent > 0 ? 'warn' : 'good') + '">本年待交租 <b>' + remRent + '石</b></span>' +
+      (S.unpaidRentDebtRice > 0 ? '<span class="chip warn">未清租债 <b>' + S.unpaidRentDebtRice + '石</b></span>' : '') +
+      (S.debtSilver > 0 ? '<span class="chip warn">借债 <b>' + S.debtSilver + '两</b></span>' : '');
+  }
+
+  function renderInspect() {
+    var tabs = document.querySelectorAll('.loc-tab');
+    tabs.forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-loc') === S.location);
+    });
+    var inspectEl = document.getElementById('scene-inspect');
+    var quoteArea = document.getElementById('quote-area');
+    var remRent = Math.max(0, S.rentDueRice - S.rentPaidRice);
+
+    if (S.location === 'home') {
+      var draftLabel = S.draftPlan.mainAction
+        ? ((E.getSeasonOptions(S).filter(function (o) { return o.id === S.draftPlan.mainAction; })[0] || {}).name || '未定')
+        : '尚未选定';
+      inspectEl.innerHTML =
+        '<strong>🏠 家中账桌与米缸</strong><br>' +
+        '仓里实存 <b>' + S.rice + ' 石</b>（其中归地主待交租额 <b>' + remRent + ' 石</b>，扣租后才归自家）；现银 ' + S.silver + ' 两、铜钱 ' + S.copper + ' 文。<br>' +
+        '家人情况：父兄本季' + (S.cast.fatherAvailable ? '可下田帮手' : '已顶过农活') + '；母亲' + esc(S.cast.motherNote) + '。<br>' +
+        '本季已预选计划：<b>' + esc(draftLabel) + '</b>' + (!S.field.planted && S.stage === 'season' && S.seasonIndex > 0 ? '（注意：春耕未插秧，今年无正稻秋收）' : '') + '。';
+      quoteArea.innerHTML = '';
+    } else if (S.location === 'field') {
+      inspectEl.innerHTML =
+        '<strong>🌾 四亩江南圩田</strong><br>' +
+        '当前田况：<b>' + (S.field.planted ? '已插秧' : '尚未插秧') + '</b> ｜ 长势 <b>' + S.field.growth + ' / 3</b> ｜ ' + esc(S.field.harvestNote) + '。<br>' +
+        '农时窗口：春耕必须插秧才开启生长期；夏管满 3/3 后继续看水边际收益递减；秋收未抢割将大幅减产。';
+      quoteArea.innerHTML = '';
+    } else {
+      inspectEl.innerHTML =
+        '<strong>🌉 村口石桥与粮摊</strong><br>' +
+        '可先向粮贩与短工头免费问价，看清当下能拿什么、要付什么、哪些还没确认，再决定是否纳入本季计划。<br>' +
+        '<button class="btn" id="btn-ask-quote" type="button" style="margin-top:8px">开口问米价与工钱（不花钱 · 不推进时间）</button>';
+      if (lastQuoteResult) {
+        quoteArea.innerHTML = '<div class="quote-box">' + esc(lastQuoteResult.pendingNote) + '<br>' + esc(lastQuoteResult.exchangeNote) + '</div>';
+      } else {
+        quoteArea.innerHTML = '';
+      }
+      var qBtn = document.getElementById('btn-ask-quote');
+      if (qBtn) {
+        qBtn.addEventListener('click', function () {
+          lastQuoteResult = E.askVillageQuote(S);
+          render();
+        });
+      }
+    }
+  }
+
+  function renderPanel() {
+    var el = document.getElementById('panel-main');
+    var h = '';
+    if (S.stage === 'childhood') {
+      var step = E.getCurrentChildStep(S);
+      h += '<div class="season-head"><h2>' + esc(step.title) + '</h2><span class="tag">普通入口 · 幼年简章</span></div>';
+      h += '<p style="font-size:.88rem;margin:6px 0 10px">' + esc(step.scene) + '</p>';
+      h += '<div class="opts">';
+      step.choices.forEach(function (ch) {
+        h += '<button class="opt" data-child-choice="' + esc(ch.id) + '" type="button">' +
+          '<div class="opt-top"><span class="opt-name">' + esc(ch.name) + '</span><span class="opt-loc">幼年抉择</span></div>' +
+          '<div class="opt-desc">' + esc(ch.desc) + '</div></button>';
+      });
+      h += '</div>';
+      el.innerHTML = h;
+      el.querySelectorAll('[data-child-choice]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          E.chooseChildhoodStep(S, btn.getAttribute('data-child-choice'));
+          E.saveToStorage(window.localStorage, S);
+          scene.setState(S);
+          render();
+        });
+      });
+      return;
+    }
+
+    if (S.stage === 'year_end') {
+      var wa = S._winterAudit || {};
+      h += '<div class="season-head"><h2>首年收束 · 次年开春处境（17岁）</h2><span class="tag">垂直切片已闭环</span></div>';
+      if (S.lastSeasonSummary) {
+        h += '<div class="summary-box"><strong>冬闲对账结果：</strong><br>' + S.lastSeasonSummary.lines.map(esc).join('<br>') + '</div>';
+      }
+      h += '<div class="inspect-box">' +
+        '<strong>来年期初盘点（绝不评分，只列实账）：</strong><br>' +
+        '· 现银 <b>' + S.silver + ' 两</b> ｜ 铜钱 <b>' + S.copper + ' 文</b> ｜ 归己存米 <b>' + S.rice + ' 石</b><br>' +
+        '· 佃田 <b>' + S.landMu + ' 亩</b> ｜ 本年已交租 <b>' + S.rentPaidRice + ' 石</b> ｜ 未清租债 <b>' + S.unpaidRentDebtRice + ' 石</b> ｜ 借债 <b>' + S.debtSilver + ' 两</b><br>' +
+        '· 体魄 <b>' + S.body + '/100</b>' + (S.cast.exchangeLaborPending ? ' ｜ <b>待办提醒：</b>去年欠老邻一笔换工，来年春耕须优先还工或商议。' : '') + '<br>' +
+        (wa.riceBeforeFood != null ? ('· 冬账复核：交租 ' + wa.rentPaidNow + ' 石、实际卖出 ' + wa.soldRice + ' 石（进铜钱 ' + wa.saleCopper + ' 文），扣过冬口粮前存米为 <b>' + wa.riceBeforeFood + ' 石</b>。') : '') +
+        '</div>';
+      h += '<p style="font-size:.84rem;color:var(--muted)">你已完成《设计完成契约》第五节的像素首年闭环，后续五路与终老多代承继已在完整文字版中全面接通。</p>';
+      h += '<div class="commit-row">' +
+        '<button class="btn primary" id="btn-replay-birth" type="button">再从出生走一遍</button>' +
+        '<button class="btn" id="btn-replay-16" type="button">十六岁快速复盘</button>' +
+        '<a class="btn" href="../ming-demo/index.html">前往完整五路多代版 →</a>' +
+        '</div>';
+      el.innerHTML = h;
+      document.getElementById('btn-replay-birth').addEventListener('click', function () { startFresh('birth'); });
+      document.getElementById('btn-replay-16').addEventListener('click', function () { startFresh('quick16'); });
+      return;
+    }
+
+    var season = E.SEASONS[S.seasonIndex];
+    var opts = E.getSeasonOptions(S);
+    h += '<div class="season-head"><h2>' + esc(season.label) + '</h2><span class="tag">第 ' + (S.seasonIndex + 1) + ' / 4 季</span></div>';
+    if (S.lastSeasonSummary) {
+      h += '<div class="summary-box"><strong>上季结算（' + esc(S.lastSeasonSummary.seasonName) + '）：</strong><br>' + S.lastSeasonSummary.lines.map(esc).join('<br>') + '</div>';
+    }
+    h += '<p style="font-size:.83rem;color:var(--muted);margin:4px 0 8px">' + esc(season.tip) + '</p>';
+    h += '<div class="opts">';
+    opts.forEach(function (o) {
+      var isPicked = S.draftPlan.mainAction === o.id;
+      var locName = o.location === 'home' ? '家中' : (o.location === 'field' ? '水田' : '村口');
+      h += '<button class="opt' + (isPicked ? ' picked' : '') + '" data-opt="' + esc(o.id) + '" data-loc="' + esc(o.location) + '" type="button"' + (o.can ? '' : ' disabled') + '>' +
+        '<div class="opt-top"><span class="opt-name">' + (isPicked ? '✓ ' : '') + esc(o.name) + '</span><span class="opt-loc">' + locName + '</span></div>' +
+        '<div class="opt-meta">代价：' + esc(o.costText) + '</div>' +
+        '<div class="opt-desc">后果：' + esc(o.effectText) + '</div>' +
+        (o.can ? '' : ('<div class="opt-why">不可选原因：' + esc(o.why) + '</div>')) +
+        '</button>';
+    });
+    h += '</div>';
+    h += '<div class="commit-row">' +
+      '<button class="btn primary" id="btn-commit-season" type="button"' + (S.draftPlan.mainAction ? '' : ' disabled') + '>确认本季安排并推进 →</button>' +
+      (S.draftPlan.mainAction ? '<button class="btn" id="btn-cancel-draft" type="button">撤销预选</button>' : '<span class="hint">先点选上方一项计划；确认前可自由改选或走动问价</span>') +
+      '</div>';
+    el.innerHTML = h;
+
+    el.querySelectorAll('[data-opt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-opt');
+        var loc = btn.getAttribute('data-loc');
+        E.selectDraftAction(S, id);
+        if (loc) {
+          E.moveToLocation(S, loc);
+          scene.walkToZone(loc);
+        }
+        render();
+      });
+    });
+    var cancelBtn = document.getElementById('btn-cancel-draft');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function () {
+        E.cancelDraftAction(S);
+        render();
+      });
+    }
+    var commitBtn = document.getElementById('btn-commit-season');
+    if (commitBtn) {
+      commitBtn.addEventListener('click', function () {
+        var res = E.commitSeason(S);
+        if (res.ok) {
+          lastQuoteResult = null;
+          E.saveToStorage(window.localStorage, S);
+          document.getElementById('btn-resume').style.display = 'inline-block';
+          scene.setState(S);
+          render();
+        }
+      });
+    }
+  }
+
+  function renderLedger() {
+    var ul = document.getElementById('ledger-list');
+    ul.innerHTML = S.ledger.slice().reverse().map(function (item) {
+      return '<li><b>[' + esc(item.season) + '] ' + esc(item.title) + '</b><br>' + esc(item.detail) +
+        '<div style="color:#675a4a;margin-top:2px">账面：银' + item.snap.silver + '两 · 钱' + item.snap.copper + '文 · 米' + item.snap.rice + '石 · 待交租' + item.snap.rentRemaining + '石 · 体魄' + item.snap.body + '</div></li>';
+    }).join('');
+  }
+
+  function render() {
+    renderStatus();
+    renderInspect();
+    renderPanel();
+    renderLedger();
+  }
+
+  function startFresh(mode) {
+    lastQuoteResult = null;
+    E.clearStorage(window.localStorage);
+    S = E.createInitialState({ mode: mode });
+    E.saveToStorage(window.localStorage, S);
+    document.getElementById('corrupt-banner').style.display = 'none';
+    scene.setState(S);
+    render();
+  }
+
+  document.getElementById('btn-start-birth').addEventListener('click', function () { startFresh('birth'); });
+  document.getElementById('btn-start-16').addEventListener('click', function () { startFresh('quick16'); });
+  document.getElementById('btn-resume').addEventListener('click', function () {
+    var loaded = E.loadFromStorage(window.localStorage);
+    if (loaded.ok) {
+      S = loaded.state;
+      scene.setState(S);
+      render();
+    }
+  });
+  document.getElementById('loc-tabs').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-loc]');
+    if (!btn) return;
+    var loc = btn.getAttribute('data-loc');
+    E.moveToLocation(S, loc);
+    scene.walkToZone(loc);
+    render();
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

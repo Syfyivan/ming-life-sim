@@ -2,7 +2,7 @@
 
 更新时间：2026-12-13
 
-> 2026-12 权威系统重构说明：已新增 [ming-core-systems-design.md](./ming-core-systems-design.md) 作为分龄操作主体权、家境三档与宗族义塾、识字三阶（禁零基础白嫖温书）、四维幼年属性全周期效用与未婚零穿帮边界的唯一权威规范；五路正文、生命周期扩展、GDD、系统规格、人生图谱与文字 Demo（`storage.js` + `life-world.js` + `game.js`）均已统一口径并彻底消除根目录与 `ming-demo/` 双源文档漂移。
+> 2026-12 v0.3 全面收口说明：已完成权威核心规范 [ming-core-systems-design.md](./ming-core-systems-design.md)（分龄主体权、5 种初代明代江南开局家世含民/军/匠籍与三档家境、宗族义塾、识字三阶、幼年四维属性全周期效用与不婚零穿帮）、史料考据专卷 [ming-historical-sources.md](./ming-historical-sources.md)（嘉靖四十一年班匠折银、一条鞭法、米价区间与南直隶乡试文献核查）、完整文字版中年扩展（生员岁考补廪/南京应天府乡试、夫妻互动与儿女教养遗传第 2 代），并按契约第五节实装了可走动江南像素首切片 [ming-pixel/index.html](./ming-pixel/index.html)（`npm run verify:pixel` 全通过），线上 GitHub Pages 已公开部署。
 
 ## 项目定位
 

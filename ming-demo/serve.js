@@ -55,6 +55,7 @@ server.listen(PORT, HOST, () => {
   console.log(`Ming Life Sim static server (no live-reload) listening at:`);
   console.log(`  Portal:    http://${HOST}:${PORT}/`);
   console.log(`  Text Demo: http://${HOST}:${PORT}/ming-demo/`);
+  console.log(`  Pixel 1st: http://${HOST}:${PORT}/ming-pixel/`);
   console.log(`  GDD:       http://${HOST}:${PORT}/ming-life-sim-gdd/ming-life-sim-gdd.html`);
   console.log(`  Spec:      http://${HOST}:${PORT}/ming-design-spec/ming-design-spec.html`);
   console.log(`  Life Tree: http://${HOST}:${PORT}/ming-life-tree/ming-life-tree.html`);

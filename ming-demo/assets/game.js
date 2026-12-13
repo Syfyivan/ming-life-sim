@@ -172,6 +172,87 @@
         merchant: '若去学生意，军户这层制度外流会让“回钱能不能真落到家里”比民籍样板更紧；跑商不是更自由，只是换一种筹钱法。',
         civilExam: '若去读书，最先碰撞的不是志气，而是军户后手与纸墨束脩谁先占那口钱；这一路会更早显出家里能不能继续供。'
       }
+    },
+    jiangnan_landowner_second_son: {
+      id: 'jiangnan_landowner_second_son',
+      title: '江南殷实自耕户次子',
+      shortTitle: '殷实自耕户',
+      identity: '民籍·自耕户次子待立身',
+      publicSummary: '民籍殷实自耕户次子、自有十亩水田与较宽裕现银存米，7岁可早入私塾，但须承受更重的里甲催税与族亲攀借压力',
+      establishmentLead: '家中自有十亩水田，比起佃农确实宽裕些，7岁起便能从容启蒙；但明代江南“田多役重”，里甲催税、折银加耗与诸子均分守产难，同样步步逼近。',
+      atlasTip: '父快照三：江南殷实自耕户次子（宽裕档）。家底厚实、早年启蒙从容，但里甲催税折银与族亲借贷摩擦也更重。',
+      switchNote: '【宽裕】自有10亩水田、银5两钱2200文米6石；7岁可轻松送私塾早启蒙，但须扛更重里甲催税与折银摩擦。',
+      event: { t: 'rel', tag: '[宽裕户]', txt: '这一户是江南十亩自耕小康人家：仓有余粮、送读请医更从容，却也是里书催税与远房借粮的头号目标。' },
+      patch: {
+        年龄: 16, 身份: '民籍·自耕户次子待立身', 体魄: 64, 家族: 68,
+        白银: 5, 铜钱: 2200, 存米: 6, 田亩: 10, 负债银: 0,
+        识字: false, 技艺: '无',
+        父快照类型: '江南殷实自耕户次子', 户籍类型: '民籍', 父快照说明: '十亩自耕宽裕家底，里甲催税折银较重'
+      },
+      childPatch: {
+        识字: false, 识字层级: 0, 识字进度: 0, 杂字进度: 0, 技艺: '无', 技艺进度: 0, 家传书香: 0, 家传手艺: 0
+      },
+      routeHooks: {
+        farm: '守着十亩自耕水田底子比佃农厚得多，但重役年份的里甲折银与水脚摊派也会成倍落到田亩头上。',
+        wage: '家里虽有余产，但若不愿挤在祖田上分薄家业，外出历练换活钱同样是一条路。',
+        apprentice: '带着殷实人家的体面去城里投师，铺东更容易高看一眼，但学艺熬资历的规矩少不了一分。',
+        merchant: '本钱与人情底子比普通佃农宽裕些，入商路更能撑过前两年垫本关口，但行市翻脸照样吞银子。',
+        civilExam: '家底宽裕、束脩不至于一开春就捉襟见肘，是江南真正能供得起童试举业的典型中产起点。'
+      }
+    },
+    jiangnan_artisan_second_son: {
+      id: 'jiangnan_artisan_second_son',
+      title: '江南匠籍手艺户次子',
+      shortTitle: '匠籍手艺户',
+      identity: '匠籍·匠户次子待立身',
+      publicSummary: '世袭轮班匠籍、市镇篾木作坊人家，田少（2亩）而现钱活络、自带家传手艺底子；按嘉靖四十一年定例须年纳班匠折银四钱五分',
+      establishmentLead: '家中世袭匠籍，屋后只有两亩菜地，靠作坊手艺和现钱过活；按嘉靖四十一年定例虽不必赴京服役，每名每年四钱五分班匠折银仍要按册缴纳。',
+      atlasTip: '父快照四：江南匠籍手艺户次子（温饱·轮班匠）。自带手艺根底、现金较活络，但田产极薄且须年纳班匠折银。',
+      switchNote: '【匠籍·温饱】市镇作坊人家，田少（2亩）现钱活络、幼年自带手艺根底；依嘉靖四十一年定例须年纳班匠折银四钱五分。',
+      event: { t: 'inst', tag: '[匠籍]', txt: '这一户列在世袭轮班匠册上：手艺是活命本钱，但每年四钱五分班匠折银也是逃不掉的官册硬账。' },
+      patch: {
+        年龄: 16, 身份: '匠籍·匠户次子待立身', 体魄: 62, 家族: 60,
+        白银: 2, 铜钱: 1500, 存米: 2, 田亩: 2, 负债银: 0,
+        识字: false, 技艺: '篾木泥水', 技艺进度: 2, 家传手艺: 1,
+        父快照类型: '江南匠籍手艺户次子', 户籍类型: '匠籍', 父快照说明: '世袭轮班匠籍，年纳班匠折银四钱五分'
+      },
+      childPatch: {
+        识字: false, 识字层级: 0, 识字进度: 0, 杂字进度: 0, 技艺: '无', 技艺进度: 1, 家传书香: 0, 家传手艺: 1
+      },
+      routeHooks: {
+        farm: '屋后只有两亩薄田，硬守农路仓米很难富余，全靠农闲凭家传手艺接活补口粮。',
+        wage: '自带篾木手艺底子去做工，比纯卖苦力的杂工更易接到高价熟活。',
+        apprentice: '从小在父亲作坊里耳濡目染，入城投师学艺上手最快，最容易早早出师站稳。',
+        merchant: '市镇长大熟悉行情与工料成本，转跑商路有眼力，但须提防班匠银与货款两头挤现钱。',
+        civilExam: '匠籍子弟读书应举须先靠手艺与作坊挣出束脩，既会手艺又识字倒也能两条腿走路。'
+      }
+    },
+    jiangnan_scholar_second_son: {
+      id: 'jiangnan_scholar_second_son',
+      title: '江南寒门书香户次子',
+      shortTitle: '寒门书香户',
+      identity: '民籍·耕读次子待立身',
+      publicSummary: '民籍寒门耕读人家、薄田3亩且背1两旧债，但家藏旧书箱、族望尚可（达宗族义塾门槛），读书起步省半程却最怕断供',
+      establishmentLead: '祖父与父亲都是考过童试的乡塾老蒙师，家里只剩三亩薄田与一两旧债，唯独书箱未散、在宗族里还留着几分体面。读书省半程门路，却处处被柴米牵制。',
+      atlasTip: '父快照五：江南寒门书香户次子（清贫耕读）。家藏旧书、族望达宗族义塾线、识字起步快，但体魄偏弱、现金吃紧且背旧债。',
+      switchNote: '【清贫耕读】薄田3亩、债1两而家藏旧书、族望66（达宗族义塾门槛）；幼年自带识字起步，却最怕断供与农事生疏。',
+      event: { t: 'rel', tag: '[寒门书香]', txt: '屋里书箱比米缸满：你从小认得《三百千》也够格进宗族义塾，但体魄偏弱、手头紧巴，每一步都得在书卷与锅火间咬牙。' },
+      patch: {
+        年龄: 16, 身份: '民籍·耕读次子待立身', 体魄: 55, 家族: 66,
+        白银: 0, 铜钱: 900, 存米: 2, 田亩: 3, 负债银: 1,
+        识字: true, 识字层级: 2, 识字进度: 2, 家传书香: 1, 技艺: '无',
+        父快照类型: '江南寒门书香户次子', 户籍类型: '民籍', 父快照说明: '家藏旧书而家底偏薄，耕读难全'
+      },
+      childPatch: {
+        识字: false, 识字层级: 0, 识字进度: 1, 杂字进度: 0, 技艺: '无', 技艺进度: 0, 家传书香: 1, 家传手艺: 0
+      },
+      routeHooks: {
+        farm: '读书人家身子偏弱、薄田又少，回乡佃田前两年格外吃力，好在识字懂账不怕吃牙人暗亏。',
+        wage: '体魄不算壮实，硬卖苦力吃亏，反倒是凭识字替工头记账核工单更稳当。',
+        apprentice: '识字开蒙加书香门第，入城学徒最容易被掌柜安排学算盘管流水账。',
+        merchant: '家底太薄拿不出大本钱，好在懂字墨算账，走“亦贾亦儒”账房商路比白丁顺手。',
+        civilExam: '家传书香与蒙学底子让你少走数年弯路，但一两旧债与薄产随时可能把供读拖入断供边缘。'
+      }
     }
   };
   var phaseTrace = [];             // 运行时阶段轨迹：供无头验证锁定“立身→成家→当户→养老→死亡”闭环
@@ -184,13 +265,17 @@
   function inferFoundingSnapshotIdFromCarry(carry) {
     if (!carry || typeof carry !== 'object') return '';
     var explicitId = (carry.父快照ID && FOUNDING_SNAPSHOTS[carry.父快照ID]) ? carry.父快照ID : '';
-    // 旧快照 / 手工 patch 里最常见的脏态，是“父快照ID 还停在民籍，
-    // 但父快照类型 / 户籍类型 已经改成军籍”。
-    // 这时若继续优先信 `父快照ID`，当前态直切后半生、死亡结算与下一代重开
-    // 都会把军籍一路悄悄写回民籍父快照，形成“类型是军籍、ID 却是民籍”的假闭环。
-    // 因此这里先以显式类型 / 户籍为准，只在两者都缺席时才回退到旧 ID。
-    if (carry.父快照类型 === '江南军户次子' || carry.户籍类型 === '军籍') return 'jiangnan_military_second_son';
-    if (carry.父快照类型 === '江南民籍次子' || carry.户籍类型 === '民籍') return DEFAULT_FOUNDING_SNAPSHOT_ID;
+    // 先按显式父快照类型精确匹配 5 种样本，防止旧脏快照（ID 民籍但类型军籍）误回滚，
+    // 同时让 3 种新增民籍/匠籍家世完整保留各自 ID。
+    if (carry.父快照类型 === '江南军户次子') return 'jiangnan_military_second_son';
+    if (carry.父快照类型 === '江南殷实自耕户次子') return 'jiangnan_landowner_second_son';
+    if (carry.父快照类型 === '江南匠籍手艺户次子') return 'jiangnan_artisan_second_son';
+    if (carry.父快照类型 === '江南寒门书香户次子') return 'jiangnan_scholar_second_son';
+    if (carry.父快照类型 === '江南民籍次子') return DEFAULT_FOUNDING_SNAPSHOT_ID;
+    if (carry.户籍类型 === '军籍') return 'jiangnan_military_second_son';
+    if (carry.户籍类型 === '匠籍') return 'jiangnan_artisan_second_son';
+    if (explicitId && (!carry.户籍类型 || ((FOUNDING_SNAPSHOTS[explicitId].patch || {}).户籍类型 === carry.户籍类型))) return explicitId;
+    if (carry.户籍类型 === '民籍') return DEFAULT_FOUNDING_SNAPSHOT_ID;
     return explicitId;
   }
   function syncCurrentFoundingSnapshotState() {
@@ -239,7 +324,9 @@
   }
 
   function currentRegistryLabel() {
-    return (S && S.户籍类型 === '军籍') ? '军籍' : '民籍';
+    if (S && S.户籍类型 === '军籍') return '军籍';
+    if (S && S.户籍类型 === '匠籍') return '匠籍';
+    return '民籍';
   }
 
   function identityWithRegistry(suffix) {
@@ -276,18 +363,41 @@
     if (generation > 1 || carryOver) return snap;
     var preserveProgress = !!(opts && opts.preserveProgress);
     var childhoodBirth = !!(opts && opts.childhoodBirth);
+    if (!preserveProgress) {
+      // 切换不同开局家庭前先清空可选出身字段，避免上一个家世的旧债/书香/手艺残留到新样本
+      S.负债银 = 0;
+      S.识字 = false;
+      S.识字层级 = 0;
+      S.识字进度 = 0;
+      S.杂字进度 = 0;
+      S.技艺 = '无';
+      S.技艺进度 = 0;
+      S.家传书香 = 0;
+      S.家传手艺 = 0;
+      S.家传农事 = 0;
+    }
     Object.keys(snap.patch || {}).forEach(function (key) {
       if (preserveProgress && ['父快照类型', '户籍类型', '父快照说明'].indexOf(key) < 0) return;
       S[key] = snap.patch[key];
     });
+    if (childhoodBirth && snap.childPatch) {
+      Object.keys(snap.childPatch).forEach(function (key) {
+        S[key] = snap.childPatch[key];
+      });
+    }
     S.父快照ID = snap.id;
     if (childhoodBirth) {
       S.年龄 = CHILD_STAGES[0].age;
-      S.身份 = snap.patch.户籍类型 === '军籍' ? '军籍·军户子(孩提)' : '民籍·佃农子(孩提)';
+      if (snap.patch.户籍类型 === '军籍') S.身份 = '军籍·军户子(孩提)';
+      else if (snap.patch.户籍类型 === '匠籍') S.身份 = '匠籍·匠户子(孩提)';
+      else if (snap.id === 'jiangnan_landowner_second_son') S.身份 = '民籍·自耕户子(孩提)';
+      else if (snap.id === 'jiangnan_scholar_second_son') S.身份 = '民籍·耕读子(孩提)';
+      else S.身份 = '民籍·佃农子(孩提)';
     } else if (preserveProgress) {
       S.年龄 = 16;
       S.身份 = identityWithRegistry('次子待立身');
     }
+    S._cast = null;
     clampAttr('体魄');
     clampAttr('家族');
     return snap;
@@ -524,6 +634,13 @@
       S.雇身份 = normalizedCarry.雇身份 || '未定';
       S.学徒去向 = normalizedCarry.学徒去向 || '未定';
       S.举业结局 = normalizedCarry.举业结局 || '未定';
+      if (normalizedCarry._heirPrep) {
+        if (startMode === 'establishment') {
+          if (normalizedCarry._heirPrep.study) { S.识字 = true; S.识字层级 = Math.max(S.识字层级 || 0, 2); S.识字进度 = Math.max(S.识字进度 || 0, 2); }
+          if (normalizedCarry._heirPrep.craft) { S.技艺 = S.技艺 && S.技艺 !== '无' ? S.技艺 : '篾木泥水'; S.技艺进度 = Math.max(S.技艺进度 || 0, 2); }
+          if (normalizedCarry._heirPrep.farm) { S.农事历练 = Math.max(S.农事历练 || 0, 3); }
+        }
+      }
     }
     ledger = []; seq = 0; xunIndex = 0; picks = []; resolved = null; gameOver = false;
     phaseTrace = [];
@@ -536,14 +653,26 @@
     if (startMode === 'childhood') {
       if (generation <= 1 && !carryOver) {
         applyFoundingSnapshot(selectedFoundingSnapshotId, { childhoodBirth: true });
+      } else if (generation > 1 && carryOver && carryOver._heirPrep) {
+        // 父辈育儿教养抉择真实遗传到第2代幼年起点
+        if (carryOver._heirPrep.study) S.识字进度 = Math.max(S.识字进度 || 0, 1);
+        if (carryOver._heirPrep.craft) S.技艺进度 = Math.max(S.技艺进度 || 0, 1);
+        if (carryOver._heirPrep.farm) S.农事历练 = Math.max(S.农事历练 || 0, 2);
       }
       S.年龄 = CHILD_STAGES[0].age;
       var birthSnap = currentFoundingSnapshot();
       var worldModInit = getWorld();
       if (worldModInit) worldModInit.ensureCast(S, generation);
+      var birthOriginName = birthSnap.patch.户籍类型 === '军籍'
+        ? '江南世袭军户之家'
+        : (birthSnap.patch.户籍类型 === '匠籍'
+          ? '江南市镇匠籍手艺之家'
+          : (birthSnap.id === 'jiangnan_landowner_second_son'
+            ? '江南殷实自耕户之家'
+            : (birthSnap.id === 'jiangnan_scholar_second_son' ? '江南寒门书香之家' : '江南民籍佃农之家')));
       recordEntry('出生开账', null,
         generation > 1 ? ('第' + generation + '代降生：这一户现有田' + S.田亩 + '亩、存米' + S.存米 + '石、白银' + S.白银 + '两' + (S.负债银 > 0 ? ('、旧债' + S.负债银 + '两') : '') + '，' + inheritedRoleBirthLead(carryOver) + inheritedCarryNote(carryOver))
-          : ('出生：降生于' + (birthSnap.patch.户籍类型 === '军籍' ? '江南世袭军户之家' : '江南民籍佃农之家') + '，排行次子。这户现有薄田' + S.田亩 + '亩、存米' + S.存米 + '石、铜钱' + S.铜钱 + '文。'));
+          : ('出生：降生于' + birthOriginName + '，排行次子。这户现有田' + S.田亩 + '亩、存米' + S.存米 + '石、铜钱' + S.铜钱 + '文' + (S.负债银 > 0 ? ('、旧债' + S.负债银 + '两') : '') + '。'));
       tracePhase('init:childhood');
       rollChildRound();
     } else {
@@ -6725,6 +6854,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       add('家室', S.妻室 ? ('已成家 · ' + (S.子数 || 0) + '男' + (S.女数 || 0) + '女') : '未婚，也可继续独自生活');
     }
     if (phase === 'civilExam') add('读书进展', publicExamProgressLabel());
+    else if (S.功名进阶 === '举人') add('功名', '南直隶举人（孝廉）');
+    else if (S.功名进阶 === '廪生') add('功名', '县学廪膳生员');
+    else if (S.生员身份 && phase !== 'childhood' && phase !== 'establishment') add('功名', '生员（秀才）');
     else if (phase === 'merchant') add('生意进展', escapeHtml(S.商身份 || '刚入行'));
     else if (phase === 'apprentice') {
       add('投师手续', publicApprenticeContractLabel());
@@ -7591,8 +7723,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     h += renderContextNote(st.note);
     var birthSwitches = foundingSnapshotSwitches();
     if (birthSwitches.length) {
-      h += '<div class="ap-head"><h3>选择出生家庭样本</h3><span class="ap-dots">开局第一轮前可切换民籍或军户，落子后锁定出身</span></div>';
-      h += '<p class="founding-explain">这两张卡只是当前试玩提供的出生家庭样本，不是你一生只有两种身份。幼年学到的识字、手艺、体魄与攒下的家底，都会完整带入十六岁立身五路。</p>';
+      h += '<div class="ap-head"><h3>选择出生家庭样本</h3><span class="ap-dots">开局第一轮前可切换 5 种明代江南家世（含民/军/匠籍与窘迫/温饱/宽裕三档），落子后锁定</span></div>';
+      h += '<p class="founding-explain">这里提供 5 种明代江南常见出生家世（佃农、卫所军户、殷实自耕户、市镇匠籍、寒门书香），涵盖不同户籍与贫富起点；幼年学到的识字、手艺、体魄与攒下的家底，都会完整带入十六岁立身五路。</p>';
       h += '<div class="choices">';
       birthSwitches.forEach(function (sw) {
         h += '<button class="switch-choice" data-id="' + sw.id + '"' + (sw.active ? ' disabled' : '') + '>';
@@ -7824,23 +7956,53 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var st = CHILD_STAGES[childStage];
     var nextAge = (childStage < CHILD_STAGE_N - 1) ? CHILD_STAGES[childStage + 1].age : 16;
     var years = Math.max(1, nextAge - st.age);
+    var isArtisan = S.户籍类型 === '匠籍';
+    var isLandowner = S.父快照ID === 'jiangnan_landowner_second_son' && Number(S.田亩 || 0) >= 8;
+    var isScholarHome = S.父快照ID === 'jiangnan_scholar_second_son';
+    if (isArtisan) {
+      // 匠籍作坊人家：靠手艺挣现钱籴米，按嘉靖四十一年定例每名每年纳班匠折银四钱五分（450文/年）
+      var wrA = rollProb([{ p: 0.30, r: '旺' }, { p: 0.45, r: '平' }, { p: 0.25, r: '淡' }]);
+      var shopAnnual = wrA === '旺' ? 1150 : (wrA === '淡' ? 680 : 900);
+      var banjiangTotal = Math.round(450 * Math.min(2, Math.ceil(years / 2)));
+      var livingNetCopper = Math.round((shopAnnual - 620) * Math.min(2, Math.ceil(years / 2))) - banjiangTotal - (wellCared ? 160 : 0);
+      if (livingNetCopper >= 0) {
+        S.铜钱 += livingNetCopper;
+      } else {
+        var shortA = -livingNetCopper;
+        if (S.铜钱 >= shortA) S.铜钱 -= shortA;
+        else {
+          var remA = shortA - S.铜钱; S.铜钱 = 0;
+          var dA = Math.min(2, Math.ceil(remA / 1000));
+          S.负债银 = Math.round(((S.负债银 || 0) + dA) * 10) / 10;
+        }
+      }
+      var riceDeltaA = wrA === '旺' ? 1 : (wrA === '淡' ? -1 : 0);
+      S.存米 = Math.max(0, S.存米 + riceDeltaA);
+      log.push(['〔匠户家计·经历' + years + '年〕市镇作坊行市' + wrA + '、另缴班匠折银' + banjiangTotal + '文（嘉靖四十一年定例），净现钱' + (livingNetCopper >= 0 ? ('+' + livingNetCopper) : livingNetCopper) + '文、存米' + (riceDeltaA >= 0 ? ('+' + riceDeltaA) : riceDeltaA) + '石', livingNetCopper >= 0 ? 'good' : 'bad']);
+      return;
+    }
     var effField = Math.max(2, Number(S.田亩 || 4));
     var annualGross = Math.round(effField * 2.25); // 4亩≈9石/年（稻麦两熟），3亩≈7石/年
     var gross = annualGross * years;
     var wr = rollProb([{ p: 0.30, r: '丰' }, { p: 0.45, r: '平' }, { p: 0.25, r: '歉' }]);
     var wd = wr === '丰' ? Math.round(gross * 0.18) : wr === '歉' ? -Math.round(gross * 0.18) : 0;
     gross += wd;
-    var annualRent = Math.min(S.租额石 || 3, effField >= 4 ? 3 : 2);
+    var annualRent = isLandowner ? 2 : Math.min(S.租额石 || 3, effField >= 4 ? 3 : 2);
     var rent = annualRent * years;
     // 民籍家计按 6 石/年计口粮与盐布杂用；军户薄田人家常掺粗粮省吃，按 5.5 石/年计；
-    // 母亲精养/求医这一段少一劳力，多耗约 half-years（上限 2 石）口粮，不再动辄一笔扣掉 6 石。
-    var baseFoodRate = (S.户籍类型 === '军籍') ? 5.5 : 6;
+    // 寒门书香人家父靠教蒙童补贴些许油盐，按 5 石/年计；自耕宽裕户另担里甲折银
+    var baseFoodRate = isLandowner ? 7.5 : (isScholarHome ? 5.0 : ((S.户籍类型 === '军籍') ? 5.5 : 6));
     var food = Math.round(baseFoodRate * years) + (wellCared ? Math.min(2, Math.ceil(years / 2)) : 0);
     var net = gross - rent - food;
-    // 丰年或次代大户余粮超过单段 +6 石时，超出部分视作父母换盐布修屋与贴补长兄，避免 16 岁仓米虚爆
-    if (net > 6) net = 6;
+    // 丰年或次代大户余粮超过单段上限时，超出部分视作父母换盐布修屋与贴补长兄，避免 16 岁仓米虚爆
+    var maxStageSurplus = isLandowner ? 3 : 5;
+    if (net > maxStageSurplus) net = maxStageSurplus;
     S.存米 += net;
-    log.push(['〔家计·经历' + years + '年〕父母耕' + effField + '亩毛产' + gross + '石（' + wr + '年）− 佃租' + rent + '石 − 全家口粮杂用' + food + '石 = 存米' + (net >= 0 ? '+' + net : net) + '石',
+    var taxLabel = isLandowner ? '官粮赋役' : '佃租';
+    if (isLandowner && S.铜钱 >= 180) {
+      S.铜钱 -= 180;
+    }
+    log.push(['〔家计·经历' + years + '年〕父母耕' + effField + '亩毛产' + gross + '石（' + wr + '年）− ' + taxLabel + rent + '石 − 全家口粮杂用' + food + '石 = 存米' + (net >= 0 ? '+' + net : net) + '石' + (isLandowner ? '（另支里甲折银180文）' : ''),
       net >= 0 ? 'good' : 'bad']);
     if (S.存米 < 0) {
       var deficit = -S.存米; S.存米 = 0;
@@ -8436,7 +8598,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (/商历练/.test(label)) return '经商经验' + direction + amount;
     if (/授艺|学徒历练/.test(label)) return '铺里手艺' + direction + amount;
     if (/雇工历练|雇技/.test(label)) return '做工经验' + direction + amount;
-    if (/保帖底样|底稿/.test(label)) return '报名材料' + direction + amount;
+    if (/保帖底样|底稿/.test(label)) return (phase === 'civilExam' && typeof examGuaranteeDraftReady === 'function' && examGuaranteeDraftReady()) ? ('复核文书底稿' + direction + amount) : ('报名材料' + direction + amount);
     if (/投塾/.test(label)) return '塾门熟络' + direction + amount;
     if (/保结/.test(label)) return '担保进度' + direction + amount;
     if (/正式学习/.test(label)) return '今年正式学习' + direction + amount + (unit || '');
@@ -8770,8 +8932,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   function actionBlockedText(a, picked, once, remaining) {
     if (a && (a.can === false || a.can === 0)) return plainBlockedReason(a.why || '条件未满足');
+    if (picked > 0 && once) return '本旬已选定（可在下方「已选安排」撤销）';
     if (a && a.cost > remaining) return '需要 ' + a.cost + ' 点精力；当前只剩 ' + remaining + ' 点，可取消一个已选安排';
-    if (picked > 0 && once) return '这一旬已经安排过；进入下一旬后可以再选';
     return '';
   }
 
@@ -8996,31 +9158,49 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         visible[replaceable[ri]] = rescuePool[ri];
       }
     }
-    // 举业路每旬保底露出一张可用的挣钱/筹款卡（父账/粜米/母纺/抄书补贴），避免 6 张卡全是花钱项让玩家以为“只能吃老本”
+    // 举业路每旬保底露出一张“可连选”的挣钱/养身兜底卡（抄书/凭手艺接活补贴，或歇息养身），
+    // 避免父账与主读法选完后，剩下的精力只能对着纯花钱碎账卡发呆。
+    // 注：第3年且延婚/供读双高危、尚未落子时保留 e_delay_upper 以显露急迫婚压；一旦已选定主读法或处于常年，立即确保可连选挣钱/歇息卡露出。
     if (phase === 'civilExam' && !examPinnedVisibleIds) {
-      var hasVisibleEarnNow = visible.some(function (a) {
-        return a && a.can !== false && (
-          actionKind(a) === '挣钱'
-          || a.id === 'e_copy'
-          || /^e_(family_cash|family_grain|mother_help|brother_help|mid_grain|mid_mother_help|mid_brother_help|tail_grain|tail_mother_help|tail_brother_help)$/.test(a.id)
+      var year3DelayUrgent = (S.举业年 || 0) >= 3 && (S.本年延婚牵扯 || 0) >= 3 && (S.供读压力 || 0) >= 3 && lifePicks.length === 0;
+      var hasRepeatableUseful = visible.some(function (a) {
+        return a && a.can !== false && !a.once && !lifeActionChoiceGroup(a) && (
+          a.id === 'e_copy' || a.id === 'e_rest' || actionKind(a) === '挣钱'
         );
       });
-      if (!hasVisibleEarnNow) {
+      if (!hasRepeatableUseful && !year3DelayUrgent) {
         var copyOrEarn = source.filter(function (a) {
           return a && a.can !== false && (a.id === 'e_copy' || actionKind(a) === '挣钱') && !visible.some(function (v) { return v.id === a.id; });
+        })[0] || source.filter(function (a) {
+          return a && a.can !== false && a.id === 'e_rest' && !visible.some(function (v) { return v.id === a.id; });
         })[0];
         if (copyOrEarn) {
           var swapIdx = -1;
-          for (var si = visible.length - 1; si >= 1; si -= 1) {
-            var cand = visible[si];
-            if (!cand) continue;
-            var grp = lifeActionChoiceGroup(cand);
-            if (grp && grp.id === 'exam-study-mode') continue;
-            if (['e_exam', 'e_guarantee', 'e_family_cash'].indexOf(cand.id) >= 0) continue;
-            if (cand.id === 'e_literacy' && (S.识字进度 || 0) < 4) continue;
-            if (cand.id === 'e_guarantee_prep' && !(visible[0] && String(visible[0].eff || '').indexOf('保帖底样') >= 0)) continue;
-            swapIdx = si;
-            break;
+          var preferredSwapIds = ['e_delay_upper', 'e_delay_split', 'e_family_grain', 'e_mid_grain', 'e_tail_grain'];
+          for (var pi = 0; pi < preferredSwapIds.length; pi += 1) {
+            var foundIdx = -1;
+            for (var vi = 1; vi < visible.length; vi += 1) {
+              var pv = visible[vi];
+              if (!pv || pv.id !== preferredSwapIds[pi]) continue;
+              // 若粜米卡当前可用且玩家尚未落子，保留给供读筹款；仅在无米不可用或已落子留余力时优先腾位
+              if (/^e_(family|mid|tail)_grain$/.test(pv.id) && pv.can !== false && lifePicks.length === 0) continue;
+              foundIdx = vi; break;
+            }
+            if (foundIdx >= 1) { swapIdx = foundIdx; break; }
+          }
+          if (swapIdx < 1) {
+            for (var si = visible.length - 1; si >= 1; si -= 1) {
+              var cand = visible[si];
+              if (!cand) continue;
+              var grp = lifeActionChoiceGroup(cand);
+              if (grp && grp.id === 'exam-study-mode') continue;
+              if (['e_exam', 'e_guarantee', 'e_family_cash', 'e_winter_debt_note', 'e_fail_tutor_bridge'].indexOf(cand.id) >= 0) continue;
+              if (/^e_(family|mid|tail)_grain$/.test(cand.id) && cand.can !== false && lifePicks.length === 0) continue;
+              if (cand.id === 'e_literacy' && (S.识字进度 || 0) < 4) continue;
+              if (cand.id === 'e_guarantee_prep' && !(visible[0] && String(visible[0].eff || '').indexOf('保帖底样') >= 0)) continue;
+              swapIdx = si;
+              break;
+            }
           }
           if (swapIdx >= 1) visible[swapIdx] = copyOrEarn;
         }
@@ -9183,8 +9363,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (world && phase !== 'death') h += world.renderClimateBannerHTML(S, generation);
     h += renderContextNote(st.note);
     if (!st.outcome && st.switches && st.switches.length) {
-      h += '<div class="ap-head"><h3>出生家庭样本</h3><span class="ap-dots">当前试玩提供两种出生户籍，再从同一户里分五路</span></div>';
-      h += '<p class="founding-explain">这里的两张卡只是出生家庭样本，不是你一生只有两种身份。十六岁以后还有五条立身道路，之后还会继续成为伙计、商人、读书人、户主、长者等不同角色。</p>';
+      h += '<div class="ap-head"><h3>出生家庭样本</h3><span class="ap-dots">提供 5 种明代江南家世（民/军/匠籍与三档家境），再从同一户里分五路</span></div>';
+      h += '<p class="founding-explain">这里提供 5 种出生家庭样本（佃农、军户、殷实自耕户、市镇匠籍、寒门书香），体现明代不同户籍与贫富起手。十六岁以后还有五条立身道路，并继续走向成家、当户、养老与多代承继。</p>';
       h += '<div class="choices">';
       st.switches.forEach(function (sw) {
         h += '<button class="switch-choice" data-id="' + sw.id + '"' + (sw.active ? ' disabled' : '') + '>';
@@ -9468,7 +9648,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       ? ('这一代不再沿用初代那张“固定父快照”，而是直接吃上一代真实死亡结算留下的期初账。'
         + ((visibleFounding.父快照类型 || visibleFounding.户籍类型) ? (' 这一房当前仍沿“' + founding.title + '”这层户籍与制度后手起手。') : '')
         + ' 五条路仍共享同一个过去，但这个“过去”现在来自真实传承，不再回滚。')
-      : '这一生已经从出生走到十六岁。这里的两张卡只是当前试玩提供的出生家庭样本，不代表一生只有两种身份；从这一刻起，五条立身道路会分别消耗同一份时间、身体、现钱与人情。当前出生户籍为“' + founding.title + '”。';
+      : '这一生已经从出生走到十六岁。出生家庭只是起点，从这一刻起，五条立身道路会分别消耗同一份时间、身体、现钱与人情。当前出生户籍为“' + founding.title + '”。';
     var startEvents = generation > 1 ? [
       { t: 'rel', tag: '[承继]', txt: '这一代的起点不是白纸：父辈传下多少薄田、多少债、多少门路，都会先落在你身上。' },
       { t: 'rand', tag: '[立身]', txt: inheritedCarryTags(carryOver).length ? ('父辈留下的：' + inheritedCarryTags(carryOver).join('、') + '。这些都不会直接变成现银，却会改写你五条路的入口。') : '这一房只剩薄产，几乎没有额外门路可倚。你的五条路更接近再次白手起家。' }
@@ -9599,7 +9779,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         : (wagePass >= 3 ? ('转入' + nextSeason.name + '上旬 →') : ('转入' + season.name + wageXunLabel(wagePass + 1) + ' →')),
       // 卖工路也按“三手并行”推进：一手抓工食主线，一手摊家计/市面碎账，再留一手给差役或身子后手。
       // 行动点用不完也可提前结算（不强制“点满”），避免强迫玩家每旬都做完美三选。
-      ap: 3, commitLabel: isYearEnd ? '了这一工年 →' : '结这一旬工食细账 →',
+      ap: 3, commitLabel: isYearEnd ? '结算这一工年 →' : '结算这一旬工食细账 →',
       note: '卖工一年分三手过账：上旬先排工路，中旬把家用与市面摊开，下旬再收差役、衣药和旧债。每旬只有 3 点，工食、家计与身子后手不可能样样顾全。'
         + (wageCarryHook.note ? (' ' + wageCarryHook.note) : ''),
       narrative: '你已<span class="em">' + age + '岁</span>，这一工年走到<span class="em">' + season.name + '·' + xunLabel + '</span>。' + season.actionLead + (wagePass === 1 ? '这一旬先把主工路定下来。' : (wagePass === 2 ? '这一旬更像把家里、市面与脚下活路往一处拢。' : '这一旬最像收后账：差役、衣药、旧债与年关后手都不肯再往后拖。')) + ' 这次只要定本季主方向；同季其余日常会照这个方向过账。',
@@ -9912,7 +10092,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       nextLabel: isYearEnd
         ? (S.学年 < APPRENTICE_YEARS ? '翻到下一学年投师季上旬 →' : '带着这门去向去议亲 →')
         : (xun >= 3 ? ('转入' + nextSeason.name + '上旬 →') : ('转入' + season.name + apprenticeXunLabel(xun + 1) + ' →')),
-      ap: 3, commitLabel: isYearEnd ? '了这一学年 →' : '了这一旬学徒 →',
+      ap: 3, commitLabel: isYearEnd ? '结算这一学年 →' : '结算这一旬学徒 →',
       note: '一个学年分四段走：投师季跑说合、作保与立据，坐店季熬守店和抄账，行市季兼顾问价、送货、贴家与归省，年关季再结口粮、差役、衣药与去留。你这一旬怎么分配手脚与现钱，会直接改写后头去留。'
         + (apprenticeCarryHook.note ? (' ' + apprenticeCarryHook.note) : ''),
       narrative: '你已<span class="em">' + age + '岁</span>，这一学年走到<span class="em">' + season.name + xunLabel + '</span>。' + season.actionLead + '投师不是自动成功；立据不等于学成，学成也不等于准你留下。这次只要在学艺、挣钱、顾家和养身之间定本季主方向。',
@@ -10435,7 +10615,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       // 商路先把“单代一年内能玩很久”做厚：在不增加成功分/排名的前提下，
       // 让同一旬里能同时处理“柜上/货路/家计”三头细账（仍受现钱与守恒约束）。
       ap: 3,
-      commitLabel: isYearEnd ? '了这一商年 →' : '了这一旬商路 →',
+      commitLabel: isYearEnd ? '结算这一商年 →' : '结算这一旬商路 →',
       note: '一个商年从春开路、夏坐店走到秋试手、冬清账。真正要争的不是一次发财判定，而是认货、问价、跑单、催账、贴家、差役、衣药与旧债怎样分同一笔回钱。商路运行时继续把回钱、样纸、熟号回话、柜边回帖、客签回签、拖欠与家用拆回旬位。'
         + ' 本商年重心是“' + yearProfile.label + '”：' + yearProfile.note
         + ' 当前年内分流=' + remitSplitText + '。'
@@ -14519,6 +14699,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var delaySplitRelief = examDelayReliefProfile(delaySplitCost, false);
     if (S.家传书香 > 0) copyCopper += 40;
     if (S.供读底子 > 0) copyCopper += 20;
+    var hasCraftSide = !!(S.技艺 && S.技艺 !== '无');
+    if (hasCraftSide) copyCopper += 25;
     function examEnrollGateScore() {
       var literacyProgress = Math.max(0, Number(S.识字进度) || 0);
       var literacyScore = S.识字 ? 6 : Math.min(4, literacyProgress * 2);
@@ -14554,7 +14736,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         ? (S.举业年 < EXAM_YEARS ? '翻到下一举业年春课上旬 →' : '带着这三年账本去议亲 →')
         : (isLate ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + examXunLabel(xun + 1) + ' →')),
       ap: 4,
-      commitLabel: isYearEnd ? '了这一举业年 →' : '了这一旬举业细账 →',
+      commitLabel: isYearEnd ? '结算这一举业年 →' : '结算这一旬举业细账 →',
       outcomeSummary: isYearEnd ? renderExamYearOutcomeSummary : null,
       guidance: renderExamEntryGuide,
       note: '第' + S.举业年 + '举业年重心：' + yearFocus.tag + '。' + yearBudgetLead + ' 一年从春课、夏课走到秋试、冬清账；如今举业上中下旬都可单独拍板，识字、投塾、保结、应试、家计供读、婚话拖延、身子与差役后手都会在当旬入账。真正下场必须走通“识字/题样 → 塾门/读法 → 馆课/评文 → 保结 → 应场”，缺口未补就只能停在场外；家里续供也要用真实米银换纸墨盘缠。'
@@ -14962,13 +15144,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               });
             }
           }
-          if (S.识字) {
+          if (S.识字 || hasCraftSide) {
             A.push({
               id: 'e_copy',
-              name: season.id === 'winter' ? '年关抄单写契补贴' : '抄书/看账补贴',
+              name: hasCraftSide
+                ? (S.识字 ? (season.id === 'winter' ? '年关抄单/手艺补贴' : '抄书/凭手艺接活补贴') : '凭手艺做零活补贴')
+                : (season.id === 'winter' ? '年关抄单写契补贴' : '抄书/看账补贴'),
               cost: 1,
               eff: '铜钱+' + copyCopper + '·识字转业值+1·文章火候+1',
-              desc: '手头紧时凭识字底子替邻里或铺面抄书核账挣现钱，不靠家里硬扛也能把锅火与纸墨续上。',
+              desc: hasCraftSide
+                ? '既会手艺又可替人抄账写单，闲暇精力随时可换成现钱补贴供读（幼年手艺额外多挣25文）。'
+                : '手头紧时凭识字底子替邻里或铺面抄书核账挣现钱，不靠家里硬扛也能把锅火与纸墨续上。',
               can: true
             });
           }
@@ -15024,7 +15210,19 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             why: examGuaranteeBlockedWhy(season.id),
             once: true
           });
-          A.push({ id: 'e_copy', name: season.id === 'winter' ? '年关抄单写契补贴' : '抄书/看账补贴', cost: 1, eff: '铜钱+' + copyCopper + '·识字转业值+1·文章火候+1', desc: '就算不中，识字、誊抄和替人看账也会慢慢沉成转业底子。', can: S.识字, why: S.识字 ? '' : '尚不识字' });
+          A.push({
+            id: 'e_copy',
+            name: hasCraftSide
+              ? (S.识字 ? (season.id === 'winter' ? '年关抄单/手艺补贴' : '抄书/凭手艺接活补贴') : '凭手艺做零活补贴')
+              : (season.id === 'winter' ? '年关抄单写契补贴' : '抄书/看账补贴'),
+            cost: 1,
+            eff: '铜钱+' + copyCopper + '·识字转业值+1·文章火候+1',
+            desc: hasCraftSide
+              ? '抄书看账兼做篾木小活挣现钱（手艺额外多挣25文），不靠家里硬扛也能蓄后路。'
+              : '就算不中，识字、誊抄和替人看账也会慢慢沉成转业底子。',
+            can: S.识字 || hasCraftSide,
+            why: (S.识字 || hasCraftSide) ? '' : '尚不识字且无手艺'
+          });
           // 落第后的“教读/誊抄”退路应当在冬清账·中旬就能试着接上（而不是拖到冬尾才出现）。
           // 这里特意只放在冬中旬：它是“落第后重整卷样”之外，另一条更现实的当年退路。
           if (
@@ -15357,7 +15555,19 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           // 真正的应场资格改在 `resolveExamAttempt()` 里落账判定，
           // 否则会把“场外受阻”提前拦死在按钮层，既进不了状态，也锁不住回放。
           A.push({ id: 'e_exam', name: season.id === 'winter' ? ('冬前补撞一回' + examAttemptTargetLabel(S.童试层级, S.生员身份)) : ('下场冲' + examAttemptTargetLabel(S.童试层级, S.生员身份)), cost: 2, eff: '触发' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '回话·盘缠档+1', desc: '秋冬若硬去撞场，也会先把盘缠、保结后手和纸墨落到账里；若读法、文章、保结或供读链条没真接成线，就只算“场外受阻”，不会被按钮层提前抹掉。眼下冲的只是' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '，并不会把后面几关一并抹平。', can: (season.id === 'autumn' || season.id === 'winter') && !S.生员身份 && !S.本年下场, why: examAttemptBlockedWhy(season.id), once: true });
-          A.push({ id: 'e_copy', name: season.id === 'winter' ? '誊抄契字补年关钱' : '抄书/看账补贴', cost: 1, eff: '铜钱+' + copyCopper + '·识字转业值+1·文章火候+1', desc: '把识字底子临时换成一点现钱，也算给后路添一层。', can: S.识字, why: S.识字 ? '' : '尚不识字' });
+          A.push({
+            id: 'e_copy',
+            name: hasCraftSide
+              ? (S.识字 ? (season.id === 'winter' ? '年关抄单/手艺补贴' : '抄书/凭手艺接活补贴') : '凭手艺做零活补贴')
+              : (season.id === 'winter' ? '誊抄契字补年关钱' : '抄书/看账补贴'),
+            cost: 1,
+            eff: '铜钱+' + copyCopper + '·识字转业值+1·文章火候+1',
+            desc: hasCraftSide
+              ? '凭识字与幼年手艺接活挣现钱（手艺额外多挣25文），缓解供读压力。'
+              : '把识字底子临时换成一点现钱，也算给后路添一层。',
+            can: S.识字 || hasCraftSide,
+            why: (S.识字 || hasCraftSide) ? '' : '尚不识字且无手艺'
+          });
           A.push({
             id: 'e_tail_grain',
             name: season.id === 'spring'
@@ -16404,7 +16614,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               S.铜钱 += copyCopper; S.识字转业值 += 1; S.文章火候 += 1; S.本年誊抄次数 += 1; S.本年纸墨支出文 += copyPaperCost;
               noteExamSelfRaised(copyCopper);
               pushExamSeasonTag(stepTag + '誊抄补贴');
-              log.push(['抄书/看账补贴：铜钱+' + copyCopper + '、识字转业值+1、文章火候+1' + copyPaperPay.text + (S.家传书香 > 0 ? '（家传书香让这层笔墨活更容易接到）' : ''), 'good']);
+              log.push([(hasCraftSide ? '抄书/凭手艺补贴：' : '抄书/看账补贴：') + '铜钱+' + copyCopper + '、识字转业值+1、文章火候+1' + copyPaperPay.text + (hasCraftSide ? '（幼年手艺额外多挣25文）' : '') + (S.家传书香 > 0 ? '（家传书香让这层笔墨活更容易接到）' : ''), 'good']);
               settleExamSelfRaisedRelief(log, stepTag);
               break;
             case 'e_spring_open_packet':
@@ -20128,7 +20338,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         ? '又一年春起 →'
         : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + familyXunLabel(xun + 1) + ' →')),
       ap: 3,
-      commitLabel: isYearEnd ? ('了这一' + adultStageName + '年 →') : '了这一旬家计细账 →',
+      commitLabel: isYearEnd ? ('结算这一' + adultStageName + '年 →') : '结算这一旬家计细账 →',
       shock: false,
       note: adultStageName + '按春起、夏长、秋收、冬藏逐旬过账。每旬 3 点通常只够顾一手主营生、一手家内或市面细账，再留一手给差役、衣药、旧债或明春后手。' + (S.妻室 ? '' : ' 未婚不会锁死后续人生；你仍会做活、顾原家、当户、养老，只是不自动生成妻子与子女。')
         + (bridge.note ? ' ' + bridge.note : '')
@@ -23407,7 +23617,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       next: isYearEnd ? householdNextPhaseAfterCurrentYear() : 'household',
       nextLabel: isYearEnd ? householdYearEndNextLabel() : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + householdXunLabel(xun + 1) + ' →')),
       ap: 2,
-      commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
+      commitLabel: isYearEnd ? '结算这一年当户 →' : '收住这一旬当户账 →',
       note: '当户以后，分家薄田、旧工账、旧工头人情、里甲差钱与年关后手都要在同一年里逐旬拆开；旺工回钱再快，也不能同时填平每一本账。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (hp.note ? ' ' + hp.note : ''),
@@ -24182,7 +24392,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       nextLabel: isYearEnd ? householdYearEndNextLabel() : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + householdXunLabel(xun + 1) + ' →')),
       ap: 2,
       shock: false,
-      commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
+      commitLabel: isYearEnd ? '结算这一年当户 →' : '收住这一旬当户账 →',
       note: '当户以后，分家薄田、自耕与租谷、差票与里甲人情、代役现银与年关后手都要逐旬拆开；秋里见粮，也不等于年关各账自然结清。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (hp.note ? ' ' + hp.note : ''),
@@ -24610,7 +24820,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       next: isYearEnd ? householdNextPhaseAfterCurrentYear() : 'household',
       nextLabel: isYearEnd ? householdYearEndNextLabel() : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + householdXunLabel(xun + 1) + ' →')),
       ap: 2,
-      commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
+      commitLabel: isYearEnd ? '结算这一年当户 →' : '收住这一旬当户账 →',
       note: '当户以后，铺里旧脚钱、师门门路、分得薄田与差钱后手会在四季里轮番追账；旧铺认得你，不等于每一次回话都能换成现钱。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (hp.note ? ' ' + hp.note : ''),
@@ -25581,7 +25791,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       next: isYearEnd ? householdNextPhaseAfterCurrentYear() : 'household',
       nextLabel: isYearEnd ? householdYearEndNextLabel() : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + householdXunLabel(xun + 1) + ' →')),
       ap: 2,
-      commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
+      commitLabel: isYearEnd ? '结算这一年当户 →' : '收住这一旬当户账 →',
       note: '商路当户要把分家薄田、旧商账、供读后手与应役现银分段落账。货路、人情与未回款都可能还在，但年关真正能用的只有已经回手的米银。'
         + ' 当前年内分流=' + householdMerchantSplitText + '。'
         + (bridge.note ? ' ' + bridge.note : '')
@@ -27509,7 +27719,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       next: isYearEnd ? householdNextPhaseAfterCurrentYear() : 'household',
       nextLabel: isYearEnd ? householdYearEndNextLabel() : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + householdXunLabel(xun + 1) + ' →')),
       ap: 2,
-      commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
+      commitLabel: isYearEnd ? '结算这一年当户 →' : '收住这一旬当户账 →',
       note: '举业当户要同时处理分书、税则、旧馆账、保结人情、优免路数与分得薄田。名分只能改变一部分制度摩擦，不能替这房人把每一本账自动结清。'
         + (householdExamCarryNarrative ? (' 前头三学年的旧账到了当户也还在：' + householdExamCarryNarrative + '。') : '')
         + (bridge.note ? ' ' + bridge.note : '')
@@ -28493,7 +28703,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       nextLabel: isYearEnd ? householdYearEndNextLabel() : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + householdXunLabel(xun + 1) + ' →')),
       ap: 2,
       shock: false,
-      commitLabel: isYearEnd ? '了这一年当户 →' : '收住这一旬当户账 →',
+      commitLabel: isYearEnd ? '结算这一年当户 →' : '收住这一旬当户账 →',
       note: '当户以后，分家、旧账、差钱与里甲人情会在四季里逐旬追上来；眼前补住一处，往往意味着另一处只能缓办。均分、立户与应役后手都会沿这一年的真实账路继续往下追。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (hp.note ? ' ' + hp.note : ''),
@@ -29023,7 +29233,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           ? ('转入' + nextSeason.name + '·上旬 →')
           : ('转入' + season.name + '·' + elderXunLabel(xun + 1) + ' →')),
       ap: (season.id === 'winter' ? 3 : 2),
-      commitLabel: isSeasonEnd ? '了这一季养老账 →' : '收住这一旬养老账 →',
+      commitLabel: isSeasonEnd ? '结算这一季养老账 →' : '收住这一旬养老账 →',
       note: '功能容量随龄下降，劳作让位于休息医药。'
         + (isSingleChildlessAdult()
           ? '独身无子，养老须全靠口食田与委托田租、旧积蓄及宗族亲房照应，旧识照应也要靠钱去维。老来真正难的，是如何把米、药与回话一口口落回真账上。'
@@ -30666,7 +30876,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         定额佃状态: routeAwareCarry.定额佃状态,
         雇身份: routeAwareCarry.雇身份,
         学徒去向: routeAwareCarry.学徒去向,
-        举业结局: routeAwareCarry.举业结局
+        举业结局: routeAwareCarry.举业结局,
+        _heirPrep: S._heirPrep ? JSON.parse(JSON.stringify(S._heirPrep)) : undefined
       });
       S._deathRemainderText = remainderText;
       if (isMerchantDeathRoute) deathTag = '你这一生在外跑过商路，' + (merchantDiedOnRoad ? '临了客死商途' : '临了总算归乡收束') + '；身后连旧账、回钱与反哺名声' + (S.商路供读银 > 0 ? '与供读专账' : '') + (pendingRentMi > 0 ? '、尚未结回的委托田租' : '') + '也一并结进遗产。';
@@ -30708,7 +30919,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         定额佃状态: routeAwareCarry.定额佃状态,
         雇身份: routeAwareCarry.雇身份,
         学徒去向: routeAwareCarry.学徒去向,
-        举业结局: routeAwareCarry.举业结局
+        举业结局: routeAwareCarry.举业结局,
+        _heirPrep: S._heirPrep ? JSON.parse(JSON.stringify(S._heirPrep)) : undefined
       });
       S._deathRemainderText = '';
       if (isMerchantDeathRoute) deathTag = '你这一生在外跑过商路，' + (merchantDiedOnRoad ? '临了客死商途' : '临了总算归乡收束') + '；虽未留下亲生承嗣，旧账、回钱与顾家名声' + (S.商路供读银 > 0 ? '与供读专账' : '') + (pendingRentMi > 0 ? '、委托经营账上的待结田租' : '') + '仍要在旁支账里结清。';

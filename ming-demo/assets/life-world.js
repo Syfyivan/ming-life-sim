@@ -203,23 +203,43 @@
     if (!S) return null;
     var seed = worldSeedOf(S, generation);
     var isMil = S.户籍类型 === '军籍';
+    var isArtisan = S.户籍类型 === '匠籍';
+    var snapId = S.父快照ID || '';
     if (!S._cast) {
+      var fatherNote = isMil
+        ? '卫所军户出身，常年为原籍军装盘缠与田面奔忙。'
+        : isArtisan
+          ? '市镇轮班篾木匠出身，守着两间作坊手艺养家，年年按例纳班匠折银。'
+          : snapId === 'jiangnan_landowner_second_son'
+            ? '守着十亩自耕水田的江南中产自耕户，年景好时仓里有余粮，却最怕里甲催税与族亲攀借。'
+            : snapId === 'jiangnan_scholar_second_son'
+              ? '早年考过童试的老童生，靠薄田与替乡邻教蒙童度日，书箱里还留着几部旧注疏。'
+              : '老实佃农，守着祖上几亩薄田与佃约养活一家。';
+      var brotherNote = isMil
+        ? '按例先顶着原籍卫所名册的头一份担子。'
+        : isArtisan
+          ? '从小跟着父亲在作坊里刨木编篾，将来多半先接下铺头手艺。'
+          : snapId === 'jiangnan_landowner_second_son'
+            ? '长你几岁，平日随父管水田账目与里甲差票，析产时将与你均分这十亩家业。'
+            : '长你几岁，待成家析产时将与你分算家业。';
       S._cast = {
         father: {
           role: '父亲',
           status: '健在',
-          note: isMil ? '卫所军户出身，常年为原籍军装盘缠与田面奔忙。' : '老实佃农，守着祖上几亩薄田与佃约养活一家。'
+          note: fatherNote
         },
         mother: {
           role: '母亲',
           status: '健在',
-          note: '操持灶下与纺绩，是家中最常为口粮和衣药周旋的人。'
+          note: isArtisan
+            ? '操持灶下、纺绩并帮手打理作坊杂务，是家中最常周旋柴米的人。'
+            : '操持灶下与纺绩，是家中最常为口粮和衣药周旋的人。'
         },
         brother: {
           role: '长兄',
-          status: '同灶帮耕',
+          status: isArtisan ? '作坊帮工' : '同灶帮耕',
           relation: '尚睦',
-          note: isMil ? '按例先顶着原籍卫所名册的头一份担子。' : '长你几岁，待成家析产时将与你分算家业。'
+          note: brotherNote
         },
         wife: null,
         children: [],
@@ -361,6 +381,8 @@
   // ── 幼年各阶段差异化时代叙事（消除 11 轮重复同一句话） ─────────
   function childhoodRichNarrative(S, childStage, childRound, isLast, generation, carryOver, inheritedCarryNoteFn) {
     var isMil = S.户籍类型 === '军籍';
+    var isArtisan = S.户籍类型 === '匠籍';
+    var snapId = S.父快照ID || '';
     var cast = ensureCast(S, generation);
     var climate = getYearClimate(S, generation);
     if (childStage === 0 && childRound === 0) {
@@ -368,6 +390,17 @@
         return '这段人生从出生开始：你降生在江南一户<span class="em">世袭军户</span>人家，<span class="em">排行次子</span>。家里名下薄田 ' + S.田亩 + ' 亩、存米 ' + S.存米 + ' 石，却还要年年筹措原籍卫所的军装与盘缠。' +
           (generation > 1 && carryOver ? ('这一手承自上一代结清后的家底：' + inheritedCarryNoteFn(carryOver)) : '') +
           '往后十几年，你在灶火、田埂与兵册风声里一点点长大。';
+      }
+      if (isArtisan) {
+        return '这段人生从出生开始：你降生在江南市镇一户<span class="em">世袭匠籍手艺人家</span>，<span class="em">排行次子</span>。屋后只有 ' + S.田亩 + ' 亩菜地薄田，全家靠作坊篾木泥水手艺吃饭，按嘉靖四十一年定例还得年年缴纳班匠折银。' +
+          (generation > 1 && carryOver ? ('这一手承自上一代结清后的家底：' + inheritedCarryNoteFn(carryOver)) : '') +
+          '从小听着刨花声与算盘声长大，手艺底子就在耳濡目染里落了根。';
+      }
+      if (snapId === 'jiangnan_landowner_second_son' && generation <= 1) {
+        return '这段人生从出生开始：你降生在江南一户<span class="em">殷实自耕户</span>人家，<span class="em">排行次子</span>。家里自有水田 ' + S.田亩 + ' 亩、白银 ' + S.白银 + ' 两、存米 ' + S.存米 + ' 石，在乡里算宽裕中产，七岁便可从容入私塾；只是田多役重，里甲催粮折银与族亲借贷也同样盯着这扇大门。';
+      }
+      if (snapId === 'jiangnan_scholar_second_son' && generation <= 1) {
+        return '这段人生从出生开始：你降生在江南一户<span class="em">寒门书香人家</span>，<span class="em">排行次子</span>。家中仅有薄田 ' + S.田亩 + ' 亩、背着 ' + (S.负债银 || 0) + ' 两旧债，却藏着祖父留下的旧书箱，族中尚存几分体面。从小听着爹娘念诵《三百千》长大，既比旁家早摸书卷，也最懂“耕读难全”的紧巴滋味。';
       }
       return '这段人生从出生开始：你降生在江南一户民籍佃农家，<span class="em">排行次子</span>。这户有薄田 ' + S.田亩 + ' 亩、存米 ' + S.存米 + ' 石。' +
         (generation > 1 && carryOver ? ('这一手不是凭空重置，而是沿上一手结清后的家底接着长：' + inheritedCarryNoteFn(carryOver)) : '') +
@@ -1292,6 +1325,506 @@
           ]
         });
       }
+
+      // ─── 7.5 出身家世专属风波（殷实大户 / 匠籍班匠银 / 寒门书箱）───
+      if ((S.田亩 || 0) >= 8 || S.父快照ID === 'jiangnan_landowner_second_son') {
+        pool.push({
+          id: 'evt_origin_landowner_levy',
+          tag: '里甲大户',
+          title: '轮值里甲催税与族亲登门借粮',
+          scene: '乡里人都晓得你家田亩厚实。今年县里清丈折银、催办漕粮，里书头一个找上门要大户垫办水脚银；偏巧两家远房族亲也拎着空袋来借稻种。殷实人家在江南从不是高枕无忧，越有产越被盯着。',
+          choices: [
+            {
+              label: '出铜钱二百八十文了结里甲水脚并匀出一石米济族',
+              cost: '铜钱-280·存米-1',
+              effect: '家族+8、乡里口碑稳固，避免里书挑刺',
+              can: function (st) { return (st.铜钱 || 0) >= 280 && (st.存米 || 0) >= 1; },
+              why: '铜钱不足280文或存米不足1石',
+              run: function (st, log) {
+                spendCopperSafe(st, 280);
+                spendRiceSafe(st, 1);
+                st.家族 = clamp((st.家族 || 0) + 8, 0, 100);
+                recordChronicle(st, '大户应役济族', '轮值里甲折银时垫付水脚并匀米周济远房，保住门第体面。', generation);
+                log.push(['你按田册核清数额交了水脚，又匀出一石米借给远房作种：铜钱-280、存米-1、家族+8。', 'good']);
+              }
+            },
+            {
+              label: '只按黄册实数交折银，婉拒远房借粮',
+              cost: '铜钱-160',
+              effect: '保住仓米，家族-2',
+              can: function (st) { return (st.铜钱 || 0) >= 160; },
+              why: '铜钱不足160文',
+              run: function (st, log) {
+                spendCopperSafe(st, 160);
+                st.家族 = clamp((st.家族 || 0) - 2, 0, 100);
+                log.push(['你翻出老田契把折银算得分毫不差，推说仓里要留口粮婉拒了借米：铜钱-160、家族-2。', 'good']);
+              }
+            },
+            {
+              label: '亲自去县衙房科对账申辩，力争少摊杂派',
+              cost: '体魄-4',
+              effect: '识字/懂账者可省下折银，家族+2',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 0) - 4, 0, 100);
+                if (st.识字) {
+                  st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                  log.push(['你凭着识字懂账在房科逐条核对鱼鳞册，里书不敢乱加耗米：体魄-4、家族+3。', 'good']);
+                } else {
+                  spendCopperSafe(st, Math.min(st.铜钱 || 0, 100));
+                  log.push(['不懂官房暗语，在县前苦等两日仍破费些许茶水钱：体魄-4。', 'bad']);
+                }
+              }
+            }
+          ]
+        });
+      }
+
+      if (S.户籍类型 === '匠籍') {
+        pool.push({
+          id: 'evt_origin_artisan_banjiang',
+          tag: '匠籍定例',
+          title: '嘉靖四十一年定例·班匠折银催征',
+          scene: '按朝廷嘉靖四十一年全面定例，轮班匠不须赴京服力役，一律改为每名每年征班匠银四钱五分（折约四百五十文）。虽免了千里奔波之苦，世袭匠籍仍在老册上钉着，今年衙役又按册来收这笔折银。',
+          choices: [
+            {
+              label: '爽快如数纳四百五十文班匠折银，换一年清静',
+              cost: '铜钱-450',
+              effect: '免官差纠缠，家族+3、保住工坊信誉',
+              can: function (st) { return (st.铜钱 || 0) >= 450; },
+              why: '铜钱不足450文',
+              run: function (st, log) {
+                spendCopperSafe(st, 450);
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                recordChronicle(st, '完纳班匠银', '依嘉靖四十一年班匠折银定例按期完纳四钱五分，保住市镇工坊安稳。', generation);
+                log.push(['领了朱红印票收好，虽肉疼却不用再听差役拍门：铜钱-450、家族+3。', 'good']);
+              }
+            },
+            {
+              label: '连夜赶一批精细篾木急活凑钱抵银',
+              cost: '体魄-6',
+              effect: '少动家底，实耗铜钱-150，手艺更纯熟',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 0) - 6, 0, 100);
+                spendCopperSafe(st, Math.min(st.铜钱 || 0, 150));
+                st.技艺进度 = Math.min(4, (st.技艺进度 || 0) + 1);
+                st.家传手艺 = Math.max(st.家传手艺 || 0, 1);
+                log.push(['点着菜油灯连熬五夜赶完邻镇茶商的货箱，拿工钱折了大半班匠银：体魄-6、手艺见长。', 'good']);
+              }
+            }
+          ]
+        });
+      }
+
+      if (S.父快照ID === 'jiangnan_scholar_second_son' || (S.家传书香 || 0) >= 1) {
+        pool.push({
+          id: 'evt_origin_scholar_books',
+          tag: '书香守旧',
+          title: '城里书坊高价求购祖传旧版注疏',
+          scene: '家里书箱底层压着两套先祖手批的《四书大全》旧抄本。苏州书坊掌柜听闻后派人来问价，愿出整银一两收去翻刻。家里眼下正缺现钱周转，卖还是留，全在你一念之间。',
+          choices: [
+            {
+              label: '咬牙守住祖传书箱不卖，留给后人启蒙',
+              cost: '放弃一两现银',
+              effect: '家传书香+1、家族+5，后代启蒙底子更厚',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.家传书香 = (st.家传书香 || 0) + 1;
+                st.家族 = clamp((st.家族 || 0) + 5, 0, 100);
+                recordChronicle(st, '守书传家', '手头吃紧之际婉拒书坊高价，守住先祖手批《四书》旧抄本留传后人。', generation);
+                log.push(['你把旧书晒过秋阳重新用蓝布包好：“饿肚子能熬，书箱空了家风就散了。”家传书香+1、家族+5。', 'good']);
+              }
+            },
+            {
+              label: '含泪售出旧抄本换白银一两应急',
+              cost: '家传书香-1',
+              effect: '白银+1两，立刻缓解家中燃眉之急',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.白银 = (st.白银 || 0) + 1;
+                st.家传书香 = Math.max(0, (st.家传书香 || 0) - 1);
+                recordChronicle(st, '典书救急', '家计困窘时忍痛将祖传旧书售予书坊，换得白银一两撑过难关。', generation);
+                log.push(['把银锭揣进袖口时心里空落落的，但家里的债与口粮终于松了口气：白银+1两。', 'bad']);
+              }
+            }
+          ]
+        });
+      }
+
+      // ─── 7.6 科举进阶事件链（生员岁考补廪 → 南京应天府秋闱乡试）───
+      if (S.生员身份 && !S.功名进阶) {
+        pool.push({
+          id: 'evt_exam_suikao',
+          tag: '提学岁考',
+          title: '提学道按临本府·三年岁考定等第',
+          scene: '明制提学官三岁两行岁考，生员按文章分列六等：考列一等者依序补为“廪膳生员”，官府月给廪米、乡里礼遇倍增；若考落四五等则要受戒饬乃至革退。同县秀才都在挑灯温《四书》制艺。',
+          choices: [
+            {
+              label: '备足纸墨盘缠赴府学参加岁考',
+              cost: '铜钱-120·体魄-4',
+              effect: '文笔/识字扎实者可考列一等补廪膳生（此后岁给廪米+1石），否则稳守生员名分',
+              can: function (st) { return (st.铜钱 || 0) >= 120; },
+              why: '铜钱不足120文',
+              run: function (st, log) {
+                spendCopperSafe(st, 120);
+                st.体魄 = clamp((st.体魄 || 0) - 4, 0, 100);
+                var strongScholar = (st.文章火候 || 0) >= 4 || (st.识字进度 || 0) >= 3 || (st.家传书香 || 0) >= 1;
+                if (strongScholar && hashNum(worldSeedOf(st, generation) + '|suikao|' + st.年龄) < 0.72) {
+                  st.功名进阶 = '廪生';
+                  st.家族 = clamp((st.家族 || 0) + 8, 0, 100);
+                  st.存米 = (st.存米 || 0) + 1;
+                  recordChronicle(st, '岁考补廪', '府学提学岁考名列一等，循例补为廪膳生员，享官给廪米。', generation);
+                  log.push(['放榜之日你名列一等前列，循例补为县学廪膳生员！铜钱-120、体魄-4、存米+1、家族+8（往后中年每年再享廪米补贴）。', 'good']);
+                } else {
+                  st.功名进阶 = '附生';
+                  st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                  recordChronicle(st, '岁考平过', '赴府学应提学岁考，列二三等平安保住生员衣巾。', generation);
+                  log.push(['岁考稳居二三等，虽未补上廪额，却安稳保住生员衣巾与二丁优免：铜钱-120、体魄-4、家族+3。', 'good']);
+                }
+              }
+            },
+            {
+              label: '递呈告假缓考，留在乡馆专心教蒙童挣束脩',
+              cost: '错失补廪机会',
+              effect: '铜钱+180，保住体力与眼前锅火',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.铜钱 = (st.铜钱 || 0) + 180;
+                st.功名进阶 = '附生';
+                log.push(['你盘算家中用度实在抽不开身，托学官递了告假条，安心在乡馆多收两月束脩：铜钱+180。', 'good']);
+              }
+            }
+          ]
+        });
+      }
+
+      if (S.生员身份 && S.功名进阶 !== '举人') {
+        pool.push({
+          id: 'evt_exam_xiangshi',
+          tag: '秋闱乡试',
+          title: '子午卯酉秋闱大比·赴南京应天府乡试',
+          scene: '又逢三年秋闱大比，南直隶士子云集南京江南贡院。按《明史·选举志》，南直隶乡试解额仅一百三十余名，实际录取率仅百分之三至五，千军万马挤一独木桥。去一趟南京盘缠需白银二两（或铜钱千六），中了便成“举人老爷”免全户杂徭，不中便是江南无数老秀才的寻常宿命。',
+          choices: [
+            {
+              label: '筹足盘缠渡江赴南京江南贡院应秋闱乡试',
+              cost: '白银-2（或白银-1+铜钱-800，或铜钱-1600）·体魄-6',
+              effect: '依史实严酷录取率搏举人功名；若落第仍增厚大场阅历与乡馆身价',
+              can: function (st) {
+                return (st.白银 || 0) >= 2
+                  || ((st.白银 || 0) >= 1 && (st.铜钱 || 0) >= 800)
+                  || (st.铜钱 || 0) >= 1600;
+              },
+              why: '盘缠不足（需白银2两，或1两+800文，或1600文）',
+              run: function (st, log) {
+                if (spendSilverSafe(st, 2)) {
+                  // paid 2 silver
+                } else if ((st.白银 || 0) >= 1 && (st.铜钱 || 0) >= 800) {
+                  spendSilverSafe(st, 1);
+                  spendCopperSafe(st, 800);
+                } else {
+                  spendCopperSafe(st, 1600);
+                }
+                st.体魄 = clamp((st.体魄 || 0) - 6, 0, 100);
+                // 严守史实低中举率：基础 6%，廪生/高文笔/书香最高加成至 18%
+                var passRate = 0.06
+                  + (st.功名进阶 === '廪生' ? 0.05 : 0)
+                  + ((st.文章火候 || 0) >= 5 ? 0.04 : 0)
+                  + ((st.家传书香 || 0) >= 2 ? 0.03 : 0);
+                var roll = hashNum(worldSeedOf(st, generation) + '|xiangshi|' + st.年龄 + '|' + (st.文章火候 || 0));
+                if (roll < passRate) {
+                  st.功名进阶 = '举人';
+                  var reg = st.户籍类型 || '民籍';
+                  st.身份 = reg + '·举人';
+                  st.家族 = clamp((st.家族 || 0) + 18, 0, 100);
+                  st.家传书香 = (st.家传书香 || 0) + 2;
+                  st.铜钱 = (st.铜钱 || 0) + 600;
+                  recordChronicle(st, '应天中举', '秋闱渡江赴南京江南贡院应试，竟然金榜题名中式举人，宗族乡里大振！', generation);
+                  log.push(['桂榜张出，报喜锣鼓一路敲到村口——你竟中了南直隶乡试举人！体魄-6、家族+18、贺仪铜钱+600、家传书香+2，往后享举人免差优免。', 'good']);
+                } else {
+                  st.家传书香 = (st.家传书香 || 0) + 1;
+                  st.识字转业值 = (st.识字转业值 || 0) + 2;
+                  st.铜钱 = (st.铜钱 || 0) + 200;
+                  recordChronicle(st, '秋闱落第', '筹资赴南京应天府乡试，九日三场竭尽心力仍名落孙山，返乡坐馆课徒。', generation);
+                  log.push(['贡院号舍里熬过三场九日，桂榜上终究无名。虽叹时运，但大场阅历让乡里东家更敬重，返乡坐馆反添聘仪：铜钱+200、体魄-6、家传书香+1。', 'bad']);
+                }
+              }
+            },
+            {
+              label: '量力而行、辞谢秋闱，留乡坐馆专心教书贴家',
+              cost: '无支出',
+              effect: '铜钱+360、家族+4，安稳守住一家锅火',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.铜钱 = (st.铜钱 || 0) + 360;
+                st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
+                recordChronicle(st, '坐馆课徒', '权衡秋闱成算与家计，选择留乡坐馆教蒙童，稳收束脩养家。', generation);
+                log.push(['你看着账本上的米油细数，合上试帖诗集安心在镇上坐馆教书：铜钱+360、家族+4。', 'good']);
+              }
+            },
+            {
+              label: '留乡替大户草拟田契呈文（涉讼师边缘挣厚酬）',
+              cost: '声望风险（家族-5）',
+              effect: '铜钱+520，但易招官府与乡里非议',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.铜钱 = (st.铜钱 || 0) + 520;
+                st.家族 = clamp((st.家族 || 0) - 5, 0, 100);
+                recordChronicle(st, '代笔呈文', '凭生员文笔替人草拟田契状纸挣得厚酬，虽宽了家计却遭乡里微词。', generation);
+                log.push(['几纸利落呈文换来沉甸甸五百二十文润笔，只是街坊背地里议论你沾了讼师气：铜钱+520、家族-5。', 'good']);
+              }
+            }
+          ]
+        });
+      }
+
+      // ─── 7.7 夫妻日常与磨合事件链（严格门控：仅已婚触发，独身 0 泄漏）───
+      if (S.妻室 && cast && cast.wife) {
+        var wifeName = cast.wife.surname;
+        pool.push({
+          id: 'evt_spouse_loom',
+          tag: '夫妻共济',
+          title: '冬夜油灯下·' + wifeName + '商议添置新织机',
+          scene: '江南松江太仓一带土布畅销。夜里灯花结穗，' + wifeName + '一边理棉纱一边跟你商量：家里那台旧织机梭子总卡线，若肯花二百六十文请木匠打一台新机子，往后每年冬春多织出几匹好布，家里现钱能活络许多。',
+          choices: [
+            {
+              label: '咬牙拿出二百六十文请木匠打新织机',
+              cost: '铜钱-260',
+              effect: wifeName + '织布贴家永久增收（每年+120文）、家族+4',
+              can: function (st) { return (st.铜钱 || 0) >= 260; },
+              why: '铜钱不足260文',
+              run: function (st, log) {
+                spendCopperSafe(st, 260);
+                st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
+                if (st._cast && st._cast.wife) {
+                  st._cast.wife.copperBonus = (st._cast.wife.copperBonus || 0) + 120;
+                  st._cast.wife.note = wifeName + '添了新织机，机杼声彻冬夜，土布贴家愈发稳当。';
+                }
+                recordChronicle(st, '添置织机', '与妻室' + wifeName + '商议添置新棉织机，男耕女织共撑家计。', generation);
+                log.push(['新织机支在东厢窗下，梭声清脆利落，' + wifeName + '眉眼都舒展开了：铜钱-260、家族+4，往后每年纺绩贴家+120文。', 'good']);
+              }
+            },
+            {
+              label: '先修补旧机凑合用，省下现钱防灾荒',
+              cost: '无支出',
+              effect: '保住现钱周转，体魄+2（若会手艺可顺手修好省钱！）',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 0) + 2, 0, 100);
+                if (st.技艺 && st.技艺 !== '无' && st._cast && st._cast.wife) {
+                  st._cast.wife.copperBonus = (st._cast.wife.copperBonus || 0) + 60;
+                  st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                  log.push(['你凭着幼年练就的篾木手艺亲手刨换了旧机梭轴，没花一文钱也顺滑不少：家族+3、往后每年纺绩贴家+60文！', 'good']);
+                } else {
+                  log.push(['' + wifeName + '体谅手头紧，只点了点头把旧梭子绑紧接着纺：保住现钱、体魄+2。', 'good']);
+                }
+              }
+            }
+          ]
+        });
+
+        pool.push({
+          id: 'evt_spouse_illness',
+          tag: '家室冷暖',
+          title: '寒冬浆洗劳累·' + wifeName + '风寒卧病',
+          scene: '入冬连日阴湿，' + wifeName + '在河埠头浆洗冻着了，入夜发起高热咳得直不起腰。屋里冷灶冰锅，请镇上郎中开好药是一笔不小开销，但硬扛又怕落下病根。',
+          choices: [
+            {
+              label: '立刻请城里良医诊脉抓三副好药细心煎服',
+              cost: '铜钱-220',
+              effect: wifeName + '很快痊愈不落病根，夫妻情深（家族+6）',
+              can: function (st) { return (st.铜钱 || 0) >= 220; },
+              why: '铜钱不足220文',
+              run: function (st, log) {
+                spendCopperSafe(st, 220);
+                st.家族 = clamp((st.家族 || 0) + 6, 0, 100);
+                recordChronicle(st, '延医护妻', '妻室' + wifeName + '冬夜病重，倾囊请良医调治痊愈。', generation);
+                log.push(['连喝三副汤药出了透汗，' + wifeName + '退了烧，红着眼眶拉住你的袖子：铜钱-220、家族+6。', 'good']);
+              }
+            },
+            {
+              label: '买两副寻常姜桂草药，自己守夜熬粥照料',
+              cost: '铜钱-60·体魄-4',
+              effect: '省下大半药费，家族+3',
+              can: function (st) { return (st.铜钱 || 0) >= 60; },
+              why: '铜钱不足60文',
+              run: function (st, log) {
+                spendCopperSafe(st, 60);
+                st.体魄 = clamp((st.体魄 || 0) - 4, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                log.push(['你在灶前守了两夜火，虽然熬得眼圈发青，好在' + wifeName + '慢慢缓过来了：铜钱-60、体魄-4、家族+3。', 'good']);
+              }
+            },
+            {
+              label: '手头实在拮据，只熬红糖生姜汤硬扛过去',
+              cost: '无支出',
+              effect: '体魄-2、家族-3，妻室落了点体弱病根',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 0) - 2, 0, 100);
+                st.家族 = clamp((st.家族 || 0) - 3, 0, 100);
+                if (st._cast && st._cast.wife) st._cast.wife.bodyCost = (st._cast.wife.bodyCost || 0) - 40;
+                log.push(['病拖了半月才勉强下床，自此入冬总爱咳嗽：体魄-2、家族-3。', 'bad']);
+              }
+            }
+          ]
+        });
+
+        pool.push({
+          id: 'evt_spouse_inlaws',
+          tag: '姻亲急难',
+          title: '岳家遭旱颗粒无收，小舅子登门借急',
+          scene: '秋收刚过，' + wifeName + '的弟弟满脚泥泞找上门，说岳父家高田遭旱绝收，连过冬口粮都没着落，红着脸求借三百文（或一石米）渡过年关。' + wifeName + '站在门后没作声，只是把围裙攥得发白。',
+          choices: [
+            {
+              label: '匀出三百文（或一石存米）帮衬岳家过冬',
+              cost: '铜钱-300（或存米-1）',
+              effect: '家族+7，姻亲感念深厚（晚年留人情回响）',
+              can: function (st) { return (st.铜钱 || 0) >= 300 || (st.存米 || 0) >= 1; },
+              why: '铜钱不足300文且存米不足1石',
+              run: function (st, log) {
+                if (spendCopperSafe(st, 300)) {
+                  log.push(['你数出三百文塞给小舅子让丈人买粮：铜钱-300、家族+7，' + wifeName + '背过身悄悄抹了泪。', 'good']);
+                } else {
+                  spendRiceSafe(st, 1);
+                  log.push(['你亲自帮着装满一石新米让小舅子挑回去：存米-1、家族+7，两家亲戚走得更近。', 'good']);
+                }
+                st.家族 = clamp((st.家族 || 0) + 7, 0, 100);
+                st._helpedInlaws = true;
+                recordChronicle(st, '周济岳家', '岳家高田遭旱时慷慨匀资周济，两家姻亲愈发和睦。', generation);
+              }
+            },
+            {
+              label: '自家也不宽裕，量力匀八十文略表心意',
+              cost: '铜钱-80',
+              effect: '保住自家过冬口粮，家族+1',
+              can: function (st) { return (st.铜钱 || 0) >= 80; },
+              why: '铜钱不足80文',
+              run: function (st, log) {
+                spendCopperSafe(st, 80);
+                st.家族 = clamp((st.家族 || 0) + 1, 0, 100);
+                log.push(['你如实摊开自家难处，拿出八十文请小舅子带回买粗粮：铜钱-80、家族+1。', 'good']);
+              }
+            },
+            {
+              label: '实言自家米缸见底，只能留顿便饭婉拒',
+              cost: '无支出',
+              effect: '保住现钱与存米，家族-3',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.家族 = clamp((st.家族 || 0) - 3, 0, 100);
+                log.push(['小舅子低着头吃完一碗糙米饭走了，屋里一连几日都静悄悄的：家族-3。', 'bad']);
+              }
+            }
+          ]
+        });
+      }
+
+      // ─── 7.8 儿女教养养成与第 2 代真实遗传（严格门控：仅育有子女触发，无子 0 泄漏）───
+      if ((S.子数 || 0) + (S.女数 || 0) > 0) {
+        var firstChild = (cast && cast.children && cast.children[0]) || { name: '长儿' };
+        pool.push({
+          id: 'evt_parenting_educate',
+          tag: '育儿教养',
+          title: '孩儿七八岁开蒙之年·教什么安身立命？',
+          scene: '膝下' + firstChild.name + '转眼到了七八岁启蒙的年纪，大眼睛机灵透亮。你在灯下想起自己当年幼年吃的苦、走的路——这一代打算先给后辈打下哪一块底子？这项安排将直接传到下一代起手。',
+          choices: [
+            {
+              label: '咬牙交束脩送去村塾开蒙认字',
+              cost: '铜钱-240',
+              effect: '家传书香+1、家族+4；下一代出生自带识字启蒙底子！',
+              can: function (st) { return (st.铜钱 || 0) >= 240; },
+              why: '铜钱不足240文',
+              run: function (st, log) {
+                spendCopperSafe(st, 240);
+                st.家传书香 = (st.家传书香 || 0) + 1;
+                st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
+                st._heirPrep = st._heirPrep || {};
+                st._heirPrep.study = 1;
+                if (firstChild) firstChild.aspiration = '蒙学开蒙';
+                recordChronicle(st, '送儿开蒙', '省吃俭用交足束脩送' + firstChild.name + '入村塾读《三百千》，替下一代铺下书香底子。', generation);
+                log.push(['你给' + firstChild.name + '备了新笔墨领去拜过蒙师：铜钱-240、家传书香+1、家族+4（下一代出生将直接继承识字启蒙进度）。', 'good']);
+              }
+            },
+            {
+              label: '教他/她跟着学一门篾木算账实用手艺',
+              cost: '铜钱-80',
+              effect: '家传手艺+1、家族+3；下一代出生自带手艺根底！',
+              can: function (st) { return (st.铜钱 || 0) >= 80; },
+              why: '铜钱不足80文',
+              run: function (st, log) {
+                spendCopperSafe(st, 80);
+                st.家传手艺 = (st.家传手艺 || 0) + 1;
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                st._heirPrep = st._heirPrep || {};
+                st._heirPrep.craft = 1;
+                if (firstChild) firstChild.aspiration = '习手艺';
+                recordChronicle(st, '传儿手艺', '安排' + firstChild.name + '自幼习篾木账目手艺，盼他荒年不至断炊。', generation);
+                log.push(['“荒年饿不死手艺人。”你给孩子置了小刨子与算盘：铜钱-80、家传手艺+1、家族+3（下一代出生将直接继承手艺根底）。', 'good']);
+              }
+            },
+            {
+              label: '省下束脩，亲自带下田教看水色、识农时',
+              cost: '无支出',
+              effect: '家传农事+1、体魄+2；下一代出生自带农事历练！',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.家传农事 = (st.家传农事 || 0) + 1;
+                st.体魄 = clamp((st.体魄 || 0) + 2, 0, 100);
+                st._heirPrep = st._heirPrep || {};
+                st._heirPrep.farm = 1;
+                if (firstChild) firstChild.aspiration = '熟农事';
+                recordChronicle(st, '教儿农事', '带着' + firstChild.name + '走田埂识水口，把一家几十年守田的本领手把手传下去。', generation);
+                log.push(['清晨露水里你手把手教孩子分清稗草与稻秧：家传农事+1、体魄+2（下一代出生将直接继承农事历练）。', 'good']);
+              }
+            }
+          ]
+        });
+      }
+
+      if ((S.女数 || 0) > 0) {
+        var eldestGirl = (cast && cast.children && cast.children.find(function (c) { return c.sex === '女'; })) || { name: '长女' };
+        pool.push({
+          id: 'evt_parenting_daughter',
+          tag: '儿女婚嫁',
+          title: '女儿' + eldestGirl.name + '及笄议嫁·备妆奁',
+          scene: '一转眼女儿' + eldestGirl.name + '已到及笄议嫁的年纪，邻乡一户殷实忠厚人家托媒人上门求亲。明代江南素重嫁妆体面，多添一两箱笼体面些，节俭些也能过日子，全看家中手头宽窄。',
+          choices: [
+            {
+              label: '凑银一两（或铜钱六百文）置办木箱棉被银钗体面出嫁',
+              cost: '白银-1（或铜钱-600）',
+              effect: '家族+8，女儿在婆家腰杆更硬、两家走动亲厚',
+              can: function (st) { return (st.白银 || 0) >= 1 || (st.铜钱 || 0) >= 600; },
+              why: '白银不足1两且铜钱不足600文',
+              run: function (st, log) {
+                if (spendSilverSafe(st, 1)) {
+                  log.push(['两口朱漆木箱装满新棉被与衣衫，' + eldestGirl.name + '坐上花轿时回头望了你一眼：白银-1两、家族+8。', 'good']);
+                } else {
+                  spendCopperSafe(st, 600);
+                  log.push(['凑齐六百文置办了体面箱笼送' + eldestGirl.name + '出门：铜钱-600、家族+8。', 'good']);
+                }
+                st.家族 = clamp((st.家族 || 0) + 8, 0, 100);
+                if (eldestGirl) eldestGirl.aspiration = '已出嫁';
+                recordChronicle(st, '嫁女置妆', '筹办体面嫁妆送女儿' + eldestGirl.name + '出阁，两家结为姻亲。', generation);
+              }
+            },
+            {
+              label: '两家商议从简实用，花百八十文置衣被送亲',
+              cost: '铜钱-180',
+              effect: '家族+3，既不落俗套也不至为面子借债',
+              can: function (st) { return (st.铜钱 || 0) >= 180; },
+              why: '铜钱不足180文',
+              run: function (st, log) {
+                spendCopperSafe(st, 180);
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                if (eldestGirl) eldestGirl.aspiration = '已出嫁';
+                recordChronicle(st, '简妆嫁女', '与亲家商定从简置办实用衣被送女儿' + eldestGirl.name + '出阁，不背债负。', generation);
+                log.push(['亲家亦是实在人，不嫌妆奁简朴，一家人和和气气送了亲：铜钱-180、家族+3。', 'good']);
+              }
+            }
+          ]
+        });
+      }
     }
 
     // ─── 8. 晚年（elder）故人重逢与回响 ───
@@ -1301,6 +1834,10 @@
         reunionTitle = '苏州老主顾后人千里还旧银';
         reunionScene = '当年遭火灾向你赊过货的苏州布商早已过世，他儿子如今把铺子重振起来，竟按旧账簿一路寻到江南乡下，捧着二两白银和一盒点心登门还当年雪中送炭之情。';
         reunionSilver = 2;
+      } else if (S._helpedInlaws && S.妻室) {
+        reunionTitle = '妻弟后辈载米送绸感念当年旱年一助';
+        reunionScene = '当年高田遭旱向你借急的岳家早已缓过气来。如今妻侄接了家业，趁重阳挑来一石上好新米与两百五十文礼钱，说老丈人生前常念叨“落难时是姑父拉了一把”。';
+        reunionRice = 1; reunionCopper = 250;
       } else if (S._helpedNeighborRice) {
         reunionTitle = '吴家后辈挑着新米登门还当年荒春情';
         reunionScene = '当年幼年荒春时你悄悄把半块窝头塞给小娃的吴大婶家，如今后辈也在圩里立住了脚。重阳前后，吴家儿子挑来一石上好新米与两百文酒钱，念叨着老娘临终前叮嘱“莫忘东邻一饭之恩”。';
@@ -1428,7 +1965,7 @@
       riceIn = (S.委托租谷 > 0 ? Math.min(2, S.委托租谷) : 0) + wifeRice;
     }
 
-    // 1.5 幼年四维属性在中年跨年中的全周期持续实效（消灭死属性）
+    // 1.5 幼年四维属性、户籍制度与功名在中年跨年中的全周期持续实效（消灭死属性）
     if ((S.农事历练 || 0) >= 3 && (climate.id === 'flood' || climate.id === 'drought') && (route.indexOf('留乡佃田') >= 0 || S.委托营生 === '分得薄田自耕' || tian > 0)) {
       riceIn += 1;
       notes.push('农活扎实灾年多保住1石粮');
@@ -1442,9 +1979,25 @@
       copperIn += 100;
       notes.push('识字核账避开糊涂折银+100文');
     }
+    if (S.功名进阶 === '廪生') {
+      riceIn += 1;
+      notes.push('廪膳生官给廪米折补+1石');
+    } else if (S.功名进阶 === '举人') {
+      copperIn += 280;
+      notes.push('举人乡里教读礼仪+280文');
+    }
+    if (S.户籍类型 === '匠籍') {
+      copperIn += 180;
+      notes.push('市镇作坊熟活贴家+180文');
+    }
 
-    // 2. 年度刚性生活支出（盐油布药、农具房舍岁修、里甲零差；军户另加军装盘缠；家务历练省碎耗）
-    var annualLivingCopper = 400 + (S.妻室 ? 160 : 0) + Math.min(4, kids) * 85 + (isMil ? 120 : 0);
+    // 2. 年度刚性生活支出（盐油布药、农具房舍岁修、里甲零差；军户军装、匠籍班匠银、大户里甲折银；家务历练省碎耗）
+    var isArtisan = S.户籍类型 === '匠籍';
+    var banjiangSilverCopper = isArtisan ? (climate.id === 'levy' ? 450 : 180) : 0;
+    var landownerLevyExtra = (tian >= 8 && climate.id === 'levy') ? 140 : 0;
+    var annualLivingCopper = 400 + (S.妻室 ? 160 : 0) + Math.min(4, kids) * 85 + (isMil ? 120 : 0) + banjiangSilverCopper + landownerLevyExtra;
+    if (banjiangSilverCopper > 0) notes.push('纳班匠折银-' + banjiangSilverCopper + '文');
+    if (landownerLevyExtra > 0) notes.push('田厚里甲折银加耗-' + landownerLevyExtra + '文');
     if ((S.家务历练 || 0) >= 6) {
       annualLivingCopper = Math.max(260, annualLivingCopper - 140);
       notes.push('持家有道省下碎耗140文');
@@ -1452,7 +2005,8 @@
       annualLivingCopper = Math.max(260, annualLivingCopper - 80);
       notes.push('家务麻利省下碎耗80文');
     }
-    if (S.生员身份) annualLivingCopper = Math.max(280, annualLivingCopper - 100); // 优免减部分差役杂派
+    if (S.功名进阶 === '举人') annualLivingCopper = Math.max(220, annualLivingCopper - 180); // 举人免正杂差徭
+    else if (S.生员身份) annualLivingCopper = Math.max(280, annualLivingCopper - 100); // 生员优免二丁差役
     var netCopper = copperIn - annualLivingCopper;
 
     S.存米 = Math.max(0, (S.存米 || 0) + Math.max(0, riceIn));
@@ -1607,6 +2161,9 @@
     h += '<div class="chronicle-lead">第 ' + (generation || 1) + ' 代 · ' + esc(S.父快照类型 || '江南民籍次子') + ' · 享年 ' + (S.年龄 || 58) + ' 岁</div>';
     var summaryBits = [];
     summaryBits.push('立身所走：' + esc(S.路线 || '未定'));
+    if (S.功名进阶 === '举人') summaryBits.push('功名：南直隶举人（孝廉）');
+    else if (S.功名进阶 === '廪生') summaryBits.push('功名：县学廪膳生员');
+    else if (S.生员身份) summaryBits.push('功名：生员（秀才）');
     summaryBits.push(S.妻室 ? ('婚配：已成家' + (cast && cast.wife ? ('（娶' + esc(cast.wife.surname) + '）') : '')) : ('婚配：' + esc(S.婚配路径 || '终身未娶')));
     summaryBits.push((S.子数 || 0) > 0 ? ('育有 ' + S.子数 + ' 子' + ((S.女数 || 0) > 0 ? (' ' + S.女数 + ' 女') : '')) : '膝下无育成男嗣（旁支过继承祧）');
     summaryBits.push('身后留产：田 ' + (S.田亩 || 0) + ' 亩、白银 ' + (S.白银 || 0) + ' 两、存米 ' + (S.存米 || 0) + ' 石' + ((S.负债银 || 0) > 0 ? ('、旧债 ' + S.负债银 + ' 两') : ''));
@@ -1646,6 +2203,7 @@
     renderCastHTML: renderCastHTML,
     renderClimateBannerHTML: renderClimateBannerHTML,
     childhoodRichNarrative: childhoodRichNarrative,
+    buildWorldEventPool: buildWorldEventPool,
     pickWorldEvent: pickWorldEvent,
     settleHiddenLifecycleYear: settleHiddenLifecycleYear,
     computeSmoothDeathAge: computeSmoothDeathAge,

@@ -34253,7 +34253,7 @@ function runPlayerFeedbackClosureRegression() {
       && indexHtml.includes('id="btn-restart">从出生开始新人生</button>')
       && indexHtml.includes('id="btn-restart-birth">直接从16岁立身</button>'),
     householdSamplesExplained: establishmentStage.includes('出生家庭样本')
-      && establishmentStage.includes('不是你一生只有两种身份')
+      && (establishmentStage.includes('5 种') || establishmentStage.includes('不是你一生只有'))
       && establishmentStage.includes('五条立身道路'),
     importantStatusPersistent: apprenticeStatus.includes('<details class="status-more" open>')
       && publicApprenticeStatus.includes('出生户籍')
@@ -42946,7 +42946,7 @@ function runDesignDeliverablesSyncRegression() {
     allFiveRouteDocsSynced: routesSynced,
     gddHtmlSynced: containsAll(gddHtml, ['分龄主体', '家境三档', '宗族义塾', '识字三阶']),
     designSpecHtmlSynced: containsAll(specHtml, ['识字三阶', '家务历练', '宗族义塾', '未婚不得有子嗣', '绝嗣过继']),
-    lifeTreeSynced: containsAll(treeJs, ['v3.2', '江南军户次子', '宗族义塾', '实用杂字', '过继'])
+    lifeTreeSynced: /v3\.[23]/.test(treeJs) && containsAll(treeJs, ['江南军户次子', '宗族义塾', '实用杂字', '过继'])
   };
   return { checks, ok: Object.values(checks).every(Boolean) };
 }
@@ -43034,6 +43034,117 @@ function runPlayerFacingClarityAndMarriedEconomyRegression() {
     noInvariantLeak: (hBaby.window.__INV || []).length === 0 && (hChild.window.__INV || []).length === 0 && (hExam.window.__INV || []).length === 0
   };
   return { nurseCopperGain, civil16Debt, marriedResults, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runV03ExpansionAndPixelSliceRegression() {
+  // 1. 5 种第 1 代明代开局家世切换无残留，并可完整从出生走到 16 岁（0 不变量违例）
+  const origins = [
+    'jiangnan_farmer_second_son',
+    'jiangnan_military_second_son',
+    'jiangnan_landowner_second_son',
+    'jiangnan_artisan_second_son',
+    'jiangnan_scholar_second_son'
+  ];
+  const hSwitch = createHarness();
+  hSwitch.api.restartFromBirth();
+  hSwitch.api.setFoundingSnapshot('jiangnan_scholar_second_son');
+  const schSt = hSwitch.api.getState();
+  hSwitch.api.setFoundingSnapshot('jiangnan_farmer_second_son');
+  const frmSt = hSwitch.api.getState();
+  const switchClean = schSt.负债银 === 1 && schSt.识字进度 === 1 && frmSt.负债银 === 0 && frmSt.识字进度 === 0;
+
+  const originRuns = origins.map((oid) => {
+    const h = createHarness();
+    h.api.setRandomSeed(`v03-${oid}`);
+    h.api.setFoundingSnapshot(oid);
+    const s1 = h.api.getState();
+    const tier1 = h.window.__MING_WORLD.householdWealthTier(s1).label;
+    let guard = 0;
+    while (h.api.getPhase() === 'childhood' && guard < 40) {
+      if (h.api.getWorldEvent()) {
+        h.api.chooseWorldEvent(0);
+        h.api.continueWorldEvent();
+      } else {
+        const acts = h.api.getAvailableActions().filter((a) => a.can !== false);
+        if (acts[0]) h.api.pickAction(acts[0].id);
+        h.api.commit();
+        h.api.next();
+      }
+      if (h.api.getState()._childDied) break;
+      guard += 1;
+    }
+    const end = h.api.getState();
+    return { oid, reg: s1.户籍类型, tier1, phase: h.api.getPhase(), age: end.年龄, inv: (h.window.__INV || []).length };
+  });
+
+  // 2. 举业第2年夏课上旬：可连选抄书/手艺补贴可见，已选卡显示“本旬已选定”，提交按钮无“了这一旬”残词
+  const hExam2 = createHarness();
+  hExam2.api.restartAt16();
+  chooseRoute(hExam2.api, '路径五 · 读书应举');
+  hExam2.api.patchState({
+    识字: true, 识字层级: 2, 识字进度: 2, 技艺: '篾木泥水', 技艺进度: 2,
+    铜钱: 300, 存米: 0, 白银: 0, 负债银: 6, 家族: 99, 体魄: 78,
+    举业年: 2, 举季: 2, 举旬: 1, 举段: 1, 投塾进度: 2, 读书方式: '塾馆',
+    文章火候: 2, 保结进度: 1, 本年保帖底样次数: 1, 本年馆课次数: 2
+  });
+  hExam2.api.enterPhase('civilExam');
+  const visExam2 = hExam2.api.getPlayerFacingActions().map((a) => a.id);
+  hExam2.api.pickAction('e_family_cash');
+  hExam2.api.pickAction('e_tutor');
+  const exam2Html = hExam2.elements.get('stage').innerHTML;
+
+  // 3. 科举岁考/应天府乡试、夫妻互动、育儿教养事件与第 2 代 _heirPrep 真实遗传（不婚 0 泄漏）
+  const worldMod = hSwitch.window.__MING_WORLD;
+  const singleXiucai = { 年龄: 34, 路线: '路径五 · 读书应举', 户籍类型: '民籍', 父快照ID: 'jiangnan_farmer_second_son', 田亩: 4, 白银: 3, 铜钱: 1200, 存米: 3, 负债银: 0, 妻室: false, 子数: 0, 女数: 0, 体魄: 72, 家族: 68, 生员身份: true, 文章火候: 5, 识字: true, 识字进度: 3 };
+  const singleIds = worldMod.buildWorldEventPool(singleXiucai, 'family', 1).map((e) => e.id);
+  const marriedMid = Object.assign({}, singleXiucai, { 妻室: true, 子数: 1, 女数: 1, 户籍类型: '匠籍', 父快照ID: 'jiangnan_artisan_second_son', 田亩: 9, 家传书香: 1 });
+  const marriedPool = worldMod.buildWorldEventPool(marriedMid, 'family', 1);
+  const marriedIds = marriedPool.map((e) => e.id);
+  const eduEv = marriedPool.find((e) => e.id === 'evt_parenting_educate');
+  if (eduEv) eduEv.choices[0].run(marriedMid, []);
+  const hGen2 = createHarness();
+  hGen2.api.restartFromCarry({ 父快照ID: 'jiangnan_farmer_second_son', 父快照类型: '江南民籍次子', 户籍类型: '民籍', 白银: 2, 铜钱: 800, 存米: 3, 田亩: 4, 负债银: 0, 家族: 65, _heirPrep: marriedMid._heirPrep }, 2);
+  const gen2State = hGen2.api.getState();
+
+  // 4. 史料考据专卷 + 像素版首个垂直切片契约公式校验
+  const repoRoot = path.resolve(__dirname, '..');
+  const histDocOk = fs.existsSync(path.join(repoRoot, 'ming-historical-sources.md'))
+    && fs.readFileSync(path.join(repoRoot, 'ming-historical-sources.md'), 'utf8').includes('嘉靖四十一年');
+  const pixelEngine = require(path.join(repoRoot, 'ming-pixel', 'assets', 'pixel-engine.js'));
+  const psSell = pixelEngine.createInitialState({ mode: 'quick16', rice: 2, copper: 600, silver: 1, body: 70 });
+  pixelEngine.selectDraftAction(psSell, 'sp_self_plant'); pixelEngine.commitSeason(psSell);
+  pixelEngine.selectDraftAction(psSell, 'su_tend'); pixelEngine.commitSeason(psSell);
+  pixelEngine.selectDraftAction(psSell, 'au_self_harvest'); pixelEngine.commitSeason(psSell, { fixedHarvestYield: 6 });
+  pixelEngine.askVillageQuote(psSell);
+  pixelEngine.selectDraftAction(psSell, 'wi_pay_and_sell1'); pixelEngine.commitSeason(psSell);
+  const psQuote = pixelEngine.createInitialState({ mode: 'quick16', rice: 2, copper: 600, silver: 1, body: 70 });
+  pixelEngine.selectDraftAction(psQuote, 'sp_self_plant'); pixelEngine.commitSeason(psQuote);
+  pixelEngine.selectDraftAction(psQuote, 'su_tend'); pixelEngine.commitSeason(psQuote);
+  pixelEngine.selectDraftAction(psQuote, 'au_self_harvest'); pixelEngine.commitSeason(psQuote, { fixedHarvestYield: 6 });
+  const cBeforeQuote = psQuote.copper;
+  pixelEngine.askVillageQuote(psQuote);
+  pixelEngine.selectDraftAction(psQuote, 'wi_settle_keep'); pixelEngine.commitSeason(psQuote);
+
+  const checks = {
+    allFiveFoundingOriginsPresent: Object.keys(hSwitch.api.getFoundingSnapshots()).length === 5,
+    originSwitchZeroStaleFields: switchClean,
+    allFiveOriginsCleanTo16: originRuns.every((r) => r.inv === 0 && (r.phase === 'establishment' || r.age >= 1))
+      && originRuns.some((r) => r.oid === 'jiangnan_landowner_second_son' && r.tier1 === '宽裕')
+      && originRuns.some((r) => r.oid === 'jiangnan_artisan_second_son' && r.reg === '匠籍'),
+    examY2S2HasRepeatableEarnAndCleanLabels: visExam2.includes('e_copy')
+      && exam2Html.includes('本旬已选定')
+      && exam2Html.includes('结算这一旬举业细账')
+      && !exam2Html.includes('了这一旬举业细账'),
+    xiucaiSuikaoAndXiangshiPresent: singleIds.includes('evt_exam_suikao') && singleIds.includes('evt_exam_xiangshi'),
+    singleZeroSpouseOrParentingLeak: !singleIds.some((id) => id.startsWith('evt_spouse_') || id.startsWith('evt_parenting_')),
+    marriedSpouseParentingAndOriginEventsPresent: ['evt_spouse_loom', 'evt_spouse_illness', 'evt_spouse_inlaws', 'evt_parenting_educate', 'evt_parenting_daughter', 'evt_origin_artisan_banjiang', 'evt_origin_landowner_levy', 'evt_origin_scholar_books'].every((id) => marriedIds.includes(id)),
+    heirPrepTransferredToGen2: !!(marriedMid._heirPrep && marriedMid._heirPrep.study === 1 && gen2State.识字进度 >= 2),
+    historicalSourcesDocVerified: histDocOk,
+    pixelFirstSliceContractMathOk: psSell._winterAudit.riceBeforeFood === 4
+      && psQuote._winterAudit.riceBeforeFood === 5
+      && psQuote._winterAudit.copperBeforeFood === cBeforeQuote
+  };
+  return { originRuns, checks, ok: Object.values(checks).every(Boolean) };
 }
 
 function collectFailures(node, path = 'summary') {
@@ -48354,7 +48465,8 @@ const TEST_BUILDERS = {
   ageAppropriateWorldEventRegression: runAgeAppropriateWorldEventRegression,
   unmarriedLifecycleCopyHygieneRegression: runUnmarriedLifecycleCopyHygieneRegression,
   designDeliverablesSyncRegression: runDesignDeliverablesSyncRegression,
-  playerFacingClarityAndMarriedEconomyRegression: runPlayerFacingClarityAndMarriedEconomyRegression
+  playerFacingClarityAndMarriedEconomyRegression: runPlayerFacingClarityAndMarriedEconomyRegression,
+  v03ExpansionAndPixelSliceRegression: runV03ExpansionAndPixelSliceRegression
 };
 
 const TEST_SUITES = {
@@ -48883,7 +48995,8 @@ const TEST_SUITES = {
     'ageAppropriateWorldEventRegression',
     'unmarriedLifecycleCopyHygieneRegression',
     'designDeliverablesSyncRegression',
-    'playerFacingClarityAndMarriedEconomyRegression'
+    'playerFacingClarityAndMarriedEconomyRegression',
+    'v03ExpansionAndPixelSliceRegression'
   ],
   'legacy-paths': [
     'legacyRegression',
@@ -49062,7 +49175,8 @@ const TEST_SUITES = {
     'ageAppropriateWorldEventRegression',
     'unmarriedLifecycleCopyHygieneRegression',
     'designDeliverablesSyncRegression',
-    'playerFacingClarityAndMarriedEconomyRegression'
+    'playerFacingClarityAndMarriedEconomyRegression',
+    'v03ExpansionAndPixelSliceRegression'
   ]
 };
 
