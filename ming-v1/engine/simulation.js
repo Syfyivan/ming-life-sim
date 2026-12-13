@@ -120,7 +120,7 @@
   function syncCastAging(S, notes) {
     // 随真实年龄推进双亲与故人状态，绝不出现已逝先父突然复活或活到120岁
     if (S.cast.father && S.cast.father.alive) {
-      if (S.generation > 1 && S.age >= 16) {
+      if (S.generation > 1 && S.age >= 16 && S.cast.father.role === '先父（上一代）') {
         S.cast.father.alive = false;
         S.cast.father.status = '已辞世';
         S.cast.father.note = '已于你十六岁立身前安葬入土，家底与门路皆传予你。';
@@ -135,7 +135,11 @@
       }
     }
     if (S.cast.mother && S.cast.mother.alive) {
-      if (S.age >= 52) {
+      if (S.generation > 1 && S.age >= 16 && S.cast.mother.role === '先母（上一代）') {
+        S.cast.mother.alive = false;
+        S.cast.mother.status = '已辞世';
+        S.cast.mother.note = '已于你十六岁立身前安葬入土，家底与门路皆传予你。';
+      } else if (S.age >= 52) {
         S.cast.mother.alive = false;
         S.cast.mother.status = '已辞世';
         S.cast.mother.note = '劳碌一生安详辞世，临终仍念着儿孙冷暖。';
@@ -222,20 +226,21 @@
         marriedAge: S.age,
         alive: true
       };
-      // 关键体验原则：刚结婚绝不秒生娃！置 pendingBirth=true，等婚后 1 年以上再触发有喜临盆事件！
-      S.pendingBirth = true;
+      // 关键体验原则：刚结婚绝不秒生娃！适育年龄内才置 pendingBirth=true，等婚后 1 年以上再触发有喜临盆；晚岁成婚则为黄昏相伴
+      var canBearAge = S.gender === '女' ? S.age <= 44 : S.age <= 50;
+      S.pendingBirth = canBearAge;
       STATE.applyDelta(S, { copper: cand.dowryCopper, family: 8, mood: 12 });
       S.chronicle.push({
         age: S.age,
         adYear: S.adYear,
         title: '成家立室 · ' + cand.name,
-        detail: S.age + '岁与' + cand.origin + cand.name + '（' + cand.trait + '）喜结连理，带回奁产礼金' + cand.dowryCopper + '文，新婚燕尔。'
+        detail: S.age + '岁与' + cand.origin + cand.name + '（' + cand.trait + '）喜结连理，带回奁产礼金' + cand.dowryCopper + '文，' + (canBearAge ? '新婚燕尔。' : '晚岁相伴。')
       });
       STATE.recordLedger(S, '成婚大喜 · ' + cand.name, before, '备聘礼-' + cand.giftCostCopper + '文，得奁产礼金+' + cand.dowryCopper + '文（新婚暂未添丁）');
       return {
         ok: true,
         married: true,
-        msg: '两家喜结良缘！与' + cand.name + '（' + cand.trait + '）拜堂成亲，带回奁产礼金+' + cand.dowryCopper + '文、家族+8、心气+12。新婚燕尔（0男0女），往后多陪伴谈心增进情分，来年自渐有添丁喜信！'
+        msg: '两家喜结良缘！与' + cand.name + '（' + cand.trait + '）拜堂成亲，带回奁产礼金+' + cand.dowryCopper + '文、家族+8、心气+12。' + (canBearAge ? '新婚燕尔（0男0女），往后多陪伴谈心增进情分，来年自渐有添丁喜信！' : '晚岁结缘彼此扶持（暂不求子嗣，晚年亦可择立贤侄承祧），从此冷暖有人知！')
       };
     }
     var refund = Math.round(cand.giftCostCopper * 0.6);

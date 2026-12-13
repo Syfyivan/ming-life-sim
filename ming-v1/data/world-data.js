@@ -13,7 +13,10 @@
     { name: '泰昌', start: 1620, end: 1620 },
     { name: '天启', start: 1621, end: 1627 },
     { name: '崇祯', start: 1628, end: 1644 },
-    { name: '弘光', start: 1645, end: 1645 }
+    { name: '顺治/南明', start: 1645, end: 1661 },
+    { name: '康熙', start: 1662, end: 1722 },
+    { name: '雍正', start: 1723, end: 1735 },
+    { name: '乾隆', start: 1736, end: 1795 }
   ];
 
   function formatMingYear(adYear) {
@@ -24,7 +27,7 @@
         return e.name + (y - e.start + 1) + '年（约' + y + '）';
       }
     }
-    return '明季（约' + y + '）';
+    return '约公元' + y + '年';
   }
 
   var CLIMATES = [

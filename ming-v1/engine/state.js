@@ -90,11 +90,40 @@
     };
 
     var hasBrother = generation === 1 ? true : Boolean(carry && carry.siblingCount > 1);
-    var fatherAliveAtStart = generation === 1 ? true : (startMode === 'childhood');
-    var fatherNote = generation > 1 && carry
-      ? ('上一代走「' + carry.prevRouteName + '」（' + carry.prevIdentity + '），享年' + carry.prevDeathAge + '岁' + (fatherAliveAtStart ? '，晚年曾亲手照看你的幼年。' : '，已安葬入土，将田产、账本与门路传予你。'))
+    var prevWasFemale = Boolean(generation > 1 && carry && carry.prevGender === '女');
+    var prevParentAliveAtStart = generation === 1 ? true : (startMode === 'childhood');
+    var otherParentAliveAtStart = generation > 1 && carry ? (carry.prevSpouseAlive !== false) : true;
+    var prevParentNote = generation > 1 && carry
+      ? ('上一代走「' + carry.prevRouteName + '」（' + carry.prevIdentity + '），享年' + carry.prevDeathAge + '岁' + (prevParentAliveAtStart ? '，晚年曾亲手照看你的幼年。' : '，已安葬入土，将田产、账本与门路传予你。'))
       : origin.fatherNote;
-    var motherAliveAtStart = generation > 1 && carry ? (carry.prevSpouseAlive !== false) : true;
+    var castFather = prevWasFemale
+      ? {
+          role: '父亲（先母夫君）',
+          alive: otherParentAliveAtStart,
+          status: otherParentAliveAtStart ? (prevParentAliveAtStart ? '健在' : '鳏居健在') : '已辞世',
+          note: otherParentAliveAtStart ? '昔年与先母携手兴家，如今依然是你最牵挂的至亲。' : '早年辞世，先母独自把这一房撑了下来。'
+        }
+      : {
+          role: generation > 1 ? '先父（上一代）' : '父亲',
+          alive: prevParentAliveAtStart,
+          status: prevParentAliveAtStart ? '健在' : '已辞世',
+          note: prevParentNote
+        };
+    var castMother = prevWasFemale
+      ? {
+          role: '先母（上一代）',
+          alive: prevParentAliveAtStart,
+          status: prevParentAliveAtStart ? '健在' : '已辞世',
+          note: prevParentNote
+        }
+      : {
+          role: generation > 1 ? '先母/寡母' : '母亲',
+          alive: otherParentAliveAtStart,
+          status: otherParentAliveAtStart ? (generation > 1 && !prevParentAliveAtStart ? '寡居健在' : '健在') : '早逝',
+          note: otherParentAliveAtStart
+            ? (generation > 1 ? '在先父身后强撑门户，操持灶下与纺绩，是你最牵挂的亲人。' : origin.motherNote)
+            : '早年辞世，族中长辈替你照拂过幼年时光。'
+        };
 
     var S = {
       version: SAVE_VERSION,
@@ -135,20 +164,8 @@
       taxExempt: false,
       reputation: 0,
       cast: {
-        father: {
-          role: generation > 1 ? '先父（上一代）' : '父亲',
-          alive: fatherAliveAtStart,
-          status: fatherAliveAtStart ? '健在' : '已辞世',
-          note: fatherNote
-        },
-        mother: {
-          role: generation > 1 ? '先母/寡母' : '母亲',
-          alive: motherAliveAtStart,
-          status: motherAliveAtStart ? (generation > 1 && !fatherAliveAtStart ? '寡居健在' : '健在') : '早逝',
-          note: motherAliveAtStart
-            ? (generation > 1 ? '在先父身后强撑门户，操持灶下与纺绩，是你最牵挂的亲人。' : origin.motherNote)
-            : '早年辞世，族中长辈替你照拂过幼年时光。'
-        },
+        father: castFather,
+        mother: castMother,
         brother: hasBrother ? {
           role: '长兄',
           alive: true,
@@ -339,6 +356,7 @@
       land: carryLand,
       debt: carryDebt,
       prep: clone(S.heirPrep || { literacy: 0, craft: 0, farm: 0, health: 0, family: 0 }),
+      prevGender: S.gender,
       prevRouteName: S.routeName || '耕织立家',
       prevIdentity: identityLabel(S),
       prevDeathAge: S.age,

@@ -231,12 +231,11 @@
           },
           {
             label: '携清茶赴会即席赋诗，不贸然垫银刻书',
-            costText: '铜钱-40',
+            costText: '无支出（宽裕备40文茶点）',
             effectText: '文才+1 · 心气+8 · 结交闺阁知音',
-            can: function () { return hasCopper(S, 40); },
-            why: '铜钱不足40文',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(40, '诗社茶点往来');
+              if (hasCopper(S, 40)) ctx.spendCopper(40, '诗社茶点往来');
               S.skills.literacy = Math.min(12, S.skills.literacy + 1);
               ctx.delta({ mood: 8, family: 3 });
               return '水阁清风里，一首咏荷七绝赢得满座击节赞叹，此后常有书坊来请你批点闺阁诗卷。';
@@ -286,6 +285,17 @@
               ctx.delta({ copper: 860, mood: 4 });
               S.reputation = (S.reputation || 0) + 1;
               return '一手交货一手结钱，稳稳净挣三百六十文，毫发无损。';
+            }
+          },
+          {
+            label: '手头本银尚薄，仅居间牵线代介绍织户挣笔茶水佣',
+            costText: '无支出',
+            effectText: '铜钱+120 · 商誉+1',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.reputation = (S.reputation || 0) + 1;
+              ctx.delta({ copper: 120, mood: 2 });
+              return '虽无大本吃下整单，替海商牵线验货也挣回一百二十文佣钱与人脉。';
             }
           }
         ];
@@ -416,13 +426,12 @@
             }
           },
           {
-            label: '按行规婉拒赊货，只赠五十文路费留个情面',
-            costText: '铜钱-50',
+            label: '按行规婉拒赊货，送杯热茶留三分体面',
+            costText: '无支出（宽裕赠50文路费）',
             effectText: '保住本钱 · 商誉+1 · 稳健守成',
-            can: function () { return hasCopper(S, 50); },
-            why: '铜钱不足50文',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(50, '赠老主顾路费');
+              if (hasCopper(S, 50)) ctx.spendCopper(50, '赠老主顾路费');
               S.reputation = (S.reputation || 0) + 1;
               return '虽没做成这笔险买卖，对方也明白“柜上无现不发货”的规矩，彼此留足体面。';
             }
@@ -478,9 +487,11 @@
       tag: '瓜瓞绵绵',
       priority: 100, // 婚后满1年以上优先触发，彻底告别“结婚当天秒生娃”！
       cond: function (S) {
+        var maxBirthAge = S.gender === '女' ? 45 : 52;
         return Boolean(
           S.spouse && S.spouse.alive && S.pendingBirth
           && S.children.length === 0
+          && S.age <= maxBirthAge
           && S.age >= (S.spouse.marriedAge || 20) + 1
         );
       },
@@ -510,7 +521,7 @@
             }
           },
           {
-            label: '请邻里熟手产婆，现钱全买红糖鸡米给产妇调养月子',
+            label: '请邻里熟手产婆，现钱全买红糖鸡米好好调养月子',
             costText: '铜钱-80',
             effectText: '夫妻情分+10 · 家族+3 · 体魄+2 · 细水长流',
             can: function () { return hasCopper(S, 80); },
@@ -709,15 +720,14 @@
             }
           },
           {
-            label: '先修补旧机凑合用，现钱留着防灾荒',
-            costText: '铜钱-40',
-            effectText: '保住现钱 · 夫妻情分+2',
-            can: function () { return hasCopper(S, 40); },
-            why: '铜钱不足40文',
+            label: '自己动手修补旧织机凑合用，现钱留着防灾荒',
+            costText: '无支出（体魄-2）',
+            effectText: '保住现钱 · 夫妻情分+3',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(40, '修补旧织机');
-              ctx.updateAffection(2);
-              return '虽没换新机，' + spName(S) + '也体谅你未雨绸缪的心思。';
+              ctx.delta({ health: -2 });
+              ctx.updateAffection(3);
+              return '你亲手把卡线的梭子和旧木轴重新刨平修妥，' + spName(S) + '也体谅你未雨绸缪的心思。';
             }
           }
         ];
@@ -748,15 +758,14 @@
             }
           },
           {
-            label: '去村口抓两包寻常姜草药，自己多照看几日',
-            costText: '铜钱-50 · 体魄-3',
-            effectText: '勉强熬过 · 夫妻情分+4',
-            can: function () { return hasCopper(S, 50); },
-            why: '铜钱不足50文',
+            label: '去村口赊/抓两包寻常姜草药，自己守夜多照看几日',
+            costText: '无支出（宽裕付50文）· 体魄-4',
+            effectText: '勉强熬过 · 夫妻情分+5',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(50, '买草药照料' + spTitle(S));
-              ctx.updateAffection(4);
-              ctx.delta({ health: -3 });
+              if (hasCopper(S, 50)) ctx.spendCopper(50, '买草药照料' + spTitle(S));
+              ctx.updateAffection(5);
+              ctx.delta({ health: -4 });
               return '熬了半月才渐渐缓过来，虽省下银钱，看着' + spName(S) + '瘦了一圈心里颇不是滋味。';
             }
           }
@@ -826,7 +835,11 @@
       tag: '儿女启蒙',
       priority: 30,
       cond: function (S) {
-        return S.children.length > 0 && (S.age - (S.children[0].bornAge || S.age)) >= 6;
+        if (!S.children.length) return false;
+        var c = S.children[0];
+        if (c.adopted) return false;
+        var cAge = S.age - (c.bornAge || S.age);
+        return cAge >= 6 && cAge <= 13;
       },
       title: function (S) { return S.children[0].name + '到了开蒙年纪 · 教什么安身立命？'; },
       scene: function (S) {
@@ -887,7 +900,11 @@
       tag: '两代分歧',
       priority: 25,
       cond: function (S) {
-        return S.children.length > 0 && (S.age - (S.children[0].bornAge || S.age)) >= 14;
+        if (!S.children.length) return false;
+        var c = S.children[0];
+        if (c.adopted) return false;
+        var cAge = S.age - (c.bornAge || S.age);
+        return cAge >= 14 && cAge <= 22;
       },
       title: function (S) { return S.children[0].name + '已渐长成 · 提出想走自己的路'; },
       scene: function (S) {
@@ -958,13 +975,12 @@
             }
           },
           {
-            label: '请他喝茶互通四乡行情门路，各自珍重',
-            costText: '铜钱-30',
+            label: '邀他在桥头坐下喝碗粗茶互通四乡行情门路，各自珍重',
+            costText: '无支出（宽裕付30文茶钱）',
             effectText: '心气+6 · 商誉/见识+1 · 铜钱+120（行情受益）',
-            can: function () { return hasCopper(S, 30); },
-            why: '铜钱不足30文',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(30, '与王小乙茶肆叙旧');
+              if (hasCopper(S, 30)) ctx.spendCopper(30, '与王小乙茶肆叙旧');
               S.reputation = (S.reputation || 0) + 1;
               ctx.delta({ copper: 120, mood: 6 });
               return '两人畅谈半日，小乙告诉了你几条极灵通的江南市价风声，让你省下不少弯路。';
@@ -1033,14 +1049,13 @@
             }
           },
           {
-            label: '请邻里草医调理，手头先留口过冬钱',
-            costText: '铜钱-80',
+            label: '请邻里草医调理并亲手煎姜汤照拂，手头先留口过冬钱',
+            costText: '无支出（宽裕付80文）· 体魄-2',
             effectText: '保住现钱 · 家族+1 · 心中微有愧疚',
-            can: function () { return hasCopper(S, 80); },
-            why: '铜钱不足80文',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(80, '请草医照料' + who);
-              ctx.delta({ family: 1, mood: -3 });
+              if (hasCopper(S, 80)) ctx.spendCopper(80, '请草医照料' + who);
+              ctx.delta({ family: 1, health: -2, mood: -3 });
               return who + '虽慢慢熬过这一冬，身子却明显大不如前，你夜里想起总觉鼻子发酸。';
             }
           }
@@ -1297,6 +1312,16 @@
               ctx.delta({ rice: 2, copper: 280, mood: 3 });
               return '不冒倾家买田的风险，先稳稳多收了两石好谷。';
             }
+          },
+          {
+            label: '手头银钱吃紧，帮老赵家牵线立契挣点中人谢礼',
+            costText: '无支出',
+            effectText: '铜钱+80 · 家族+2',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.delta({ copper: 80, family: 2 });
+              return '虽买不起这两亩好田，替邻户做中人丈量画押也得了一笔清亮茶礼。';
+            }
           }
         ];
       }
@@ -1400,16 +1425,15 @@
             }
           },
           {
-            label: '请他在码头小馆吃顿湖鲜，畅谈半日便回去忙事业',
-            costText: '铜钱-30',
+            label: '在码头边清谈半日互通见闻，而后回去忙事业',
+            costText: '无支出（宽裕请30文茶酒）',
             effectText: '心气+8 · 商誉+1',
-            can: function () { return hasCopper(S, 30); },
-            why: '铜钱不足30文',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(30, '码头小酌');
+              if (hasCopper(S, 30)) ctx.spendCopper(30, '码头小酌');
               S.reputation = (S.reputation || 0) + 1;
               ctx.delta({ mood: 8 });
-              return '一壶热黄酒配清蒸白鱼，听尽江南风物，胸中顿觉开阔。';
+              return '岸边清风徐来，听尽江南四方风物，胸中顿觉开阔。';
             }
           }
         ];
@@ -1419,7 +1443,9 @@
       id: 'evt_elder_grandchildren',
       tag: '天伦晚晴',
       priority: 16,
-      cond: function (S) { return S.age >= 58 && S.children.length > 0; },
+      cond: function (S) {
+        return S.age >= 58 && S.children.length > 0 && (S.age - (S.children[0].bornAge || S.age)) >= 21;
+      },
       title: function (S) { return S.children[0].name + '携孙辈回乡拜寿 · 满堂欢声'; },
       scene: function (S) {
         return '秋桂飘香，' + S.children[0].name + '带着刚会跑的孙辈挑着鲜藕、桂花酒和两匹绸缎回乡给你拜寿！小孙儿抱着你的膝头要听你讲年轻时的故事。';
@@ -1428,12 +1454,11 @@
         return [
           {
             label: '开怀设家宴，把半生历练与传家道理细细讲给儿孙听',
-            costText: '铜钱-100',
+            costText: '无支出（宽裕添100文好菜）',
             effectText: '心气+15 · 体魄+6 · 家族+10 · 儿女奉养铜钱+360',
-            can: function (S) { return hasCopper(S, 100); },
-            why: '铜钱不足100文',
+            can: function () { return true; },
             run: function (S, ctx) {
-              ctx.spendCopper(100, '备家宴待儿孙');
+              if (hasCopper(S, 100)) ctx.spendCopper(100, '备家宴待儿孙');
               ctx.delta({ mood: 15, health: 6, family: 10, copper: 360 });
               ctx.addChronicle('儿孙绕膝贺寿', S.age + '岁与儿孙满堂团聚，灯下细述一生风云。');
               return '满院笑声直飘出竹篱笆，这一刻你觉得半生奔波全都落了圆满。';
