@@ -91,16 +91,23 @@
   }
 
   function eraYearNumber(S, generation) {
-    // 约从嘉靖三十年（1551）起算，每代顺延约 30 年，诚实标注约略年代
-    var base = 1551 + Math.max(0, (generation || 1) - 1) * 28;
+    // 第1代约从嘉靖三十年（1551）起算；第2代起若承接先父辞世年份，则按真实世系衔接（绝不时间倒退）
+    var gen = Math.max(1, Number(generation || 1));
     var age = Math.max(1, Number((S && S.年龄) || 1));
+    if (gen > 1 && S && Number(S._genBaseYear) > 1550) {
+      return Number(S._genBaseYear) + Math.max(0, age - 1);
+    }
+    var base = 1551 + Math.max(0, gen - 1) * 28;
     return base + Math.max(0, age - 1);
   }
 
   function eraLabel(year) {
     if (year <= 1566) return '嘉靖' + Math.max(1, year - 1521) + '年（约）';
     if (year <= 1572) return '隆庆' + Math.max(1, year - 1566) + '年（约）';
-    return '万历' + Math.max(1, year - 1572) + '年（约）';
+    if (year <= 1620) return '万历' + Math.max(1, year - 1572) + '年（约）';
+    if (year <= 1627) return '天启' + Math.max(1, year - 1620) + '年（约）';
+    if (year <= 1644) return '崇祯' + Math.max(1, year - 1627) + '年（约）';
+    return '明末清初' + Math.max(1, year - 1644) + '年（约）';
   }
 
   // ── 家境三档客观资源处境（不评分，只反映明代江南真实教育/医疗资源通道）──
@@ -205,16 +212,40 @@
     var isMil = S.户籍类型 === '军籍';
     var isArtisan = S.户籍类型 === '匠籍';
     var snapId = S.父快照ID || '';
+    var gen = Math.max(1, Number(generation || 1));
+    var isFemale = S.性别 === '女';
+    var hasBrother = (gen <= 1) || (S.承继身份 !== '独子' && S.承继身份 !== '旁支继子');
     if (!S._cast) {
-      var fatherNote = isMil
-        ? '卫所军户出身，常年为原籍军装盘缠与田面奔忙。'
-        : isArtisan
-          ? '市镇轮班篾木匠出身，守着两间作坊手艺养家，年年按例纳班匠折银。'
-          : snapId === 'jiangnan_landowner_second_son'
-            ? '守着十亩自耕水田的江南中产自耕户，年景好时仓里有余粮，却最怕里甲催税与族亲攀借。'
-            : snapId === 'jiangnan_scholar_second_son'
-              ? '早年考过童试的老童生，靠薄田与替乡邻教蒙童度日，书箱里还留着几部旧注疏。'
-              : '老实佃农，守着祖上几亩薄田与佃约养活一家。';
+      var fatherRole = gen > 1 ? (S.承继身份 === '旁支继子' ? '嗣父（上一代）' : '先父（上一代）') : '父亲';
+      var fatherDeadAtStart = gen > 1 && (Number(S.年龄 || 1) >= 16 || S._startMode === 'establishment');
+      var fatherNote;
+      if (gen > 1) {
+        var prevRoute = S.父辈路线 && S.父辈路线 !== '未定' ? S.父辈路线 : '上一代家业';
+        var prevId = S.先父身份 || '';
+        var prevAge = Number(S.先父终年 || 0);
+        fatherNote = '上一代走「' + prevRoute + '」'
+          + (prevId ? ('（' + prevId + '）') : '')
+          + (prevAge > 0 ? ('，享年' + prevAge + '岁') : '')
+          + (fatherDeadAtStart ? '，身后已办讫丧葬，留下这笔家底与门路传予你。' : '，晚年仍悉心照看你幼年成长。');
+      } else {
+        fatherNote = isMil
+          ? '卫所军户出身，常年为原籍军装盘缠与田面奔忙。'
+          : isArtisan
+            ? '市镇轮班篾木匠出身，守着两间作坊手艺养家，年年按例纳班匠折银。'
+            : snapId === 'jiangnan_landowner_second_son'
+              ? '守着十亩自耕水田的江南中产自耕户，年景好时仓里有余粮，却最怕里甲催税与族亲攀借。'
+              : snapId === 'jiangnan_scholar_second_son'
+                ? '早年考过童试的老童生，靠薄田与替乡邻教蒙童度日，书箱里还留着几部旧注疏。'
+                : '老实佃农，守着祖上几亩薄田与佃约养活一家。';
+      }
+      var motherStatus = (gen > 1 && S.先母健在 === false) ? '早逝' : (gen > 1 && fatherDeadAtStart ? '寡居健在' : '健在');
+      var motherNote = (gen > 1 && S.先母健在 === false)
+        ? '先父未留正室或早年辞世，族中长辈替你料理了幼年与承祧之事。'
+        : (gen > 1 && fatherDeadAtStart
+          ? '先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。'
+          : (isArtisan
+            ? '操持灶下、纺绩（母纺私账独立自理）并帮手打理作坊杂务，是家中最常周旋柴米的人。'
+            : '操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。'));
       var brotherNote = isMil
         ? '按例先顶着原籍卫所名册的头一份担子。'
         : isArtisan
@@ -224,24 +255,22 @@
             : '长你几岁，待成家析产时将与你分算家业。';
       S._cast = {
         father: {
-          role: '父亲',
-          status: '健在',
+          role: fatherRole,
+          status: fatherDeadAtStart ? '已辞世' : '健在',
           note: fatherNote
         },
         mother: {
           role: '母亲',
-          status: '健在',
+          status: motherStatus,
           spindleLedger: '独立纺绩私账自理（不并入户主公账）',
-          note: isArtisan
-            ? '操持灶下、纺绩（母纺私账独立自理）并帮手打理作坊杂务，是家中最常周旋柴米的人。'
-            : '操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。'
+          note: motherNote
         },
-        brother: {
+        brother: hasBrother ? {
           role: '长兄',
           status: isArtisan ? '作坊帮工' : '同灶帮耕',
           relation: '尚睦',
           note: brotherNote
-        },
+        } : null,
         wife: null,
         children: [],
         mentor: null,
@@ -251,41 +280,47 @@
     var cast = S._cast;
     var age = Number(S.年龄 || 1);
 
+    // 第2代幼年走到16岁时，先父自然辞世传产；第1代按常规年龄流逝
+    if (gen > 1 && age >= 16 && cast.father && cast.father.status !== '已辞世') {
+      cast.father.status = '已辞世';
+      cast.father.note = '已于你成丁立身前辞世入土，留下田产、账本与门路交到你手上。';
+    }
     // 随年龄自然更新双亲与长兄处境（不凭空删改数值，只体现真实人生流逝）
-    if (age >= 40 && cast.father.status === '健在') {
+    if (age >= 40 && cast.father && cast.father.status === '健在') {
       cast.father.status = '年迈体衰';
       cast.father.note = '年过六旬，已下不得重田，遇冬春最怕风寒。';
     }
-    if (age >= 50 && cast.father.status !== '已辞世') {
+    if (age >= 50 && cast.father && cast.father.status !== '已辞世') {
       cast.father.status = '已辞世';
       cast.father.note = '早年送终入土，坟前清明仍须一柱香纸。';
     }
-    if (age >= 44 && cast.mother.status === '健在') {
+    if (age >= 44 && cast.mother && (cast.mother.status === '健在' || cast.mother.status === '寡居健在')) {
       cast.mother.status = '两鬓斑白';
       cast.mother.note = '眼力渐弱，纺车转得慢了，仍时常挂念儿孙冷暖。';
     }
-    if (age >= 53 && cast.mother.status !== '已辞世') {
+    if (age >= 53 && cast.mother && cast.mother.status !== '已辞世' && cast.mother.status !== '早逝') {
       cast.mother.status = '已辞世';
       cast.mother.note = '劳碌一生，临终前还念着家里存米够不够过冬。';
     }
-    if (age >= 36 && cast.brother.status === '同灶帮耕') {
+    if (cast.brother && age >= 36 && cast.brother.status === '同灶帮耕') {
       cast.brother.status = S.合爨状态 === '合爨共居' ? '合爨同住' : '各立门户';
     }
 
-    // 婚后生成有姓氏与特质的妻室
+    // 婚后生成有姓氏与特质的配偶（男线称妻室，女线称夫君）
     if (S.妻室 && !cast.wife) {
       var wp = pickByHash(WIFE_PROFILES, seed + '|wife|' + (S.路线 || ''));
+      var spouseLabel = isFemale ? wp.surname.replace(/氏$/, '郎') : wp.surname;
       cast.wife = {
-        surname: wp.surname,
+        surname: spouseLabel,
         origin: wp.origin,
         trait: wp.trait,
         copperBonus: wp.copperBonus,
         riceBonus: wp.riceBonus,
         bodyCost: wp.bodyCost,
         status: '同甘共苦',
-        note: wp.note
+        note: isFemale ? (spouseLabel + '（' + wp.origin + '）持家踏实，与你共担江南一家生计。') : wp.note
       };
-      recordChronicle(S, '成家立室', '迎娶' + wp.origin + wp.surname + '（' + wp.trait + '），从此另起锅火、共担家计。', generation);
+      recordChronicle(S, '成家立室', (isFemale ? '与' : '迎娶') + wp.origin + spouseLabel + '（' + wp.trait + '）' + (isFemale ? '结为夫妻' : '') + '，从此另起锅火、共担家计。', generation);
     }
 
     // 同步子女名册
@@ -317,6 +352,12 @@
         cast.mentor = { name: '徽州族叔', role: '商号领路人', note: '常年跑茶丝水路，口风紧、认现钱，肯带亲侄入行却绝不替人垫赔。' };
       } else if (route.indexOf('读书') >= 0) {
         cast.mentor = { name: '刘塾师', role: '乡馆先生', note: '考了一辈子童试的老秀才，讲章法极细，也最明白寒门供读的苦。' };
+      } else if (route.indexOf('市镇创业') >= 0 || route.indexOf('织坊女东家') >= 0) {
+        cast.mentor = { name: '沈掌柜', role: '苏州机户前辈', note: '在盛泽镇开了二十年丝坊机户，最懂织工工价、牙行风声与海外生丝行市。' };
+      } else if (route.indexOf('方外修道') >= 0 || route.indexOf('女冠问道') >= 0) {
+        cast.mentor = { name: '清虚道长', role: '茅山引路师', note: '通晓内外丹经与本草采药，常说“修道先修身与心，切莫急于求丹伤命”。' };
+      } else if (route.indexOf('抗倭投军') >= 0 || route.indexOf('巾帼乡勇') >= 0) {
+        cast.mentor = { name: '陈把总', role: '戚家军老教头', note: '随戚帅在台州破倭出身，治军极严，逢人便讲鸳鸯阵配合与临阵不怯。' };
       }
     }
     if (!cast.peer && age >= 16 && route && route !== '未定') {
@@ -373,11 +414,16 @@
     var cast = ensureCast(S, generation);
     if (!cast) return '';
     var rows = [];
-    rows.push('<li><b>父亲</b>（' + esc(cast.father.status) + '）：' + esc(cast.father.note) + '</li>');
-    rows.push('<li><b>母亲</b>（' + esc(cast.mother.status) + '）：' + esc(cast.mother.note) + '</li>');
-    rows.push('<li><b>长兄</b>（' + esc(cast.brother.status) + '·' + esc(cast.brother.relation) + '）：' + esc(cast.brother.note) + '</li>');
+    var isFemaleCast = S && S.性别 === '女';
+    if (cast.father) rows.push('<li><b>' + esc(cast.father.role || '父亲') + '</b>（' + esc(cast.father.status) + '）：' + esc(cast.father.note) + '</li>');
+    if (cast.mother) rows.push('<li><b>' + esc(cast.mother.role || '母亲') + '</b>（' + esc(cast.mother.status) + '）：' + esc(cast.mother.note) + '</li>');
+    if (cast.brother) {
+      rows.push('<li><b>' + esc(cast.brother.role || '长兄') + '</b>（' + esc(cast.brother.status) + '·' + esc(cast.brother.relation) + '）：' + esc(cast.brother.note) + '</li>');
+    } else if (generation > 1 && S && (S.承继身份 === '独子' || S.承继身份 === '旁支继子')) {
+      rows.push('<li><b>同辈手足</b>（无兄长分产）：' + (S.承继身份 === '独子' ? '独承这一房家业，无需与兄长析产。' : '以旁支承祧接手本房旧产，须与族中长老和睦往来。') + '</li>');
+    }
     if (cast.wife) {
-      rows.push('<li><b>妻室 · ' + esc(cast.wife.surname) + '</b>（' + esc(cast.wife.trait) + '）：' + esc(cast.wife.note) + '</li>');
+      rows.push('<li><b>' + (isFemaleCast ? '夫君' : '妻室') + ' · ' + esc(cast.wife.surname) + '</b>（' + esc(cast.wife.trait) + '）：' + esc(cast.wife.note) + '</li>');
     }
     if (cast.children.length) {
       var kids = cast.children.map(function (c) {
@@ -2155,6 +2201,123 @@
       });
     }
 
+    // ── v0.4 三条高上限路线专属历史世事风波 ──
+    if ((phase === 'venture' || phase === 'family') && ((S.路线 || '').indexOf('市镇创业') >= 0 || (S.工坊规模 || 0) >= 1)) {
+      pool.push({
+        id: 'evt_venture_longqing_sea',
+        tag: '市镇大潮',
+        title: '隆庆开关·月港海商来镇收丝布',
+        scene: '福建月港开海禁的消息传遍太湖丝市！几位带着满箱墨西哥番银的海商行脚来到镇上，愿出高价现银急收一批上等湖丝棉布，但限十日内凑齐，极耗人力与本钱。',
+        choices: [
+          {
+            label: '咬牙垫本赶工接下海商急单（白银-1或铜钱-800，搏番银厚利）',
+            cost: '白银-1或铜钱-800 · 体魄-4',
+            effect: '白银+3两、商脉口碑+2、家族+4',
+            can: function (st) { return (st.白银 || 0) >= 1 || (st.铜钱 || 0) >= 800; },
+            run: function (st, log) {
+              if ((st.白银 || 0) >= 1) st.白银 -= 1;
+              else st.铜钱 = Math.max(0, (st.铜钱 || 0) - 800);
+              st.白银 = (st.白银 || 0) + 3;
+              st.商脉口碑 = (st.商脉口碑 || 0) + 2;
+              st.体魄 = clamp((st.体魄 || 50) - 4, 0, 100);
+              st.家族 = clamp((st.家族 || 50) + 4, 0, 100);
+              recordChronicle(st, '赶接海商急单', '隆庆开海禁后亲接月港海商丝布大单，十日昼夜赶工挣回三两雪花番银，在市镇行帮名声大噪。', generation);
+              log.push(['你连夜调度织工赶出头批上等货色，海商验货大喜当场付清番银：净增厚利、商脉口碑+2、家族+4！', 'good']);
+            }
+          },
+          {
+            label: '稳健分包给行帮熟人，只抽一成居间牙佣',
+            cost: '无本钱风险',
+            effect: '铜钱+280文、商脉口碑+1',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.铜钱 = (st.铜钱 || 0) + 280;
+              st.商脉口碑 = (st.商脉口碑 || 0) + 1;
+              log.push(['你不贪急利，把海商急单转手分给镇上熟识机户，稳稳抽得牙佣铜钱+280、商脉口碑+1。', 'good']);
+            }
+          }
+        ]
+      });
+    }
+
+    if ((phase === 'daoist' || phase === 'family') && (S.路线 || '').indexOf('方外修道') >= 0) {
+      pool.push({
+        id: 'evt_daoist_jiajing_edict',
+        tag: '方外风云',
+        title: '江南伏夏大旱·乡绅请道长登坛祈雨',
+        scene: '连月赤日炎炎，河港见底，县里乡绅与里老捧着香烛仪仗登门，恳请你设坛斋醮祈雨。若坛上恰逢阵雨，合县尊为神仙活道；若祈雨无果，难免遭人议论。',
+        choices: [
+          {
+            label: '观天象察风湿，顺势登坛祈雨济苍生',
+            cost: '体魄-4',
+            effect: '道行+2、道誉+3、香火铜钱+360文、家族+5',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.道行 = (st.道行 || 0) + 2;
+              st.道誉 = (st.道誉 || 0) + 3;
+              st.铜钱 = (st.铜钱 || 0) + 360;
+              st.体魄 = clamp((st.体魄 || 50) - 4, 0, 100);
+              st.家族 = clamp((st.家族 || 50) + 5, 0, 100);
+              recordChronicle(st, '登坛祈雨应验', '江南大旱时察云气观风向登坛斋醮，三日果降甘霖，十里八乡尊为得道高真。', generation);
+              log.push(['你先观江南湖上湿云起势，再开坛斋戒三日，果见雷雨倾盆！乡绅大喜奉香火铜钱+360、道行+2、道誉+3、家族+5！', 'good']);
+            }
+          },
+          {
+            label: '婉拒祈雨虚名，转而施发解暑草药与组织开渠',
+            cost: '体魄-2',
+            effect: '道行+1、道誉+2、家族+6、体魄+2',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.道行 = (st.道行 || 0) + 1;
+              st.道誉 = (st.道誉 || 0) + 2;
+              st.家族 = clamp((st.家族 || 50) + 6, 0, 100);
+              recordChronicle(st, '旱年施药救民', '大旱之年不逞符水虚名，熬清暑草药施救乡民，远近传颂德行。', generation);
+              log.push(['你直言“天时难强求，救人先救眼前苦”，在观前支起大锅施送解暑汤药：道行+1、道誉+2、家族+6。', 'good']);
+            }
+          }
+        ]
+      });
+    }
+
+    if ((phase === 'military' || phase === 'family') && (S.路线 || '').indexOf('抗倭投军') >= 0) {
+      pool.push({
+        id: 'evt_military_qi_jiguang',
+        tag: '东南海防',
+        title: '戚家军老教头过境募练鸳鸯阵',
+        scene: '东南倭患正炽，朝廷调戚继光部老教头南来江南水网整训乡勇卫兵，专授狼筅、长枪、藤牌十二人鸳鸯阵法。入营加训极苦，却能学到真能保命立功的实战硬本事。',
+        choices: [
+          {
+            label: '咬牙入营跟训一月，吃透鸳鸯阵配合',
+            cost: '体魄-6',
+            effect: '武艺+3、军纪+2、军功+2、赏银+1两',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.武艺 = (st.武艺 || 0) + 3;
+              st.军纪 = (st.军纪 || 0) + 2;
+              st.军功 = (st.军功 || 0) + 2;
+              st.白银 = (st.白银 || 0) + 1;
+              st.体魄 = clamp((st.体魄 || 50) - 6, 0, 100);
+              recordChronicle(st, '习成鸳鸯阵法', '随戚家军老教头苦练狼筅长枪鸳鸯阵一月，大阅校场夺魁得赏银一两。', generation);
+              log.push(['你在泥水里硬扛一个月严训，校场大阅脱颖而出：武艺+3、军纪+2、军功+2、赏银+1两、体魄-6！', 'good']);
+            }
+          },
+          {
+            label: '留守本汛护乡里，顺带替军营抄造兵册军粮账',
+            cost: '体魄-2',
+            effect: '铜钱+240文、军纪+1、家族+4',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.铜钱 = (st.铜钱 || 0) + 240;
+              st.军纪 = (st.军纪 || 0) + 1;
+              st.家族 = clamp((st.家族 || 50) + 4, 0, 100);
+              st.体魄 = clamp((st.体魄 || 50) - 2, 0, 100);
+              log.push(['你主动协办本汛粮草名册与守卡巡防：补贴月饷铜钱+240、军纪+1、家族+4。', 'good']);
+            }
+          }
+        ]
+      });
+    }
+
     return pool;
   }
 
@@ -2220,6 +2383,25 @@
         S.累计回钱银 = (S.累计回钱银 || 0) + 1;
         notes.push('追回旧年商账白银1两');
       }
+    } else if (route.indexOf('市镇创业') >= 0 || (S.工坊规模 || 0) >= 1) {
+      var scale = Math.max(1, Number(S.工坊规模 || 1));
+      copperIn = 1550 + scale * 320 + Math.min(400, (S.商脉口碑 || 0) * 45) + climate.copperMod + wifeCopper + grownKidsHelpCopper;
+      riceIn = (tian > 0 ? 1 : 0) + wifeRice;
+      if (scale >= 3 && climate.id !== 'wokou') {
+        S.白银 = (S.白银 || 0) + Math.min(2, scale - 2);
+        notes.push('市镇工坊年度净利折银+' + Math.min(2, scale - 2) + '两');
+      }
+    } else if (route.indexOf('方外修道') >= 0) {
+      copperIn = 1350 + Math.min(600, (S.道行 || 0) * 55 + (S.道誉 || 0) * 40) + (S.敕封真人 ? 500 : 0) + wifeCopper;
+      riceIn = (tian > 0 ? 1 : 0) + wifeRice;
+      if (S.敕封真人) {
+        S.白银 = (S.白银 || 0) + 1;
+        notes.push('朝廷敕封真人年例供奉白银+1两');
+      }
+    } else if (route.indexOf('抗倭投军') >= 0) {
+      var milRankBonus = S.军阶 === '抗倭守备' ? 750 : (S.军阶 === '卫所百户' ? 480 : (S.军阶 === '总旗' ? 280 : 140));
+      copperIn = 1480 + milRankBonus + climate.copperMod + wifeCopper + grownKidsHelpCopper;
+      riceIn = (tian > 0 ? 1 : 0) + wifeRice;
     } else {
       // 读书应举（塾馆教读 / 抄写 / 生员优免）
       copperIn = (S.生员身份 ? 1800 : 1500) + climate.copperMod + wifeCopper + grownKidsHelpCopper;
@@ -2266,8 +2448,8 @@
       annualLivingCopper = Math.max(260, annualLivingCopper - 80);
       notes.push('家务麻利省下碎耗80文');
     }
-    if (S.功名进阶 === '举人') annualLivingCopper = Math.max(220, annualLivingCopper - 180); // 举人免正杂差徭
-    else if (S.生员身份) annualLivingCopper = Math.max(280, annualLivingCopper - 100); // 生员优免二丁差役
+    if (S.功名进阶 === '举人' || S.敕封真人 || S.军阶 === '抗倭守备') annualLivingCopper = Math.max(220, annualLivingCopper - 180); // 举人/敕封真人/守备免正杂差徭
+    else if (S.生员身份 || S.优免启用) annualLivingCopper = Math.max(280, annualLivingCopper - 100); // 生员优免二丁差役
     var netCopper = copperIn - annualLivingCopper;
 
     S.存米 = Math.max(0, (S.存米 || 0) + Math.max(0, riceIn));
@@ -2421,11 +2603,16 @@
     h += '<div class="chronicle-kicker">平生纪事 · 事实小传（不评分 · 只记行迹）</div>';
     h += '<div class="chronicle-lead">第 ' + (generation || 1) + ' 代 · ' + esc(S.父快照类型 || '江南民籍次子') + ' · 享年 ' + (S.年龄 || 58) + ' 岁</div>';
     var summaryBits = [];
+    var isFemDeath = S.性别 === '女';
     summaryBits.push('立身所走：' + esc(S.路线 || '未定'));
     if (S.功名进阶 === '举人') summaryBits.push('功名：南直隶举人（孝廉）');
     else if (S.功名进阶 === '廪生') summaryBits.push('功名：县学廪膳生员');
     else if (S.生员身份) summaryBits.push('功名：生员（秀才）');
-    summaryBits.push(S.妻室 ? ('婚配：已成家' + (cast && cast.wife ? ('（娶' + esc(cast.wife.surname) + '）') : '')) : ('婚配：' + esc(S.婚配路径 || '终身未娶')));
+    if (S.敕封真人) summaryBits.push('道号：嘉靖敕封' + (isFemDeath ? '元君' : '真人'));
+    else if ((S.道行 || 0) >= 8) summaryBits.push('道行：' + S.道行 + '层（' + esc(S.道派 || '方外高真') + '）');
+    if ((S.工坊规模 || 0) >= 1) summaryBits.push('实业：' + esc(S.创业门类 || '市镇工坊') + '（' + S.工坊规模 + '阶' + (S.工坊规模 >= 5 ? '·江南巨富' : '') + '）');
+    if ((S.军功 || 0) > 0 || (S.路线 || '').indexOf('抗倭投军') >= 0) summaryBits.push('军职：' + esc(S.军阶 || '乡勇') + '（军功' + (S.军功 || 0) + '）');
+    summaryBits.push(S.妻室 ? ('婚配：已成家' + (cast && cast.wife ? ('（' + (isFemDeath ? '夫君' : '娶') + esc(cast.wife.surname) + '）') : '')) : ('婚配：' + esc(S.婚配路径 || (isFemDeath ? '终身独身' : '终身未娶'))));
     summaryBits.push((S.子数 || 0) > 0 ? ('育有 ' + S.子数 + ' 子' + ((S.女数 || 0) > 0 ? (' ' + S.女数 + ' 女') : '')) : '膝下无育成男嗣（旁支过继承祧）');
     summaryBits.push('身后留产：田 ' + (S.田亩 || 0) + ' 亩、白银 ' + (S.白银 || 0) + ' 两、存米 ' + (S.存米 || 0) + ' 石' + ((S.负债银 || 0) > 0 ? ('、旧债 ' + S.负债银 + ' 两') : ''));
     h += '<p class="chronicle-summary">' + summaryBits.join(' ｜ ') + '。</p>';

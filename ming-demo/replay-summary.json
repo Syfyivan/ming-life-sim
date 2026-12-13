@@ -1,7 +1,7 @@
 {
   "birthReplay": {
     "phaseAfterRoute": "farm",
-    "stageHtml": "[html len=5854]",
+    "stageHtml": "[html len=7539]",
     "ok": true
   },
   "siblingContinuationReplay": {
@@ -40,10 +40,17 @@
       "定额佃状态": "未立",
       "雇身份": "未定",
       "学徒去向": "未定",
-      "举业结局": "未定"
+      "举业结局": "未定",
+      "家传道医": 0,
+      "家传武备": 0,
+      "先父身份": "",
+      "先父终年": 0,
+      "先父辞世年份": 0,
+      "先母健在": true,
+      "兄弟总数": 2
     },
     "inheritedLineage": "弟妹接续·本支次子承继",
-    "stageHtml": "[html len=5234]",
+    "stageHtml": "[html len=5243]",
     "ok": true
   },
   "entryReplay": [
@@ -100,6 +107,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 78,
+        "先父辞世年份": 1628,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -115,7 +129,7 @@
       },
       "stage": "死亡与传承",
       "phaseTrace": "establishment@16 → farm@16 → marriage@22 → marriage@22 → marriage@22 → family@22 → family@23 → family@23 → family@23 → family@23 → family@23 → family@23 → famil ... [truncated len=3140]",
-      "deathStage": "[html len=2770]",
+      "deathStage": "[html len=2931]",
       "ok": true
     },
     {
@@ -144,6 +158,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 77,
+        "先父辞世年份": 1627,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -159,7 +180,7 @@
       },
       "stage": "死亡与传承",
       "phaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=3504]",
-      "deathStage": "[html len=2829]",
+      "deathStage": "[html len=2990]",
       "ok": true
     },
     {
@@ -188,6 +209,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 71,
+        "先父辞世年份": 1621,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -203,7 +231,7 @@
       },
       "stage": "死亡与传承",
       "phaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=3432]",
-      "deathStage": "[html len=2446]",
+      "deathStage": "[html len=2607]",
       "ok": true
     },
     {
@@ -232,6 +260,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -247,7 +282,7 @@
       },
       "stage": "死亡与传承",
       "phaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=3648]",
-      "deathStage": "[html len=3009]",
+      "deathStage": "[html len=3170]",
       "ok": true
     },
     {
@@ -276,6 +311,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·童生(府试已过)",
+        "先父终年": 76,
+        "先父辞世年份": 1626,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "三年共供读25旬（续供回话8旬、自筹2885文）",
         "承继三年锅火": "累计结3石",
@@ -291,7 +333,7 @@
       },
       "stage": "死亡与传承",
       "phaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2964]",
-      "deathStage": "[html len=3212]",
+      "deathStage": "[html len=3373]",
       "ok": true
     }
   ],
@@ -359,15 +401,22 @@
         "父快照类型": "",
         "户籍类型": "",
         "父快照说明": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "stageSnapshots": {
-        "marriage": "[html len=7951]",
-        "family": "[html len=9817]",
-        "household": "[html len=6323]",
-        "elder": "[html len=8775]",
-        "death": "[html len=4076]"
+        "marriage": "[html len=7976]",
+        "family": "[html len=10257]",
+        "household": "[html len=6348]",
+        "elder": "[html len=8926]",
+        "death": "[html len=4237]"
       },
       "stageIdentitySlices": {
         "marriage": {
@@ -542,6 +591,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 74,
+        "先父辞世年份": 1652,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 3,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -577,6 +633,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 74,
+        "先父辞世年份": 1652,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 3,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -613,6 +676,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 74,
+        "先父辞世年份": 1652,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 3,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -691,7 +761,7 @@
         "委托租谷": 1,
         "委托待收租谷": 0
       },
-      "reroutedStage": "[html len=6365]",
+      "reroutedStage": "[html len=6400]",
       "phaseTrace": "establishment@16 → farm@16 → marriage@28 → marriage@28 → marriage@28 → family@28 → family@29 → family@29 → family@29 → family@29 → family@29 → family@29 → famil ... [truncated len=2276]",
       "ok": true
     },
@@ -758,15 +828,22 @@
         "父快照类型": "",
         "户籍类型": "",
         "父快照说明": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "stageSnapshots": {
-        "marriage": "[html len=8031]",
-        "family": "[html len=10706]",
-        "household": "[html len=7350]",
-        "elder": "[html len=8318]",
-        "death": "[html len=4294]"
+        "marriage": "[html len=8056]",
+        "family": "[html len=11146]",
+        "household": "[html len=7499]",
+        "elder": "[html len=8345]",
+        "death": "[html len=4455]"
       },
       "stageIdentitySlices": {
         "marriage": {
@@ -941,6 +1018,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 59,
+        "先父辞世年份": 1637,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -976,6 +1060,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 59,
+        "先父辞世年份": 1637,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1012,6 +1103,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 59,
+        "先父辞世年份": 1637,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1096,7 +1194,7 @@
         "委托租谷": 1,
         "委托待收租谷": 0
       },
-      "reroutedStage": "[html len=6594]",
+      "reroutedStage": "[html len=6624]",
       "phaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=2640]",
       "ok": true
     },
@@ -1163,15 +1261,22 @@
         "父快照类型": "",
         "户籍类型": "",
         "父快照说明": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "stageSnapshots": {
-        "marriage": "[html len=7726]",
-        "family": "[html len=10381]",
-        "household": "[html len=7337]",
-        "elder": "[html len=8361]",
-        "death": "[html len=4279]"
+        "marriage": "[html len=7751]",
+        "family": "[html len=10406]",
+        "household": "[html len=7362]",
+        "elder": "[html len=8388]",
+        "death": "[html len=4440]"
       },
       "stageIdentitySlices": {
         "marriage": {
@@ -1346,6 +1451,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 65,
+        "先父辞世年份": 1643,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1381,6 +1493,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 65,
+        "先父辞世年份": 1643,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1417,6 +1536,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 65,
+        "先父辞世年份": 1643,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1503,7 +1629,7 @@
         "委托租谷": 1,
         "委托待收租谷": 0
       },
-      "reroutedStage": "[html len=8317]",
+      "reroutedStage": "[html len=8340]",
       "phaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=2856]",
       "ok": true
     },
@@ -1570,15 +1696,22 @@
         "父快照类型": "",
         "户籍类型": "",
         "父快照说明": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "stageSnapshots": {
-        "marriage": "[html len=7719]",
-        "family": "[html len=10408]",
-        "household": "[html len=7338]",
-        "elder": "[html len=8618]",
-        "death": "[html len=4411]"
+        "marriage": "[html len=7744]",
+        "family": "[html len=10433]",
+        "household": "[html len=7363]",
+        "elder": "[html len=8645]",
+        "death": "[html len=4572]"
       },
       "stageIdentitySlices": {
         "marriage": {
@@ -1753,6 +1886,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 2,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 59,
+        "先父辞世年份": 1637,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 3,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1788,6 +1928,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 2,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 59,
+        "先父辞世年份": 1637,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 3,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1824,6 +1971,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 2,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 59,
+        "先父辞世年份": 1637,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 3,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -1904,7 +2058,7 @@
         "委托租谷": 1,
         "委托待收租谷": 1
       },
-      "reroutedStage": "[html len=9938]",
+      "reroutedStage": "[html len=9977]",
       "phaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=2784]",
       "ok": true
     },
@@ -1971,15 +2125,22 @@
         "父快照类型": "",
         "户籍类型": "",
         "父快照说明": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "stageSnapshots": {
-        "marriage": "[html len=7707]",
-        "family": "[html len=10468]",
-        "household": "[html len=7241]",
-        "elder": "[html len=8380]",
-        "death": "[html len=4805]"
+        "marriage": "[html len=7732]",
+        "family": "[html len=10493]",
+        "household": "[html len=7266]",
+        "elder": "[html len=8407]",
+        "death": "[html len=4966]"
       },
       "stageIdentitySlices": {
         "marriage": {
@@ -2154,6 +2315,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·生员",
+        "先父终年": 68,
+        "先父辞世年份": 1646,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "三年共供读20旬（续供回话8旬、自筹4030文）",
         "承继三年锅火": "累计结3石",
@@ -2189,6 +2357,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·生员",
+        "先父终年": 68,
+        "先父辞世年份": 1646,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "三年共供读20旬（续供回话8旬、自筹4030文）",
         "承继三年锅火": "累计结3石",
@@ -2225,6 +2400,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 1,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·生员",
+        "先父终年": 68,
+        "先父辞世年份": 1646,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 2,
         "承继供读旧账": "三年共供读20旬（续供回话8旬、自筹4030文）",
         "承继三年锅火": "累计结3石",
@@ -2317,7 +2499,7 @@
         "委托租谷": 1,
         "委托待收租谷": 1
       },
-      "reroutedStage": "[html len=11477]",
+      "reroutedStage": "[html len=11504]",
       "phaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2820]",
       "ok": true
     }
@@ -2349,6 +2531,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 73,
+        "先父辞世年份": 1623,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2384,6 +2573,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 73,
+        "先父辞世年份": 1623,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2432,6 +2628,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·佃农子",
+        "先父终年": 71,
+        "先父辞世年份": 1678,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2475,6 +2678,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 64,
+        "先父辞世年份": 1614,
+        "先母健在": true,
+        "兄弟总数": 2,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2510,6 +2720,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 64,
+        "先父辞世年份": 1614,
+        "先母健在": true,
+        "兄弟总数": 2,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2559,6 +2776,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·雇工子",
+        "先父终年": 73,
+        "先父辞世年份": 1671,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2602,6 +2826,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 66,
+        "先父辞世年份": 1616,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2637,6 +2868,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 66,
+        "先父辞世年份": 1616,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2684,6 +2922,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·商铺学徒",
+        "先父终年": 65,
+        "先父辞世年份": 1665,
+        "先母健在": true,
+        "兄弟总数": 2,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2727,6 +2972,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 1,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2762,6 +3014,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 1,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 1,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2812,6 +3071,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 1,
         "供读底子": 2,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·随号学生意",
+        "先父终年": 65,
+        "先父辞世年份": 1658,
+        "先母健在": true,
+        "兄弟总数": 1,
         "旧门路衰减": 1,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -2855,6 +3121,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·童生(县试已过)",
+        "先父终年": 69,
+        "先父辞世年份": 1619,
+        "先母健在": true,
+        "兄弟总数": 2,
         "旧门路衰减": 0,
         "承继供读旧账": "三年共供读27旬（续供回话8旬、自筹2465文）",
         "承继三年锅火": "累计结3石",
@@ -2890,6 +3163,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·童生(县试已过)",
+        "先父终年": 69,
+        "先父辞世年份": 1619,
+        "先母健在": true,
+        "兄弟总数": 2,
         "旧门路衰减": 0,
         "承继供读旧账": "三年共供读27旬（续供回话8旬、自筹2465文）",
         "承继三年锅火": "累计结3石",
@@ -2941,6 +3221,13 @@
         "家传农事": 0,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·童生(府试已过)",
+        "先父终年": 61,
+        "先父辞世年份": 1664,
+        "先母健在": true,
+        "兄弟总数": 2,
         "旧门路衰减": 0,
         "承继供读旧账": "三年共供读22旬（续供回话8旬、自筹3070文）",
         "承继三年锅火": "累计结3石",
@@ -2965,7 +3252,7 @@
     "family": 75,
     "debt": 2,
     "routeSource": "旁支过继·旁支续承",
-    "note": "[html len=7481]",
+    "note": "[html len=9122]",
     "ok": true
   },
   "fieldInheritanceRegression": {
@@ -3041,6 +3328,13 @@
       "家传农事": 0,
       "亦贾亦儒底子": 0,
       "供读底子": 1,
+      "家传道医": 0,
+      "家传武备": 0,
+      "先父身份": "民籍·次子待立身",
+      "先父终年": 59,
+      "先父辞世年份": 1609,
+      "先母健在": true,
+      "兄弟总数": 1,
       "旧门路衰减": 1,
       "承继供读旧账": "",
       "承继三年锅火": "",
@@ -3089,9 +3383,9 @@
       "承继供读旧账": "三年共供读4旬（公账2次、米脚1石、兄让1次）",
       "承继三年锅火": "累计结3石"
     },
-    "deathStage": "[html len=3427]",
-    "establishmentStage": "[html len=8727]",
-    "examStage": "[html len=10865]",
+    "deathStage": "[html len=3588]",
+    "establishmentStage": "[html len=10382]",
+    "examStage": "[html len=10905]",
     "ok": true
   },
   "collateralDecayCarryForwardRegression": {
@@ -3107,8 +3401,8 @@
       "承嗣来路": "旁支过继·旁支续承",
       "旧门路衰减": 2
     },
-    "deathStage": "[html len=3072]",
-    "heirStage": "[html len=7255]",
+    "deathStage": "[html len=3231]",
+    "heirStage": "[html len=8923]",
     "ok": true
   },
   "siblingLineageRegression": {
@@ -3150,7 +3444,7 @@
       "读书成本档": 1,
       "铜钱": 0
     },
-    "note": "[html len=6604]",
+    "note": "[html len=8254]",
     "ok": true
   },
   "merchantSchoolFundHeirRegression": {
@@ -3184,9 +3478,9 @@
       "供读压力": 1,
       "铜钱": 0
     },
-    "deathStage": "[html len=3499]",
-    "establishmentHtml": "[html len=7280]",
-    "examStage": "[html len=10583]",
+    "deathStage": "[html len=3660]",
+    "establishmentHtml": "[html len=8929]",
+    "examStage": "[html len=10617]",
     "ok": true
   },
   "merchantLifecycleSplitSummaryRegression": {
@@ -3199,7 +3493,7 @@
       "ok": true
     },
     "household": {
-      "stage": "[html len=8302]",
+      "stage": "[html len=7785]",
       "ok": true
     },
     "elder": {
@@ -3225,8 +3519,8 @@
       "商路亏折": 0,
       "未回款银": 1
     },
-    "establishmentNote": "[html len=6912]",
-    "merchantNote": "[html len=9503]",
+    "establishmentNote": "[html len=8546]",
+    "merchantNote": "[html len=9522]",
     "ok": true
   },
   "merchantInheritedSupportOrderRegression": {
@@ -3533,8 +3827,8 @@
         "can": true,
         "why": ""
       },
-      "entryStage": "[html len=9466]",
-      "unlockedStage": "[html len=9533]",
+      "entryStage": "[html len=9485]",
+      "unlockedStage": "[html len=9552]",
       "state": {
         "家族": 69,
         "商信誉": 1,
@@ -3553,8 +3847,8 @@
         "can": true,
         "why": ""
       },
-      "entryStage": "[html len=9418]",
-      "unlockedStage": "[html len=9512]",
+      "entryStage": "[html len=9441]",
+      "unlockedStage": "[html len=9535]",
       "state": {
         "家族": 68,
         "商信誉": 1,
@@ -3572,7 +3866,7 @@
           "can": true,
           "why": ""
         },
-        "stageHtml": "[html len=9418]",
+        "stageHtml": "[html len=9441]",
         "state": {
           "家族": 68,
           "商信誉": 1,
@@ -3585,7 +3879,7 @@
           "can": true,
           "why": ""
         },
-        "stageHtml": "[html len=9446]",
+        "stageHtml": "[html len=9469]",
         "state": {
           "家族": 68,
           "商信誉": 1,
@@ -3638,7 +3932,7 @@
       "承继定位": "本房次子另起一手",
       "保结进度": 1
     },
-    "establishmentNote": "[html len=6609]",
+    "establishmentNote": "[html len=8250]",
     "ok": true
   },
   "apprenticeRoleCarryRegression": {
@@ -3659,7 +3953,7 @@
       "家族": 68,
       "承继定位": "本房次子另起一手"
     },
-    "establishmentNote": "[html len=6335]",
+    "establishmentNote": "[html len=7982]",
     "ok": true
   },
   "examRoleCarryRegression": {
@@ -3678,7 +3972,7 @@
       "供读压力": 0,
       "承继定位": "本房次子另起一手"
     },
-    "establishmentNote": "[html len=6376]",
+    "establishmentNote": "[html len=8018]",
     "ok": true
   },
   "examContinuationPositionBufferRegression": {
@@ -3692,7 +3986,7 @@
         "本年供读缓冲已用": 1,
         "本年延婚牵扯": 1
       },
-      "resolveHtml": "[html len=4742]"
+      "resolveHtml": "[html len=4758]"
     },
     "baseline": {
       "entryState": {
@@ -3704,7 +3998,7 @@
         "本年供读缓冲已用": 0,
         "本年延婚牵扯": 2
       },
-      "resolveHtml": "[html len=4724]"
+      "resolveHtml": "[html len=4740]"
     },
     "ok": true
   },
@@ -3747,8 +4041,8 @@
     }
   },
   "establishmentAtlasRegression": {
-    "stageHtml": "[html len=6994]",
-    "switchedHtml": "[html len=7114]",
+    "stageHtml": "[html len=8609]",
+    "switchedHtml": "[html len=8729]",
     "defaultSnapshot": "jiangnan_farmer_second_son",
     "switched": true,
     "switchedState": {
@@ -3983,7 +4277,7 @@
   },
   "militaryFoundingLifecycleRegression": {
     "route": "路径二 · 受雇长工 / 短工",
-    "establishmentStage": "[html len=7114]",
+    "establishmentStage": "[html len=8729]",
     "routePhase": "wage",
     "routeState": {
       "父快照类型": "江南军户次子",
@@ -4189,7 +4483,7 @@
       "举业结局": "县试未冠",
       "委托待收租谷": 1
     },
-    "heirStage": "[html len=9138]",
+    "heirStage": "[html len=10790]",
     "checks": {
       "deathCarryOverrides": true,
       "deathStageVisible": true,
@@ -4926,7 +5220,7 @@
           "承嗣来路": "旁支过继·旁支续承·本支独子承继",
           "承继定位": "独子承家"
         },
-        "heirStage": "[html len=9469]",
+        "heirStage": "[html len=11112]",
         "checks": {
           "identityCanonicalized": true,
           "routeAwareCanonicalized": true,
@@ -5036,7 +5330,7 @@
         "婚配路径": "暂不婚·改定额佃",
         "定额佃状态": "已立定额佃"
       },
-      "householdHtml": "[html len=6414]",
+      "householdHtml": "[html len=6134]",
       "ok": true
     },
     "wageOutwork": {
@@ -5059,7 +5353,7 @@
         "婚配路径": "先应差·外出佣工",
         "城里门路": 1
       },
-      "householdHtml": "[html len=6989]",
+      "householdHtml": "[html len=7113]",
       "ok": true
     },
     "jointHousehold": {
@@ -5080,7 +5374,7 @@
         "家族": 66,
         "婚配路径": "合爨随兄"
       },
-      "householdHtml": "[html len=6706]",
+      "householdHtml": "[html len=6329]",
       "ok": true
     },
     "ok": true
@@ -6056,7 +6350,7 @@
       "城里门路": 2,
       "承嗣来路": "本支次子承继"
     },
-    "establishmentHtml": "[html len=6875]",
+    "establishmentHtml": "[html len=8539]",
     "wageAction": {
       "eff": "白银+1·铜钱+460·体魄-8·家族不减（旧识照应）",
       "can": true
@@ -10018,6 +10312,13 @@
       "家传农事": 0,
       "亦贾亦儒底子": 0,
       "供读底子": 2,
+      "家传道医": 0,
+      "家传武备": 0,
+      "先父身份": "民籍·随号学生意",
+      "先父终年": 63,
+      "先父辞世年份": 1613,
+      "先母健在": true,
+      "兄弟总数": 1,
       "旧门路衰减": 1,
       "承继供读旧账": "",
       "承继三年锅火": "",
@@ -10036,14 +10337,14 @@
   },
   "familyAdultRhythmRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=8586]",
-      "stageSpringMid": "[html len=8771]",
+      "stageSpringUpper": "[html len=9001]",
+      "stageSpringMid": "[html len=9186]",
       "stageSpringLower": "[html len=8574]",
       "stageSummerUpper": "[html len=8977]",
       "stageSummerMid": "[html len=9334]",
       "stageSummerLower": "[html len=8843]",
-      "stageAutumnUpper": "[html len=8357]",
-      "stageAutumnMid": "[html len=8999]",
+      "stageAutumnUpper": "[html len=8101]",
+      "stageAutumnMid": "[html len=8737]",
       "stageAutumnLower": "[html len=8628]",
       "stageWinterUpper": "[html len=7629]",
       "stageWinterMid": "[html len=8429]",
@@ -10192,20 +10493,20 @@
   "farmFamilySeasonalDensityRegression": {
     "stageLabels": {
       "stageSpringUpper": "[html len=8222]",
-      "stageSpringMid": "[html len=8505]",
+      "stageSpringMid": "[html len=8754]",
       "stageSpringLower": "[html len=8031]",
       "resolveSpringLower": "[html len=3734]",
       "stageSummerUpper": "[html len=8067]",
-      "stageSummerMid": "[html len=8635]",
+      "stageSummerMid": "[html len=8884]",
       "resolveSummerMid": "[html len=3792]",
       "stageSummerLower": "[html len=8021]",
       "stageAutumnUpper": "[html len=7973]",
-      "stageAutumnMid": "[html len=8587]",
+      "stageAutumnMid": "[html len=8836]",
       "stageAutumnLower": "[html len=8197]",
       "resolveAutumnLower": "[html len=3675]",
       "stageWinterUpper": "[html len=8122]",
       "resolveWinterUpper": "[html len=3795]",
-      "stageWinterMid": "[html len=8505]",
+      "stageWinterMid": "[html len=8754]",
       "stageWinterLower": "[html len=8076]",
       "nextYearStage": "[html len=8216]"
     },
@@ -10404,7 +10705,7 @@
       "resolve": "[html len=3511]"
     },
     "summer": {
-      "stage": "[html len=8635]",
+      "stage": "[html len=8884]",
       "actions": [
         "f_route_farm_split",
         "f_child",
@@ -10585,14 +10886,14 @@
   },
   "farmHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6683]",
+      "stageSpringUpper": "[html len=6353]",
       "resolveSpringUpper": "[html len=3147]",
-      "stageSpringMid": "[html len=7000]",
-      "stageSpringLower": "[html len=6829]",
-      "stageSummerUpper": "[html len=6847]",
-      "stageSummerMid": "[html len=6932]",
+      "stageSpringMid": "[html len=6670]",
+      "stageSpringLower": "[html len=6499]",
+      "stageSummerUpper": "[html len=6517]",
+      "stageSummerMid": "[html len=6602]",
       "resolveSummerMid": "[html len=2967]",
-      "stageSummerLower": "[html len=7007]",
+      "stageSummerLower": "[html len=6677]",
       "stageAutumnUpper": "[html len=6697]",
       "resolveAutumnUpper": "[html len=2846]",
       "stageAutumnMid": "[html len=6596]",
@@ -10602,7 +10903,7 @@
       "stageWinterMid": "[html len=7219]",
       "stageWinterLower": "[html len=7005]",
       "resolveWinterLower": "[html len=3046]",
-      "nextYearStage": "[html len=6635]"
+      "nextYearStage": "[html len=6355]"
     },
     "postSpringUpper": {
       "本年户核账": 1,
@@ -10720,7 +11021,7 @@
   },
   "farmHouseholdChoiceDensityRegression": {
     "spring": {
-      "stage": "[html len=7000]",
+      "stage": "[html len=6670]",
       "actions": [
         "h_hold_field",
         "h_lease_home",
@@ -10847,7 +11148,7 @@
       "stageWinterMid": "[html len=6528]",
       "resolveWinterMid": "[html len=3721]",
       "stageWinterLower": "[html len=6539]",
-      "deathStage": "[html len=3149]"
+      "deathStage": "[html len=3310]"
     },
     "postSpringUpper": {
       "存米": 5,
@@ -11199,8 +11500,8 @@
   },
   "merchantFamilyRouteAwareRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=8586]",
-      "stageSpringMid": "[html len=8771]",
+      "stageSpringUpper": "[html len=9001]",
+      "stageSpringMid": "[html len=9186]",
       "stageSpringLower": "[html len=8584]"
     },
     "postSpringMid": {
@@ -11248,7 +11549,7 @@
       "resolveMid": "[html len=3819]",
       "stageTail": "[html len=7069]",
       "resolveTail": "[html len=4366]",
-      "nextStage": "[html len=8875]"
+      "nextStage": "[html len=9290]"
     },
     "states": {
       "beforeHead": {
@@ -11469,7 +11770,7 @@
   },
   "merchantFamilyRouteSpecificFrictionRegression": {
     "spring": {
-      "stage": "[html len=8426]",
+      "stage": "[html len=8164]",
       "resolve": "[html len=3648]",
       "state": {
         "铜钱": 475,
@@ -11486,7 +11787,7 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=8917]",
+      "stage": "[html len=8643]",
       "resolve": "[html len=3795]",
       "state": {
         "铜钱": 445,
@@ -11503,7 +11804,7 @@
       "ok": true
     },
     "autumnTail": {
-      "stage": "[html len=9085]",
+      "stage": "[html len=8826]",
       "resolve": "[html len=3734]",
       "state": {
         "铜钱": 535,
@@ -11519,7 +11820,7 @@
       "ok": true
     },
     "winterHead": {
-      "stage": "[html len=8023]",
+      "stage": "[html len=7767]",
       "resolve": "[html len=3271]",
       "state": {
         "铜钱": 425,
@@ -11754,23 +12055,23 @@
   },
   "merchantFamilySeasonalDensityRegression": {
     "stageLabels": {
-      "stageSummerUpper": "[html len=8560]",
+      "stageSummerUpper": "[html len=8719]",
       "resolveSummerUpper": "[html len=3587]",
-      "stageSummerMid": "[html len=8919]",
+      "stageSummerMid": "[html len=9060]",
       "resolveSummerMid": "[html len=3797]",
-      "stageSummerLower": "[html len=8918]",
+      "stageSummerLower": "[html len=9024]",
       "resolveSummerLower": "[html len=3511]",
-      "stageAutumnUpper": "[html len=8271]",
+      "stageAutumnUpper": "[html len=8430]",
       "resolveAutumnUpper": "[html len=3507]",
-      "stageAutumnMid": "[html len=8913]",
+      "stageAutumnMid": "[html len=9066]",
       "resolveAutumnMid": "[html len=3912]",
-      "stageAutumnLower": "[html len=9086]",
+      "stageAutumnLower": "[html len=9192]",
       "resolveAutumnLower": "[html len=3756]",
-      "stageWinterUpper": "[html len=8091]",
+      "stageWinterUpper": "[html len=8250]",
       "resolveWinterUpper": "[html len=3496]",
-      "stageWinterMid": "[html len=8891]",
+      "stageWinterMid": "[html len=9306]",
       "resolveWinterMid": "[html len=3576]",
-      "stageWinterLower": "[html len=9574]",
+      "stageWinterLower": "[html len=9265]",
       "resolveWinterLower": "[html len=6896]",
       "nextYearStage": "[html len=7858]"
     },
@@ -11973,31 +12274,31 @@
   },
   "merchantHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=7272]",
+      "stageSpringUpper": "[html len=6811]",
       "resolveSpringUpper": "[html len=3524]",
-      "stageSpringMid": "[html len=7510]",
+      "stageSpringMid": "[html len=6993]",
       "resolveSpringMid": "[html len=3762]",
-      "stageSpringLower": "[html len=8009]",
+      "stageSpringLower": "[html len=7490]",
       "resolveSpringLower": "[html len=4010]",
-      "stageSummerUpper": "[html len=8290]",
+      "stageSummerUpper": "[html len=7958]",
       "resolveSummerUpper": "[html len=4467]",
-      "stageSummerMid": "[html len=7998]",
+      "stageSummerMid": "[html len=7666]",
       "resolveSummerMid": "[html len=4367]",
-      "stageSummerLower": "[html len=7520]",
+      "stageSummerLower": "[html len=7457]",
       "resolveSummerLower": "[html len=3777]",
-      "stageAutumnUpper": "[html len=7887]",
+      "stageAutumnUpper": "[html len=8011]",
       "resolveAutumnUpper": "[html len=4246]",
-      "stageAutumnMid": "[html len=7945]",
+      "stageAutumnMid": "[html len=8069]",
       "resolveAutumnMid": "[html len=4336]",
-      "stageAutumnLower": "[html len=8406]",
+      "stageAutumnLower": "[html len=8530]",
       "resolveAutumnLower": "[html len=4271]",
-      "stageWinterUpper": "[html len=8087]",
+      "stageWinterUpper": "[html len=7755]",
       "resolveWinterUpper": "[html len=3956]",
-      "stageWinterMid": "[html len=8773]",
+      "stageWinterMid": "[html len=8441]",
       "resolveWinterMid": "[html len=4259]",
-      "stageWinterLower": "[html len=8974]",
+      "stageWinterLower": "[html len=8642]",
       "resolveWinterLower": "[html len=10865]",
-      "nextYearStage": "[html len=7451]"
+      "nextYearStage": "[html len=7119]"
     },
     "postSpringUpper": {
       "本年户核账": 2,
@@ -12491,7 +12792,7 @@
   },
   "merchantHouseholdChoiceDensityRegression": {
     "springLower": {
-      "stage": "[html len=7771]",
+      "stage": "[html len=7318]",
       "resolve": "[html len=4174]",
       "state": {
         "本年户核账": 1,
@@ -12510,7 +12811,7 @@
       "ok": true
     },
     "summerHead": {
-      "stage": "[html len=8187]",
+      "stage": "[html len=7734]",
       "resolve": "[html len=4571]",
       "state": {
         "白银": 2,
@@ -12533,7 +12834,7 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=7823]",
+      "stage": "[html len=7370]",
       "resolve": "[html len=4347]",
       "state": {
         "本年户核账": 1,
@@ -12552,7 +12853,7 @@
       "ok": true
     },
     "summerTail": {
-      "stage": "[html len=7134]",
+      "stage": "[html len=7139]",
       "resolve": "[html len=3896]",
       "state": {
         "本年户核账": 1,
@@ -12569,7 +12870,7 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=7840]",
+      "stage": "[html len=7508]",
       "resolve": "[html len=4302]",
       "state": {
         "本年户核账": 1,
@@ -12588,7 +12889,7 @@
       "ok": true
     },
     "autumnHeadRemit": {
-      "stage": "[html len=7840]",
+      "stage": "[html len=7508]",
       "resolve": "[html len=4406]",
       "state": {
         "白银": 2,
@@ -12610,7 +12911,7 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=7822]",
+      "stage": "[html len=7490]",
       "resolve": "[html len=4329]",
       "state": {
         "本年户核账": 1,
@@ -12630,7 +12931,7 @@
       "ok": true
     },
     "autumnMidRemit": {
-      "stage": "[html len=7822]",
+      "stage": "[html len=7490]",
       "resolve": "[html len=4245]",
       "state": {
         "白银": 4,
@@ -12653,7 +12954,7 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=7431]",
+      "stage": "[html len=7106]",
       "resolve": "[html len=3998]",
       "state": {
         "本年户备役": 2,
@@ -12670,7 +12971,7 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=8171]",
+      "stage": "[html len=7720]",
       "resolve": "[html len=4233]",
       "state": {
         "白银": 2,
@@ -12694,7 +12995,7 @@
       "ok": true
     },
     "autumnTail": {
-      "stage": "[html len=8203]",
+      "stage": "[html len=7871]",
       "resolve": "[html len=4646]",
       "state": {
         "本年户核账": 1,
@@ -12714,7 +13015,7 @@
       "ok": true
     },
     "autumnTailRemit": {
-      "stage": "[html len=8203]",
+      "stage": "[html len=7871]",
       "resolve": "[html len=4709]",
       "state": {
         "白银": 2,
@@ -12737,7 +13038,7 @@
       "ok": true
     },
     "winterTail": {
-      "stage": "[html len=8279]",
+      "stage": "[html len=7828]",
       "resolve": "[html len=6268]",
       "state": {
         "年龄": 38,
@@ -12761,7 +13062,7 @@
       "ok": true
     },
     "winterTailYearSign": {
-      "stage": "[html len=8279]",
+      "stage": "[html len=7828]",
       "resolve": "[html len=6033]",
       "state": {
         "年龄": 38,
@@ -12787,7 +13088,7 @@
     "ok": true
   },
   "merchantHouseholdSpringChoiceRegression": {
-    "stage": "[html len=7836]",
+    "stage": "[html len=7383]",
     "resolve": "[html len=4694]",
     "state": {
       "铜钱": 400,
@@ -12806,7 +13107,7 @@
   },
   "merchantHouseholdShoulderChoiceRegression": {
     "springUpper": {
-      "stage": "[html len=7628]",
+      "stage": "[html len=7175]",
       "resolve": "[html len=4226]",
       "state": {
         "铜钱": 465,
@@ -12822,7 +13123,7 @@
       "ok": true
     },
     "summerUpper": {
-      "stage": "[html len=8187]",
+      "stage": "[html len=7734]",
       "resolve": "[html len=4919]",
       "state": {
         "铜钱": 495,
@@ -12841,7 +13142,7 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=8171]",
+      "stage": "[html len=7720]",
       "resolve": "[html len=4598]",
       "state": {
         "铜钱": 460,
@@ -12861,7 +13162,7 @@
     "ok": true
   },
   "merchantHouseholdAutumnTailChoiceRegression": {
-    "stage": "[html len=8203]",
+    "stage": "[html len=7871]",
     "resolve": "[html len=5111]",
     "state": {
       "铜钱": 555,
@@ -12884,7 +13185,7 @@
   },
   "merchantHouseholdEarlyFrictionFallbackRegression": {
     "summerUpper": {
-      "stage": "[html len=8187]",
+      "stage": "[html len=7809]",
       "resolve": "[html len=4570]",
       "铜钱": 120,
       "家族": 70,
@@ -12897,7 +13198,7 @@
       "ok": true
     },
     "autumnUpper": {
-      "stage": "[html len=7915]",
+      "stage": "[html len=7583]",
       "resolve": "[html len=4466]",
       "铜钱": 105,
       "家族": 70,
@@ -12913,10 +13214,10 @@
   },
   "wageHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=7032]",
+      "stageSpringUpper": "[html len=7156]",
       "resolveSpringUpper": "[html len=3892]",
-      "stageSpringMid": "[html len=7114]",
-      "stageSpringLower": "[html len=7326]",
+      "stageSpringMid": "[html len=7238]",
+      "stageSpringLower": "[html len=7450]",
       "resolveSpringLower": "[html len=3691]",
       "stageSummerUpper": "[html len=7840]",
       "resolveSummerUpper": "[html len=3530]",
@@ -12936,7 +13237,7 @@
       "resolveWinterMid": "[html len=4187]",
       "stageWinterLower": "[html len=7741]",
       "resolveWinterLower": "[html len=7262]",
-      "nextYearStage": "[html len=7207]"
+      "nextYearStage": "[html len=7331]"
     },
     "postSpringUpper": {
       "本年户核账": 1,
@@ -13302,7 +13603,7 @@
   },
   "wageHouseholdChoiceDensityRegression": {
     "springUpper": {
-      "stage": "[html len=7032]",
+      "stage": "[html len=7156]",
       "state": {
         "本年户核账": 1,
         "本年户通融": 2,
@@ -13350,7 +13651,7 @@
       "ok": true
     },
     "spring": {
-      "stage": "[html len=7326]",
+      "stage": "[html len=7450]",
       "resolve": "[html len=3691]",
       "state": {
         "本年户催账": 1,
@@ -14342,13 +14643,13 @@
       "resolveAutumnMid": "[html len=3563]",
       "stageAutumnLower": "[html len=6568]",
       "resolveAutumnLower": "[html len=3790]",
-      "stageWinterUpper": "[html len=6757]",
+      "stageWinterUpper": "[html len=6881]",
       "resolveWinterUpper": "[html len=3452]",
       "stageWinterMid": "[html len=6782]",
       "resolveWinterMid": "[html len=3897]",
-      "stageWinterLower": "[html len=7208]",
+      "stageWinterLower": "[html len=7332]",
       "resolveWinterLower": "[html len=4213]",
-      "deathStage": "[html len=3132]"
+      "deathStage": "[html len=3293]"
     },
     "postSpringUpper": {
       "存米": 5,
@@ -15056,9 +15357,9 @@
   },
   "merchantDeathClosureRegression": {
     "home": {
-      "stage": "[html len=7134]",
+      "stage": "[html len=7258]",
       "resolve": "[html len=3692]",
-      "deathStage": "[html len=3267]",
+      "deathStage": "[html len=3428]",
       "state": {
         "本年养老归乡": 1,
         "本年养老季务": [
@@ -15073,9 +15374,9 @@
       "ok": true
     },
     "away": {
-      "stage": "[html len=7134]",
+      "stage": "[html len=7258]",
       "resolve": "[html len=3534]",
-      "deathStage": "[html len=3315]",
+      "deathStage": "[html len=3476]",
       "state": {
         "本年养老归乡": 0,
         "本年养老季务": [
@@ -15116,7 +15417,7 @@
       "resolveWinterMid": "[html len=3782]",
       "stageWinterLower": "[html len=6090]",
       "resolveWinterLower": "[html len=4243]",
-      "deathStage": "[html len=2988]"
+      "deathStage": "[html len=3149]"
     },
     "postSpringUpper": {
       "铜钱": 1080,
@@ -15596,9 +15897,9 @@
       "resolveWinterUpper": "[html len=3629]",
       "stageWinterMid": "[html len=6388]",
       "resolveWinterMid": "[html len=3616]",
-      "stageWinterLower": "[html len=6827]",
+      "stageWinterLower": "[html len=6951]",
       "resolveWinterLower": "[html len=4375]",
-      "deathStage": "[html len=3018]"
+      "deathStage": "[html len=3179]"
     },
     "checkpoints": {
       "springUpper": {
@@ -16016,11 +16317,11 @@
       "resolveAutumnLower": "[html len=3784]",
       "stageWinterUpper": "[html len=7492]",
       "resolveWinterUpper": "[html len=3878]",
-      "stageWinterMid": "[html len=7434]",
+      "stageWinterMid": "[html len=7558]",
       "resolveWinterMid": "[html len=3775]",
-      "stageWinterLower": "[html len=7473]",
+      "stageWinterLower": "[html len=7597]",
       "resolveWinterLower": "[html len=4108]",
-      "deathStage": "[html len=3042]"
+      "deathStage": "[html len=3203]"
     },
     "postSpringUpper": {
       "铜钱": 1080,
@@ -16499,8 +16800,8 @@
     "stageLabels": {
       "marriageStage": "[html len=6942]",
       "elderStage": "[html len=6794]",
-      "deathStage": "[html len=2811]",
-      "heirStage": "[html len=6366]"
+      "deathStage": "[html len=2972]",
+      "heirStage": "[html len=8013]"
     },
     "marriagePost": {
       "铜钱": 660,
@@ -16583,13 +16884,13 @@
     "stageLabels": {
       "stageSummerUpper": "[html len=8238]",
       "stageSummerMid": "[html len=9264]",
-      "stageSummerLower": "[html len=8301]",
+      "stageSummerLower": "[html len=8298]",
       "resolveSummerLower": "[html len=3955]",
       "stageAutumnUpper": "[html len=7668]",
       "resolveAutumnUpper": "[html len=3818]",
       "stageAutumnMid": "[html len=8430]",
       "resolveAutumnMid": "[html len=3937]",
-      "stageAutumnLower": "[html len=8445]",
+      "stageAutumnLower": "[html len=8384]",
       "resolveAutumnLower": "[html len=4039]",
       "stageWinterUpper": "[html len=7983]",
       "stageWinterMid": "[html len=8369]"
@@ -16843,7 +17144,7 @@
         "stageSpringUpper": "[html len=8613]",
         "stageSpringMid": "[html len=8636]",
         "resolveSpringMid": "[html len=3783]",
-        "stageSpringLower": "[html len=8330]",
+        "stageSpringLower": "[html len=8327]",
         "resolveSpringLower": "[html len=3883]"
       },
       "postSpringUpper": {
@@ -16908,7 +17209,7 @@
         "stageWinterUpper": "[html len=8460]",
         "stageWinterMid": "[html len=8846]",
         "resolveWinterMid": "[html len=4096]",
-        "stageWinterLower": "[html len=8492]",
+        "stageWinterLower": "[html len=8489]",
         "resolveWinterLower": "[html len=5365]"
       },
       "postWinterUpper": {
@@ -16958,7 +17259,7 @@
     "ok": true
   },
   "apprenticeFamilyChoiceDensityRegression": {
-    "stage": "[html len=8492]",
+    "stage": "[html len=8489]",
     "resolve": "[html len=4803]",
     "state": {
       "家年": 2,
@@ -17462,7 +17763,7 @@
     "stageLabels": {
       "stageSpringUpper": "[html len=8136]",
       "stageSpringMid": "[html len=8159]",
-      "stageSpringLower": "[html len=8317]"
+      "stageSpringLower": "[html len=8256]"
     },
     "postSpringUpper": {
       "本年家捎信": 2,
@@ -17565,7 +17866,7 @@
   "examLifecycleCarryDossierRegression": {
     "stageLabels": {
       "marriageStage": "[html len=7147]",
-      "familyStage": "[html len=9243]",
+      "familyStage": "[html len=9075]",
       "householdStage": "[html len=7513]",
       "elderStage": "[html len=6882]"
     },
@@ -20916,7 +21217,7 @@
     "primaryExamActionCount": 3,
     "focusedExamStage": "[html len=9161]",
     "statusHtml": "[html len=1234]",
-    "stageHtml": "[html len=6994]",
+    "stageHtml": "[html len=8609]",
     "ledgerHtml": "[html len=689]",
     "debugChecks": {
       "lockedConditionVisible": true,
@@ -21016,7 +21317,7 @@
         "phase": "death",
         "decisions": 25,
         "maxVisible": 6,
-        "ledgerCount": 115,
+        "ledgerCount": 119,
         "inv": []
       },
       {
@@ -22253,7 +22554,7 @@
       "ok": true
     },
     "merchantHouseholdSpringHead": {
-      "stage": "[html len=7628]",
+      "stage": "[html len=7175]",
       "order": [
         "h_spring_head_reply",
         "h_spring_packet",
@@ -22267,7 +22568,7 @@
       "ok": true
     },
     "merchantHouseholdSummerHead": {
-      "stage": "[html len=8187]",
+      "stage": "[html len=7734]",
       "order": [
         "h_summer_head_remit",
         "h_summer_head_register",
@@ -22281,7 +22582,7 @@
       "ok": true
     },
     "merchantHouseholdAutumnHead": {
-      "stage": "[html len=7840]",
+      "stage": "[html len=7508]",
       "order": [
         "h_autumn_head_remit",
         "h_autumn_head_cloth_merchant",
@@ -22295,7 +22596,7 @@
       "ok": true
     },
     "merchantHouseholdAutumnLower": {
-      "stage": "[html len=8203]",
+      "stage": "[html len=7871]",
       "order": [
         "h_autumn_tail_remit",
         "h_autumn_tail_drag",
@@ -22309,7 +22610,7 @@
       "ok": true
     },
     "merchantHouseholdWinterMid": {
-      "stage": "[html len=8171]",
+      "stage": "[html len=7720]",
       "order": [
         "h_winter_register",
         "h_winter_school_packet",
@@ -22995,7 +23296,7 @@
       "委托租谷": 0,
       "委托待收租谷": 0
     },
-    "deathStage": "[html len=3075]",
+    "deathStage": "[html len=3236]",
     "ok": true
   },
   "delegatedRentEstateRegression": {
@@ -23026,7 +23327,7 @@
         "委托租谷": 1,
         "委托待收租谷": 1
       },
-      "deathStage": "[html len=3130]",
+      "deathStage": "[html len=3291]",
       "inv": []
     },
     "merchant": {
@@ -23056,7 +23357,7 @@
         "委托租谷": 1,
         "委托待收租谷": 1
       },
-      "deathStage": "[html len=3294]",
+      "deathStage": "[html len=3455]",
       "inv": []
     },
     "farm": {
@@ -23086,7 +23387,7 @@
         "委托租谷": 1,
         "委托待收租谷": 1
       },
-      "deathStage": "[html len=2889]",
+      "deathStage": "[html len=3050]",
       "inv": []
     },
     "wage": {
@@ -23116,14 +23417,14 @@
         "委托租谷": 1,
         "委托待收租谷": 1
       },
-      "deathStage": "[html len=2839]",
+      "deathStage": "[html len=3000]",
       "inv": []
     },
     "ok": true
   },
   "lifecycleCarryBridgeRegression": {
     "marriage": {
-      "html": "[html len=7642]",
+      "html": "[html len=7665]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23133,7 +23434,7 @@
       "ok": true
     },
     "family": {
-      "html": "[html len=10387]",
+      "html": "[html len=10825]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23143,7 +23444,7 @@
       "ok": true
     },
     "household": {
-      "html": "[html len=7366]",
+      "html": "[html len=7388]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23153,7 +23454,7 @@
       "ok": true
     },
     "elder": {
-      "html": "[html len=7601]",
+      "html": "[html len=7626]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23163,7 +23464,7 @@
       "ok": true
     },
     "death": {
-      "html": "[html len=4497]",
+      "html": "[html len=4659]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23173,7 +23474,7 @@
       "ok": true
     },
     "restartFromDeath": {
-      "deathStage": "[html len=4497]",
+      "deathStage": "[html len=4659]",
       "deathButton": "以次子身份 · 递归重开新一生 →",
       "deathCarry": {
         "父辈路线": "徽商式亦贾亦儒",
@@ -23187,7 +23488,7 @@
         "承嗣来路": "旁支过继·旁支续承·本支次子承继",
         "承继定位": "长兄续商·次子候读"
       },
-      "heirStage": "[html len=9199]",
+      "heirStage": "[html len=10852]",
       "ok": true
     },
     "deepReplay": [
@@ -23283,30 +23584,30 @@
     "results": [
       {
         "phase": "marriage",
-        "html": "[html len=7636]",
+        "html": "[html len=7659]",
         "ok": true
       },
       {
         "phase": "household",
-        "html": "[html len=7370]",
+        "html": "[html len=7392]",
         "ok": true
       },
       {
         "phase": "elder",
-        "html": "[html len=7605]",
+        "html": "[html len=7630]",
         "ok": true
       }
     ],
     "ok": true
   },
   "debtVisibilityLifecycleRegression": {
-    "establishmentHtml": "[html len=8878]",
+    "establishmentHtml": "[html len=10510]",
     "merchantChoiceNote": "从认货、坐店和跑单学起，靠熟人说合慢慢接门路。账面上的货与未回款不等于现钱，反哺家里、留试本和供读会争同一笔回钱。 上一代结清后先落到你手里的家底是白银1两、铜钱260文、存米4石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：进号就能接上旧识和账面门道；在城里更容易找到落脚与牙口；抄单核账起步更顺；家里对商路反哺供读并不陌生；你会更早记得替家里另划几手供读专账；长兄那一房先续着旧号，你这一手若再走商，多半要在旧账旁另起一支；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“出佃收租”托着走，这层租谷安排没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是经旁支接祧后，旧门路已比本支薄一层，未必还能照本支那样使。",
-    "merchantStage": "[html len=9926]",
-    "marriageStage": "[html len=7339]",
-    "householdStage": "[html len=7867]",
-    "elderStage": "[html len=6352]",
-    "deathStage": "[html len=3391]",
+    "merchantStage": "[html len=9943]",
+    "marriageStage": "[html len=7356]",
+    "householdStage": "[html len=7552]",
+    "elderStage": "[html len=6371]",
+    "deathStage": "[html len=3552]",
     "deathCarry": {
       "父快照ID": "jiangnan_farmer_second_son",
       "父快照类型": "江南民籍次子",
@@ -23329,6 +23630,13 @@
       "家传农事": 0,
       "亦贾亦儒底子": 1,
       "供读底子": 1,
+      "家传道医": 0,
+      "家传武备": 0,
+      "先父身份": "民籍·随号学生意",
+      "先父终年": 73,
+      "先父辞世年份": 1651,
+      "先母健在": true,
+      "兄弟总数": 2,
       "旧门路衰减": 1,
       "承继供读旧账": "",
       "承继三年锅火": "",
@@ -23343,6 +23651,7 @@
       "举业结局": "未定"
     },
     "heirState": {
+      "性别": "男",
       "年龄": 16,
       "身份": "民籍·次子待立身",
       "体魄": 60,
@@ -23650,6 +23959,47 @@
       "旧门路衰减": 1,
       "承继供读旧账": "",
       "承继三年锅火": "",
+      "家传道医": 0,
+      "家传武备": 0,
+      "先父身份": "民籍·随号学生意",
+      "先父终年": 73,
+      "先父辞世年份": 1651,
+      "先母健在": true,
+      "兄弟总数": 2,
+      "_genBaseYear": 1636,
+      "创年": 1,
+      "创季": 1,
+      "创旬": 1,
+      "创业门类": "未定",
+      "工坊规模": 0,
+      "雇工数": 0,
+      "商脉口碑": 0,
+      "累计海贸次": 0,
+      "创业结局": "未定",
+      "_advanceVentureYear": false,
+      "_advanceVentureSeason": false,
+      "道年": 1,
+      "道季": 1,
+      "道旬": 1,
+      "道派": "未定",
+      "道行": 0,
+      "道誉": 0,
+      "炼丹成次": 0,
+      "敕封真人": false,
+      "道门结局": "未定",
+      "_advanceDaoistYear": false,
+      "_advanceDaoistSeason": false,
+      "军年": 1,
+      "军季": 1,
+      "军旬": 1,
+      "武艺": 0,
+      "军功": 0,
+      "军阶": "乡勇新兵",
+      "军纪": 0,
+      "抗倭战功次": 0,
+      "军旅结局": "未定",
+      "_advanceMilitaryYear": false,
+      "_advanceMilitarySeason": false,
       "_farmLegacyApplied": false,
       "_wageLegacyApplied": false,
       "_apprenticeLegacyApplied": false,
@@ -23662,15 +24012,15 @@
       "_worldSeed": "g3-jiangnan_farmer_second_son-1-130",
       "_cast": {
         "father": {
-          "role": "父亲",
-          "status": "健在",
-          "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+          "role": "先父（上一代）",
+          "status": "已辞世",
+          "note": "上一代走「徽商式亦贾亦儒」（民籍·随号学生意），享年73岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
         },
         "mother": {
           "role": "母亲",
-          "status": "健在",
+          "status": "寡居健在",
           "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-          "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+          "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
         },
         "brother": {
           "role": "长兄",
@@ -23694,13 +24044,13 @@
       "_chronicle": [
         {
           "age": 16,
-          "era": "万历50年（约）",
+          "era": "明末清初7年（约）",
           "title": "十六成丁",
           "detail": "年满十六入黄册成丁，面临五条立身活路。"
         }
       ]
     },
-    "heirEstablishment": "[html len=8131]",
+    "heirEstablishment": "[html len=9772]",
     "checks": {
       "establishmentDebtVisible": true,
       "merchantChoiceExists": true,
@@ -23719,14 +24069,14 @@
     "results": [
       {
         "route": "路径一 · 留乡佃田",
-        "establishmentHtml": "[html len=9209]",
+        "establishmentHtml": "[html len=10849]",
         "routeChoiceNote": "接下几亩水田，在插秧、收成、佃租、锅火与差役之间分配有限力气；守住一口粮，也要承担歉收与欠租。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：回头守田时不至只剩几亩数字，知道该怎么看水、守租和换工；田上记账、认税则不至全靠别人念给你听；去市镇卖米换钱时不至样样都吃生；农闲还能凭一点手艺补贴家计；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
-        "entryStage": "[html len=6958]",
-        "marriageStage": "[html len=7059]",
-        "familyStage": "[html len=8761]",
-        "householdStage": "[html len=5928]",
-        "elderStage": "[html len=6252]",
-        "deathStage": "[html len=3484]",
+        "entryStage": "[html len=6983]",
+        "marriageStage": "[html len=7084]",
+        "familyStage": "[html len=8786]",
+        "householdStage": "[html len=5953]",
+        "elderStage": "[html len=6279]",
+        "deathStage": "[html len=3645]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
           "父快照ID": "jiangnan_farmer_second_son",
@@ -23750,6 +24100,13 @@
           "家传农事": 1,
           "亦贾亦儒底子": 1,
           "供读底子": 1,
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·佃农子",
+          "先父终年": 73,
+          "先父辞世年份": 1651,
+          "先母健在": true,
+          "兄弟总数": 2,
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
@@ -23764,6 +24121,7 @@
           "举业结局": "未定"
         },
         "heirState": {
+          "性别": "男",
           "年龄": 16,
           "身份": "民籍·次子待立身",
           "体魄": 60,
@@ -24071,6 +24429,47 @@
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·佃农子",
+          "先父终年": 73,
+          "先父辞世年份": 1651,
+          "先母健在": true,
+          "兄弟总数": 2,
+          "_genBaseYear": 1636,
+          "创年": 1,
+          "创季": 1,
+          "创旬": 1,
+          "创业门类": "未定",
+          "工坊规模": 0,
+          "雇工数": 0,
+          "商脉口碑": 0,
+          "累计海贸次": 0,
+          "创业结局": "未定",
+          "_advanceVentureYear": false,
+          "_advanceVentureSeason": false,
+          "道年": 1,
+          "道季": 1,
+          "道旬": 1,
+          "道派": "未定",
+          "道行": 0,
+          "道誉": 0,
+          "炼丹成次": 0,
+          "敕封真人": false,
+          "道门结局": "未定",
+          "_advanceDaoistYear": false,
+          "_advanceDaoistSeason": false,
+          "军年": 1,
+          "军季": 1,
+          "军旬": 1,
+          "武艺": 0,
+          "军功": 0,
+          "军阶": "乡勇新兵",
+          "军纪": 0,
+          "抗倭战功次": 0,
+          "军旅结局": "未定",
+          "_advanceMilitaryYear": false,
+          "_advanceMilitarySeason": false,
           "_farmLegacyApplied": false,
           "_wageLegacyApplied": false,
           "_apprenticeLegacyApplied": false,
@@ -24083,15 +24482,15 @@
           "_worldSeed": "g3-jiangnan_farmer_second_son-1-210",
           "_cast": {
             "father": {
-              "role": "父亲",
-              "status": "健在",
-              "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+              "role": "先父（上一代）",
+              "status": "已辞世",
+              "note": "上一代走「留乡佃田」（民籍·佃农子），享年73岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
             },
             "mother": {
               "role": "母亲",
-              "status": "健在",
+              "status": "寡居健在",
               "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-              "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+              "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
             },
             "brother": {
               "role": "长兄",
@@ -24115,13 +24514,13 @@
           "_chronicle": [
             {
               "age": 16,
-              "era": "万历50年（约）",
+              "era": "明末清初7年（约）",
               "title": "十六成丁",
               "detail": "年满十六入黄册成丁，面临五条立身活路。"
             }
           ]
         },
-        "heirEstablishment": "[html len=7967]",
+        "heirEstablishment": "[html len=9599]",
         "phaseTrace": "establishment@16 → farm@16 → marriage@22 → family@23 → household@38 → elder@50 → death@73",
         "checks": {
           "establishmentCarryApplied": true,
@@ -24144,14 +24543,14 @@
       },
       {
         "route": "路径二 · 受雇长工 / 短工",
-        "establishmentHtml": "[html len=9209]",
+        "establishmentHtml": "[html len=10849]",
         "routeChoiceNote": "不守这几亩田，去替地主和市镇东家出力挣工食。长工有管饭与较稳的年工银，短工现结更快，却要承受失工与欠工钱。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：将来真回头守薄田时，不至两眼一抹黑；一上手就有熟活可跟；外出寻工不至全凭陌生脸；识字核账更不易吃闷亏；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
-        "entryStage": "[html len=6327]",
-        "marriageStage": "[html len=7215]",
-        "familyStage": "[html len=9142]",
-        "householdStage": "[html len=7017]",
-        "elderStage": "[html len=6424]",
-        "deathStage": "[html len=3670]",
+        "entryStage": "[html len=6352]",
+        "marriageStage": "[html len=7240]",
+        "familyStage": "[html len=9167]",
+        "householdStage": "[html len=7166]",
+        "elderStage": "[html len=6451]",
+        "deathStage": "[html len=3831]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
           "父快照ID": "jiangnan_farmer_second_son",
@@ -24175,6 +24574,13 @@
           "家传农事": 1,
           "亦贾亦儒底子": 1,
           "供读底子": 1,
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·雇工子",
+          "先父终年": 68,
+          "先父辞世年份": 1646,
+          "先母健在": true,
+          "兄弟总数": 2,
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
@@ -24189,6 +24595,7 @@
           "举业结局": "未定"
         },
         "heirState": {
+          "性别": "男",
           "年龄": 16,
           "身份": "民籍·次子待立身",
           "体魄": 60,
@@ -24496,6 +24903,47 @@
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·雇工子",
+          "先父终年": 68,
+          "先父辞世年份": 1646,
+          "先母健在": true,
+          "兄弟总数": 2,
+          "_genBaseYear": 1631,
+          "创年": 1,
+          "创季": 1,
+          "创旬": 1,
+          "创业门类": "未定",
+          "工坊规模": 0,
+          "雇工数": 0,
+          "商脉口碑": 0,
+          "累计海贸次": 0,
+          "创业结局": "未定",
+          "_advanceVentureYear": false,
+          "_advanceVentureSeason": false,
+          "道年": 1,
+          "道季": 1,
+          "道旬": 1,
+          "道派": "未定",
+          "道行": 0,
+          "道誉": 0,
+          "炼丹成次": 0,
+          "敕封真人": false,
+          "道门结局": "未定",
+          "_advanceDaoistYear": false,
+          "_advanceDaoistSeason": false,
+          "军年": 1,
+          "军季": 1,
+          "军旬": 1,
+          "武艺": 0,
+          "军功": 0,
+          "军阶": "乡勇新兵",
+          "军纪": 0,
+          "抗倭战功次": 0,
+          "军旅结局": "未定",
+          "_advanceMilitaryYear": false,
+          "_advanceMilitarySeason": false,
           "_farmLegacyApplied": false,
           "_wageLegacyApplied": false,
           "_apprenticeLegacyApplied": false,
@@ -24508,15 +24956,15 @@
           "_worldSeed": "g3-jiangnan_farmer_second_son-1-210",
           "_cast": {
             "father": {
-              "role": "父亲",
-              "status": "健在",
-              "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+              "role": "先父（上一代）",
+              "status": "已辞世",
+              "note": "上一代走「受雇长工/短工」（民籍·雇工子），享年68岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
             },
             "mother": {
               "role": "母亲",
-              "status": "健在",
+              "status": "寡居健在",
               "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-              "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+              "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
             },
             "brother": {
               "role": "长兄",
@@ -24540,13 +24988,13 @@
           "_chronicle": [
             {
               "age": 16,
-              "era": "万历50年（约）",
+              "era": "明末清初2年（约）",
               "title": "十六成丁",
               "detail": "年满十六入黄册成丁，面临五条立身活路。"
             }
           ]
         },
-        "heirEstablishment": "[html len=8080]",
+        "heirEstablishment": "[html len=9725]",
         "phaseTrace": "establishment@16 → wage@16 → marriage@22 → family@23 → household@38 → elder@50 → death@68",
         "checks": {
           "establishmentCarryApplied": true,
@@ -24569,14 +25017,14 @@
       },
       {
         "route": "路径三 · 入城学徒",
-        "establishmentHtml": "[html len=9209]",
+        "establishmentHtml": "[html len=10849]",
         "routeChoiceNote": "进城求师、找人作保、立据守店，再慢慢学账与认货。能否留店不只看肯不肯吃苦，也看担保、食宿、手艺与铺中人情。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：求师说合会更快坐实；认货记账不是全然白手；上手守店比寻常学徒更快；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
-        "entryStage": "[html len=8007]",
-        "marriageStage": "[html len=7093]",
-        "familyStage": "[html len=9399]",
-        "householdStage": "[html len=7151]",
-        "elderStage": "[html len=6817]",
-        "deathStage": "[html len=3726]",
+        "entryStage": "[html len=8032]",
+        "marriageStage": "[html len=7118]",
+        "familyStage": "[html len=9424]",
+        "householdStage": "[html len=7176]",
+        "elderStage": "[html len=6844]",
+        "deathStage": "[html len=3887]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
           "父快照ID": "jiangnan_farmer_second_son",
@@ -24600,6 +25048,13 @@
           "家传农事": 1,
           "亦贾亦儒底子": 1,
           "供读底子": 1,
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·商铺学徒",
+          "先父终年": 65,
+          "先父辞世年份": 1643,
+          "先母健在": true,
+          "兄弟总数": 2,
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
@@ -24614,6 +25069,7 @@
           "举业结局": "未定"
         },
         "heirState": {
+          "性别": "男",
           "年龄": 16,
           "身份": "民籍·次子待立身",
           "体魄": 60,
@@ -24921,6 +25377,47 @@
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·商铺学徒",
+          "先父终年": 65,
+          "先父辞世年份": 1643,
+          "先母健在": true,
+          "兄弟总数": 2,
+          "_genBaseYear": 1628,
+          "创年": 1,
+          "创季": 1,
+          "创旬": 1,
+          "创业门类": "未定",
+          "工坊规模": 0,
+          "雇工数": 0,
+          "商脉口碑": 0,
+          "累计海贸次": 0,
+          "创业结局": "未定",
+          "_advanceVentureYear": false,
+          "_advanceVentureSeason": false,
+          "道年": 1,
+          "道季": 1,
+          "道旬": 1,
+          "道派": "未定",
+          "道行": 0,
+          "道誉": 0,
+          "炼丹成次": 0,
+          "敕封真人": false,
+          "道门结局": "未定",
+          "_advanceDaoistYear": false,
+          "_advanceDaoistSeason": false,
+          "军年": 1,
+          "军季": 1,
+          "军旬": 1,
+          "武艺": 0,
+          "军功": 0,
+          "军阶": "乡勇新兵",
+          "军纪": 0,
+          "抗倭战功次": 0,
+          "军旅结局": "未定",
+          "_advanceMilitaryYear": false,
+          "_advanceMilitarySeason": false,
           "_farmLegacyApplied": false,
           "_wageLegacyApplied": false,
           "_apprenticeLegacyApplied": false,
@@ -24933,15 +25430,15 @@
           "_worldSeed": "g3-jiangnan_farmer_second_son-1-210",
           "_cast": {
             "father": {
-              "role": "父亲",
-              "status": "健在",
-              "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+              "role": "先父（上一代）",
+              "status": "已辞世",
+              "note": "上一代走「入城学徒」（民籍·商铺学徒），享年65岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
             },
             "mother": {
               "role": "母亲",
-              "status": "健在",
+              "status": "寡居健在",
               "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-              "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+              "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
             },
             "brother": {
               "role": "长兄",
@@ -24965,13 +25462,13 @@
           "_chronicle": [
             {
               "age": 16,
-              "era": "万历50年（约）",
+              "era": "崇祯16年（约）",
               "title": "十六成丁",
               "detail": "年满十六入黄册成丁，面临五条立身活路。"
             }
           ]
         },
-        "heirEstablishment": "[html len=8159]",
+        "heirEstablishment": "[html len=9801]",
         "phaseTrace": "establishment@16 → apprentice@16 → marriage@28 → family@29 → household@38 → elder@50 → death@65",
         "checks": {
           "establishmentCarryApplied": true,
@@ -24994,14 +25491,14 @@
       },
       {
         "route": "路径四 · 徽商式亦贾亦儒",
-        "establishmentHtml": "[html len=9209]",
+        "establishmentHtml": "[html len=10849]",
         "routeChoiceNote": "从认货、坐店和跑单学起，靠熟人说合慢慢接门路。账面上的货与未回款不等于现钱，反哺家里、留试本和供读会争同一笔回钱。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：进号就能接上旧识和账面门道；在城里更容易找到落脚与牙口；抄单核账起步更顺；家里对商路反哺供读并不陌生；你会更早记得替家里另划几手供读专账；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
-        "entryStage": "[html len=9991]",
-        "marriageStage": "[html len=7759]",
-        "familyStage": "[html len=9393]",
-        "householdStage": "[html len=8382]",
-        "elderStage": "[html len=6808]",
-        "deathStage": "[html len=3736]",
+        "entryStage": "[html len=10016]",
+        "marriageStage": "[html len=7784]",
+        "familyStage": "[html len=9418]",
+        "householdStage": "[html len=7954]",
+        "elderStage": "[html len=6835]",
+        "deathStage": "[html len=3897]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
           "父快照ID": "jiangnan_farmer_second_son",
@@ -25025,6 +25522,13 @@
           "家传农事": 1,
           "亦贾亦儒底子": 1,
           "供读底子": 1,
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·随号学生意",
+          "先父终年": 64,
+          "先父辞世年份": 1642,
+          "先母健在": true,
+          "兄弟总数": 2,
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
@@ -25039,6 +25543,7 @@
           "举业结局": "未定"
         },
         "heirState": {
+          "性别": "男",
           "年龄": 16,
           "身份": "民籍·次子待立身",
           "体魄": 60,
@@ -25346,6 +25851,47 @@
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·随号学生意",
+          "先父终年": 64,
+          "先父辞世年份": 1642,
+          "先母健在": true,
+          "兄弟总数": 2,
+          "_genBaseYear": 1627,
+          "创年": 1,
+          "创季": 1,
+          "创旬": 1,
+          "创业门类": "未定",
+          "工坊规模": 0,
+          "雇工数": 0,
+          "商脉口碑": 0,
+          "累计海贸次": 0,
+          "创业结局": "未定",
+          "_advanceVentureYear": false,
+          "_advanceVentureSeason": false,
+          "道年": 1,
+          "道季": 1,
+          "道旬": 1,
+          "道派": "未定",
+          "道行": 0,
+          "道誉": 0,
+          "炼丹成次": 0,
+          "敕封真人": false,
+          "道门结局": "未定",
+          "_advanceDaoistYear": false,
+          "_advanceDaoistSeason": false,
+          "军年": 1,
+          "军季": 1,
+          "军旬": 1,
+          "武艺": 0,
+          "军功": 0,
+          "军阶": "乡勇新兵",
+          "军纪": 0,
+          "抗倭战功次": 0,
+          "军旅结局": "未定",
+          "_advanceMilitaryYear": false,
+          "_advanceMilitarySeason": false,
           "_farmLegacyApplied": false,
           "_wageLegacyApplied": false,
           "_apprenticeLegacyApplied": false,
@@ -25358,15 +25904,15 @@
           "_worldSeed": "g3-jiangnan_farmer_second_son-1-120",
           "_cast": {
             "father": {
-              "role": "父亲",
-              "status": "健在",
-              "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+              "role": "先父（上一代）",
+              "status": "已辞世",
+              "note": "上一代走「徽商式亦贾亦儒」（民籍·随号学生意），享年64岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
             },
             "mother": {
               "role": "母亲",
-              "status": "健在",
+              "status": "寡居健在",
               "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-              "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+              "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
             },
             "brother": {
               "role": "长兄",
@@ -25390,13 +25936,13 @@
           "_chronicle": [
             {
               "age": 16,
-              "era": "万历50年（约）",
+              "era": "崇祯15年（约）",
               "title": "十六成丁",
               "detail": "年满十六入黄册成丁，面临五条立身活路。"
             }
           ]
         },
-        "heirEstablishment": "[html len=8580]",
+        "heirEstablishment": "[html len=10234]",
         "phaseTrace": "establishment@16 → merchant@16 → marriage@22 → family@23 → household@38 → elder@50 → death@64",
         "checks": {
           "establishmentCarryApplied": true,
@@ -25419,14 +25965,14 @@
       },
       {
         "route": "路径五 · 读书应举",
-        "establishmentHtml": "[html len=9209]",
+        "establishmentHtml": "[html len=10849]",
         "routeChoiceNote": "从春课、夏课磨到秋试与冬清账。束脩纸墨、保结资格、盘缠、抄写补贴、家计与身体会同时争时间；久不入场，也可转成塾馆教读。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：识字、文章和保结起步更顺；商路旧识更容易替你递条子、垫几步人情；家里更知道怎么先供几年书；束脩纸墨前头先有一笔不折现的供读专账缓冲；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
-        "entryStage": "[html len=10883]",
-        "marriageStage": "[html len=7956]",
-        "familyStage": "[html len=9886]",
-        "householdStage": "[html len=7563]",
-        "elderStage": "[html len=7097]",
-        "deathStage": "[html len=3654]",
+        "entryStage": "[html len=10908]",
+        "marriageStage": "[html len=7981]",
+        "familyStage": "[html len=9911]",
+        "householdStage": "[html len=7712]",
+        "elderStage": "[html len=7124]",
+        "deathStage": "[html len=3815]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
           "父快照ID": "jiangnan_farmer_second_son",
@@ -25450,6 +25996,13 @@
           "家传农事": 1,
           "亦贾亦儒底子": 1,
           "供读底子": 1,
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·童生(县试已过)",
+          "先父终年": 62,
+          "先父辞世年份": 1640,
+          "先母健在": true,
+          "兄弟总数": 2,
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
@@ -25464,6 +26017,7 @@
           "举业结局": "县试未冠"
         },
         "heirState": {
+          "性别": "男",
           "年龄": 16,
           "身份": "民籍·次子待立身",
           "体魄": 60,
@@ -25771,6 +26325,47 @@
           "旧门路衰减": 2,
           "承继供读旧账": "",
           "承继三年锅火": "",
+          "家传道医": 0,
+          "家传武备": 0,
+          "先父身份": "民籍·童生(县试已过)",
+          "先父终年": 62,
+          "先父辞世年份": 1640,
+          "先母健在": true,
+          "兄弟总数": 2,
+          "_genBaseYear": 1625,
+          "创年": 1,
+          "创季": 1,
+          "创旬": 1,
+          "创业门类": "未定",
+          "工坊规模": 0,
+          "雇工数": 0,
+          "商脉口碑": 0,
+          "累计海贸次": 0,
+          "创业结局": "未定",
+          "_advanceVentureYear": false,
+          "_advanceVentureSeason": false,
+          "道年": 1,
+          "道季": 1,
+          "道旬": 1,
+          "道派": "未定",
+          "道行": 0,
+          "道誉": 0,
+          "炼丹成次": 0,
+          "敕封真人": false,
+          "道门结局": "未定",
+          "_advanceDaoistYear": false,
+          "_advanceDaoistSeason": false,
+          "军年": 1,
+          "军季": 1,
+          "军旬": 1,
+          "武艺": 0,
+          "军功": 0,
+          "军阶": "乡勇新兵",
+          "军纪": 0,
+          "抗倭战功次": 0,
+          "军旅结局": "未定",
+          "_advanceMilitaryYear": false,
+          "_advanceMilitarySeason": false,
           "_farmLegacyApplied": false,
           "_wageLegacyApplied": false,
           "_apprenticeLegacyApplied": false,
@@ -25783,15 +26378,15 @@
           "_worldSeed": "g3-jiangnan_farmer_second_son-1-210",
           "_cast": {
             "father": {
-              "role": "父亲",
-              "status": "健在",
-              "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+              "role": "先父（上一代）",
+              "status": "已辞世",
+              "note": "上一代走「读书应举」（民籍·童生(县试已过)），享年62岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
             },
             "mother": {
               "role": "母亲",
-              "status": "健在",
+              "status": "寡居健在",
               "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-              "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+              "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
             },
             "brother": {
               "role": "长兄",
@@ -25815,13 +26410,13 @@
           "_chronicle": [
             {
               "age": 16,
-              "era": "万历50年（约）",
+              "era": "崇祯13年（约）",
               "title": "十六成丁",
               "detail": "年满十六入黄册成丁，面临五条立身活路。"
             }
           ]
         },
-        "heirEstablishment": "[html len=8123]",
+        "heirEstablishment": "[html len=9769]",
         "phaseTrace": "establishment@16 → civilExam@16 → marriage@29 → family@30 → household@38 → elder@50 → death@62",
         "checks": {
           "establishmentCarryApplied": true,
@@ -25857,44 +26452,44 @@
           "委托租谷=1石/年",
           "待收委托田租=1石"
         ],
-        "establishmentHtml": "[html len=8589]",
-        "entryStage": "[html len=6160]",
-        "marriageStage": "[html len=6930]",
+        "establishmentHtml": "[html len=10220]",
+        "entryStage": "[html len=6176]",
+        "marriageStage": "[html len=6946]",
         "marriageState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "familyStage": "[html len=8563]",
+        "familyStage": "[html len=8579]",
         "familyState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "householdStage": "[html len=5882]",
+        "householdStage": "[html len=5898]",
         "householdState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "elderStage": "[html len=6078]",
+        "elderStage": "[html len=6096]",
         "elderState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "deathStage": "[html len=3271]",
+        "deathStage": "[html len=3432]",
         "deathState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "heirEstablishment": "[html len=7319]",
+        "heirEstablishment": "[html len=8965]",
         "checks": {
           "establishmentCarryVisible": true,
           "routeEntryCarryApplied": true,
@@ -25930,44 +26525,44 @@
           "城里门路=1层",
           "待收委托田租=1石"
         ],
-        "establishmentHtml": "[html len=8230]",
-        "entryStage": "[html len=6213]",
-        "marriageStage": "[html len=7007]",
+        "establishmentHtml": "[html len=9864]",
+        "entryStage": "[html len=6232]",
+        "marriageStage": "[html len=7026]",
         "marriageState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "familyStage": "[html len=8856]",
+        "familyStage": "[html len=8875]",
         "familyState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "householdStage": "[html len=6954]",
+        "householdStage": "[html len=7097]",
         "householdState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "elderStage": "[html len=6140]",
+        "elderStage": "[html len=6161]",
         "elderState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "deathStage": "[html len=3302]",
+        "deathStage": "[html len=3463]",
         "deathState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "heirEstablishment": "[html len=7132]",
+        "heirEstablishment": "[html len=8782]",
         "checks": {
           "establishmentCarryVisible": true,
           "routeEntryCarryApplied": true,
@@ -26003,44 +26598,44 @@
           "商路门路=1层",
           "待收委托田租=1石"
         ],
-        "establishmentHtml": "[html len=8305]",
-        "entryStage": "[html len=7865]",
-        "marriageStage": "[html len=6673]",
+        "establishmentHtml": "[html len=9936]",
+        "entryStage": "[html len=7881]",
+        "marriageStage": "[html len=6689]",
         "marriageState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "familyStage": "[html len=8973]",
+        "familyStage": "[html len=8989]",
         "familyState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "householdStage": "[html len=6935]",
+        "householdStage": "[html len=6951]",
         "householdState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "elderStage": "[html len=6416]",
+        "elderStage": "[html len=6434]",
         "elderState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "deathStage": "[html len=3363]",
+        "deathStage": "[html len=3524]",
         "deathState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "heirEstablishment": "[html len=7325]",
+        "heirEstablishment": "[html len=8971]",
         "checks": {
           "establishmentCarryVisible": true,
           "routeEntryCarryApplied": true,
@@ -26077,44 +26672,44 @@
           "委托租谷=2石/年",
           "待收委托田租=2石"
         ],
-        "establishmentHtml": "[html len=8767]",
-        "entryStage": "[html len=10167]",
-        "marriageStage": "[html len=7551]",
+        "establishmentHtml": "[html len=10401]",
+        "entryStage": "[html len=10186]",
+        "marriageStage": "[html len=7570]",
         "marriageState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "familyStage": "[html len=9165]",
+        "familyStage": "[html len=9599]",
         "familyState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "householdStage": "[html len=8163]",
+        "householdStage": "[html len=7729]",
         "householdState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "elderStage": "[html len=6610]",
+        "elderStage": "[html len=6631]",
         "elderState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "deathStage": "[html len=3449]",
+        "deathStage": "[html len=3610]",
         "deathState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "heirEstablishment": "[html len=8436]",
+        "heirEstablishment": "[html len=10092]",
         "checks": {
           "establishmentCarryVisible": true,
           "routeEntryCarryApplied": true,
@@ -26150,44 +26745,44 @@
           "举业结局=屡试未第",
           "待收委托田租=1石"
         ],
-        "establishmentHtml": "[html len=8462]",
-        "entryStage": "[html len=10811]",
-        "marriageStage": "[html len=7638]",
+        "establishmentHtml": "[html len=10093]",
+        "entryStage": "[html len=10827]",
+        "marriageStage": "[html len=7654]",
         "marriageState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "familyStage": "[html len=9574]",
+        "familyStage": "[html len=9590]",
         "familyState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "householdStage": "[html len=7423]",
+        "householdStage": "[html len=7563]",
         "householdState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "elderStage": "[html len=6781]",
+        "elderStage": "[html len=6799]",
         "elderState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "deathStage": "[html len=3512]",
+        "deathStage": "[html len=3673]",
         "deathState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "heirEstablishment": "[html len=7310]",
+        "heirEstablishment": "[html len=8961]",
         "checks": {
           "establishmentCarryVisible": true,
           "routeEntryCarryApplied": true,
@@ -26223,22 +26818,22 @@
         "phases": [
           {
             "phase": "marriage",
-            "html": "[html len=6884]",
+            "html": "[html len=6900]",
             "ok": true
           },
           {
             "phase": "household",
-            "html": "[html len=5859]",
+            "html": "[html len=5875]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6032]",
+            "html": "[html len=6050]",
             "ok": true
           },
           {
             "phase": "death",
-            "html": "[html len=3271]",
+            "html": "[html len=3432]",
             "ok": true
           }
         ],
@@ -26249,22 +26844,22 @@
         "phases": [
           {
             "phase": "marriage",
-            "html": "[html len=7007]",
+            "html": "[html len=7026]",
             "ok": true
           },
           {
             "phase": "household",
-            "html": "[html len=6954]",
+            "html": "[html len=7097]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6140]",
+            "html": "[html len=6161]",
             "ok": true
           },
           {
             "phase": "death",
-            "html": "[html len=3302]",
+            "html": "[html len=3463]",
             "ok": true
           }
         ],
@@ -26275,22 +26870,22 @@
         "phases": [
           {
             "phase": "marriage",
-            "html": "[html len=6673]",
+            "html": "[html len=6689]",
             "ok": true
           },
           {
             "phase": "household",
-            "html": "[html len=6935]",
+            "html": "[html len=6951]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6416]",
+            "html": "[html len=6434]",
             "ok": true
           },
           {
             "phase": "death",
-            "html": "[html len=3363]",
+            "html": "[html len=3524]",
             "ok": true
           }
         ],
@@ -26301,22 +26896,22 @@
         "phases": [
           {
             "phase": "marriage",
-            "html": "[html len=7509]",
+            "html": "[html len=7528]",
             "ok": true
           },
           {
             "phase": "household",
-            "html": "[html len=8121]",
+            "html": "[html len=7687]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6568]",
+            "html": "[html len=6589]",
             "ok": true
           },
           {
             "phase": "death",
-            "html": "[html len=3423]",
+            "html": "[html len=3584]",
             "ok": true
           }
         ],
@@ -26327,22 +26922,22 @@
         "phases": [
           {
             "phase": "marriage",
-            "html": "[html len=7638]",
+            "html": "[html len=7654]",
             "ok": true
           },
           {
             "phase": "household",
-            "html": "[html len=7423]",
+            "html": "[html len=7563]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6781]",
+            "html": "[html len=6799]",
             "ok": true
           },
           {
             "phase": "death",
-            "html": "[html len=3512]",
+            "html": "[html len=3673]",
             "ok": true
           }
         ],
@@ -26770,7 +27365,7 @@
         "学徒去向": "未定",
         "举业结局": "未定"
       },
-      "stage": "[html len=9234]"
+      "stage": "[html len=10871]"
     },
     "viaStateCarry": {
       "generation": 2,
@@ -26832,7 +27427,7 @@
         "学徒去向": "未定",
         "举业结局": "未定"
       },
-      "stage": "[html len=9220]"
+      "stage": "[html len=10858]"
     },
     "checks": {
       "carryOverSourceNormalized": true,
@@ -26908,10 +27503,18 @@
         "家传手艺": 0,
         "家传农事": 0,
         "亦贾亦儒底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 2,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "state": {
+        "性别": "男",
         "年龄": 22,
         "身份": "民籍·次子待立身",
         "体魄": 60,
@@ -27219,6 +27822,47 @@
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 2,
+        "_genBaseYear": 0,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -27231,15 +27875,15 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-1-240",
         "_cast": {
           "father": {
-            "role": "父亲",
-            "status": "健在",
-            "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+            "role": "先父（上一代）",
+            "status": "已辞世",
+            "note": "上一代走「留乡佃田」，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
-            "status": "健在",
+            "status": "寡居健在",
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-            "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+            "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
           },
           "brother": {
             "role": "长兄",
@@ -27280,7 +27924,7 @@
         "_marriageDidCollect": false,
         "_marriageDidCollectRent": false
       },
-      "stageHtml": "[html len=6416]",
+      "stageHtml": "[html len=6432]",
       "inv": []
     },
     "collateralPendingRent": {
@@ -27316,10 +27960,18 @@
         "家传手艺": 0,
         "家传农事": 0,
         "亦贾亦儒底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
         "承继供读旧账": "",
         "承继三年锅火": ""
       },
       "state": {
+        "性别": "男",
         "年龄": 50,
         "身份": "民籍·旁支继子待立身",
         "体魄": 60,
@@ -27627,6 +28279,47 @@
         "旧门路衰减": 1,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 1,
+        "_genBaseYear": 0,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -27639,9 +28332,9 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-2-300",
         "_cast": {
           "father": {
-            "role": "父亲",
+            "role": "嗣父（上一代）",
             "status": "已辞世",
-            "note": "早年送终入土，坟前清明仍须一柱香纸。"
+            "note": "上一代走「徽商式亦贾亦儒」，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
@@ -27649,12 +28342,7 @@
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
             "note": "劳碌一生，临终前还念着家里存米够不够过冬。"
           },
-          "brother": {
-            "role": "长兄",
-            "status": "各立门户",
-            "relation": "尚睦",
-            "note": "长你几岁，待成家析产时将与你分算家业。"
-          },
+          "brother": null,
           "wife": {
             "surname": "顾氏",
             "origin": "圩田佃农之女",
@@ -27703,14 +28391,14 @@
           },
           {
             "age": 58,
-            "era": "万历64年（约）",
+            "era": "崇祯9年（约）",
             "title": "成家立室",
             "detail": "迎娶圩田佃农之女顾氏（熟谙农事肯吃苦），从此另起锅火、共担家计。"
           }
         ],
         "本年养老续考": false
       },
-      "stageHtml": "[html len=5797]",
+      "stageHtml": "[html len=5822]",
       "inv": []
     },
     "legacyFarmMarriageAlias": {
@@ -27744,12 +28432,20 @@
         "家传手艺": 0,
         "家传农事": 0,
         "亦贾亦儒底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
         "委托租谷": 0,
         "委托待收租谷": 0
       },
       "state": {
+        "性别": "男",
         "年龄": 38,
         "身份": "民籍·次子待立身",
         "体魄": 60,
@@ -28057,6 +28753,47 @@
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 2,
+        "_genBaseYear": 0,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -28069,15 +28806,15 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-2-180",
         "_cast": {
           "father": {
-            "role": "父亲",
-            "status": "健在",
-            "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+            "role": "先父（上一代）",
+            "status": "已辞世",
+            "note": "上一代走「留乡佃田」，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
-            "status": "健在",
+            "status": "寡居健在",
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-            "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+            "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
           },
           "brother": {
             "role": "长兄",
@@ -28134,7 +28871,7 @@
         ],
         "本年户续考": false
       },
-      "stageHtml": "[html len=6763]",
+      "stageHtml": "[html len=6449]",
       "inv": []
     },
     "legacyJointMarriageAlias": {
@@ -28168,12 +28905,20 @@
         "家传手艺": 0,
         "家传农事": 0,
         "亦贾亦儒底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 2,
         "承继供读旧账": "",
         "承继三年锅火": "",
         "委托租谷": 0,
         "委托待收租谷": 0
       },
       "state": {
+        "性别": "男",
         "年龄": 38,
         "身份": "民籍·次子待立身",
         "体魄": 60,
@@ -28481,6 +29226,47 @@
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "",
+        "先父终年": 0,
+        "先父辞世年份": 0,
+        "先母健在": true,
+        "兄弟总数": 2,
+        "_genBaseYear": 0,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -28493,15 +29279,15 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-1-160",
         "_cast": {
           "father": {
-            "role": "父亲",
-            "status": "健在",
-            "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+            "role": "先父（上一代）",
+            "status": "已辞世",
+            "note": "上一代走「留乡佃田」，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
-            "status": "健在",
+            "status": "寡居健在",
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-            "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+            "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
           },
           "brother": {
             "role": "长兄",
@@ -28531,7 +29317,7 @@
           }
         ]
       },
-      "stageHtml": "[html len=5572]",
+      "stageHtml": "[html len=5588]",
       "inv": []
     },
     "checks": {
@@ -28544,7 +29330,7 @@
   },
   "deathRemainderCarryRegression": {
     "integerCase": {
-      "stageHtml": "[html len=3454]",
+      "stageHtml": "[html len=3615]",
       "carry": {
         "父快照ID": "jiangnan_farmer_second_son",
         "父快照类型": "江南民籍次子",
@@ -28567,6 +29353,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·次子待立身",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 3,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -28581,6 +29374,7 @@
         "举业结局": "未定"
       },
       "heirState": {
+        "性别": "男",
         "年龄": 16,
         "身份": "民籍·次子待立身",
         "体魄": 60,
@@ -28888,6 +29682,47 @@
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·次子待立身",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 3,
+        "_genBaseYear": 1594,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -28900,15 +29735,15 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-2-2",
         "_cast": {
           "father": {
-            "role": "父亲",
-            "status": "健在",
-            "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+            "role": "先父（上一代）",
+            "status": "已辞世",
+            "note": "上一代走「留乡佃田」（民籍·次子待立身），享年59岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
-            "status": "健在",
+            "status": "寡居健在",
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-            "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+            "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
           },
           "brother": {
             "role": "长兄",
@@ -28932,17 +29767,17 @@
         "_chronicle": [
           {
             "age": 16,
-            "era": "万历22年（约）",
+            "era": "万历37年（约）",
             "title": "十六成丁",
             "detail": "年满十六入黄册成丁，面临五条立身活路。"
           }
         ]
       },
-      "establishmentHtml": "[html len=7979]",
+      "establishmentHtml": "[html len=9626]",
       "inv": []
     },
     "fractionalSilverCase": {
-      "stageHtml": "[html len=3382]",
+      "stageHtml": "[html len=3543]",
       "carry": {
         "父快照ID": "jiangnan_farmer_second_son",
         "父快照类型": "江南民籍次子",
@@ -28965,6 +29800,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·次子待立身",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 3,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -28979,6 +29821,7 @@
         "举业结局": "未定"
       },
       "heirState": {
+        "性别": "男",
         "年龄": 16,
         "身份": "民籍·次子待立身",
         "体魄": 60,
@@ -29286,6 +30129,47 @@
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·次子待立身",
+        "先父终年": 59,
+        "先父辞世年份": 1609,
+        "先母健在": true,
+        "兄弟总数": 3,
+        "_genBaseYear": 1594,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -29298,15 +30182,15 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-2-2",
         "_cast": {
           "father": {
-            "role": "父亲",
-            "status": "健在",
-            "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+            "role": "先父（上一代）",
+            "status": "已辞世",
+            "note": "上一代走「留乡佃田」（民籍·次子待立身），享年59岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
-            "status": "健在",
+            "status": "寡居健在",
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-            "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+            "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
           },
           "brother": {
             "role": "长兄",
@@ -29330,17 +30214,17 @@
         "_chronicle": [
           {
             "age": 16,
-            "era": "万历22年（约）",
+            "era": "万历37年（约）",
             "title": "十六成丁",
             "detail": "年满十六入黄册成丁，面临五条立身活路。"
           }
         ]
       },
-      "establishmentHtml": "[html len=7533]",
+      "establishmentHtml": "[html len=9180]",
       "inv": []
     },
     "fractionalDebtCase": {
-      "stageHtml": "[html len=3486]",
+      "stageHtml": "[html len=3647]",
       "carry": {
         "父快照ID": "jiangnan_farmer_second_son",
         "父快照类型": "江南民籍次子",
@@ -29363,6 +30247,13 @@
         "家传农事": 1,
         "亦贾亦儒底子": 0,
         "供读底子": 0,
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·次子待立身",
+        "先父终年": 64,
+        "先父辞世年份": 1614,
+        "先母健在": true,
+        "兄弟总数": 3,
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
@@ -29377,6 +30268,7 @@
         "举业结局": "未定"
       },
       "heirState": {
+        "性别": "男",
         "年龄": 16,
         "身份": "民籍·次子待立身",
         "体魄": 60,
@@ -29684,6 +30576,47 @@
         "旧门路衰减": 0,
         "承继供读旧账": "",
         "承继三年锅火": "",
+        "家传道医": 0,
+        "家传武备": 0,
+        "先父身份": "民籍·次子待立身",
+        "先父终年": 64,
+        "先父辞世年份": 1614,
+        "先母健在": true,
+        "兄弟总数": 3,
+        "_genBaseYear": 1599,
+        "创年": 1,
+        "创季": 1,
+        "创旬": 1,
+        "创业门类": "未定",
+        "工坊规模": 0,
+        "雇工数": 0,
+        "商脉口碑": 0,
+        "累计海贸次": 0,
+        "创业结局": "未定",
+        "_advanceVentureYear": false,
+        "_advanceVentureSeason": false,
+        "道年": 1,
+        "道季": 1,
+        "道旬": 1,
+        "道派": "未定",
+        "道行": 0,
+        "道誉": 0,
+        "炼丹成次": 0,
+        "敕封真人": false,
+        "道门结局": "未定",
+        "_advanceDaoistYear": false,
+        "_advanceDaoistSeason": false,
+        "军年": 1,
+        "军季": 1,
+        "军旬": 1,
+        "武艺": 0,
+        "军功": 0,
+        "军阶": "乡勇新兵",
+        "军纪": 0,
+        "抗倭战功次": 0,
+        "军旅结局": "未定",
+        "_advanceMilitaryYear": false,
+        "_advanceMilitarySeason": false,
         "_farmLegacyApplied": false,
         "_wageLegacyApplied": false,
         "_apprenticeLegacyApplied": false,
@@ -29696,15 +30629,15 @@
         "_worldSeed": "g2-jiangnan_farmer_second_son-2-2",
         "_cast": {
           "father": {
-            "role": "父亲",
-            "status": "健在",
-            "note": "老实佃农，守着祖上几亩薄田与佃约养活一家。"
+            "role": "先父（上一代）",
+            "status": "已辞世",
+            "note": "上一代走「留乡佃田」（民籍·次子待立身），享年64岁，身后已办讫丧葬，留下这笔家底与门路传予你。"
           },
           "mother": {
             "role": "母亲",
-            "status": "健在",
+            "status": "寡居健在",
             "spindleLedger": "独立纺绩私账自理（不并入户主公账）",
-            "note": "操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。"
+            "note": "先父辞世后强撑门户，操持灶下与纺绩（母纺私账独立自理），是你立身最牵挂的老亲。"
           },
           "brother": {
             "role": "长兄",
@@ -29728,13 +30661,13 @@
         "_chronicle": [
           {
             "age": 16,
-            "era": "万历22年（约）",
+            "era": "万历42年（约）",
             "title": "十六成丁",
             "detail": "年满十六入黄册成丁，面临五条立身活路。"
           }
         ]
       },
-      "establishmentHtml": "[html len=8060]",
+      "establishmentHtml": "[html len=9707]",
       "inv": []
     },
     "checks": {
@@ -29835,7 +30768,7 @@
   },
   "inheritedDelegatedRentBridgeRegression": {
     "farm": {
-      "householdStage": "[html len=5701]",
+      "householdStage": "[html len=5717]",
       "beforeState": {
         "委托营生": "兄代管薄田",
         "委托租谷": 1,
@@ -29846,7 +30779,7 @@
         "委托租谷": 1,
         "委托待收租谷": 2
       },
-      "deathStage": "[html len=3099]",
+      "deathStage": "[html len=3260]",
       "deathCarry": {
         "委托营生": "兄代管薄田",
         "委托租谷": 0,
@@ -29856,7 +30789,7 @@
       "ok": true
     },
     "merchant": {
-      "householdStage": "[html len=7725]",
+      "householdStage": "[html len=7412]",
       "beforeState": {
         "委托营生": "出佃收租",
         "委托租谷": 2,
@@ -29868,7 +30801,7 @@
         "委托待收租谷": 3,
         "商路供读银": 0
       },
-      "deathStage": "[html len=3337]",
+      "deathStage": "[html len=3498]",
       "deathCarry": {
         "委托营生": "出佃收租",
         "委托租谷": 1,
@@ -29914,8 +30847,8 @@
   },
   "marriageCarrySettlementRegression": {
     "merchant": {
-      "marriageStage": "[html len=7341]",
-      "marriageFollowup": "[html len=3488]",
+      "marriageStage": "[html len=7360]",
+      "marriageFollowup": "[html len=3507]",
       "beforeState": {
         "存米": 2,
         "家族": 61,
@@ -29926,16 +30859,16 @@
         "家族": 62,
         "委托待收租谷": 2
       },
-      "householdStage": "[html len=7811]",
-      "elderStage": "[html len=6473]",
-      "deathStage": "[html len=3351]",
+      "householdStage": "[html len=7498]",
+      "elderStage": "[html len=6494]",
+      "deathStage": "[html len=3512]",
       "deathCarry": {
         "委托待收租谷": 2,
         "负债银": 2
       }
     },
     "exam": {
-      "marriageStage": "[html len=7711]"
+      "marriageStage": "[html len=7731]"
     },
     "checks": {
       "merchantIdentityVisible": true,
@@ -32397,7 +33330,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7653]",
+        "replayedHeirStage": "[html len=9297]",
         "replayedPhaseTrace": "establishment@16 → farm@16 → marriage@22 → marriage@22 → marriage@22 → family@22 → family@23 → family@23 → family@23 → family@23 → family@23 → family@23 → famil ... [truncated len=3140]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32473,7 +33406,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以次子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7493]",
+        "replayedHeirStage": "[html len=9138]",
         "replayedPhaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=3504]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32549,7 +33482,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以次子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7435]",
+        "replayedHeirStage": "[html len=9073]",
         "replayedPhaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=3432]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32625,7 +33558,7 @@
           "委托待收租谷": 1
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8565]",
+        "replayedHeirStage": "[html len=10217]",
         "replayedPhaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=3648]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32701,7 +33634,7 @@
           "委托待收租谷": 1
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=9472]",
+        "replayedHeirStage": "[html len=11128]",
         "replayedPhaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2964]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32777,7 +33710,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8326]",
+        "replayedHeirStage": "[html len=9970]",
         "replayedPhaseTrace": "establishment@16 → farm@16 → marriage@22 → marriage@22 → marriage@22 → family@22 → family@23 → family@23 → family@23 → family@23 → family@23 → family@23 → famil ... [truncated len=3140]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32853,7 +33786,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以次子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7739]",
+        "replayedHeirStage": "[html len=9385]",
         "replayedPhaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=3504]",
         "checks": {
           "deathCarryNormalized": true,
@@ -32929,7 +33862,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以次子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7681]",
+        "replayedHeirStage": "[html len=9328]",
         "replayedPhaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=3432]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33005,7 +33938,7 @@
           "委托待收租谷": 1
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8898]",
+        "replayedHeirStage": "[html len=10546]",
         "replayedPhaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=3648]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33081,7 +34014,7 @@
           "委托待收租谷": 1
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=9646]",
+        "replayedHeirStage": "[html len=11302]",
         "replayedPhaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2964]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33157,7 +34090,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以次子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7606]",
+        "replayedHeirStage": "[html len=9243]",
         "replayedPhaseTrace": "establishment@16 → farm@16 → marriage@22 → marriage@22 → marriage@22 → family@22 → family@23 → family@23 → family@23 → family@23 → family@23 → family@23 → famil ... [truncated len=3140]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33233,7 +34166,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8275]",
+        "replayedHeirStage": "[html len=9927]",
         "replayedPhaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=3546]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33309,7 +34242,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7871]",
+        "replayedHeirStage": "[html len=9515]",
         "replayedPhaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=3432]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33385,7 +34318,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7534]",
+        "replayedHeirStage": "[html len=9188]",
         "replayedPhaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=3732]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33461,7 +34394,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8983]",
+        "replayedHeirStage": "[html len=10634]",
         "replayedPhaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2964]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33537,7 +34470,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以次子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7762]",
+        "replayedHeirStage": "[html len=9409]",
         "replayedPhaseTrace": "establishment@16 → farm@16 → marriage@22 → marriage@22 → marriage@22 → family@22 → family@23 → family@23 → family@23 → family@23 → family@23 → family@23 → famil ... [truncated len=3140]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33613,7 +34546,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8433]",
+        "replayedHeirStage": "[html len=10080]",
         "replayedPhaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=3504]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33689,7 +34622,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8417]",
+        "replayedHeirStage": "[html len=10067]",
         "replayedPhaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=2856]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33765,7 +34698,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7779]",
+        "replayedHeirStage": "[html len=9435]",
         "replayedPhaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=3648]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33841,7 +34774,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=9342]",
+        "replayedHeirStage": "[html len=10991]",
         "replayedPhaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2964]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33917,7 +34850,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8300]",
+        "replayedHeirStage": "[html len=9949]",
         "replayedPhaseTrace": "establishment@16 → farm@16 → marriage@22 → marriage@22 → marriage@22 → family@22 → family@23 → family@23 → family@23 → family@23 → family@23 → family@23 → famil ... [truncated len=3140]",
         "checks": {
           "deathCarryNormalized": true,
@@ -33993,7 +34926,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8281]",
+        "replayedHeirStage": "[html len=9933]",
         "replayedPhaseTrace": "establishment@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@16 → wage@17 → wage@17 → w ... [truncated len=3504]",
         "checks": {
           "deathCarryNormalized": true,
@@ -34069,7 +35002,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以独子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7370]",
+        "replayedHeirStage": "[html len=9020]",
         "replayedPhaseTrace": "establishment@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 → apprentice@16 ... [truncated len=3432]",
         "checks": {
           "deathCarryNormalized": true,
@@ -34145,7 +35078,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=7277]",
+        "replayedHeirStage": "[html len=8938]",
         "replayedPhaseTrace": "establishment@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → merchant@16 → m ... [truncated len=3648]",
         "checks": {
           "deathCarryNormalized": true,
@@ -34221,7 +35154,7 @@
           "委托待收租谷": 0
         },
         "replayedDeathButtonLabel": "以旁支继子身份 · 递归重开新一生 →",
-        "replayedHeirStage": "[html len=8309]",
+        "replayedHeirStage": "[html len=9970]",
         "replayedPhaseTrace": "establishment@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilExam@16 → civilE ... [truncated len=2964]",
         "checks": {
           "deathCarryNormalized": true,
@@ -35756,13 +36689,13 @@
       "父快照ID": "jiangnan_farmer_second_son",
       "父快照类型": "江南民籍次子",
       "户籍类型": "民籍",
-      "stage": "[html len=5978]"
+      "stage": "[html len=5996]"
     },
     "elder": {
       "父快照ID": "jiangnan_farmer_second_son",
       "父快照类型": "江南民籍次子",
       "户籍类型": "民籍",
-      "stage": "[html len=4732]"
+      "stage": "[html len=4753]"
     },
     "checks": {
       "householdStateCanonicalized": true,
@@ -36043,9 +36976,9 @@
     "ok": true
   },
   "currentStateLifecycleBridgeNarrativeRegression": {
-    "marriageStage": "[html len=6909]",
-    "householdStage": "[html len=7337]",
-    "elderStage": "[html len=6190]",
+    "marriageStage": "[html len=6928]",
+    "householdStage": "[html len=7480]",
+    "elderStage": "[html len=6211]",
     "checks": {
       "marriageIdentityUsesCurrentState": true,
       "marriageNarrativeUsesCurrentRouteAwareValue": true,
@@ -39892,19 +40825,19 @@
       {
         "route": "路径一 · 留乡佃田",
         "phase": "death",
-        "age": 66,
-        "silver": 0,
-        "copper": 380,
-        "rice": 11,
+        "age": 65,
+        "silver": 11,
+        "copper": 790,
+        "rice": 13,
         "debt": 0,
         "inv": 0
       },
       {
         "route": "路径二 · 受雇长工 / 短工",
         "phase": "death",
-        "age": 71,
-        "silver": 2,
-        "copper": 1781,
+        "age": 73,
+        "silver": 31,
+        "copper": 1846,
         "rice": 0,
         "debt": 0,
         "inv": 0
@@ -39912,9 +40845,9 @@
       {
         "route": "路径三 · 入城学徒",
         "phase": "death",
-        "age": 73,
-        "silver": 2,
-        "copper": 798,
+        "age": 65,
+        "silver": 1,
+        "copper": 2978,
         "rice": 1,
         "debt": 0,
         "inv": 0
@@ -39922,9 +40855,9 @@
       {
         "route": "路径四 · 徽商式亦贾亦儒",
         "phase": "death",
-        "age": 59,
-        "silver": 1,
-        "copper": 2905,
+        "age": 69,
+        "silver": 15,
+        "copper": 1890,
         "rice": 3,
         "debt": 0,
         "inv": 0
@@ -39933,9 +40866,9 @@
         "route": "路径五 · 读书应举",
         "phase": "death",
         "age": 59,
-        "silver": 2,
-        "copper": 645,
-        "rice": 0,
+        "silver": 4,
+        "copper": 3715,
+        "rice": 1,
         "debt": 0,
         "inv": 0
       }
@@ -40078,7 +41011,7 @@
     "marriedResults": [
       {
         "route": "路径一 · 留乡佃田",
-        "age": 59,
+        "age": 66,
         "debt": 0,
         "rice": 0,
         "married": true,
@@ -40087,8 +41020,8 @@
       {
         "route": "路径三 · 入城学徒",
         "age": 59,
-        "debt": 11,
-        "rice": 10,
+        "debt": 9,
+        "rice": 3,
         "married": true,
         "inv": 0
       }
@@ -40259,6 +41192,40 @@
       "adultContinuedExamIdentitySyncAndSingleClean": true,
       "elderRichGameplayAndChildlessClean": true,
       "zeroInvariants": true
+    },
+    "ok": true
+  },
+  "v04HighCeilingRoutesRegression": {
+    "venture": {
+      "scale": 5,
+      "seaTrades": 10,
+      "silver": 44
+    },
+    "daoist": {
+      "sect": "武当全真派",
+      "dao": 77,
+      "court": true,
+      "deathAge": 96
+    },
+    "military": {
+      "rank": "抗倭守备",
+      "merit": 54,
+      "wins": 11
+    },
+    "gen2": {
+      "gen1DeathAge": 64,
+      "gen1DeathEraYear": 1614,
+      "gen2EraYear": 1614,
+      "gen2ChildPhase": "childhood",
+      "gen2ChildAge": 1
+    },
+    "checks": {
+      "ventureTycoonFullLoop": true,
+      "daoistCourtAndImmortalLegend": true,
+      "militaryAntiWokouRankLadder": true,
+      "crossRouteVentureAndExemptCorvee": true,
+      "femaleModeAuthenticRoutes": true,
+      "gen2CastChronologyAndChildhoodOption": true
     },
     "ok": true
   }

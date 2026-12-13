@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "0.3.0",
-  "worldVersion": "scenario.cn.ming.1550-1600.jiangnan.v0.3",
-  "updatedAt": "2026-12-13",
+  "schemaVersion": "0.4.0",
+  "worldVersion": "scenario.cn.ming.1550-1600.jiangnan.v0.4",
+  "updatedAt": "2026-12-14",
   "currencyNote": "玩法基准换算 1两白银 ≈ 1000文铜钱（史实嘉靖万历间银钱比价常在700–1000文间波动 [MAJORITY 需核原书]）；存米不自动折银。",
   "foundingHouseholds": [
     {
@@ -150,6 +150,31 @@
     "ruralDebtCreditCapSilver": 10,
     "autoConvertCopperToSilverThreshold": 4000,
     "scholarStipends": { "linshengAnnualRice": 1, "jurenAnnualCopper": 280, "xiucaiLevyReliefCopper": 100, "jurenLevyReliefCopper": 180 }
+  },
+  "v04HighCeilingRoutes": {
+    "venture": {
+      "sectors": ["江南丝布机坊", "万历刻书坊", "市镇茶楼脚行"],
+      "scaleLevels": 5,
+      "maxScaleTitle": "江南巨富(大机户)",
+      "workerWagePerOperateCopper": 40,
+      "seaTradeStakeSilver": 2,
+      "seaTradeReturnSilver": [5, 6]
+    },
+    "daoist": {
+      "sects": ["龙虎正一派", "武当全真派"],
+      "courtThreshold": { "daoLevel": 5, "fame": 3, "grantSilver": 8, "corveeExempt": true },
+      "legendaryEnding": { "minDaoLevel": 10, "minBody": 65, "lifespanRange": [82, 96], "title": "入山羽化·莫测所终" }
+    },
+    "military": {
+      "rankLadder": [
+        { "rank": "乡勇新兵", "minMerit": 0 },
+        { "rank": "小旗", "minMerit": 3, "bonusCopper": 200 },
+        { "rank": "总旗", "minMerit": 6, "bonusCopper": 400 },
+        { "rank": "卫所百户", "minMerit": 10, "bonusSilver": 2 },
+        { "rank": "抗倭守备", "minMerit": 15, "bonusSilver": 5, "corveeExempt": true }
+      ]
+    },
+    "femaleMode": { "enabled": true, "defaultGender": "男", "routes": 6 }
   },
   "civilExamRates": {
     "county": { "base": 0.18, "articleGain": 0.09, "tutorBonus": 0.08, "literacyBonusCap": 0.04, "min": 0.16, "max": 0.78 },

@@ -67,6 +67,27 @@
   var APPRENTICE_YEARS = 3; // 成丁后入城学徒的学年数（16→18岁）
   var MERCHANT_YEARS = 3;   // 成丁后学生意的商年数（16→18岁）
   var EXAM_YEARS = 3;       // 成丁后读书应举的举业年数（16→18岁）
+  var VENTURE_YEARS = 3;    // 成丁后市镇创业的创年数（16→18岁）
+  var DAOIST_YEARS = 3;     // 成丁后方外修道的道年数（16→18岁）
+  var MILITARY_YEARS = 3;   // 成丁后抗倭投军的军年数（16→18岁）
+  var VENTURE_SEASONS = [
+    { id: 'spring', name: '春开坊', note: '开春选业、购机置货、招工定工价的时候。', actionLead: '江南市镇开春丝布纸墨齐动，先站稳门类与本钱，才能谈后续扩坊。 ' },
+    { id: 'summer', name: '夏赶工', note: '伏夏昼长夜短，最宜开足机杼赶单，却也要防暑耗与工钱压身。', actionLead: '盛夏是市镇工坊最忙的一季，盯账督工、打通牙行，利润和损耗一并落账。 ' },
+    { id: 'autumn', name: '秋行市', note: '秋丝秋布与海商大船齐聚江南，押货出海或扩建工坊正当其时。', actionLead: '隆庆开海禁后，江南货畅流海外，每一步扩坊与出海都是大赚与大险并存。 ' },
+    { id: 'winter', name: '冬分红', note: '年关结工钱、盘库存、分红利、还旧债与置恒产。', actionLead: '年关看的是手里净落几两雪花银，工钱、房租与旧债一笔都逃不掉。 ' }
+  ];
+  var DAOIST_SEASONS = [
+    { id: 'spring', name: '春养气', note: '春木生发，最宜静坐吐纳、研读《道藏》与定下师承门派。', actionLead: '入山问道先定门派：龙虎正一可火居成家，武当全真清修高寿、可冲羽化传说。 ' },
+    { id: 'summer', name: '夏采药', note: '江南丘陵草木丰茂，入山采药施医、炼丹开炉正当盛季。', actionLead: '伏夏既可采药行医积香火，也可开炉炼丹搏道行大进——只是丹炉火候凶险。 ' },
+    { id: 'autumn', name: '秋斋醮', note: '秋收后乡绅大户常设斋醮祈福，也是云游名山与进京献方的窗口。', actionLead: '道誉既厚，乡里延请斋醮不断；若逢嘉靖朝征召方士，更可进京献方一搏真人敕封。 ' },
+    { id: 'winter', name: '冬闭关', note: '寒冬万物敛藏，最宜静室闭关、调养体魄与沉淀道行。', actionLead: '冬日闭关养元气，道行与体魄俱厚，方能享高寿、窥方外大道。 ' }
+  ];
+  var MILITARY_SEASONS = [
+    { id: 'spring', name: '春整训', note: '开春卫所校场点卯，苦练戚家军鸳鸯阵法与研读兵书。', actionLead: '嘉靖东南倭患未平，春天在营中多流一斗汗，汛期上阵就多保一分命。 ' },
+    { id: 'summer', name: '夏巡海', note: '南风起，倭船常借季风犯浙直沿海，巡哨领饷与临阵搏功皆在此季。', actionLead: '东南季风已至，滨海烽烟四起，巡哨守卡还是主动请战搏斩首军功，由你拍板。 ' },
+    { id: 'autumn', name: '秋防倭', note: '秋汛大潮易有流倭抢掠江南市镇，立大功、升军阶就在眼前。', actionLead: '秋汛防倭最见真章：凭过硬武艺与鸳鸯阵迎战倭寇，一步步从小旗杀到抗倭守备！ ' },
+    { id: 'winter', name: '冬叙功', note: '冬风息浪，卫所核功颁赏、寄饷安家并整修兵甲。', actionLead: '海浪暂平，卫所按斩首军功升迁颁赏，把赏银与平安家书寄回原籍。 ' }
+  ];
   var YEAR_KOULIANG = 3;   // 全家一年口粮消耗（石·占位）
   var RENT_SEIZE_P = 0.35; // 欠租被夺佃概率（占位）
   var CORVEE_P = 0.40;     // 里甲赋役佥派概率（占位）
@@ -531,8 +552,10 @@
     playerSeasonPolicies = {};
     startMode = (opts.start === 'childhood' || opts.start === 'establishment') ? opts.start : startMode;
     var foundingSeed = currentFoundingSnapshot();
+    var chosenGender = opts.gender === '女' ? '女' : '男';
     S = {
-      年龄: 1, 身份: '民籍·佃农子(孩提)',
+      性别: chosenGender,
+      年龄: 1, 身份: chosenGender === '女' ? '民籍·农家女(孩提)' : '民籍·佃农子(孩提)',
       体魄: 60, 家族: 60,
       白银: 1, 铜钱: 1200, 存米: 3,
       父快照ID: foundingSeed.id,
@@ -580,6 +603,12 @@
       _advanceElderSeason: false,
       // 代际承接字段（不直接折现，只改变下一代入口分布）
       父辈路线: '未定', 承继身份: '次子', 承嗣来路: '本支次子承继', 承继定位: '本房次子另起一手', 家传书香: 0, 城里门路: 0, 商路门路: 0, 家传手艺: 0, 家传农事: 0, 亦贾亦儒底子: 0, 供读底子: 0, 旧门路衰减: 0, 承继供读旧账: '', 承继三年锅火: '',
+      家传道医: 0, 家传武备: 0,
+      先父身份: '', 先父终年: 0, 先父辞世年份: 0, 先母健在: true, 兄弟总数: 2, _genBaseYear: 0,
+      // v0.4 三条高上限路线字段（市镇创业 / 方外修道 / 抗倭投军）
+      创年: 1, 创季: 1, 创旬: 1, 创业门类: '未定', 工坊规模: 0, 雇工数: 0, 商脉口碑: 0, 累计海贸次: 0, 创业结局: '未定', _advanceVentureYear: false, _advanceVentureSeason: false,
+      道年: 1, 道季: 1, 道旬: 1, 道派: '未定', 道行: 0, 道誉: 0, 炼丹成次: 0, 敕封真人: false, 道门结局: '未定', _advanceDaoistYear: false, _advanceDaoistSeason: false,
+      军年: 1, 军季: 1, 军旬: 1, 武艺: 0, 军功: 0, 军阶: '乡勇新兵', 军纪: 0, 抗倭战功次: 0, 军旅结局: '未定', _advanceMilitaryYear: false, _advanceMilitarySeason: false,
       _farmLegacyApplied: false, _wageLegacyApplied: false, _apprenticeLegacyApplied: false, _merchantLegacyApplied: false, _examLegacyApplied: false,
       // 起步模式：用于入口文案区分“从出生跑起” vs “从 16 岁立身起算”
       _startMode: startMode,
@@ -618,6 +647,16 @@
       S.亦贾亦儒底子 = Math.max(0, normalizedCarry.亦贾亦儒底子 || 0);
       S.供读底子 = Math.max(0, normalizedCarry.供读底子 || 0);
       S.旧门路衰减 = Math.max(0, normalizedCarry.旧门路衰减 || 0);
+      S.家传道医 = Math.max(0, normalizedCarry.家传道医 || 0);
+      S.家传武备 = Math.max(0, normalizedCarry.家传武备 || 0);
+      S.先父身份 = normalizeCarryString(normalizedCarry.先父身份, '');
+      S.先父终年 = Math.max(0, Number(normalizedCarry.先父终年 || 0));
+      S.先父辞世年份 = Math.max(0, Number(normalizedCarry.先父辞世年份 || 0));
+      S.先母健在 = normalizedCarry.先母健在 !== false;
+      S.兄弟总数 = Math.max(1, Number(normalizedCarry.兄弟总数 || (S.承继身份 === '独子' || S.承继身份 === '旁支继子' ? 1 : 2)));
+      if (S.先父辞世年份 > 1550) {
+        S._genBaseYear = Math.max(1551 + Math.max(0, generation - 1) * 28, S.先父辞世年份 - 15);
+      }
       S.承继供读旧账 = normalizeCarryString(normalizedCarry.承继供读旧账, '');
       S.承继三年锅火 = normalizeCarryString(normalizedCarry.承继三年锅火, '');
 
@@ -738,7 +777,7 @@
     }
     // 7) 路线专有约束
     if (S.生员身份 && S.童试层级 < 3) v.push('未过院试却写成生员');
-    if (S.优免启用 && !S.生员身份) v.push('未成生员却启用优免');
+    if (S.优免启用 && !S.生员身份 && S.功名进阶 !== '举人' && !S.敕封真人 && S.军阶 !== '抗倭守备') v.push('未成生员却启用优免');
     if (S.童试层级 < 0 || S.童试层级 > 3) v.push('童试层级越界(' + S.童试层级 + ')');
     if (S.保结进度 < 0 || S.保结进度 > 2) v.push('保结进度越界(' + S.保结进度 + ')');
     if (S.保结资格审查已过 && !(S.保结履历已具 && S.保结互结已具 && S.保结具结已具 && S.保结廪保已具)) v.push('保结审查先于资格链');
@@ -971,6 +1010,9 @@
     if (raw === '路径三 · 入城学徒' || raw === '入城学徒') return '入城学徒';
     if (raw === '路径四 · 徽商式亦贾亦儒' || raw === '徽商式亦贾亦儒') return '徽商式亦贾亦儒';
     if (raw === '路径五 · 读书应举' || raw === '读书应举') return '读书应举';
+    if (raw.indexOf('路径六') === 0 || raw.indexOf('市镇创业') === 0 || raw.indexOf('女线一') === 0) return '市镇创业';
+    if (raw.indexOf('路径七') === 0 || raw.indexOf('方外修道') === 0 || raw.indexOf('女线二') === 0) return '方外修道';
+    if (raw.indexOf('路径八') === 0 || raw.indexOf('抗倭投军') === 0 || raw.indexOf('女线三') === 0) return '抗倭投军';
     return raw;
   }
   function currentInheritedCarrySeed() {
@@ -1070,6 +1112,14 @@
     normalized.家传农事 = normalizeCarryNumber(normalized.家传农事);
     normalized.亦贾亦儒底子 = normalizeCarryNumber(normalized.亦贾亦儒底子);
     normalized.供读底子 = normalizeCarryNumber(normalized.供读底子);
+    normalized.家传道医 = normalizeCarryNumber(normalized.家传道医);
+    normalized.家传武备 = normalizeCarryNumber(normalized.家传武备);
+    normalized.先父身份 = normalizeCarryString(normalized.先父身份, '');
+    normalized.先父终年 = normalizeCarryNumber(normalized.先父终年);
+    normalized.先父辞世年份 = normalizeCarryNumber(normalized.先父辞世年份);
+    if (typeof normalized.先母健在 === 'boolean') normalized.先母健在 = normalized.先母健在;
+    else normalized.先母健在 = true;
+    normalized.兄弟总数 = Math.max(1, normalizeCarryNumber(normalized.兄弟总数 || (role === '独子' || role === '旁支继子' ? 1 : 2)));
     normalized.承继供读旧账 = normalizeCarryString(normalized.承继供读旧账, '');
     normalized.承继三年锅火 = normalizeCarryString(normalized.承继三年锅火, '');
     normalized.委托租谷 = normalizeCarryNumber(normalized.委托租谷);
@@ -1606,8 +1656,21 @@
       || route.indexOf('路径三') === 0
       || (S.学徒去向 || '未定') !== '未定';
   }
+  function isVentureRouteState() {
+    var route = S.路线 || '';
+    return route.indexOf('市镇创业') === 0 || route.indexOf('路径六') === 0;
+  }
+  function isDaoistRouteState() {
+    var route = S.路线 || '';
+    return route.indexOf('方外修道') === 0 || route.indexOf('路径七') === 0;
+  }
+  function isMilitaryRouteState() {
+    var route = S.路线 || '';
+    return route.indexOf('抗倭投军') === 0 || route.indexOf('路径八') === 0;
+  }
   function isCivilExamRouteState() {
     var route = S.路线 || '';
+    if (isVentureRouteState() || isDaoistRouteState() || isMilitaryRouteState()) return false;
     return route.indexOf('读书应举') === 0
       || route.indexOf('路径五') === 0
       || (S.举业结局 || '未定') !== '未定'
@@ -1615,8 +1678,8 @@
       || !!S.优免启用;
   }
   function usesSeasonalHouseholdRhythm() {
-    // “当户”阶段也要按年内节奏做厚：不仅是出外四路，留乡佃田亦应拆回同一年里逐旬拆账。
-    return isFarmRouteState() || isMerchantRouteState() || isWageRouteState() || isApprenticeRouteState() || isCivilExamRouteState();
+    // “当户”阶段也要按年内节奏做厚：不仅是出外四路，留乡佃田与新辟三路亦应拆回同一年里逐旬拆账。
+    return isFarmRouteState() || isMerchantRouteState() || isWageRouteState() || isApprenticeRouteState() || isCivilExamRouteState() || isVentureRouteState() || isDaoistRouteState() || isMilitaryRouteState();
   }
   function routeEntryHook(routeKey, carry) {
     if (!carry) return '';
@@ -1774,6 +1837,31 @@
     } else if (route.indexOf('受雇') === 0) {
       profile.marriageLead = '卖工路的婚事更多取决于你能不能把几年工食和一点现钱稳稳攒在手里。';
       profile.fertilityLead = '婚龄与务农路接近，但口粮更依赖工钱换米。';
+    } else if (route.indexOf('市镇创业') === 0) {
+      profile.marriageAge = 23;
+      profile.householdAge = 38;
+      profile.elderAge = 54;
+      profile.marriageLead = '市镇实业东家手里现金流旺，媒人看重的是工坊规模、行帮口碑与手里实打实的现银。';
+      profile.fertilityLead = '家计殷实，养育儿女更有余力，但常年操心市镇工坊仍需顾护身子。';
+      profile.deathTable = [{ p: 0.25, r: 58 }, { p: 0.35, r: 64 }, { p: 0.25, r: 70 }, { p: 0.15, r: 76 }];
+    } else if (route.indexOf('方外修道') === 0) {
+      profile.marriageAge = 25;
+      profile.householdAge = 40;
+      profile.elderAge = 58;
+      profile.marriageLead = S.道派 === '武当全真派'
+        ? '全真派清修出家，不强求世俗婚嫁；你可直接选择独身清修冲羽化高寿，也可还俗归家。'
+        : '龙虎正一派火居道士/女冠可照常婚嫁立室、传家守业，同时修道行医、主持斋醮。';
+      profile.fertilityLead = S.道派 === '武当全真派'
+        ? '清修不婚者无子嗣牵绊，身后可将道观田产传于宗族旁支或弟子。'
+        : '正一火居道士成家立室与常人无异，且常因养生得法而高寿。';
+      profile.deathTable = [{ p: 0.15, r: 66 }, { p: 0.30, r: 74 }, { p: 0.35, r: 82 }, { p: 0.20, r: 90 }];
+    } else if (route.indexOf('抗倭投军') === 0) {
+      profile.marriageAge = 24;
+      profile.householdAge = 38;
+      profile.elderAge = 53;
+      profile.marriageLead = '沙场立功归来，卫所军职与斩首赏银是最硬的底气，但也需安顿好疆场旧伤与原籍门户。';
+      profile.fertilityLead = '抗倭军功换来家业与名望，婚育窗口较宽。';
+      profile.deathTable = [{ p: 0.30, r: 56 }, { p: 0.35, r: 62 }, { p: 0.25, r: 68 }, { p: 0.10, r: 74 }];
     } else if (route.indexOf('留乡佃田') === 0) {
       profile.marriageLead = '务农路的婚事走得相对早，聘礼和田上收成、家里米缸直接相连。';
       profile.fertilityLead = '成婚较早，婚后很快就进入养家与生育的长账。';
@@ -6077,6 +6165,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         case 'btn-cnext': nextChildRound(); break;
         case 'btn-lcommit': commitLifeRound(); break;
         case 'btn-pnext': playerNextLifeRound(); break;
+        case 'btn-pnext-childhood': restartWithHeir('childhood'); break;
+        case 'btn-pnext-female': restartWithHeir('childhood', '女'); break;
         case 'btn-world-continue': finishWorldEvent(); break;
       }
     });
@@ -6093,6 +6183,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (phase === 'apprentice') return { season: S.学季 || 1, xun: S.学旬 || 1, year: S.学年 || 1 };
     if (phase === 'merchant') return { season: S.商季 || 1, xun: S.商段 || 1, year: S.商年 || 1 };
     if (phase === 'civilExam') return { season: S.举季 || 1, xun: currentExamXun(), year: S.举业年 || 1 };
+    if (phase === 'venture') return { season: S.创季 || 1, xun: 1, year: S.创年 || 1 };
+    if (phase === 'daoist') return { season: S.道季 || 1, xun: 1, year: S.道年 || 1 };
+    if (phase === 'military') return { season: S.军季 || 1, xun: 1, year: S.军年 || 1 };
     if (phase === 'family') return { season: S.家季 || 1, xun: S.家旬 || 1, year: S.家年 || 1 };
     if (phase === 'household') return { season: S.户季 || 1, xun: S.户旬 || 1, year: S.户年 || 1 };
     if (phase === 'elder') return { season: S.老季 || 1, xun: S.老旬 || 1, year: 1 };
@@ -6100,7 +6193,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function compactLifePhase() {
-    return ['wage', 'apprentice', 'merchant', 'civilExam', 'family', 'household', 'elder'].indexOf(phase) >= 0;
+    return ['wage', 'apprentice', 'merchant', 'civilExam', 'venture', 'daoist', 'military', 'family', 'household', 'elder'].indexOf(phase) >= 0;
   }
 
   function isLifePlayerBeat() {
@@ -6148,12 +6241,28 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     return pos ? (playerSeasonPolicies[phase + ':' + pos.season] || fallback || '主线') : (fallback || '主线');
   }
 
+  function isHighStakeAutoSkipAction(action) {
+    if (!action) return false;
+    var id = String(action.id || '');
+    // 绝不在后台静默中/下旬替玩家花大钱（如 h_hire 雇工-300文、买田-4两、乡试、立嗣、开坊、炼丹、抗倭血战等）
+    if (/^(h_hire|h_pay|f_buy_land|f_repay_now|f_retry_exam|f_xiangshi|f_matchmake|f_start_venture|f_daoist_cultivate|e_elder_buy_land|e_elder_adopt|e_elder_xiangshi|e_elder_travel|e_med|v_expand|v_sea_trade|d_alchemy|d_court|mil_battle)$/.test(id)) {
+      return true;
+    }
+    var eff = String(action.eff || '');
+    if (/白银-\d+/.test(eff)) return true;
+    var cm = eff.match(/铜钱-(\d+)/);
+    if (cm && Number(cm[1]) >= 200) return true;
+    return false;
+  }
+
   function selectRoutineLifeActions(policy) {
-    var candidates = lifeActions().filter(function (action) {
+    var allCan = lifeActions().filter(function (action) {
       if (action.can === false || action.can === 0) return false;
       if (phase === 'civilExam' && action.id === 'e_exam' && examAttemptStructuralGapCode()) return false;
       return true;
     });
+    var safeCan = allCan.filter(function (action) { return !isHighStakeAutoSkipAction(action); });
+    var candidates = safeCan.length ? safeCan : allCan;
     candidates.sort(function (a, b) {
       var aPolicy = actionKind(a) === policy ? 0 : 1;
       var bPolicy = actionKind(b) === policy ? 0 : 1;
@@ -6483,6 +6592,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       curStage = stageMerchant();
     } else if (phase === 'civilExam') {
       curStage = stageCivilExam();
+    } else if (phase === 'venture') {
+      curStage = stageVenture();
+    } else if (phase === 'daoist') {
+      curStage = stageDaoist();
+    } else if (phase === 'military') {
+      curStage = stageMilitary();
     } else {
       rebuildCurrentPhaseStageAfterPatch();
     }
@@ -6842,12 +6957,32 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       .replace(/轮养/g, '晚年照应');
   }
 
+  function adaptGenderText(text) {
+    if (!text) return text;
+    return String(text)
+      .replace(/妻室/g, '夫君')
+      .replace(/迎娶/g, '结亲')
+      .replace(/娶妻/g, '成婚')
+      .replace(/终身未娶/g, '终身独身')
+      .replace(/未娶/g, '未嫁')
+      .replace(/已娶/g, '已成家')
+      .replace(/女方家/g, '亲家')
+      .replace(/女方/g, '男方')
+      .replace(/聘礼/g, '婚仪嫁妆')
+      .replace(/下聘/g, '纳彩定亲');
+  }
+
   function adaptSingleAdultHtml(html) {
-    if (!isSingleChildlessAdult()) return html;
-    if (phase !== 'family' && phase !== 'household' && phase !== 'elder') return html;
-    return String(html).split(/(<[^>]+>)/g).map(function (seg) {
+    var out = String(html);
+    var singleNeed = isSingleChildlessAdult() && (phase === 'family' || phase === 'household' || phase === 'elder');
+    var femaleNeed = S && S.性别 === '女';
+    if (!singleNeed && !femaleNeed) return out;
+    return out.split(/(<[^>]+>)/g).map(function (seg) {
       if (!seg || seg.charAt(0) === '<') return seg;
-      return adaptSingleAdultText(seg);
+      var s = seg;
+      if (singleNeed) s = adaptSingleAdultText(s);
+      if (femaleNeed) s = adaptGenderText(s);
+      return s;
     }).join('');
   }
 
@@ -6860,6 +6995,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (phase === 'apprentice' && (S.学徒授艺度 || 0) > 0) skills.push('会认货看账');
     if (phase === 'merchant' && ((S.识货进度 || 0) > 0 || (S.账房进度 || 0) > 0)) skills.push('懂一点货账');
     if (phase === 'civilExam' && (S.文章火候 || 0) > 0) skills.push('能写应试文章');
+    if ((S.工坊规模 || 0) >= 1) skills.push((S.创业门类 || '市镇工坊') + S.工坊规模 + '阶');
+    if ((S.道行 || 0) > 0) skills.push('道行' + S.道行 + '层');
+    if ((S.武艺 || 0) > 0) skills.push('武艺' + S.武艺 + '层');
     return skills.length ? skills.join('、') : '暂无专长';
   }
 
@@ -6907,9 +7045,19 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     add('田产', (S.田亩 || 0) + '亩');
     add('家里关系', publicFamilyLabel(S.家族));
     add('会什么', publicSkillLabel());
+    if (S.性别 === '女') add('人物', '女子（明代江南闺阁女线）');
     if (S.负债银 > 0) add('欠债', S.负债银 + '两', 'debt');
     if (phase === 'marriage' || phase === 'family' || phase === 'household' || phase === 'elder' || phase === 'death' || S.妻室 || S.子数 || S.女数) {
       add('家室', S.妻室 ? ('已成家 · ' + (S.子数 || 0) + '男' + (S.女数 || 0) + '女') : '未婚，也可继续独自生活');
+    }
+    if (phase === 'venture' || (S.工坊规模 || 0) >= 1) {
+      add('工坊实业', (S.创业门类 && S.创业门类 !== '未定' ? S.创业门类 : '筹备中') + ' · ' + (S.工坊规模 || 0) + '阶' + ((S.工坊规模 || 0) >= 5 ? '（江南巨富）' : '') + ((S.雇工数 || 0) > 0 ? (' · 雇工' + S.雇工数 + '人') : ''));
+    }
+    if (phase === 'daoist' || isDaoistRouteState()) {
+      add('修道境界', (S.道派 && S.道派 !== '未定' ? S.道派 : '未定门派') + ' · 道行' + (S.道行 || 0) + '层 · 道誉' + (S.道誉 || 0) + (S.敕封真人 ? (' · 敕封' + (S.性别 === '女' ? '元君' : '真人') + '(优免)') : ''));
+    }
+    if (phase === 'military' || isMilitaryRouteState()) {
+      add('抗倭军功', (S.军阶 || '乡勇新兵') + ' · 军功' + (S.军功 || 0) + ' · 武艺' + (S.武艺 || 0) + (S.军阶 === '抗倭守备' ? '（武职优免）' : ''));
     }
     if (phase === 'civilExam') add('读书进展', publicExamProgressLabel());
     else if (S.功名进阶 === '举人') add('功名', '南直隶举人（孝廉）');
@@ -7004,6 +7152,24 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       h += '<span class="chip">婚压 <b>' + examLifetimeDelayLabel() + '</b></span>';
       h += '<span class="chip">身耗 <b>' + examBodyStatusLabel() + '</b></span>';
       h += '<span class="chip">年内转折 <b>' + examVisibleSignalTurns() + '</b></span>';
+    } else if (phase === 'venture') {
+      h += '<span class="chip">路线 <b>市镇创业</b></span>';
+      h += '<span class="chip">创年 <b>' + (S.创年 || 1) + '/' + VENTURE_YEARS + '</b></span>';
+      h += '<span class="chip">工坊 <b>' + (S.创业门类 || '未定') + ' ' + (S.工坊规模 || 0) + '阶</b></span>';
+      h += '<span class="chip">雇工 <b>' + (S.雇工数 || 0) + '人</b></span>';
+      h += '<span class="chip">口碑 <b>' + (S.商脉口碑 || 0) + '</b></span>';
+    } else if (phase === 'daoist') {
+      h += '<span class="chip">路线 <b>方外修道</b></span>';
+      h += '<span class="chip">道年 <b>' + (S.道年 || 1) + '/' + DAOIST_YEARS + '</b></span>';
+      h += '<span class="chip">门派 <b>' + (S.道派 || '未定') + '</b></span>';
+      h += '<span class="chip">道行 <b>' + (S.道行 || 0) + '</b></span>';
+      h += '<span class="chip">道誉 <b>' + (S.道誉 || 0) + '</b></span>';
+    } else if (phase === 'military') {
+      h += '<span class="chip">路线 <b>抗倭投军</b></span>';
+      h += '<span class="chip">军年 <b>' + (S.军年 || 1) + '/' + MILITARY_YEARS + '</b></span>';
+      h += '<span class="chip">军阶 <b>' + (S.军阶 || '乡勇新兵') + '</b></span>';
+      h += '<span class="chip">军功 <b>' + (S.军功 || 0) + '</b></span>';
+      h += '<span class="chip">武艺 <b>' + (S.武艺 || 0) + '</b></span>';
     } else if (phase === 'family') {
       var familySeason = familySeasonInfo(S.家季 || 1);
       h += '<span class="chip">阶段 <b>' + (S.妻室 ? '养家' : '成年生活') + '</b></span>';
@@ -8429,6 +8595,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (phase === 'wage' && ['w_long', 'w_short', 'w_out'].indexOf(id) >= 0) {
       return { id: 'wage-work-mode', label: '本旬主要做工方式', size: 3 };
     }
+    if (phase === 'venture' && ['v_pick_loom', 'v_pick_bookshop', 'v_pick_teahouse'].indexOf(id) >= 0) {
+      return { id: 'venture-sector-pick', label: '创业门类选择', size: 3 };
+    }
+    if (phase === 'daoist' && ['d_sect_zhengyi', 'd_sect_quanzhen'].indexOf(id) >= 0) {
+      return { id: 'daoist-sect-pick', label: '道门师承选择', size: 2 };
+    }
     return null;
   }
   function selectedLifeChoiceGroupPick(group, exceptId) {
@@ -8544,6 +8716,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     else if (p === 'apprentice') { enterApprentice(); return; }
     else if (p === 'merchant') { enterMerchant(); return; }
     else if (p === 'civilExam') { enterCivilExam(); return; }
+    else if (p === 'venture') { enterVenture(); return; }
+    else if (p === 'daoist') { enterDaoist(); return; }
+    else if (p === 'military') { enterMilitary(); return; }
     else if (p === 'establishment') { enterEstablishment(); return; }
     else if (p === 'marriage') {
       // 初入议亲时清零“议亲三旬”的内部节奏；同一次议亲在三旬内往返时不清零。
@@ -9056,10 +9231,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   function actionKind(a) {
     var key = ((a && a.id) || '') + '·' + ((a && a.name) || '');
-    if (/essay|literacy|enroll|school|tutor|half|guarantee|exam|study|xiangshi|matchmake|adopt|识字|读书|文章|报名|考试|保结|塾馆|半耕半读|寄读|续赴|乡试|温书|说亲|立嗣|过继/.test(key)) return '主线';
+    if (/essay|literacy|enroll|school|tutor|half|guarantee|exam|study|xiangshi|matchmake|adopt|v_pick_|v_expand|v_sea_trade|d_sect_|d_meditate|d_alchemy|d_court|d_wander|mil_drill|mil_battle|mil_strategy|f_start_venture|f_daoist_|f_military_|e_elder_daoist|识字|读书|文章|报名|考试|保结|塾馆|半耕半读|寄读|续赴|乡试|温书|说亲|立嗣|过继|开坊|扩建工坊|出海|拜入|吐纳|炼丹|献方|云游|鸳鸯阵|迎战倭寇|兵略/.test(key)) return '主线';
     if (/rest|mend|cure|medicine|cough|body|gathering|teahouse|travel|养身|歇息|休息|药|护嗓|补衣|补鞋|雅集|茶肆|游江南|泛舟|静养/.test(key)) return '养身';
-    if (/daywork|market|book|copy|work|wage|sell|earn|craft_side|craft_teach|buy_land|repay_now|teach|mediate|帮工|跑腿|脚钱|抄书|看账|补贴|做工|卖米|赚钱|挣钱|手艺接活|老手艺|买田|置买|还债|授徒|乡约/.test(key)) return '挣钱';
-    if (/home|family|mother|brother|grain|marriage|回家|家计|供读|贴家|婚/.test(key)) return '顾家';
+    if (/buy_land|买田|置买|home|family|mother|brother|grain|marriage|mil_send_home|回家|家计|供读|贴家|寄饷|婚/.test(key)) return '顾家';
+    if (/daywork|market|book|copy|work|wage|sell|earn|craft_side|craft_teach|repay_now|teach|mediate|v_operate|v_hire|v_guild|v_repay|d_ritual|d_herb|mil_patrol|e_elder_venture|e_elder_military|帮工|跑腿|脚钱|抄书|看账|补贴|做工|卖米|赚钱|挣钱|手艺接活|老手艺|还债|授徒|乡约|督工|雇工|行帮|斋醮|采药|巡哨|分红/.test(key)) return '挣钱';
     if (/packet|split|note|reply|prep|准备|脚费|跑腿|灯油|帖|回话|担保/.test(key)) return '准备';
     return '其他';
   }
@@ -9075,8 +9250,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       'w_long', 'w_short', 'w_out', 'w_skill', 'w_book', 'w_home', 'w_rest',
       'a_seek', 'a_bond', 'a_sign', 'a_drudge', 'a_learn', 'a_run', 'a_book', 'a_market', 'a_craft_side', 'a_home', 'a_rest',
       'm_shop', 'm_goods', 'm_market', 'm_wharf', 'm_run', 'm_try', 'm_book', 'm_collect', 'm_craft_side', 'm_home', 'm_rest',
-      'f_study', 'f_retry_exam', 'f_xiangshi', 'f_matchmake', 'f_gathering', 'f_teahouse', 'f_repay_now', 'f_buy_land', 'f_craft_side', 'h_retry_exam',
-      'e_elder_xiangshi', 'e_elder_teach', 'e_elder_adopt', 'e_elder_buy_land', 'e_elder_mediate', 'e_elder_craft_teach', 'e_elder_travel'
+      'f_study', 'f_retry_exam', 'f_xiangshi', 'f_matchmake', 'f_gathering', 'f_teahouse', 'f_repay_now', 'f_buy_land', 'f_craft_side', 'f_start_venture', 'f_daoist_cultivate', 'f_military_militia', 'h_retry_exam',
+      'e_elder_xiangshi', 'e_elder_teach', 'e_elder_adopt', 'e_elder_buy_land', 'e_elder_mediate', 'e_elder_craft_teach', 'e_elder_travel', 'e_elder_daoist_retreat', 'e_elder_venture_dividend', 'e_elder_military_memoir',
+      'v_pick_loom', 'v_pick_bookshop', 'v_pick_teahouse', 'v_operate', 'v_expand', 'v_hire', 'v_sea_trade', 'v_guild', 'v_repay', 'v_craft_side', 'v_rest',
+      'd_sect_zhengyi', 'd_sect_quanzhen', 'd_meditate', 'd_ritual', 'd_herb', 'd_alchemy', 'd_wander', 'd_court', 'd_craft_side', 'd_rest',
+      'mil_drill', 'mil_patrol', 'mil_strategy', 'mil_battle', 'mil_send_home', 'mil_craft_side', 'mil_rest'
     ].concat(examSupportHandledIds());
     if (strategic.indexOf(id) >= 0) return false;
     if (/^e_year\d_/.test(id)) return false;
@@ -9324,15 +9502,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var isAdultExam = function (a) { return /^(f_retry_exam|f_xiangshi|h_retry_exam|e_elder_xiangshi)$/.test(a.id || ''); };
     var isAdultMatch = function (a) { return /^(f_matchmake|e_elder_adopt)$/.test(a.id || ''); };
     var isAdultSocial = function (a) { return /^(f_gathering|f_teahouse|e_elder_mediate|e_elder_travel)$/.test(a.id || ''); };
-    var isAdultFinance = function (a) { return /^(f_repay_now|f_buy_land|e_elder_buy_land|e_elder_teach)$/.test(a.id || ''); };
-    var isRest = function (a) { return /^(c|f|w|a|m|h|e)_rest$|^rest$|^m_wait$/.test(a.id || ''); };
+    var isAdultFinance = function (a) { return /^(f_repay_now|f_buy_land|f_start_venture|f_daoist_cultivate|f_military_militia|e_elder_buy_land|e_elder_teach|e_elder_venture_dividend|e_elder_daoist_retreat|e_elder_military_memoir)$/.test(a.id || ''); };
+    var isRest = function (a) { return /^(c|f|w|a|m|h|e|v|d|mil)_rest$|^rest$|^m_wait$/.test(a.id || ''); };
     var isCraftEarn = function (a) {
       var id = a.id || '';
-      if (/^(e_craft_side|a_craft_side|m_craft_side|f_craft_side|e_elder_craft_teach|craft_side)$/.test(id)) return true;
+      if (/^(e_craft_side|a_craft_side|m_craft_side|f_craft_side|v_craft_side|d_craft_side|mil_craft_side|e_elder_craft_teach|craft_side)$/.test(id)) return true;
       if (id === 'w_skill' && S && S.技艺 && S.技艺 !== '无') return true;
       return false;
     };
-    var basicEarnIds = ['e_copy', 'w_short', 'a_daywork', 'a_drudge', 'm_run', 'm_book', 'h_side', 'f_work', 'work', 'm_livelihood', 'e_sell', 'e_write_old', 'e_shop_collect_old', 'e_collect_old', 'e_rent'];
+    var basicEarnIds = ['e_copy', 'w_short', 'a_daywork', 'a_drudge', 'm_run', 'm_book', 'h_side', 'f_work', 'work', 'm_livelihood', 'e_sell', 'e_write_old', 'e_shop_collect_old', 'e_collect_old', 'e_rent', 'v_operate', 'd_ritual', 'd_herb', 'mil_patrol'];
     var isBasicEarn = function (a) {
       if (isCraftEarn(a) || isAdultExam(a) || isAdultStudy(a) || isAdultMatch(a) || isAdultSocial(a) || isAdultFinance(a)) return false;
       return basicEarnIds.indexOf(a.id || '') >= 0 || actionKind(a) === '挣钱';
@@ -9342,12 +9520,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     addFirst(isAdultExam, rawAll);
     addFirst(isAdultMatch, rawAll);
     if (phase === 'elder') {
-      ['e_elder_teach', 'e_elder_buy_land', 'e_elder_mediate', 'e_elder_travel'].forEach(function (eid) {
+      ['e_elder_teach', 'e_elder_buy_land', 'e_elder_mediate', 'e_elder_travel', 'e_elder_daoist_retreat', 'e_elder_venture_dividend', 'e_elder_military_memoir'].forEach(function (eid) {
         addFirst(function (a) { return a.id === eid; }, rawAll);
       });
     } else {
       addFirst(isAdultSocial, rawAll);
       addFirst(isAdultFinance, rawAll);
+      ['f_start_venture', 'f_daoist_cultivate', 'f_military_militia'].forEach(function (fid) {
+        addFirst(function (a) { return a.id === fid; }, rawAll);
+      });
     }
     // 1. 凡有幼年/已学成手艺，任何季度都应能随时凭手艺挣现钱，不被6卡上限挤掉
     if (S && S.技艺 && S.技艺 !== '无') addFirst(isCraftEarn);
@@ -9549,7 +9730,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       var label;
       if (isChild) label = S._childDied ? '这一世早夭 · 由弟妹接续（递归重开）→' : (st.nextLabel || '长大一岁 →');
       else label = isLast ? heirRestartButtonLabel(S._carry || null, S.子数 || 0, S._heirOrdinal || 0) : (st.nextLabel || '继续 →');
-      h += '<div class="commit"><button id="btn-pnext">' + label + '</button></div>';
+      var extraDeathBtns = (phase === 'death' && isLast)
+        ? '<button id="btn-pnext-childhood" class="btn-secondary">从 1 岁重开下一代幼年（亲历成长）→</button>'
+          + '<button id="btn-pnext-female" class="btn-secondary">以女子身份开启下一代（闺阁女线）→</button>'
+        : '';
+      h += '<div class="commit"><button id="btn-pnext">' + label + '</button>' + extraDeathBtns + '</div>';
       updateStageHTML(adaptSingleAdultHtml(h));
       return;
     }
@@ -9788,7 +9973,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       '路径二 · 受雇长工 / 短工：四季三旬抢工食，后续接家计与差役。',
       '路径三 · 入城学徒：投师、守店、认货、留店 / 被辞，都继续往后接一生。',
       '路径四 · 徽商式亦贾亦儒：学生意、反哺、供读与未回款都继续落到本代家计。',
-      '路径五 · 读书应举：束脩、保结、盘缠、识字转业与家计摩擦都压回同一年。'
+      '路径五 · 读书应举：束脩、保结、盘缠、识字转业与家计摩擦都压回同一年。',
+      '路径六 · 市镇创业·实业致富：开丝布机坊/刻书坊/茶楼，雇工扩坊、隆庆开关出海搏番银，冲江南巨富。',
+      '路径七 · 方外修道·入山问道：龙虎正一火居或武当全真清修，采药行医、开炉炼丹、嘉靖献方敕封真人与羽化高寿传说。',
+      '路径八 · 抗倭投军·疆场立功：操练戚家军鸳鸯阵、沿海巡哨迎战倭寇，凭斩首军功升至卫所百户、抗倭守备。'
     ];
     var h = '<details class="design-notes"><summary><span>这版能走到哪里</span><small>查看设计边界与完整链路</small></summary><div class="design-notes-body">';
     h += '<div class="crop-bar g-ok"><div class="cb-head">' +
@@ -9801,8 +9989,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       '<span class="cb-val">' + founding.shortTitle + '</span></div>' +
       '<div class="cb-tip">' + founding.atlasTip + '</div></div>';
     h += '<div class="crop-bar g-ok"><div class="cb-head">' +
-      '<span class="cb-title">🧭 五条立身道路卡</span>' +
-      '<span class="cb-val">五路齐开</span></div>' +
+      '<span class="cb-title">🧭 五条立身道路卡 + 三条高上限进阶之路</span>' +
+      '<span class="cb-val">八路齐开</span></div>' +
       '<div class="cb-tip">' + routeRows.join('<br>') + '</div></div>';
     h += '<div class="crop-bar g-ok"><div class="cb-head">' +
       '<span class="cb-title">📚 生命周期延伸卡</span>' +
@@ -9835,6 +10023,82 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       founding.event,
       { t: 'rand', tag: '[制度]', txt: '五条路并无高下：耕、雇、学、商、举都是真实入口。区别只在它们如何读取同一份时间、身体、现金与他人意愿。' }
     ];
+    var isFemaleEst = S.性别 === '女';
+    if (isFemaleEst) {
+      startEvents = startEvents.concat([
+        { t: 'rand', tag: '[闺阁女线]', txt: '明代江南女子虽不得入科举考场，却可凭织纺技艺、识字才情、道观清修或守境胆略，在丝布机坊、刻书诗社、方外道门与海防乡勇中闯出一生天地。' }
+      ]);
+      return {
+        title: '及笄 · 明代江南女线分叉', label: '及笄立身',
+        next: null, nextLabel: '走上这条路 →',
+        note: startNote,
+        narrative: currentEstablishmentLead(底子),
+        switches: generation > 1 ? [] : foundingSnapshotSwitches(),
+        dossier: function () {
+          var summary = currentFamilySnapshotText();
+          if (inheritanceBridge.dossier) summary += '｜' + inheritanceBridge.dossier;
+          return lifeDossier(summary) + establishmentAtlasDossier();
+        },
+        events: startEvents,
+        prompt: '十六及笄，你愿走哪条人生路？',
+        choices: [
+          {
+            name: '女线一 · 江南织坊女东家（实业创业）',
+            gain: '进入三年市镇实业循环（16→18岁，可扩丝坊/刻书坊冲江南巨富）',
+            note: '依托晚明江南松江棉布、湖州丝绸与刻书繁盛之势，从一间小作坊起家，雇工扩坊、借隆庆开关丝银出海，一路做到江南女巨富！',
+            run: function (log) {
+              curStage.next = 'venture'; curStage.nextLabel = '开办第一间工坊 →'; S.路线 = '市镇创业';
+              log.push(['你决意不困于灶台深闺，要在江南市镇亲手开办工坊、凭本事闯出一番女东家家业！', 'good']);
+            }
+          },
+          {
+            name: '女线二 · 女冠问道·入山清修（方外修道）',
+            gain: '进入三年方外修道循环（正一女冠/全真清修·高寿与敕封元君）',
+            note: '明代江南道观林立，女冠既可走龙虎正一派行医祈福并照常成家，也可入武当全真派清修吐纳、云游名山、进京献方受封元君乃至冲羽化高寿传说。',
+            run: function (log) {
+              curStage.next = 'daoist'; curStage.nextLabel = '入山拜师问道 →'; S.路线 = '方外修道';
+              log.push(['你决意跳出寻常尘俗，入山问道寻访名师，修身养气、采药行医或炼丹证道。', 'good']);
+            }
+          },
+          {
+            name: '女线三 · 巾帼乡勇·守境抗倭（抗倭投军）',
+            gain: '进入三年东南抗倭循环（操练鸳鸯阵·搏军功升抗倭女守备）',
+            note: '效仿明代嘉靖抗倭女将瓦氏夫人与沈云英，入东南乡勇营操练戚家军鸳鸯阵、沿海巡哨迎战倭寇，凭赫赫战功获朝廷叙赏与武职优免！',
+            run: function (log) {
+              curStage.next = 'military'; curStage.nextLabel = '投营抗倭立功 →'; S.路线 = '抗倭投军';
+              log.push(['倭寇犯境、江南震动，你毅然披甲投身乡勇营，誓凭本事守土立功！', 'good']);
+            }
+          },
+          {
+            name: '女线四 · 入城绣坊学艺（学徒出师）',
+            gain: '进入三学年学徒循环（16→18岁）',
+            note: '进城投苏绣/布帛商铺学徒，立据守店学艺看账，三年出师留店掌柜或自谋活路。',
+            run: function (log) {
+              curStage.next = 'apprentice'; curStage.nextLabel = '进城绣坊学艺 →'; S.路线 = '入城学徒';
+              log.push(['你决意进城投绣坊铺面学手艺看账，凭真本事挣出自己的安身立命之本。', 'good']);
+            }
+          },
+          {
+            name: '女线五 · 随家商号女掌柜（商路经营）',
+            gain: '进入三商年商路循环（16→18岁）',
+            note: '随宗族商号坐店核账、认货走市，凭精明算计周转银钱，成为撑起一户的商界女掌柜。',
+            run: function (log) {
+              curStage.next = 'merchant'; curStage.nextLabel = '入号学做生意 →'; S.路线 = '徽商式亦贾亦儒';
+              log.push(['你决意入商号学看账认货，在茶丝米布往来间闯出女掌柜的名号。', 'good']);
+            }
+          },
+          {
+            name: '女线六 · 留乡持家织耕（田亩织纺）',
+            gain: '进入三农年耕织循环（16→18岁）',
+            note: '留在江南水乡守田织布，踏实稳住口粮与家底。',
+            run: function (log) {
+              curStage.next = 'farmRoute'; curStage.nextLabel = '留乡耕织立身 →'; S.路线 = '留乡佃田';
+              log.push(['你决定留在乡里耕织守家，先把口粮与屋里家计坐实。', 'good']);
+            }
+          }
+        ]
+      };
+    }
     return {
       title: '立身 · 五路分叉', label: '立身',
       next: null, nextLabel: '走上这条路 →',
@@ -9847,7 +10111,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         return lifeDossier(summary) + establishmentAtlasDossier();
       },
       events: startEvents,
-      prompt: '十六成丁，你先走哪条路？',
+      prompt: '十六成丁，你先走哪条路？（经典五路 + 三条高上限进阶之路）',
       choices: [
         {
           name: '路径一 · 留乡佃田',
@@ -9897,8 +10161,785 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             curStage.next = 'civilExam'; curStage.nextLabel = '去走第一年举业 →'; S.路线 = '读书应举';
             log.push(['你决定先走举业；在真正下场以前，纸墨、馆课、保结、盘缠与家里能否续供，缺一层都可能把应试挡在场外。', 'good']);
           }
+        },
+        {
+          name: '路径六 · 市镇创业·实业致富',
+          gain: '高上限进阶｜开办江南丝布机坊/刻书坊/茶楼，雇工扩坊、出海贸银冲江南巨富',
+          note: '抓住嘉靖万历江南市镇大潮：先择实业门类开坊，再雇佣工匠、扩建规模（1→5阶）、借隆庆开关押货出海换番银。高投入高回报，亦需亲担工钱与海风风险。' + (S.技艺 !== '无' ? ' 你幼年学成手艺，开坊督工更省本！' : '') + (S.识字 ? ' 你已识字，开办万历刻书坊起步更快！' : ''),
+          run: function (log) {
+            curStage.next = 'venture'; curStage.nextLabel = '赴市镇开坊创业 →'; S.路线 = '市镇创业';
+            log.push(['你决意不替人长年打工，要借江南市镇机户与海贸大潮白手开坊，一步步闯成一方富商东家！', 'good']);
+          }
+        },
+        {
+          name: '路径七 · 方外修道·入山问道',
+          gain: '高上限进阶｜正一火居或全真清修，采药行医、开炉炼丹、嘉靖献方敕封真人与羽化高寿',
+          note: '明代江南道教兴盛、嘉靖朝尤崇道箓：可选龙虎正一派（可成家传产）或武当全真派（清修高寿、冲「入山羽化·莫测所终」传说结局），更可进京献方一搏朝廷敕封真人与优免！' + ((S.家传道医 || 0) > 0 ? ' 承家传道医底子，入门道行+1！' : ''),
+          run: function (log) {
+            curStage.next = 'daoist'; curStage.nextLabel = '入山拜师问道 →'; S.路线 = '方外修道';
+            log.push(['你决意跳出尘网入山问道，在静坐吐纳、采药济世、开炉炼丹与方外风云间另寻大道。', 'good']);
+          }
+        },
+        {
+          name: '路径八 · 抗倭投军·疆场立功',
+          gain: '高上限进阶｜操练戚家军鸳鸯阵、沿海巡哨迎战倭寇，凭战功升百户、抗倭守备',
+          note: '正值嘉靖东南倭患大起、戚继光整训浙直兵马之际：入营操练鸳鸯阵、研读《纪效新书》、沿海巡哨领月饷，更可临阵迎战倭寇搏斩首军功，从小旗步步高升至抗倭守备（享武官优免）！' + ((S.家传武备 || 0) > 0 ? ' 承家传武备底子，入门武艺+2！' : ''),
+          run: function (log) {
+            curStage.next = 'military'; curStage.nextLabel = '投营操练抗倭 →'; S.路线 = '抗倭投军';
+            log.push(['东南沿海烽烟告急，你毅然投身抗倭乡勇营，立志凭真刀真枪在疆场搏出一条封妻荫子之路！', 'good']);
+          }
         }
       ]
+    };
+  }
+
+  // ── 路径六：市镇创业·实业致富（16-18岁，三年四季）──
+  function enterVenture() {
+    phase = 'venture';
+    if (S._advanceVentureYear) {
+      S.创年 = (S.创年 || 1) + 1;
+      S.创季 = 1;
+      S._advanceVentureYear = false;
+      S._advanceVentureSeason = false;
+    } else if (S._advanceVentureSeason) {
+      S.创季 = Math.min(VENTURE_SEASONS.length, (S.创季 || 1) + 1);
+      S._advanceVentureSeason = false;
+    } else if (!S.创季 || S.创季 < 1) {
+      S.创年 = S.创年 || 1;
+      S.创季 = 1;
+    }
+    S.创旬 = 1;
+    S.年龄 = 16 + ((S.创年 || 1) - 1);
+    S.路线 = '市镇创业';
+    var isFemV = S.性别 === '女';
+    if ((S.工坊规模 || 0) >= 5) S.身份 = identityWithRegistry(isFemV ? '江南女巨富(大机户)' : '江南巨富(大机户)');
+    else if ((S.工坊规模 || 0) >= 3) S.身份 = identityWithRegistry(isFemV ? '市镇工坊女东家' : '市镇工坊东家');
+    else S.身份 = identityWithRegistry(isFemV ? '创业女掌柜' : '市镇创业户');
+    picks = []; resolved = null; lifePicks = [];
+    curStage = stageVenture();
+    var beforeV = snapshot();
+    if (S.创年 === 1 && S.创季 === 1) {
+      tracePhase('route:venture');
+      recordEntry('立身分路·市镇创业', beforeV, '你决意借嘉靖万历江南市镇繁盛之势开办工坊，在实业经营、雇工扩坊与海贸丝银间搏出一方富商家业。');
+    }
+    renderStatus(); renderLifeStage(); renderLedger();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stageVenture() {
+    var year = Math.max(1, S.创年 || 1);
+    var seasonIdx = Math.max(1, Math.min(VENTURE_SEASONS.length, S.创季 || 1));
+    var season = VENTURE_SEASONS[seasonIdx - 1];
+    var isYearEnd = seasonIdx >= VENTURE_SEASONS.length;
+    var isLast = isYearEnd && year >= VENTURE_YEARS;
+    var nextSeason = isYearEnd ? VENTURE_SEASONS[0] : VENTURE_SEASONS[seasonIdx];
+    var isFemV = S.性别 === '女';
+    var scale = Math.max(0, Number(S.工坊规模 || 0));
+    var workers = Math.max(0, Number(S.雇工数 || 0));
+    var rep = Math.max(0, Number(S.商脉口碑 || 0));
+    var scaleTitles = ['筹备未开张', '1阶·小作坊', '2阶·市镇正铺', '3阶·十机大坊', '4阶·郡城名号', '5阶·江南巨富'];
+    var expandSilverCost = scale === 1 ? 1 : (scale === 2 ? 2 : (scale === 3 ? 3 : 4));
+    var expandCopperCost = expandSilverCost * 900;
+    var wageBill = workers * 40;
+    var grossOpCopper = 180 + scale * 130 + workers * 65 + (rep >= 4 ? 70 : 0) + (S.技艺 && S.技艺 !== '无' ? 40 : 0);
+    var netOpCopper = Math.max(80, grossOpCopper - wageBill);
+    var seaProb = Math.min(0.86, 0.62 + rep * 0.03 + (S.识字 ? 0.04 : 0));
+
+    return {
+      title: '市镇创业 · 第' + year + '年·' + season.name,
+      label: '市镇创业·第' + year + '年·' + season.name,
+      next: isLast ? 'marriage' : 'venture',
+      nextLabel: isLast ? '三年立业已成 · 步入成家与壮年 →' : (isYearEnd ? ('进入第' + (year + 1) + '创年·春开坊 →') : ('转入' + nextSeason.name + ' →')),
+      ap: 4,
+      commitLabel: isYearEnd ? '结算这一年工坊总账 →' : '结算这一季工坊账 →',
+      note: '市镇创业共三年（16→18岁），每年四季亲自主持。先择实业门类开坊，再靠督工、雇工、扩建（1→5阶至江南巨富）与隆庆开关丝银出海滚大现银；成年后工坊仍持续生利！',
+      narrative: season.actionLead + '你已<span class="em">' + S.年龄 + '岁</span>，当前工坊规模：<span class="em">' + (S.创业门类 !== '未定' ? (S.创业门类 + ' · ') : '') + (scaleTitles[Math.min(5, scale)] || '江南巨富') + '</span>（雇工 ' + workers + ' 人、商脉口碑 ' + rep + '）。',
+      dossier: function () {
+        return lifeDossier('市镇创业｜门类=' + (S.创业门类 || '未定') + '｜规模=' + scale + '/5｜雇工=' + workers + '｜商脉口碑=' + rep + '｜海贸成功=' + (S.累计海贸次 || 0) + '次');
+      },
+      events: [
+        { t: 'rand', tag: '[' + season.name + ']', txt: season.note },
+        scale === 0
+          ? { t: 'rel', tag: '[开坊]', txt: '万事开头难：先从江南最旺的丝布机坊、万历刻书坊或市镇茶楼脚行中选定一门开张（3选一），才能雇工扩铺与出海。' }
+          : { t: 'nong', tag: '[账面]', txt: '本季督工预计毛利约' + grossOpCopper + '文，扣雇工工钱' + wageBill + '文后净入约' + netOpCopper + '文' + (scale >= 3 && (season.id === 'autumn' || season.id === 'winter') ? '（秋冬季大坊旺单另落现银+1两）' : '') + '。' }
+      ],
+      prompt: scale === 0 ? '先选定你的创业门类（3选一），再安排本季余下精力' : '这一季如何经营扩建你的市镇工坊？',
+      actions: function () {
+        var A = [];
+        if (scale === 0) {
+          var loomCan = S.白银 >= 1 || S.铜钱 >= 500;
+          A.push({
+            id: 'v_pick_loom', name: '开办松江织布 / 湖州丝坊机户', cost: 2,
+            eff: '白银-1或铜钱-500·开启1阶机坊·口碑+1',
+            desc: '明代江南“机户出资、机工出力”最肥的行当：起步略吃本钱，扩建后与海商丝银贸易完美衔接！',
+            can: loomCan, why: loomCan ? '' : '需要白银1两或铜钱500文作为织机本钱', once: true
+          });
+          var bookCost = S.识字 ? 250 : 450;
+          A.push({
+            id: 'v_pick_bookshop', name: '开办万历刻书坊·印话本经史', cost: 2,
+            eff: '铜钱-' + bookCost + '·开启1阶书坊·口碑+2',
+            desc: '晚明江南读书人与话本小说风靡一时，识字者开刻书坊本钱更低、口碑起得极快！',
+            can: S.铜钱 >= bookCost, why: S.铜钱 >= bookCost ? '' : ('铜钱不足' + bookCost + '文'), once: true
+          });
+          A.push({
+            id: 'v_pick_teahouse', name: '开办市镇茶楼脚行', cost: 2,
+            eff: '铜钱-200·开启1阶茶楼·口碑+1',
+            desc: '门槛最低的江南市镇实业：过往客商云集，现金流稳当，极易打通商脉与牙行消息。',
+            can: S.铜钱 >= 200 || S.白银 >= 1, why: (S.铜钱 >= 200 || S.白银 >= 1) ? '' : '需要铜钱200文或白银1两', once: true
+          });
+        } else {
+          A.push({
+            id: 'v_operate', name: '亲自管账督工·发卖成品', cost: 1,
+            eff: '净入铜钱+' + netOpCopper + (scale >= 3 && (season.id === 'autumn' || season.id === 'winter') ? '·旺季白银+1' : '') + '·体魄-2',
+            desc: '盯紧原料、机杼与柜面发卖（已实扣雇工工钱' + wageBill + '文）；规模越高、雇工越多，单季利润越厚。',
+            can: true
+          });
+          if (scale < 5) {
+            var canExpand = S.白银 >= expandSilverCost || S.铜钱 >= expandCopperCost;
+            A.push({
+              id: 'v_expand', name: '扩建工坊·升至' + (scale + 1) + '阶' + (scale === 4 ? '（冲江南巨富！）' : ''), cost: 2,
+              eff: '白银-' + expandSilverCost + '或铜钱-' + expandCopperCost + '·工坊升至' + (scale + 1) + '阶·口碑+2·家族+4',
+              desc: '添置织机/雕版与扩大铺面，大幅提升单季利润与雇工上限；升至5阶即成一方「江南巨富」！',
+              can: canExpand, why: canExpand ? '' : ('需要白银' + expandSilverCost + '两或铜钱' + expandCopperCost + '文'), once: true
+            });
+          }
+          if (scale >= 2) {
+            var canSea = S.白银 >= 2 || S.铜钱 >= 1800;
+            A.push({
+              id: 'v_sea_trade', name: '押货出海·隆庆开关丝银贸易', cost: 2,
+              eff: '垫本白银-2(或1800文)·约' + Math.round(seaProb * 100) + '%大赚白银+' + (scale >= 4 ? 6 : 5) + '两',
+              desc: '借隆庆开关大潮，将江南湖丝棉布装船南下月港换墨西哥番银！高利高险，商脉口碑越高越稳。',
+              can: canSea, why: canSea ? '' : '需要白银2两或铜钱1800文押货本钱', once: true
+            });
+          }
+          if (workers < scale * 2) {
+            A.push({
+              id: 'v_hire', name: '招募熟手雇工（' + workers + '/' + (scale * 2) + '人）', cost: 1,
+              eff: '铜钱-200·雇工+1·每季净利升',
+              desc: '签下江南熟手织工/刻工帮手干活（每次督工另支工钱40文/人，净产出多+65文）。',
+              can: S.铜钱 >= 200, why: S.铜钱 >= 200 ? '' : '铜钱不足200文', once: true
+            });
+          }
+          A.push({
+            id: 'v_guild', name: '结交市镇行帮牙行', cost: 1,
+            eff: '铜钱-120·商脉口碑+2·家族+3',
+            desc: '请行帮头面与水路牙人吃茶议价，显著提高出海丝银贸易成算与货品销路。',
+            can: S.铜钱 >= 120, why: S.铜钱 >= 120 ? '' : '铜钱不足120文', once: true
+          });
+        }
+        if ((S.负债银 || 0) > 0) {
+          A.push({
+            id: 'v_repay', name: '清偿一两旧债', cost: 1,
+            eff: '白银-1或铜钱-1000·负债银-1·家族+2',
+            desc: '手里有了现银铜钱，趁早销掉旧契免滚年息。',
+            can: S.白银 >= 1 || S.铜钱 >= 1000, why: (S.白银 >= 1 || S.铜钱 >= 1000) ? '' : '需要白银1两或铜钱1000文'
+          });
+        }
+        if (S.技艺 && S.技艺 !== '无') {
+          A.push({ id: 'v_craft_side', name: '亲手精作老手艺贴补', cost: 1, eff: '铜钱+140·体魄-1', desc: '亲自做几件精巧篾木活计换现钱贴补开坊周转。', can: true });
+        }
+        A.push({ id: 'v_rest', name: '歇息调养', cost: 1, eff: '体魄+6', desc: '操持工坊极耗心血，保住身子才能看长远。', can: true });
+        return A;
+      },
+      settle: function (log) {
+        var worldV = getWorld();
+        lifePicks.forEach(function (p) {
+          switch (p.id) {
+            case 'v_pick_loom':
+              if (S.白银 >= 1 || spendCopper(500)) {
+                var paidL = S.白银 >= 1;
+                if (paidL) S.白银 -= 1;
+                S.创业门类 = '江南丝布机坊'; S.工坊规模 = 1; S.商脉口碑 = (S.商脉口碑 || 0) + 1;
+                S.身份 = identityWithRegistry(isFemV ? '丝坊女东家' : '市镇机户');
+                if (worldV && worldV.recordChronicle) worldV.recordChronicle(S, '开办丝布机坊', S.年龄 + '岁在江南市镇置办织机开张丝布机坊，踏上实业致富之路。', generation);
+                log.push(['〔开张大吉〕' + (paidL ? '白银-1两' : '铜钱-500文') + '，你的「江南丝布机坊」正式开张（1阶）！商脉口碑+1。', 'good']);
+              }
+              break;
+            case 'v_pick_bookshop':
+              var bCost = S.识字 ? 250 : 450;
+              if (spendCopper(bCost)) {
+                S.创业门类 = '万历刻书坊'; S.工坊规模 = 1; S.商脉口碑 = (S.商脉口碑 || 0) + 2;
+                S.身份 = identityWithRegistry(isFemV ? '刻书坊女东家' : '刻书坊东家');
+                if (worldV && worldV.recordChronicle) worldV.recordChronicle(S, '开办万历刻书坊', S.年龄 + '岁开办刻书坊印行经史话本，借江南文风打开销路。', generation);
+                log.push(['〔书坊开张〕铜钱-' + bCost + '，你的「万历刻书坊」正式开张（1阶）！商脉口碑+2。', 'good']);
+              }
+              break;
+            case 'v_pick_teahouse':
+              if (spendCopper(200) || spendSilver(1)) {
+                S.创业门类 = '市镇茶楼脚行'; S.工坊规模 = 1; S.商脉口碑 = (S.商脉口碑 || 0) + 1;
+                S.身份 = identityWithRegistry(isFemV ? '茶楼女掌柜' : '茶楼东家');
+                if (worldV && worldV.recordChronicle) worldV.recordChronicle(S, '开办市镇茶楼', S.年龄 + '岁在市镇码头开办茶楼脚行，迎来送往积攒人脉与现钱。', generation);
+                log.push(['〔茶楼开张〕本钱落账，你的「市镇茶楼脚行」正式迎客（1阶）！商脉口碑+1。', 'good']);
+              }
+              break;
+            case 'v_operate':
+              var curScale = Math.max(1, S.工坊规模 || 1);
+              var curWorkers = Math.max(0, S.雇工数 || 0);
+              var curWage = curWorkers * 40;
+              var curGross = 180 + curScale * 130 + curWorkers * 65 + ((S.商脉口碑 || 0) >= 4 ? 70 : 0) + (S.技艺 && S.技艺 !== '无' ? 40 : 0);
+              var curNet = Math.max(80, curGross - curWage);
+              S.铜钱 += curNet;
+              S.体魄 -= 2;
+              var bonusSil = (curScale >= 3 && (season.id === 'autumn' || season.id === 'winter')) ? 1 : 0;
+              if (bonusSil) S.白银 += bonusSil;
+              log.push(['亲自督工发卖：毛利' + curGross + '文−雇工工钱' + curWage + '文＝净入铜钱+' + curNet + (bonusSil ? '、秋冬季旺单另得白银+1两' : '') + '，体魄-2。', 'good']);
+              break;
+            case 'v_expand':
+              var sNow = Math.max(1, S.工坊规模 || 1);
+              var eSil = sNow === 1 ? 1 : (sNow === 2 ? 2 : (sNow === 3 ? 3 : 4));
+              var eCop = eSil * 900;
+              if (sNow < 5 && (S.白银 >= eSil || S.铜钱 >= eCop)) {
+                var usedSil = S.白银 >= eSil;
+                if (usedSil) S.白银 -= eSil; else S.铜钱 -= eCop;
+                S.工坊规模 = sNow + 1;
+                S.商脉口碑 = (S.商脉口碑 || 0) + 2;
+                S.家族 += 4;
+                if (S.工坊规模 >= 5) {
+                  S.创业结局 = '江南巨富';
+                  S.身份 = identityWithRegistry(isFemV ? '江南女巨富(大机户)' : '江南巨富(大机户)');
+                  S.商路门路 = Math.max(S.商路门路 || 0, 2);
+                  if (worldV && worldV.recordChronicle) worldV.recordChronicle(S, '跃升江南巨富', S.年龄 + '岁将「' + S.创业门类 + '」扩至五阶大坊，名震太湖市镇、跃升一方巨富！', generation);
+                  log.push(['〔工坊升至5阶 · 江南巨富！〕' + (usedSil ? ('白银-' + eSil + '两') : ('铜钱-' + eCop + '文')) + '；你的「' + S.创业门类 + '」已是江南数一数二的大坊名号，商脉口碑+2、家族+4！', 'good']);
+                } else {
+                  if (S.工坊规模 >= 3) S.身份 = identityWithRegistry(isFemV ? '市镇工坊女东家' : '市镇工坊东家');
+                  log.push(['〔工坊扩建成功〕' + (usedSil ? ('白银-' + eSil + '两') : ('铜钱-' + eCop + '文')) + '，工坊升至 ' + S.工坊规模 + ' 阶！口碑+2、家族+4。', 'good']);
+                }
+              }
+              break;
+            case 'v_hire':
+              if (spendCopper(200)) {
+                S.雇工数 = (S.雇工数 || 0) + 1;
+                S.商脉口碑 = (S.商脉口碑 || 0) + 1;
+                log.push(['招募熟手雇工：付定钱铜钱-200，现有雇工 ' + S.雇工数 + ' 人，今后督工单季净利更高。', 'good']);
+              }
+              break;
+            case 'v_sea_trade':
+              if (S.白银 >= 2 || S.铜钱 >= 1800) {
+                var paidSeaS = S.白银 >= 2;
+                if (paidSeaS) S.白银 -= 2; else S.铜钱 -= 1800;
+                var sp = Math.min(0.86, 0.62 + (S.商脉口碑 || 0) * 0.03 + (S.识字 ? 0.04 : 0));
+                if (rand() < sp) {
+                  var winSilver = (S.工坊规模 || 1) >= 4 ? 6 : 5;
+                  S.白银 += winSilver;
+                  S.累计海贸次 = (S.累计海贸次 || 0) + 1;
+                  S.商脉口碑 = (S.商脉口碑 || 0) + 2;
+                  S.家族 += 5;
+                  if (worldV && worldV.recordChronicle) worldV.recordChronicle(S, '海贸满载归航', S.年龄 + '岁押运江南丝布南下月港易番银满载而归，一航净回雪花银' + winSilver + '两！', generation);
+                  log.push(['〔隆庆开关·海贸大赚！〕垫本' + (paidSeaS ? '白银-2两' : '铜钱-1800文') + '，海船顺风抵月港易回雪花番银+' + winSilver + '两！商脉口碑+2、家族+5！', 'good']);
+                } else {
+                  S.体魄 -= 4;
+                  S.商脉口碑 = (S.商脉口碑 || 0) + 1;
+                  log.push(['〔海风遇险·货损折本〕垫本' + (paidSeaS ? '白银-2两' : '铜钱-1800文') + '，东南风浪突袭打湿半舱丝货，此航折本而归（体魄-4），幸保人身平安并摸清航线教训（口碑+1）。', 'bad']);
+                }
+              }
+              break;
+            case 'v_guild':
+              if (spendCopper(120)) {
+                S.商脉口碑 = (S.商脉口碑 || 0) + 2; S.家族 += 3;
+                log.push(['结交市镇行帮牙行：铜钱-120、商脉口碑+2、家族+3，货路与海贸消息愈发灵通。', 'good']);
+              }
+              break;
+            case 'v_repay':
+              if ((S.负债银 || 0) > 0 && (S.白银 >= 1 || S.铜钱 >= 1000)) {
+                if (S.白银 >= 1) S.白银 -= 1; else S.铜钱 -= 1000;
+                S.负债银 -= 1; S.家族 += 2;
+                log.push(['清偿一两旧债：负债银-1、家族+2。', 'good']);
+              }
+              break;
+            case 'v_craft_side':
+              S.铜钱 += 140; S.体魄 -= 1;
+              log.push(['亲手精作老手艺贴补：铜钱+140、体魄-1。', 'good']);
+              break;
+            case 'v_rest':
+              S.体魄 += 6;
+              log.push(['歇息调养：体魄+6。', 'good']);
+              break;
+          }
+        });
+        if (isYearEnd) {
+          if (S.存米 >= 1) { S.存米 -= 1; log.push(['〔年末口粮〕自支全年口粮存米-1石。', 'good']); }
+          else if (spendCopper(400)) { log.push(['〔年末口粮〕存米不足，籴米度口铜钱-400。', 'bad']); }
+          else if (spendSilver(1)) { log.push(['〔年末口粮〕存米铜钱俱紧，动白银-1两买粮。', 'bad']); }
+          else { S.负债银 += 1; log.push(['〔年末口粮〕青黄不接举债买粮，负债银+1。', 'bad']); }
+          if (S.铜钱 >= 2800) {
+            var convV = Math.floor((S.铜钱 - 1200) / 1000);
+            if (convV > 0) { S.铜钱 -= convV * 1000; S.白银 += convV; log.push(['〔年关兑银〕将闲余铜钱' + (convV * 1000) + '文兑成雪花纹银+' + convV + '两入库。', 'good']); }
+          }
+          if (year >= VENTURE_YEARS) {
+            if (!S.创业结局 || S.创业结局 === '未定') {
+              S.创业结局 = (S.工坊规模 || 0) >= 5 ? '江南巨富' : ((S.工坊规模 || 0) >= 3 ? '市镇富商' : ((S.工坊规模 || 0) >= 1 ? '小坊自立' : '暂缓创业'));
+            }
+            if ((S.工坊规模 || 0) >= 2) S.商路门路 = Math.max(S.商路门路 || 0, (S.工坊规模 >= 4 ? 2 : 1));
+            log.push(['〔三年创业收束〕三年实业磨砺告一段落，当前结局：' + S.创业结局 + '；工坊将继续随你进入成家、壮年与晚年！', 'good']);
+          }
+          S._advanceVentureYear = true;
+          S._advanceVentureSeason = false;
+        } else {
+          S._advanceVentureSeason = true;
+          S._advanceVentureYear = false;
+        }
+      }
+    };
+  }
+
+  // ── 路径七：方外修道·入山问道（16-18岁，三年四季）──
+  function enterDaoist() {
+    phase = 'daoist';
+    if (S._advanceDaoistYear) {
+      S.道年 = (S.道年 || 1) + 1;
+      S.道季 = 1;
+      S._advanceDaoistYear = false;
+      S._advanceDaoistSeason = false;
+    } else if (S._advanceDaoistSeason) {
+      S.道季 = Math.min(DAOIST_SEASONS.length, (S.道季 || 1) + 1);
+      S._advanceDaoistSeason = false;
+    } else if (!S.道季 || S.道季 < 1) {
+      S.道年 = S.道年 || 1;
+      S.道季 = 1;
+      if ((S.家传道医 || 0) > 0 && (S.道行 || 0) === 0) S.道行 = 1;
+    }
+    S.道旬 = 1;
+    S.年龄 = 16 + ((S.道年 || 1) - 1);
+    S.路线 = '方外修道';
+    var isFemD = S.性别 === '女';
+    if (S.敕封真人) S.身份 = identityWithRegistry(isFemD ? '敕封元君' : '敕封真人');
+    else if (S.道派 === '武当全真派') S.身份 = identityWithRegistry(isFemD ? '全真女冠' : '全真道士');
+    else if (S.道派 === '龙虎正一派') S.身份 = identityWithRegistry(isFemD ? '正一女冠' : '正一道士');
+    else S.身份 = identityWithRegistry(isFemD ? '入山问道女冠' : '入山问道子');
+    picks = []; resolved = null; lifePicks = [];
+    curStage = stageDaoist();
+    var beforeD = snapshot();
+    if (S.道年 === 1 && S.道季 === 1) {
+      tracePhase('route:daoist');
+      recordEntry('立身分路·方外修道', beforeD, '你决意入山问道，在正一火居与全真清修间择定师承，采药、斋醮、炼丹、云游，乃至一搏嘉靖朝进京献方受封真人。');
+    }
+    renderStatus(); renderLifeStage(); renderLedger();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stageDaoist() {
+    var year = Math.max(1, S.道年 || 1);
+    var seasonIdx = Math.max(1, Math.min(DAOIST_SEASONS.length, S.道季 || 1));
+    var season = DAOIST_SEASONS[seasonIdx - 1];
+    var isYearEnd = seasonIdx >= DAOIST_SEASONS.length;
+    var isLast = isYearEnd && year >= DAOIST_YEARS;
+    var nextSeason = isYearEnd ? DAOIST_SEASONS[0] : DAOIST_SEASONS[seasonIdx];
+    var isFemD = S.性别 === '女';
+    var sect = S.道派 || '未定';
+    var dao = Math.max(0, Number(S.道行 || 0));
+    var fame = Math.max(0, Number(S.道誉 || 0));
+    var medGain = (sect === '武当全真派' ? 2 : 1) + (S.识字 ? 1 : 0);
+    var ritualPay = 160 + dao * 20 + fame * 18 + (sect === '龙虎正一派' ? 40 : 0);
+    var herbPay = 130 + dao * 15;
+    var alchProb = Math.min(0.86, 0.56 + dao * 0.03);
+    var courtProb = Math.min(0.88, 0.54 + dao * 0.03 + ((S.炼丹成次 || 0) >= 1 ? 0.12 : 0));
+
+    return {
+      title: '方外修道 · 第' + year + '年·' + season.name,
+      label: '方外修道·第' + year + '年·' + season.name,
+      next: isLast ? 'marriage' : 'daoist',
+      nextLabel: isLast ? '三年问道小成 · 步入尘世与修行下半程 →' : (isYearEnd ? ('进入第' + (year + 1) + '道年·春养气 →') : ('转入' + nextSeason.name + ' →')),
+      ap: 4,
+      commitLabel: isYearEnd ? '结算这一年道观账 →' : '结算这一季修行 →',
+      note: '方外修道共三年（16→18岁），成年与晚年仍可继续静修冲羽化！道行≥5且道誉≥3可进京献方冲击「嘉靖敕封真人（白银+8两+免役优免）」；晚年道行≥10且体魄≥65将解锁「入山羽化·莫测所终」高寿传说结局！',
+      narrative: season.actionLead + '你已<span class="em">' + S.年龄 + '岁</span>，门派：<span class="em">' + sect + '</span>（道行 ' + dao + ' 层 · 道誉 ' + fame + (S.敕封真人 ? (' · 朝廷敕封' + (isFemD ? '元君' : '真人')) : '') + '）。',
+      dossier: function () {
+        return lifeDossier('方外修道｜门派=' + sect + '｜道行=' + dao + '｜道誉=' + fame + '｜炼丹成=' + (S.炼丹成次 || 0) + '次｜敕封=' + (S.敕封真人 ? '是' : '否'));
+      },
+      events: [
+        { t: 'rand', tag: '[' + season.name + ']', txt: season.note },
+        sect === '未定'
+          ? { t: 'rel', tag: '[择派]', txt: '先定师承（2选一）：龙虎正一派为江南最盛火居道士，可婚嫁传家、斋醮收入丰；武当全真派清修吐纳，道行体魄长得极快，最易活过八九十岁冲羽化传说！' }
+          : { t: 'nong', tag: '[道境]', txt: S.敕封真人 ? '你已受嘉靖朝廷敕封，享丁役优免与乡里极高敬重；仍可继续静修积道行，向高寿羽化之境迈进。' : (dao >= 5 && fame >= 3 ? '你已道行初成、远近闻名，现已具备「嘉靖朝进京献方」资格！' : '距「嘉靖朝进京献方」门槛还需：道行 ' + dao + '/5、道誉 ' + fame + '/3。') }
+      ],
+      prompt: sect === '未定' ? '先择定入山师承门派（2选一），再安排本季修行' : '这一季如何修行与济世？',
+      actions: function () {
+        var A = [];
+        if (sect === '未定') {
+          A.push({
+            id: 'd_sect_zhengyi', name: '拜入龙虎正一派（火居' + (isFemD ? '女冠' : '道士') + '·可成家）', cost: 1,
+            eff: '定派龙虎正一·道行+1·道誉+1·可婚嫁传家',
+            desc: '明代江南最盛行之火居道士，主持斋醮祈福香火最旺，且可照常成家生子、将家业传于后代。',
+            can: true, once: true
+          });
+          A.push({
+            id: 'd_sect_quanzhen', name: '拜入武当全真派（出家清修·冲羽化高寿）', cost: 1,
+            eff: '定派武当全真·道行+2·体魄+4·吐纳加成',
+            desc: '专攻内丹吐纳、清心寡欲，道行与体魄成长最快，极易享八九十岁高寿并达成「入山羽化·莫测所终」传说结局！',
+            can: true, once: true
+          });
+        } else {
+          A.push({
+            id: 'd_meditate', name: '静坐吐纳·研读《道藏》', cost: 1,
+            eff: '道行+' + medGain + '·体魄+4',
+            desc: '晨钟暮鼓打坐行气，稳扎稳打增长道行并强身延年' + (S.识字 ? '（你识字能通读经卷，道行额外+1）' : '') + '。',
+            can: true
+          });
+          A.push({
+            id: 'd_ritual', name: '主持斋醮祈福·画符度厄', cost: 1,
+            eff: '香火铜钱+' + ritualPay + '·道誉+1·家族+2·体魄-1',
+            desc: '应乡绅百姓延请设坛斋醮、祈福禳灾，收丰厚香火钱并积累四方道誉。',
+            can: true
+          });
+          A.push({
+            id: 'd_herb', name: '深山采药·施方行医', cost: 1,
+            eff: '诊金铜钱+' + herbPay + '·体魄+2·家族+2·家传道医',
+            desc: '入山辨识百草、替乡邻熬药治病，既积德行医挣诊金，又炼得一副好筋骨。',
+            can: true
+          });
+          A.push({
+            id: 'd_alchemy', name: '开炉炼丹·试炼外丹金液', cost: 2,
+            eff: '耗朱砂炭火280文(或1两银)·约' + Math.round(alchProb * 100) + '%成丹(道行+3·道誉+3·礼钱+460)',
+            desc: '明代方士求道捷径：成丹则富商争求、道行暴涨；若火候失控炸炉或中丹毒则体魄-8，须量力而行！',
+            can: S.铜钱 >= 280 || S.白银 >= 1, why: (S.铜钱 >= 280 || S.白银 >= 1) ? '' : '需要铜钱280文或白银1两购朱砂炭火', once: true
+          });
+          A.push({
+            id: 'd_wander', name: '云游武当龙虎·寻访张三丰遗迹', cost: 1,
+            eff: '铜钱-150·道行+2·道誉+3·体魄-2',
+            desc: '芒鞋竹杖云游江南与武当、龙虎名山，拜访高道、寻访张三丰遗篇，阅历与道誉大涨。',
+            can: S.铜钱 >= 150, why: S.铜钱 >= 150 ? '' : '铜钱不足150文作盘缠', once: true
+          });
+          if (!S.敕封真人 && dao >= 5 && fame >= 3) {
+            var canCourt = S.白银 >= 1 || S.铜钱 >= 700;
+            A.push({
+              id: 'd_court', name: '嘉靖朝进京献方·陶仲文式逆袭', cost: 2,
+              eff: '盘缠白银-1(或700文)·约' + Math.round(courtProb * 100) + '%敕封' + (isFemD ? '元君' : '真人') + '(白银+8两·全户免役)',
+              desc: '嘉靖皇帝崇信道教、重赏献方高道！一旦得圣心大悦，立获朝廷敕封、赐银八两并享丁役优免！',
+              can: canCourt, why: canCourt ? '' : '需要白银1两或铜钱700文作进京盘缠', once: true
+            });
+          }
+        }
+        if (S.技艺 && S.技艺 !== '无') {
+          A.push({ id: 'd_craft_side', name: '观中修缮老手艺补贴', cost: 1, eff: '铜钱+120·体魄-1', desc: '替道观与邻里修补木器屋瓦，补贴香火日用。', can: true });
+        }
+        A.push({ id: 'd_rest', name: '静室导引将养', cost: 1, eff: '体魄+7', desc: '收摄心神、导引吐纳，将损掉的元气补回来。', can: true });
+        return A;
+      },
+      settle: function (log) {
+        var worldD = getWorld();
+        lifePicks.forEach(function (p) {
+          switch (p.id) {
+            case 'd_sect_zhengyi':
+              S.道派 = '龙虎正一派'; S.道行 = (S.道行 || 0) + 1; S.道誉 = (S.道誉 || 0) + 1;
+              S.身份 = identityWithRegistry(isFemD ? '正一女冠' : '正一道士');
+              if (worldD && worldD.recordChronicle) worldD.recordChronicle(S, '拜入龙虎正一派', S.年龄 + '岁受箓拜入龙虎正一派，作江南火居' + (isFemD ? '女冠' : '道士') + '，修行济世两不误。', generation);
+              log.push(['〔受箓入派〕你正式拜入「龙虎正一派」，道行+1、道誉+1；今后既可主持斋醮修道，亦可照常成家传产。', 'good']);
+              break;
+            case 'd_sect_quanzhen':
+              S.道派 = '武当全真派'; S.道行 = (S.道行 || 0) + 2; S.体魄 += 4;
+              S.身份 = identityWithRegistry(isFemD ? '全真女冠' : '全真道士');
+              if (worldD && worldD.recordChronicle) worldD.recordChronicle(S, '拜入武当全真派', S.年龄 + '岁入武当全真派清修内丹，立志追求高寿大道。', generation);
+              log.push(['〔清修入派〕你正式拜入「武当全真派」，道行+2、体魄+4；内丹吐纳修行更速，直指高寿羽化之境。', 'good']);
+              break;
+            case 'd_meditate':
+              var mg = (S.道派 === '武当全真派' ? 2 : 1) + (S.识字 ? 1 : 0);
+              S.道行 = (S.道行 || 0) + mg; S.体魄 += 4;
+              log.push(['静坐吐纳·研读《道藏》：道行+' + mg + '（现' + S.道行 + '层）、体魄+4。', 'good']);
+              break;
+            case 'd_ritual':
+              var rp = 160 + (S.道行 || 0) * 20 + (S.道誉 || 0) * 18 + (S.道派 === '龙虎正一派' ? 40 : 0);
+              S.铜钱 += rp; S.道誉 = (S.道誉 || 0) + 1; S.家族 += 2; S.体魄 -= 1;
+              log.push(['主持斋醮祈福：收香火钱铜钱+' + rp + '、道誉+1、家族+2、体魄-1。', 'good']);
+              break;
+            case 'd_herb':
+              var hp = 130 + (S.道行 || 0) * 15;
+              S.铜钱 += hp; S.体魄 += 2; S.家族 += 2;
+              S.家传道医 = Math.min(2, (S.家传道医 || 0) + 1);
+              log.push(['深山采药·施方行医：诊金铜钱+' + hp + '、体魄+2、家族+2，积累家传道医底子。', 'good']);
+              break;
+            case 'd_alchemy':
+              if (spendCopper(280) || spendSilver(1)) {
+                var ap = Math.min(0.86, 0.56 + (S.道行 || 0) * 0.03);
+                if (rand() < ap) {
+                  S.道行 = (S.道行 || 0) + 3; S.道誉 = (S.道誉 || 0) + 3; S.体魄 += 5; S.铜钱 += 460;
+                  S.炼丹成次 = (S.炼丹成次 || 0) + 1;
+                  if (worldD && worldD.recordChronicle) worldD.recordChronicle(S, '开炉丹成', S.年龄 + '岁开炉炼就养生金丹，道行大进、远近富商争奉重金求丹。', generation);
+                  log.push(['〔丹炉功成！〕紫气满室、金丹竟成！道行+3、道誉+3、体魄+5，乡绅慕名奉礼铜钱+460！', 'good']);
+                } else {
+                  S.体魄 -= 8; S.道行 = (S.道行 || 0) + 1;
+                  log.push(['〔炉火失控·丹烟伤身〕火候过猛导致丹鼎微裂、吸入铅汞毒烟：体魄-8，幸及时撤离并悟出一分火候教训（道行+1）。', 'bad']);
+                }
+              }
+              break;
+            case 'd_wander':
+              if (spendCopper(150)) {
+                S.道行 = (S.道行 || 0) + 2; S.道誉 = (S.道誉 || 0) + 3; S.体魄 -= 2;
+                if (worldD && worldD.recordChronicle) worldD.recordChronicle(S, '云游名山问道', S.年龄 + '岁芒鞋竹杖云游武当龙虎寻访张三丰遗迹，见识与道誉大涨。', generation);
+                log.push(['云游武当龙虎：铜钱-150、道行+2、道誉+3、体魄-2，遍访名山高真收获颇丰！', 'good']);
+              }
+              break;
+            case 'd_court':
+              if (!S.敕封真人 && (S.白银 >= 1 || S.铜钱 >= 700)) {
+                var usedCS = S.白银 >= 1;
+                if (usedCS) S.白银 -= 1; else S.铜钱 -= 700;
+                var cp = Math.min(0.88, 0.54 + (S.道行 || 0) * 0.03 + ((S.炼丹成次 || 0) >= 1 ? 0.12 : 0));
+                if (rand() < cp) {
+                  S.敕封真人 = true;
+                  S.优免启用 = true;
+                  S.白银 += 8;
+                  S.家族 += 18;
+                  S.道门结局 = isFemD ? '朝廷敕封元君' : '朝廷敕封真人';
+                  S.身份 = identityWithRegistry(isFemD ? '敕封元君' : '敕封真人');
+                  if (worldD && worldD.recordChronicle) worldD.recordChronicle(S, '进京献方敕封' + (isFemD ? '元君' : '真人'), S.年龄 + '岁赴京献呈养生青词与丹方大悦圣心，获嘉靖皇帝敕封' + (isFemD ? '元君' : '真人') + '、赐银八两并免全户差徭！', generation);
+                  log.push(['〔天恩敕封' + (isFemD ? '元君' : '真人') + '！〕嘉靖皇帝览你青词丹方龙颜大悦，御笔敕封' + (isFemD ? '元君' : '真人') + '，赏雪花纹银+8两、家族+18，全户正式享丁役优免！', 'good']);
+                } else {
+                  S.体魄 -= 4; S.道誉 = (S.道誉 || 0) + 1;
+                  log.push(['〔进京献方未遇〕京师道箓司门槛森严，你的奏呈未得御览便被婉拒遣返（体魄-4），但在沿途道友间声望更厚（道誉+1）。', 'bad']);
+                }
+              }
+              break;
+            case 'd_craft_side':
+              S.铜钱 += 120; S.体魄 -= 1;
+              log.push(['观中修缮老手艺补贴：铜钱+120、体魄-1。', 'good']);
+              break;
+            case 'd_rest':
+              S.体魄 += 7;
+              log.push(['静室导引将养：体魄+7。', 'good']);
+              break;
+          }
+        });
+        if (isYearEnd) {
+          if (S.存米 >= 1) { S.存米 -= 1; log.push(['〔年末斋粮〕自支全年斋米-1石。', 'good']); }
+          else if (spendCopper(320)) { log.push(['〔年末斋粮〕购米铜钱-320。', 'good']); }
+          else { log.push(['〔年末斋粮〕靠道观香火斋饭清淡度过年关。', 'good']); }
+          if (S.铜钱 >= 2800) {
+            var convD = Math.floor((S.铜钱 - 1200) / 1000);
+            if (convD > 0) { S.铜钱 -= convD * 1000; S.白银 += convD; log.push(['〔年关兑银〕香火余钱' + (convD * 1000) + '文兑银+' + convD + '两。', 'good']); }
+          }
+          if (year >= DAOIST_YEARS) {
+            if (!S.道门结局 || S.道门结局 === '未定') {
+              S.道门结局 = S.敕封真人 ? '朝廷敕封真人' : ((S.道行 || 0) >= 8 ? '江南名道' : '云水清修');
+            }
+            log.push(['〔三年问道收束〕三年入山问道小成（当前：' + S.道门结局 + '、道行' + (S.道行 || 0) + '层）；往后仍可在壮年与晚年续冲高寿羽化！', 'good']);
+          }
+          S._advanceDaoistYear = true;
+          S._advanceDaoistSeason = false;
+        } else {
+          S._advanceDaoistSeason = true;
+          S._advanceDaoistYear = false;
+        }
+      }
+    };
+  }
+
+  // ── 路径八：抗倭投军·疆场立功（16-18岁，三年四季）──
+  function syncMilitaryRank(log) {
+    var worldM = getWorld();
+    var isFemM = S.性别 === '女';
+    var merit = Number(S.军功 || 0);
+    var prevRank = S.军阶 || '乡勇新兵';
+    var nextRank = prevRank;
+    if (merit >= 15) nextRank = '抗倭守备';
+    else if (merit >= 10) nextRank = '卫所百户';
+    else if (merit >= 6) nextRank = '总旗';
+    else if (merit >= 3) nextRank = '小旗';
+    if (nextRank !== prevRank) {
+      S.军阶 = nextRank;
+      if (nextRank === '抗倭守备') {
+        S.优免启用 = true;
+        S.白银 += 5; S.家族 += 16;
+        S.军旅结局 = isFemM ? '抗倭女守备' : '抗倭守备';
+        S.身份 = identityWithRegistry(isFemM ? '抗倭女守备(武职)' : '抗倭守备(武职)');
+        S.家传武备 = 2;
+        if (worldM && worldM.recordChronicle) worldM.recordChronicle(S, '升授抗倭守备', S.年龄 + '岁凭斩首大功获朝廷擢升为东南抗倭守备，赐银五两并享武官优免！', generation);
+        if (log) log.push(['〔战功卓著 · 擢升抗倭守备！〕朝廷兵部颁札升你为「抗倭守备」：赐赏银+5两、家族+16，全户正式享武职差役优免！', 'good']);
+      } else if (nextRank === '卫所百户') {
+        S.白银 += 2; S.家族 += 10;
+        S.身份 = identityWithRegistry(isFemM ? '抗倭女百户' : '卫所百户');
+        S.家传武备 = Math.max(S.家传武备 || 0, 1);
+        if (worldM && worldM.recordChronicle) worldM.recordChronicle(S, '擢升卫所百户', S.年龄 + '岁积抗倭军功升授卫所百户，得赏银二两，乡里震动。', generation);
+        if (log) log.push(['〔升迁喜报 · 擢升卫所百户！〕军功破十，擢升「卫所百户」：赏银+2两、家族+10，月饷大幅提升！', 'good']);
+      } else if (nextRank === '总旗') {
+        S.铜钱 += 400; S.家族 += 5;
+        S.身份 = identityWithRegistry('抗倭总旗');
+        if (log) log.push(['〔军阶晋升 · 升任总旗〕军功累至六点，升任「总旗」：颁赏铜钱+400、家族+5！', 'good']);
+      } else if (nextRank === '小旗') {
+        S.铜钱 += 200; S.家族 += 3;
+        S.身份 = identityWithRegistry('抗倭小旗');
+        if (log) log.push(['〔军阶晋升 · 升任小旗〕初立战功，升任「小旗」领一队乡勇：颁赏铜钱+200、家族+3！', 'good']);
+      }
+    }
+  }
+
+  function enterMilitary() {
+    phase = 'military';
+    if (S._advanceMilitaryYear) {
+      S.军年 = (S.军年 || 1) + 1;
+      S.军季 = 1;
+      S._advanceMilitaryYear = false;
+      S._advanceMilitarySeason = false;
+    } else if (S._advanceMilitarySeason) {
+      S.军季 = Math.min(MILITARY_SEASONS.length, (S.军季 || 1) + 1);
+      S._advanceMilitarySeason = false;
+    } else if (!S.军季 || S.军季 < 1) {
+      S.军年 = S.军年 || 1;
+      S.军季 = 1;
+      if ((S.家传武备 || 0) > 0 && (S.武艺 || 0) === 0) S.武艺 = 2;
+    }
+    S.军旬 = 1;
+    S.年龄 = 16 + ((S.军年 || 1) - 1);
+    S.路线 = '抗倭投军';
+    var isFemM = S.性别 === '女';
+    if (S.军阶 === '抗倭守备') S.身份 = identityWithRegistry(isFemM ? '抗倭女守备(武职)' : '抗倭守备(武职)');
+    else if (S.军阶 === '卫所百户') S.身份 = identityWithRegistry(isFemM ? '抗倭女百户' : '卫所百户');
+    else if (S.军阶 && S.军阶 !== '乡勇新兵') S.身份 = identityWithRegistry('抗倭' + S.军阶);
+    else S.身份 = identityWithRegistry(isFemM ? '抗倭巾帼乡勇' : '抗倭乡勇新兵');
+    picks = []; resolved = null; lifePicks = [];
+    curStage = stageMilitary();
+    var beforeM = snapshot();
+    if (S.军年 === 1 && S.军季 === 1) {
+      tracePhase('route:military');
+      recordEntry('立身分路·抗倭投军', beforeM, '正值嘉靖东南倭患大起，你投身抗倭乡勇营操练鸳鸯阵、巡哨海防，誓凭真刀真枪搏出军功与武职。');
+    }
+    renderStatus(); renderLifeStage(); renderLedger();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stageMilitary() {
+    var year = Math.max(1, S.军年 || 1);
+    var seasonIdx = Math.max(1, Math.min(MILITARY_SEASONS.length, S.军季 || 1));
+    var season = MILITARY_SEASONS[seasonIdx - 1];
+    var isYearEnd = seasonIdx >= MILITARY_SEASONS.length;
+    var isLast = isYearEnd && year >= MILITARY_YEARS;
+    var nextSeason = isYearEnd ? MILITARY_SEASONS[0] : MILITARY_SEASONS[seasonIdx];
+    var martial = Math.max(0, Number(S.武艺 || 0));
+    var merit = Math.max(0, Number(S.军功 || 0));
+    var disc = Math.max(0, Number(S.军纪 || 0));
+    var rank = S.军阶 || '乡勇新兵';
+    var rankPayBonus = rank === '抗倭守备' ? 320 : (rank === '卫所百户' ? 200 : (rank === '总旗' ? 120 : (rank === '小旗' ? 60 : 0)));
+    var patrolPay = 160 + rankPayBonus;
+    var battleProb = Math.min(0.88, 0.48 + martial * 0.045 + disc * 0.025 + ((S.体魄 || 50) >= 70 ? 0.05 : 0));
+    var nextRankHint = merit < 3 ? ('距「小旗」还差 ' + (3 - merit) + ' 军功')
+      : (merit < 6 ? ('距「总旗」还差 ' + (6 - merit) + ' 军功')
+        : (merit < 10 ? ('距「卫所百户」还差 ' + (10 - merit) + ' 军功')
+          : (merit < 15 ? ('距「抗倭守备（武官优免）」还差 ' + (15 - merit) + ' 军功') : '已升至东南抗倭守备（满阶武职）！')));
+
+    return {
+      title: '抗倭投军 · 第' + year + '年·' + season.name,
+      label: '抗倭投军·第' + year + '年·' + season.name,
+      next: isLast ? 'marriage' : 'military',
+      nextLabel: isLast ? '三年戎马归乡 · 步入成家与壮年 →' : (isYearEnd ? ('进入第' + (year + 1) + '军年·春整训 →') : ('转入' + nextSeason.name + ' →')),
+      ap: 4,
+      commitLabel: isYearEnd ? '结算这一年军营饷账 →' : '结算这一季军务 →',
+      note: '抗倭投军共三年（16→18岁），每年四季亲掌练兵、巡哨与迎敌！军功晋升梯队：乡勇新兵→小旗(3)→总旗(6)→卫所百户(10·赏银2两)→抗倭守备(15·赏银5两+全户武职优免)！',
+      narrative: season.actionLead + '你已<span class="em">' + S.年龄 + '岁</span>，当前军阶：<span class="em">' + rank + '</span>（军功 ' + merit + ' · 武艺 ' + martial + ' · 军纪 ' + disc + '）。',
+      dossier: function () {
+        return lifeDossier('抗倭投军｜军阶=' + rank + '｜军功=' + merit + '｜武艺=' + martial + '｜军纪=' + disc + '｜破倭胜仗=' + (S.抗倭战功次 || 0) + '次');
+      },
+      events: [
+        { t: 'rand', tag: '[' + season.name + ']', txt: season.note },
+        { t: 'rel', tag: '[军阶]', txt: nextRankHint + '。先操练鸳鸯阵提高武艺与军纪，再请战迎击倭寇，胜算更高且少受重伤！' }
+      ],
+      prompt: '这一季在抗倭营中如何整训、巡防或迎敌？',
+      actions: function () {
+        var A = [];
+        A.push({
+          id: 'mil_drill', name: '操练鸳鸯阵·打磨武艺', cost: 1,
+          eff: '武艺+2·军纪+1·体魄+2',
+          desc: '在校场反复演练狼筅、长枪、藤牌十二人鸳鸯阵，武艺和体魄同步暴涨，显著拉高临阵胜算！',
+          can: true
+        });
+        A.push({
+          id: 'mil_patrol', name: '沿海巡哨·领卫所月饷', cost: 1,
+          eff: '月饷铜钱+' + patrolPay + '·军纪+1·体魄-2',
+          desc: '带队巡视江南海塘与水寨汛口，按军阶稳领朝廷月饷（军阶越高饷银越丰）。',
+          can: true
+        });
+        A.push({
+          id: 'mil_battle', name: '滨海迎战倭寇·搏斩首军功', cost: 2,
+          eff: '约' + Math.round(battleProb * 100) + '%破倭大胜(军功+4·赏银+2两·家族+4) / 负伤风险体魄-11',
+          desc: '主动请缨出击犯境流倭！依明代军功例斩首重赏雪花纹银，连胜即可速升百户、抗倭守备！',
+          can: (S.体魄 || 0) >= 35, why: (S.体魄 || 0) >= 35 ? '' : '当前体魄过低（<35），须先养伤再上阵', once: true
+        });
+        A.push({
+          id: 'mil_strategy', name: '研读《纪效新书》·参赞兵略', cost: 1,
+          eff: '武艺+2·军纪+2·军功+1·体魄-1',
+          desc: '晚间挑灯研读戚继光兵法阵图，兼替营中整理军册，文武兼修最易受上官赏识。',
+          can: S.识字 || disc >= 2, why: (S.识字 || disc >= 2) ? '' : '需识字或先攒满2点军纪方可参赞兵书', once: true
+        });
+        A.push({
+          id: 'mil_send_home', name: '寄饷回家·安顿原籍', cost: 1,
+          eff: '铜钱-150·家里关系+6·家里存米+1',
+          desc: '托同乡驿脚把军饷与平安信寄回原籍，替家里添粮并稳住亲族人心。',
+          can: S.铜钱 >= 150, why: S.铜钱 >= 150 ? '' : '铜钱不足150文', once: true
+        });
+        if (S.技艺 && S.技艺 !== '无') {
+          A.push({ id: 'mil_craft_side', name: '修缮营房兵械领补贴', cost: 1, eff: '铜钱+140·体魄-1', desc: '凭幼年篾木手艺替水寨修补藤牌木盾、营房，另领一笔工钱补贴。', can: true });
+        }
+        A.push({ id: 'mil_rest', name: '营中养伤蓄锐', cost: 1, eff: '体魄+7', desc: '敷药歇息、吃顿饱饭，养足精力备下一战。', can: true });
+        return A;
+      },
+      settle: function (log) {
+        var worldM = getWorld();
+        lifePicks.forEach(function (p) {
+          switch (p.id) {
+            case 'mil_drill':
+              S.武艺 = (S.武艺 || 0) + 2; S.军纪 = (S.军纪 || 0) + 1; S.体魄 += 2;
+              log.push(['操练鸳鸯阵：武艺+2（现' + S.武艺 + '）、军纪+1、体魄+2，临阵胜算更稳！', 'good']);
+              break;
+            case 'mil_patrol':
+              var rBonus = S.军阶 === '抗倭守备' ? 320 : (S.军阶 === '卫所百户' ? 200 : (S.军阶 === '总旗' ? 120 : (S.军阶 === '小旗' ? 60 : 0)));
+              var pay = 160 + rBonus;
+              S.铜钱 += pay; S.军纪 = (S.军纪 || 0) + 1; S.体魄 -= 2;
+              log.push(['沿海巡哨领月饷：铜钱+' + pay + '、军纪+1、体魄-2。', 'good']);
+              break;
+            case 'mil_strategy':
+              S.武艺 = (S.武艺 || 0) + 2; S.军纪 = (S.军纪 || 0) + 2; S.军功 = (S.军功 || 0) + 1; S.体魄 -= 1;
+              log.push(['研读《纪效新书》参赞兵略：武艺+2、军纪+2、军功+1、体魄-1！', 'good']);
+              syncMilitaryRank(log);
+              break;
+            case 'mil_battle':
+              var bp = Math.min(0.88, 0.48 + (S.武艺 || 0) * 0.045 + (S.军纪 || 0) * 0.025 + ((S.体魄 || 50) >= 70 ? 0.05 : 0));
+              if (rand() < bp) {
+                S.军功 = (S.军功 || 0) + 4;
+                S.白银 += 2;
+                S.抗倭战功次 = (S.抗倭战功次 || 0) + 1;
+                S.家族 += 4;
+                S.体魄 -= 5;
+                if (worldM && worldM.recordChronicle) worldM.recordChronicle(S, '滨海破倭立功', S.年龄 + '岁率鸳鸯阵滨海迎战倭寇大捷，斩获军功四点并领赏银二两！', generation);
+                log.push(['〔滨海破倭大捷！〕鸳鸯阵长短相护、一举击溃流倭！军功+4（现' + S.军功 + '）、斩首赏银+2两、家族+4、体魄-5！', 'good']);
+              } else {
+                S.体魄 -= 11; S.武艺 = (S.武艺 || 0) + 1; S.军功 = (S.军功 || 0) + 1; S.铜钱 += 120;
+                log.push(['〔苦战负伤退敌〕倭寇悍勇，混战中肩臂挂彩（体魄-11），你死战不退领回抚恤铜钱+120，并积实战武艺+1、军功+1。', 'bad']);
+              }
+              syncMilitaryRank(log);
+              break;
+            case 'mil_send_home':
+              if (spendCopper(150)) {
+                S.家族 += 6; S.存米 += 1;
+                log.push(['寄饷回家：铜钱-150、家里关系+6、原籍存米+1石，家中老亲安心不少。', 'good']);
+              }
+              break;
+            case 'mil_craft_side':
+              S.铜钱 += 140; S.体魄 -= 1;
+              log.push(['修缮营房兵械补贴：铜钱+140、体魄-1。', 'good']);
+              break;
+            case 'mil_rest':
+              S.体魄 += 7;
+              log.push(['营中养伤蓄锐：体魄+7。', 'good']);
+              break;
+          }
+        });
+        if (isYearEnd) {
+          log.push(['〔年末营粮〕军营管足兵粮口食，不另耗自家存米。', 'good']);
+          if (S.铜钱 >= 2800) {
+            var convM = Math.floor((S.铜钱 - 1200) / 1000);
+            if (convM > 0) { S.铜钱 -= convM * 1000; S.白银 += convM; log.push(['〔年关兑银〕余饷' + (convM * 1000) + '文兑成纹银+' + convM + '两。', 'good']); }
+          }
+          if (year >= MILITARY_YEARS) {
+            if (!S.军旅结局 || S.军旅结局 === '未定') {
+              S.军旅结局 = S.军阶 === '抗倭守备' ? '抗倭守备' : (S.军阶 === '卫所百户' ? '卫所百户' : '抗倭老兵归乡');
+            }
+            if ((S.军功 || 0) >= 6) S.家传武备 = Math.max(S.家传武备 || 0, 1);
+            log.push(['〔三年抗倭收束〕东南海防三载历练告一段落，当前军阶：' + S.军阶 + '（军功' + (S.军功 || 0) + '）；壮年仍可续训乡勇守境！', 'good']);
+          }
+          S._advanceMilitaryYear = true;
+          S._advanceMilitarySeason = false;
+        } else {
+          S._advanceMilitarySeason = true;
+          S._advanceMilitaryYear = false;
+        }
+      }
     };
   }
 
@@ -18251,6 +19292,45 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           once: true
         });
       }
+    } else if (isVentureRouteState()) {
+      pack.note = '市镇工坊东家议亲最看工坊规模、行帮口碑与手里实打实的现银。';
+      pack.dossier = '创业门类=' + (S.创业门类 || '未定') + '｜工坊规模=' + (S.工坊规模 || 0) + '阶｜商脉口碑=' + (S.商脉口碑 || 0);
+      pack.event = { t: 'rel', tag: '[实业]', txt: '媒人先打听你市镇工坊开了几阶、雇工稳不稳、账上有无现银——家业厚实，议亲自然容易得多。' };
+      pack.baseAdj = (S.工坊规模 || 0) >= 4 ? 0.14 : ((S.工坊规模 || 0) >= 2 ? 0.08 : 0.02);
+      pack.showName = '亮工坊家底·显市镇商名';
+      pack.showCan = (S.工坊规模 || 0) >= 1;
+      pack.showWhy = pack.showCan ? '' : '尚未开办工坊';
+      pack.showEff = '成算++（市镇东家行情）';
+      pack.showDesc = '亮出市镇工坊规模与现银进项，媒人与亲家无不刮目相看。';
+      pack.showBonus = 0.12 + Math.min(0.10, (S.工坊规模 || 0) * 0.02);
+      pack.showLog = '亮出市镇工坊与行帮口碑（议亲成算大增）';
+    } else if (isDaoistRouteState()) {
+      var isQuanzhen = S.道派 === '武当全真派';
+      pack.note = isQuanzhen
+        ? '你修的是武当全真清修之道，不强求世俗婚嫁：可直接选择「先独自生活（清修不婚）」专心冲高寿羽化，若执意还俗成家亦可下聘。'
+        : '龙虎正一派火居道士/女冠可照常成家立室、生子传业，道誉与敕封名分更受乡里敬重。';
+      pack.dossier = '道派=' + (S.道派 || '未定') + '｜道行=' + (S.道行 || 0) + '｜道誉=' + (S.道誉 || 0) + '｜敕封=' + (S.敕封真人 ? '是' : '否');
+      pack.event = { t: 'rel', tag: '[方外]', txt: isQuanzhen ? '全真清修以独身炼丹养气为上；若选独身清修，往后照样能开道观、冲敕封真人与羽化高寿！' : '正一火居道士在江南深得百姓敬重，香火稳、懂医理，乡里人家颇愿结亲。' };
+      pack.baseAdj = S.敕封真人 ? 0.16 : (isQuanzhen ? -0.04 : 0.06);
+      pack.showName = S.敕封真人 ? '显朝廷敕封名分' : '显道誉医术声望';
+      pack.showCan = (S.道行 || 0) >= 2 || (S.道誉 || 0) >= 1 || S.敕封真人;
+      pack.showWhy = pack.showCan ? '' : '尚无道誉可亮';
+      pack.showEff = '成算+（方外声望与优免体面）';
+      pack.showDesc = '乡里敬重懂医理、能主持斋醮的道长，若有朝廷敕封更是门庭生辉。';
+      pack.showBonus = S.敕封真人 ? 0.18 : 0.10;
+      pack.showLog = '亮出道门声望与方外名分（议亲成算增）';
+    } else if (isMilitaryRouteState()) {
+      pack.note = '抗倭投军归来议亲，军阶与斩首赏银是最硬的体面，但也需安顿好疆场旧伤与门户。';
+      pack.dossier = '军阶=' + (S.军阶 || '乡勇新兵') + '｜军功=' + (S.军功 || 0) + '｜武艺=' + (S.武艺 || 0);
+      pack.event = { t: 'rel', tag: '[军功]', txt: '东南靖倭立功名传十里：百户、抗倭守备既有赏银又有武职体面，寻常乡绅亦乐于结亲。' };
+      pack.baseAdj = S.军阶 === '抗倭守备' ? 0.16 : (S.军阶 === '卫所百户' ? 0.10 : ((S.军功 || 0) >= 3 ? 0.05 : 0));
+      pack.showName = '亮抗倭军功与军阶';
+      pack.showCan = (S.军功 || 0) >= 1;
+      pack.showWhy = pack.showCan ? '' : '尚无抗倭军功可亮';
+      pack.showEff = '成算++（抗倭军功抬行情）';
+      pack.showDesc = '把卫所功札与抗倭战绩亮明，亲家无不佩服你的胆略与前程。';
+      pack.showBonus = S.军阶 === '抗倭守备' ? 0.18 : 0.12;
+      pack.showLog = '亮出抗倭军阶与战功（议亲成算大增）';
     }
     var inheritedPendingRent = Math.max(0, S.委托待收租谷 || 0);
     var inheritedDebt = Math.max(0, S.负债银 || 0);
@@ -18313,6 +19393,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       }
       if (route.indexOf('路径四') === 0 || route.indexOf('徽商') === 0) {
         return { name: '照看商账挣脚钱', eff: '铜钱+160·体魄-2', desc: '先照看货账、跑回款；婚事之外，商路仍然照常往前走。', run: function (log) { S.铜钱 += 160; S.体魄 -= 2; log.push(['照看商账挣脚钱：铜钱+160、体魄-2。', 'good']); } };
+      }
+      if (isVentureRouteState()) {
+        var vMarPay = 220 + (S.工坊规模 || 1) * 60;
+        return { name: '照看市镇工坊收现钱', eff: '铜钱+' + vMarPay + '·体魄-1', desc: '议亲之外照常督工发卖，让市镇工坊继续生利。', run: function (log) { S.铜钱 += vMarPay; S.体魄 -= 1; log.push(['照看市镇工坊：铜钱+' + vMarPay + '、体魄-1。', 'good']); } };
+      }
+      if (isDaoistRouteState()) {
+        var dMarPay = 180 + (S.道行 || 0) * 15;
+        return { name: '行医斋醮·静修养气', eff: '铜钱+' + dMarPay + '·道行+1·体魄+2', desc: '方外修行不辍，替乡邻祈福行医兼养自身元气。', run: function (log) { S.铜钱 += dMarPay; S.道行 = (S.道行 || 0) + 1; S.体魄 += 2; log.push(['行医斋醮静修：铜钱+' + dMarPay + '、道行+1、体魄+2。', 'good']); } };
+      }
+      if (isMilitaryRouteState()) {
+        var mMarPay = 200 + (S.军阶 === '抗倭守备' ? 180 : (S.军阶 === '卫所百户' ? 100 : 40));
+        return { name: '巡防海汛领军饷', eff: '铜钱+' + mMarPay + '·体魄-1', desc: '照常领卫所月饷并整训乡勇，底气十足。', run: function (log) { S.铜钱 += mMarPay; S.体魄 -= 1; log.push(['巡防海汛领军饷：铜钱+' + mMarPay + '、体魄-1。', 'good']); } };
       }
       return { name: '抄账教蒙童', eff: '铜钱+140·体魄-1', desc: '先把识字底子换成现钱；议亲不是读书人唯一能做的事。', run: function (log) { S.铜钱 += 140; S.体魄 -= 1; log.push(['抄账教蒙童：铜钱+140、体魄-1。', 'good']); } };
     }
@@ -18964,6 +20056,47 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             S.本年家做活 += 1;
             pushFamilySeasonTag(season.name + '·' + xunLabel + '商计');
             log.push(['照应商计：铜钱+' + cg + '、体魄-' + (xun === 3 ? 1 : 2), 'good']);
+          }
+        };
+      }
+      if (isVentureRouteState()) {
+        var vScale = Math.max(1, Number(S.工坊规模 || 1));
+        var vg = 200 + vScale * 95 + (S.雇工数 || 0) * 20;
+        var vSil = (vScale >= 4 && xun === 1) ? 1 : 0;
+        return {
+          name: '督管「' + (S.创业门类 && S.创业门类 !== '未定' ? S.创业门类 : '市镇工坊') + '」收季账',
+          eff: '铜钱+' + vg + (vSil ? '·白银+1' : '') + '·体魄-2',
+          desc: '成年后市镇工坊继续运转生财，规模越高单季现金流越丰厚。',
+          run: function (log) {
+            S.铜钱 += vg; if (vSil) S.白银 += vSil; S.体魄 -= 2; S.本年家做活 += 1;
+            pushFamilySeasonTag(season.name + '·' + xunLabel + '工坊利');
+            log.push(['督管工坊收账：铜钱+' + vg + (vSil ? '、大坊净利白银+1两' : '') + '、体魄-2。', 'good']);
+          }
+        };
+      }
+      if (isDaoistRouteState()) {
+        var dg = 175 + (S.道行 || 0) * 18 + (S.敕封真人 ? 120 : 0);
+        return {
+          name: '设坛斋醮·采药施医',
+          eff: '铜钱+' + dg + '·道行+1·体魄+1',
+          desc: '成年后照常行医度厄、静修养气，既挣香火诊金又益寿延年。',
+          run: function (log) {
+            S.铜钱 += dg; S.道行 = (S.道行 || 0) + 1; S.体魄 += 1; S.本年家做活 += 1;
+            pushFamilySeasonTag(season.name + '·' + xunLabel + '道医');
+            log.push(['设坛斋醮·采药施医：铜钱+' + dg + '、道行+1、体魄+1。', 'good']);
+          }
+        };
+      }
+      if (isMilitaryRouteState()) {
+        var mgPay = 190 + (S.军阶 === '抗倭守备' ? 240 : (S.军阶 === '卫所百户' ? 140 : 60));
+        return {
+          name: '镇守海汛·领卫所俸饷',
+          eff: '铜钱+' + mgPay + '·体魄-1',
+          desc: '凭抗倭战功与军阶稳领俸饷，兼护十里乡邻安宁。',
+          run: function (log) {
+            S.铜钱 += mgPay; S.体魄 -= 1; S.本年家做活 += 1;
+            pushFamilySeasonTag(season.name + '·' + xunLabel + '军饷');
+            log.push(['镇守海汛领俸饷：铜钱+' + mgPay + '、体魄-1。', 'good']);
           }
         };
       }
@@ -20952,6 +22085,48 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             once: true
           });
         }
+        // 跨路线中年实业创业 / 扩建工坊（任何路线攒够本钱都可中途开坊创业，不锁死人生上限）
+        if ((S.工坊规模 || 0) < 5 && (isVentureRouteState() || S.白银 >= 3 || S.铜钱 >= 2800)) {
+          var fVScale = Math.max(0, Number(S.工坊规模 || 0));
+          var fVSil = fVScale === 0 ? 3 : Math.min(5, fVScale + 1);
+          var fVCop = fVSil * 950;
+          var canStartV = S.白银 >= fVSil || S.铜钱 >= fVCop;
+          A.push({
+            id: 'f_start_venture',
+            name: fVScale === 0 ? '中年开办市镇工坊·实业创业' : ('扩建市镇工坊·升至' + (fVScale + 1) + '阶'),
+            cost: 1,
+            eff: '白银-' + fVSil + '或铜钱-' + fVCop + '·工坊升至' + (fVScale + 1) + '阶·每年增利',
+            desc: fVScale === 0
+              ? '不管早年走哪条路，攒够本钱随时可在江南市镇置机开坊，从布坊/刻书坊起步闯成富商东家！'
+              : '扩建自家市镇工坊，每年跨年与晚年持续分红，升至5阶即成一方「江南巨富」！',
+            can: canStartV,
+            why: canStartV ? '' : ('需要白银' + fVSil + '两或铜钱' + fVCop + '文'),
+            once: true
+          });
+        }
+        if (isDaoistRouteState()) {
+          var canMidCourt = !S.敕封真人 && (S.道行 || 0) >= 6 && (S.白银 >= 1 || S.铜钱 >= 700);
+          A.push({
+            id: 'f_daoist_cultivate',
+            name: canMidCourt ? '壮年进京献方·再冲敕封真人' : '山中闭关吐纳·精进道行',
+            cost: 1,
+            eff: canMidCourt ? '盘缠1两银(或700文)·搏朝廷敕封(白银+8两·免役优免)' : '道行+2·体魄+4（道行≥10晚年冲羽化）',
+            desc: canMidCourt ? '壮年道行已深，赴京进献养生丹方再搏朝廷敕封！' : '中年不废内丹清修，把道行推上十层直指八九十岁羽化高寿！',
+            can: true,
+            once: true
+          });
+        }
+        if (isMilitaryRouteState() && S.军阶 !== '抗倭守备') {
+          A.push({
+            id: 'f_military_militia',
+            name: '整训江南乡勇·再立守境军功',
+            cost: 1,
+            eff: '军功+2·武艺+1·铜钱+180·体魄-2（冲抗倭守备）',
+            desc: '壮年仍凭鸳鸯阵整训乡里水寨乡勇、肃清海匪流倭，续积军功冲击「抗倭守备」！',
+            can: true,
+            once: true
+          });
+        }
         if (S.技艺 && S.技艺 !== '无') {
           var famCraftPay = (S.技艺进度 || 0) >= 4 ? 160 : 120;
           A.push({
@@ -22650,6 +23825,55 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['银钱尚未凑齐四两，买田暂缓。', 'bad']);
               }
               break;
+            case 'f_start_venture':
+              var fvNow = Math.max(0, Number(S.工坊规模 || 0));
+              var fvSil = fvNow === 0 ? 3 : Math.min(5, fvNow + 1);
+              var fvCop = fvSil * 950;
+              if (fvNow < 5 && (S.白银 >= fvSil || S.铜钱 >= fvCop)) {
+                var fvPaidS = S.白银 >= fvSil;
+                if (fvPaidS) S.白银 -= fvSil; else S.铜钱 -= fvCop;
+                if (!S.创业门类 || S.创业门类 === '未定') S.创业门类 = S.识字 ? '万历刻书坊' : '江南丝布机坊';
+                S.工坊规模 = fvNow + 1;
+                S.商脉口碑 = (S.商脉口碑 || 0) + 2;
+                S.家族 += 5;
+                var fvWorld = getWorld();
+                if (S.工坊规模 >= 5) {
+                  S.创业结局 = '江南巨富';
+                  if (fvWorld && fvWorld.recordChronicle) fvWorld.recordChronicle(S, '中年跃升江南巨富', S.年龄 + '岁将「' + S.创业门类 + '」扩至五阶大坊，实业称雄太湖市镇！', generation);
+                } else if (fvNow === 0 && fvWorld && fvWorld.recordChronicle) {
+                  fvWorld.recordChronicle(S, '中年开坊创业', S.年龄 + '岁以积蓄在市镇开办「' + S.创业门类 + '」，另辟实业富路。', generation);
+                }
+                pushFamilySeasonTag(stepTag + '实业扩坊');
+                log.push(['〔市镇实业进展〕' + (fvPaidS ? ('白银-' + fvSil + '两') : ('铜钱-' + fvCop + '文')) + '，「' + S.创业门类 + '」升至 ' + S.工坊规模 + ' 阶！商脉口碑+2、家族+5！', 'good']);
+              }
+              break;
+            case 'f_daoist_cultivate':
+              var canMidC = !S.敕封真人 && (S.道行 || 0) >= 6 && (S.白银 >= 1 || S.铜钱 >= 700);
+              var fdWorld = getWorld();
+              if (canMidC) {
+                var midCS = S.白银 >= 1;
+                if (midCS) S.白银 -= 1; else S.铜钱 -= 700;
+                if (rand() < 0.72) {
+                  S.敕封真人 = true; S.优免启用 = true; S.白银 += 8; S.家族 += 18;
+                  S.身份 = identityWithRegistry(S.性别 === '女' ? '敕封元君' : '敕封真人');
+                  if (fdWorld && fdWorld.recordChronicle) fdWorld.recordChronicle(S, '壮年敕封真人', S.年龄 + '岁再度献方得嘉靖朝廷敕封，赐银八两并全户免役！', generation);
+                  log.push(['〔壮年献方 · 天恩敕封！〕获朝廷敕封' + (S.性别 === '女' ? '元君' : '真人') + '，赐纹银+8两、家族+18、全户丁役优免！', 'good']);
+                } else {
+                  S.道行 = (S.道行 || 0) + 1; S.体魄 -= 2;
+                  log.push(['壮年赴京献方未遇御览，返乡途中道心更坚（道行+1、体魄-2）。', 'bad']);
+                }
+              } else {
+                S.道行 = (S.道行 || 0) + 2; S.体魄 += 4;
+                pushFamilySeasonTag(stepTag + '闭关修道');
+                log.push(['山中闭关吐纳：道行+2（现' + S.道行 + '层）、体魄+4。', 'good']);
+              }
+              break;
+            case 'f_military_militia':
+              S.军功 = (S.军功 || 0) + 2; S.武艺 = (S.武艺 || 0) + 1; S.铜钱 += 180; S.体魄 -= 2;
+              pushFamilySeasonTag(stepTag + '整训乡勇');
+              log.push(['整训江南乡勇守境：军功+2（现' + S.军功 + '）、武艺+1、领饷铜钱+180、体魄-2！', 'good']);
+              syncMilitaryRank(log);
+              break;
             case 'f_retry_exam':
               var rTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
               var rCost = rTier === 2 ? 220 : (rTier === 1 ? 180 : 150);
@@ -24069,7 +25293,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           var dutyRisk = (S.本年家备役 || 0) > 0 ? 0.12 : 0.22;
           dutyRisk = Math.max(0.05, dutyRisk - Math.min(0.08, (S.本年家通融 || 0) * 0.04));
           var hit = (((year + mouths) % 9) / 10) < dutyRisk;
-          if (hit) {
+          if (S.优免启用) {
+            var exemptTitle = S.功名进阶 === '举人' ? '举人' : (S.敕封真人 ? '朝廷敕封真人' : (S.军阶 === '抗倭守备' ? '抗倭守备武职' : '生员'));
+            log.push(['〔差役优免〕凭' + exemptTitle + '优免名分，年末里甲杂差照例豁免（免摊300文）。', 'good']);
+          } else if (hit) {
             if (spendCopper(300)) log.push(['〔差役〕年末里甲催差：铜钱-300（备差不足，硬账照摊）', 'bad']);
             else { S.体魄 -= 8; log.push(['〔差役〕年末里甲催差：现钱不够，只得亲自应役，体魄-8', 'bad']); }
           } else {
@@ -25322,6 +26549,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         risk -= Math.min(0.12, (S.本年户备役 || 0) * 0.06);
         if ((S.本年户委托 || 0) > 0 || S.委托营生 === '分得薄田自耕' || (S.委托租谷 || 0) > 0) risk -= 0.09;
         if (S.应役 === '纳银代役') risk -= 0.14;
+        if (S.优免启用) risk -= 0.18;
         if (S.家族 >= 60) risk -= 0.04;
         if (S.识字) risk -= 0.04;
         if (S.负债银 > 0) risk += 0.04;
@@ -29502,6 +30730,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         risk -= Math.min(0.12, (S.本年户通融 || 0) * 0.06);
         risk -= Math.min(0.12, (S.本年户备役 || 0) * 0.06);
         if (S.应役 === '纳银代役') risk -= 0.14;
+        if (S.优免启用) risk -= 0.18;
         if (S.家族 >= 60) risk -= 0.04;
         if (S.识字) risk -= 0.04;
         if (S.负债银 > 0) risk += 0.04;
@@ -30437,6 +31666,37 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             can: true
           });
         }
+        if (isDaoistRouteState()) {
+          A.push({
+            id: 'e_elder_daoist_retreat',
+            name: '深山静室闭关·冲羽化境',
+            cost: 1,
+            eff: '道行+2·体魄+5（道行≥10且体魄≥65解锁羽化传说结局）',
+            desc: '晚年摒弃俗务、静室炼气养元，把毕生道行推至化境，冲向八九十岁高寿与「入山羽化·莫测所终」传说！',
+            can: true
+          });
+        }
+        if (isVentureRouteState() || (S.工坊规模 || 0) >= 1) {
+          var evScale = Math.max(1, Number(S.工坊规模 || 1));
+          A.push({
+            id: 'e_elder_venture_dividend',
+            name: '巡视自家工坊·收季末总账红利',
+            cost: 1,
+            eff: evScale >= 3 ? ('白银+' + Math.min(2, evScale - 2) + '两·铜钱+220·家族+3') : '铜钱+360·家族+3',
+            desc: '老东家坐镇后堂看一眼大账，工坊伙计管事照常把丰厚红利奉到面前。',
+            can: true, once: true
+          });
+        }
+        if (isMilitaryRouteState()) {
+          A.push({
+            id: 'e_elder_military_memoir',
+            name: '整编乡勇·口述抗倭兵略传家',
+            cost: 1,
+            eff: '铜钱+220·家族+5·家传武备+1（传下代）',
+            desc: '向乡中青壮传授早年随军习得的鸳鸯阵与防倭诀窍，把武备家风留给子孙。',
+            can: true, once: true
+          });
+        }
         var travelName = season.id === 'spring' ? '春游太湖虎丘·泛舟品茶' : (season.id === 'summer' ? '伏夏荷塘避暑·纳凉听曲' : (season.id === 'autumn' ? '重阳登高饮菊酒·赏枫访友' : '冬雪围炉赏梅·慢酌叙旧'));
         A.push({
           id: 'e_elder_travel',
@@ -31355,6 +32615,30 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               pushElderSeasonTag(stepLabel + '·传授老艺');
               log.push(['老手艺收徒·精作传家：铜钱+180、体魄-1、家传手艺巩固（直传下一代）。', 'good']);
               break;
+            case 'e_elder_daoist_retreat':
+              S.道行 = (S.道行 || 0) + 2; S.体魄 += 5;
+              S.家传道医 = Math.min(2, (S.家传道医 || 0) + 1);
+              pushElderSeasonTag(stepLabel + '·闭关冲羽化');
+              log.push(['深山静室闭关：道行+2（现' + S.道行 + '层）、体魄+5，气血冲盈、已有方外得道气象！', 'good']);
+              break;
+            case 'e_elder_venture_dividend':
+              var edScale = Math.max(1, Number(S.工坊规模 || 1));
+              if (edScale >= 3) {
+                var edSil = Math.min(2, edScale - 2);
+                S.白银 += edSil; S.铜钱 += 220; S.家族 += 3;
+                log.push(['巡视工坊收总账红利：白银+' + edSil + '两、铜钱+220、家族+3！实业家底稳如磐石。', 'good']);
+              } else {
+                S.铜钱 += 360; S.家族 += 3;
+                log.push(['巡视工坊收总账红利：铜钱+360、家族+3！', 'good']);
+              }
+              pushElderSeasonTag(stepLabel + '·工坊分红');
+              break;
+            case 'e_elder_military_memoir':
+              S.铜钱 += 220; S.家族 += 5;
+              S.家传武备 = Math.min(2, (S.家传武备 || 0) + 1);
+              pushElderSeasonTag(stepLabel + '·兵略传家');
+              log.push(['整编乡勇口述抗倭兵略：领乡里奉礼铜钱+220、家族+5、家传武备巩固（直传下一代）。', 'good']);
+              break;
             case 'e_elder_travel':
               if (spendCopper(100)) {
                 S.体魄 += 6; S.家族 += 4;
@@ -31530,6 +32814,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         家传农事: Math.max(0, Number(S.家传农事 || 0)),
         亦贾亦儒底子: Math.max(0, Number(S.亦贾亦儒底子 || 0)),
         供读底子: Math.max(0, Number(S.供读底子 || 0)),
+        家传道医: Math.max(0, Number(S.家传道医 || 0)),
+        家传武备: Math.max(0, Number(S.家传武备 || 0)),
         旧门路衰减: currentLineageDecayLevel(),
         承继供读旧账: supportLedgerCarry,
         承继三年锅火: foodLedgerCarry
@@ -31665,7 +32951,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var ageRoll = worldDeath
       ? worldDeath.computeSmoothDeathAge(S, tableRoll, livedAge, generation)
       : Math.max(livedAge, tableRoll);
+    // 方外修道高道行长寿机制：道行≥8者养生得法，可享82~96岁高寿；道行≥10且体魄≥65解锁「入山羽化·莫测所终」传说结局！
+    var isDaoistLegend = isDaoistRouteState() && (S.道行 || 0) >= 10 && (S.体魄 || 0) >= 65;
+    if (isDaoistRouteState() && (S.道行 || 0) >= 8) {
+      ageRoll = Math.max(ageRoll, 82 + Math.min(14, (S.道行 || 0) - 6 + (S.道派 === '武当全真派' ? 4 : 0)));
+    }
     S._deathAge = ageRoll; S.年龄 = ageRoll;
+    var deathEraYear = worldDeath ? worldDeath.eraYearNumber(S, generation) : (1551 + Math.max(0, generation - 1) * 28 + Math.max(0, ageRoll - 1));
+    if (isDaoistLegend && worldDeath && worldDeath.recordChronicle) {
+      worldDeath.recordChronicle(S, '入山羽化·莫测所终', '享年' + ageRoll + '岁清晨独入江南名山，留衣冠与账契于道观，从此莫测所终，乡里世传白日飞升！', generation);
+    }
     var isMerchantDeathRoute = (S.路线.indexOf('徽商') === 0 || (S.累计回钱银 || 0) > 0 || S.累计反哺银 > 0 || S.商历练 > 0);
     var merchantReturnedHome = isMerchantDeathRoute && (((S.本年养老归乡 || 0) > 0) || (S.未回款银 || 0) <= 0);
     var merchantDiedOnRoad = isMerchantDeathRoute && !merchantReturnedHome;
@@ -31743,6 +33038,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         白银: shareSilver, 存米: shareMi, 田亩: shareTian, 铜钱: shareCopper, 负债银: shareDebt, 家族: Math.min(80, S.家族), 承继身份: heirIdentity,
         父辈路线: legacyCarry.父辈路线, 承嗣来路: legacyCarry.承嗣来路, 家传书香: legacyCarry.家传书香,
         承继定位: legacyCarry.承继定位, 城里门路: legacyCarry.城里门路, 商路门路: legacyCarry.商路门路, 家传手艺: legacyCarry.家传手艺, 家传农事: legacyCarry.家传农事, 亦贾亦儒底子: legacyCarry.亦贾亦儒底子, 供读底子: legacyCarry.供读底子,
+        家传道医: legacyCarry.家传道医, 家传武备: legacyCarry.家传武备,
+        先父身份: S.身份 || '', 先父终年: ageRoll, 先父辞世年份: deathEraYear, 先母健在: !!S.妻室, 兄弟总数: Math.max(1, sons),
         旧门路衰减: legacyCarry.旧门路衰减,
         承继供读旧账: legacyCarry.承继供读旧账,
         承继三年锅火: legacyCarry.承继三年锅火,
@@ -31758,7 +33055,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         _heirPrep: S._heirPrep ? JSON.parse(JSON.stringify(S._heirPrep)) : undefined
       });
       S._deathRemainderText = remainderText;
-      if (isMerchantDeathRoute) deathTag = '你这一生在外跑过商路，' + (merchantDiedOnRoad ? '临了客死商途' : '临了总算归乡收束') + '；身后连旧账、回钱与反哺名声' + (S.商路供读银 > 0 ? '与供读专账' : '') + (pendingRentMi > 0 ? '、尚未结回的委托田租' : '') + '也一并结进遗产。';
+      if (isDaoistLegend) deathTag = '〔传说结局 · 入山羽化〕你修行一生、道行臻于化境，' + ageRoll + '岁那年清晨独入深山，莫测所终，世传白日飞升！留下的尘世银钱田产仍清清楚楚归入后人账下。';
+      else if (isVentureRouteState() && (S.工坊规模 || 0) >= 5) deathTag = '〔江南巨富传世〕你白手把市镇工坊做成江南五阶大坊名号，银钱恒产与商脉口碑皆留作后世基业。';
+      else if (isMilitaryRouteState() && S.军阶 === '抗倭守备') deathTag = '〔抗倭名将留名〕你凭鸳鸯阵与斩首战功做到抗倭守备，保境安民之名与武备家风长传乡里。';
+      else if (isMerchantDeathRoute) deathTag = '你这一生在外跑过商路，' + (merchantDiedOnRoad ? '临了客死商途' : '临了总算归乡收束') + '；身后连旧账、回钱与反哺名声' + (S.商路供读银 > 0 ? '与供读专账' : '') + (pendingRentMi > 0 ? '、尚未结回的委托田租' : '') + '也一并结进遗产。';
       else if (S.路线.indexOf('入城学徒') === 0 || S.学徒去向 !== '未定') deathTag = '你这一生把乡里与城里缝到了一起，临了能传下去的不只是薄田' + ((S.委托租谷 > 0 || pendingRentMi > 0) ? '与委托田租' : '') + '，还有一层见过世面的门路。';
       else if (S.路线.indexOf('读书应举') === 0 || S.举业结局 !== '未定' || S.生员身份) deathTag = '你这一生的名分与笔墨不会直接分成银两，却会作为体面与起点留在下一代门前。';
       else deathTag = '你这一辈子的每一分积累与亏空，都成了子孙的期初。';
@@ -31786,6 +33086,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         白银: estateSilver, 存米: estateMi, 田亩: estateTian, 铜钱: estateCopper, 负债银: estateDebt, 家族: Math.max(35, Math.min(75, S.家族 - 5)), 承继身份: heirIdentity,
         父辈路线: legacyCarry.父辈路线, 承嗣来路: legacyCarry.承嗣来路, 家传书香: legacyCarry.家传书香,
         承继定位: legacyCarry.承继定位, 城里门路: legacyCarry.城里门路, 商路门路: legacyCarry.商路门路, 家传手艺: legacyCarry.家传手艺, 家传农事: legacyCarry.家传农事, 亦贾亦儒底子: legacyCarry.亦贾亦儒底子, 供读底子: legacyCarry.供读底子,
+        家传道医: legacyCarry.家传道医, 家传武备: legacyCarry.家传武备,
+        先父身份: S.身份 || '', 先父终年: ageRoll, 先父辞世年份: deathEraYear, 先母健在: !!S.妻室, 兄弟总数: Math.max(1, sons),
         旧门路衰减: legacyCarry.旧门路衰减,
         承继供读旧账: legacyCarry.承继供读旧账,
         承继三年锅火: legacyCarry.承继三年锅火,
@@ -31801,7 +33103,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         _heirPrep: S._heirPrep ? JSON.parse(JSON.stringify(S._heirPrep)) : undefined
       });
       S._deathRemainderText = '';
-      if (isMerchantDeathRoute) deathTag = '你这一生在外跑过商路，' + (merchantDiedOnRoad ? '临了客死商途' : '临了总算归乡收束') + '；虽未留下亲生承嗣，旧账、回钱与顾家名声' + (S.商路供读银 > 0 ? '与供读专账' : '') + (pendingRentMi > 0 ? '、委托经营账上的待结田租' : '') + '仍要在旁支账里结清。';
+      if (isDaoistLegend) deathTag = '〔传说结局 · 入山羽化〕你清修一生，' + ageRoll + '岁那年清晨留衣冠与房契于道观，独入烟霞深山、莫测所终，世传白日飞升！所留田产银钱依宗法尽归旁支子侄承祧。';
+      else if (isVentureRouteState() && (S.工坊规模 || 0) >= 5) deathTag = '〔江南巨富传世〕你白手把市镇工坊做成江南五阶大坊，虽膝下无子，旁支继子接过的仍是一份厚实实业基业。';
+      else if (isMilitaryRouteState() && S.军阶 === '抗倭守备') deathTag = '〔抗倭名将留名〕你凭斩首战功做到抗倭守备，身虽未留亲子，保境安民之功与武备旧产仍传宗族旁支。';
+      else if (isMerchantDeathRoute) deathTag = '你这一生在外跑过商路，' + (merchantDiedOnRoad ? '临了客死商途' : '临了总算归乡收束') + '；虽未留下亲生承嗣，旧账、回钱与顾家名声' + (S.商路供读银 > 0 ? '与供读专账' : '') + (pendingRentMi > 0 ? '、委托经营账上的待结田租' : '') + '仍要在旁支账里结清。';
       else if (S.路线.indexOf('入城学徒') === 0 || S.学徒去向 !== '未定') deathTag = '你这一生把乡里与城里缝到了一起，临了虽绝嗣，城中门路与见识' + ((S.委托租谷 > 0 || pendingRentMi > 0) ? '连同委托田租的薄底子' : '') + '也只剩旁支可续。';
       else if (S.路线.indexOf('读书应举') === 0 || S.举业结局 !== '未定' || S.生员身份) deathTag = '你这一生的名分与笔墨终究未能直接传给亲子，只在旁支门前留下些体面与余绪。';
       else deathTag = '这不是"游戏失败"，而是明代极高绝嗣率下的真实分支。';
@@ -31839,7 +33144,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   // ── 下一代递归重开 ──
-  function startNextGeneration(nextStart) {
+  function startNextGeneration(nextStart, nextGender) {
     if (S) {
       lineageHistory.push({
         generation: generation,
@@ -31853,19 +33158,19 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     generation += 1;
     var carry = normalizeCarrySnapshot(S._carry || null);
     carryOver = carry;
-    // 主闭环：默认从 16 岁立身重开；幼年“弟妹接续”分支则继续从幼年跑起。
+    // 主闭环：默认从 16 岁立身重开；玩家也可在死亡页自选从 1 岁幼年或女子线重开下一代。
     var start = (nextStart === 'childhood') ? 'childhood' : 'establishment';
-    initState(carry, { start: start });
+    initState(carry, { start: start, gender: nextGender === '女' ? '女' : '男' });
     autoSaveGame();
     renderStatus(); renderStage(); renderLedger();
     window.scrollTo({ top: 0 });
   }
-  function restartWithHeir(nextStart) {
+  function restartWithHeir(nextStart, nextGender) {
     // “死亡页按钮 / 测试 API / 深回放脚本”必须复用同一条真实承继入口，
     // 避免按钮文案按真实承继身份显示，真正重开时却又读回一份未归一化快照。
     var carry = normalizeCarrySnapshot((S && S._carry) || carryOver || null);
     if (carry && S) S._carry = carry;
-    startNextGeneration(nextStart || 'establishment');
+    startNextGeneration(nextStart || 'establishment', nextGender);
   }
   function restartFromCarry(carry, gen) {
     generation = Math.max(2, gen || 2);
@@ -31917,7 +33222,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   // ── 启动（若本地已有未结束存档则自动续玩，刷新页面不再丢进度）──
   function restartAt16() { installDelegation(); generation = 1; carryOver = null; lineageHistory = []; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'establishment' }); renderStatus(); renderStage(); renderLedger(); updateSaveBannerUI(); window.scrollTo({ top: 0 }); }
-  function restartFromBirth() { installDelegation(); generation = 1; carryOver = null; lineageHistory = []; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'childhood' }); renderStatus(); renderStage(); renderLedger(); updateSaveBannerUI(); window.scrollTo({ top: 0 }); }
+  function restartFromBirth() { installDelegation(); generation = 1; carryOver = null; lineageHistory = []; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'childhood', gender: '男' }); renderStatus(); renderStage(); renderLedger(); updateSaveBannerUI(); window.scrollTo({ top: 0 }); }
+  function restartFromBirthFemale(startAt) { installDelegation(); generation = 1; carryOver = null; lineageHistory = []; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: startAt === 'establishment' ? 'establishment' : 'childhood', gender: '女' }); renderStatus(); renderStage(); renderLedger(); updateSaveBannerUI(); window.scrollTo({ top: 0 }); }
   document.getElementById('btn-restart').addEventListener('click', function () {
     var stg = getStorage();
     if (stg) stg.clear();
@@ -31928,6 +33234,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var stg = getStorage();
     if (stg) stg.clear();
     restartAt16();
+  });
+  var _btnFemale = document.getElementById('btn-restart-female');
+  if (_btnFemale) _btnFemale.addEventListener('click', function () {
+    var stg = getStorage();
+    if (stg) stg.clear();
+    restartFromBirthFemale('childhood');
   });
   installDelegation();
   (function bootInitialRun() {
@@ -31988,7 +33300,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       restart: restartFromBirth,
       restartAt16: restartAt16,
       restartFromBirth: restartFromBirth,
-      restartWithHeir: function () { restartWithHeir('establishment'); },
+      restartFromBirthFemale: restartFromBirthFemale,
+      restartWithHeir: function (nextStart, nextGender) { restartWithHeir(nextStart || 'establishment', nextGender); },
       restartFromCarry: restartFromCarry,
       getFoundingSnapshotId: function () { return selectedFoundingSnapshotId; },
       getFoundingSnapshots: function () { return JSON.parse(JSON.stringify(FOUNDING_SNAPSHOTS)); },

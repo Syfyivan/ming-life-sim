@@ -1410,7 +1410,7 @@ function runCrossGenReplay() {
         && JSON.stringify(carryOver) === JSON.stringify(carry)
         && establishmentCarryApplied(carry, establishmentState)
         && deathStageCoversCarry(carry, deathStage)
-        && choices.length === 5
+        && choices.length >= 5
         && hintsOk
         && routedPhase === expectedPhase[route]
         && runtimeCarryApplied(route, carry, routedState)
@@ -43386,6 +43386,233 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
   return { examMatrix, checks, ok: Object.values(checks).every(Boolean) };
 }
 
+function runV04HighCeilingRoutesRegression() {
+  // 1) 路径六：市镇创业·实业致富（开坊→雇工→扩坊至5阶江南巨富→出海→完整走完一生）
+  const hVenture = createHarness();
+  hVenture.api.setWorldEventsEnabled(false);
+  hVenture.api.restartAt16();
+  hVenture.api.setRandomSequence(new Array(40).fill(0.1)); // 保证出海顺风
+  chooseRoute(hVenture.api, '路径六 · 市镇创业·实业致富');
+  hVenture.api.patchState({ 白银: 6, 铜钱: 2400, 识字: true, 识字层级: 2, 技艺: '篾木泥水', 技艺进度: 4, 体魄: 90 });
+  let vGuard = 0;
+  while (hVenture.api.getPhase() === 'venture' && vGuard++ < 30) {
+    const acts = hVenture.api.getAvailableActions().filter((a) => a.can);
+    if (acts.some((a) => a.id === 'v_pick_loom')) {
+      hVenture.api.pickAction('v_pick_loom');
+      if (acts.some((a) => a.id === 'v_rest')) hVenture.api.pickAction('v_rest');
+    } else {
+      if (acts.some((a) => a.id === 'v_expand')) hVenture.api.pickAction('v_expand');
+      if (acts.some((a) => a.id === 'v_sea_trade')) hVenture.api.pickAction('v_sea_trade');
+      if (acts.some((a) => a.id === 'v_hire')) hVenture.api.pickAction('v_hire');
+      if (acts.some((a) => a.id === 'v_operate')) hVenture.api.pickAction('v_operate');
+      if (acts.some((a) => a.id === 'v_rest')) hVenture.api.pickAction('v_rest');
+    }
+    hVenture.api.commit();
+    hVenture.api.next();
+  }
+  const venturePostRoute = clone(hVenture.api.getState());
+  const ventureEnteredMarriage = hVenture.api.getPhase() === 'marriage';
+  hVenture.api.patchState({ 年龄: 56, 妻室: true, 子数: 1, 体魄: 85, 老季: 1, 老旬: 1 });
+  hVenture.api.enterPhase('elder');
+  const ventureElderHasDividend = hVenture.api.getAvailableActions().some((a) => a.id === 'e_elder_venture_dividend');
+  hVenture.api.pickAction('e_elder_venture_dividend');
+  hVenture.api.commit();
+  hVenture.api.enterPhase('death');
+  const ventureDeathHtml = hVenture.elements.get('stage').innerHTML;
+
+  // 2) 路径七：方外修道·入山问道（全真清修→炼丹→嘉靖献方敕封真人→高寿羽化传说）
+  const hDaoist = createHarness();
+  hDaoist.api.setWorldEventsEnabled(false);
+  hDaoist.api.restartAt16();
+  hDaoist.api.setRandomSequence(new Array(40).fill(0.1)); // 保证丹成与献方成功
+  hDaoist.api.patchState({ 白银: 4, 铜钱: 1600, 识字: true, 识字层级: 2, 体魄: 85 });
+  chooseRoute(hDaoist.api, '路径七 · 方外修道·入山问道');
+  let dGuard = 0;
+  while (hDaoist.api.getPhase() === 'daoist' && dGuard++ < 30) {
+    const acts = hDaoist.api.getAvailableActions().filter((a) => a.can);
+    if (acts.some((a) => a.id === 'd_sect_quanzhen')) {
+      hDaoist.api.pickAction('d_sect_quanzhen');
+      if (acts.some((a) => a.id === 'd_rest')) hDaoist.api.pickAction('d_rest');
+    } else {
+      if (acts.some((a) => a.id === 'd_court')) hDaoist.api.pickAction('d_court');
+      if (acts.some((a) => a.id === 'd_alchemy')) hDaoist.api.pickAction('d_alchemy');
+      if (acts.some((a) => a.id === 'd_wander')) hDaoist.api.pickAction('d_wander');
+      if (acts.some((a) => a.id === 'd_meditate')) hDaoist.api.pickAction('d_meditate');
+      if (acts.some((a) => a.id === 'd_herb')) hDaoist.api.pickAction('d_herb');
+      if (acts.some((a) => a.id === 'd_ritual')) hDaoist.api.pickAction('d_ritual');
+    }
+    hDaoist.api.commit();
+    hDaoist.api.next();
+  }
+  const daoistPostRoute = clone(hDaoist.api.getState());
+  hDaoist.api.patchState({ 年龄: 58, 体魄: 86, 老季: 1, 老旬: 1 });
+  hDaoist.api.enterPhase('elder');
+  const daoistElderHasRetreat = hDaoist.api.getAvailableActions().some((a) => a.id === 'e_elder_daoist_retreat');
+  hDaoist.api.pickAction('e_elder_daoist_retreat');
+  hDaoist.api.commit();
+  hDaoist.api.enterPhase('death');
+  const daoistDeathState = clone(hDaoist.api.getState());
+  const daoistDeathHtml = hDaoist.elements.get('stage').innerHTML;
+
+  // 3) 路径八：抗倭投军·疆场立功（操练鸳鸯阵→研读《纪效新书》→破倭斩首升抗倭守备）
+  const hMil = createHarness();
+  hMil.api.setWorldEventsEnabled(false);
+  hMil.api.restartAt16();
+  hMil.api.setRandomSequence(new Array(40).fill(0.1)); // 保证破倭大捷
+  hMil.api.patchState({ 识字: true, 识字层级: 2, 体魄: 90, 铜钱: 1200 });
+  chooseRoute(hMil.api, '路径八 · 抗倭投军·疆场立功');
+  let mGuard = 0;
+  while (hMil.api.getPhase() === 'military' && mGuard++ < 30) {
+    const acts = hMil.api.getAvailableActions().filter((a) => a.can);
+    if (acts.some((a) => a.id === 'mil_battle')) hMil.api.pickAction('mil_battle');
+    if (acts.some((a) => a.id === 'mil_strategy')) hMil.api.pickAction('mil_strategy');
+    if (acts.some((a) => a.id === 'mil_drill')) hMil.api.pickAction('mil_drill');
+    if (acts.some((a) => a.id === 'mil_rest')) hMil.api.pickAction('mil_rest');
+    hMil.api.commit();
+    hMil.api.next();
+  }
+  const milPostRoute = clone(hMil.api.getState());
+  hMil.api.patchState({ 年龄: 56, 妻室: true, 子数: 1, 体魄: 82, 老季: 1, 老旬: 1 });
+  hMil.api.enterPhase('elder');
+  const milElderHasMemoir = hMil.api.getAvailableActions().some((a) => a.id === 'e_elder_military_memoir');
+  hMil.api.enterPhase('death');
+  const milDeathHtml = hMil.elements.get('stage').innerHTML;
+
+  // 4) 跨路线中年创业（读书人攒够银子中途开坊）+ 生员年末优免豁免300文差役 + 置田归顾家 + 后台不偷扣h_hire 300文
+  const hCross = createHarness();
+  hCross.api.setWorldEventsEnabled(false);
+  hCross.api.restartAt16();
+  chooseRoute(hCross.api, '路径五 · 读书应举');
+  hCross.api.patchState({
+    年龄: 34, 妻室: true, 子数: 1, 生员身份: true, 童试层级: 3, 优免启用: true, 识字: true,
+    白银: 6, 铜钱: 1200, 存米: 4, 负债银: 0, 体魄: 86, 家年: 1, 家季: 4, 家旬: 3
+  });
+  hCross.api.enterPhase('family');
+  hCross.api.patchState({ 家季: 4, 家旬: 3, 白银: 6, 铜钱: 1200, 存米: 4, 优免启用: true, 生员身份: true });
+  const crossHasStartVenture = hCross.api.getAvailableActions().some((a) => a.id === 'f_start_venture');
+  hCross.api.pickAction('f_start_venture');
+  hCross.api.commit();
+  const crossAfterFamily = clone(hCross.api.getState());
+  const crossFamilyResolve = hCross.elements.get('stage').innerHTML;
+
+  // 校验当户后台自动结算中/下旬不会偷扣 h_hire (-300文)
+  const hNoAutoHire = createHarness();
+  hNoAutoHire.api.setWorldEventsEnabled(false);
+  hNoAutoHire.api.restartAt16();
+  hNoAutoHire.api.setRandomSequence(new Array(20).fill(0.95)); // 排除外生 rollShock 米价腾贵干扰
+  chooseRoute(hNoAutoHire.api, '路径五 · 读书应举');
+  hNoAutoHire.api.patchState({ 生员身份: true, 童试层级: 3, 优免启用: true, 铜钱: 1500, 白银: 2, 存米: 3, 户年: 1, 户季: 1, 户旬: 1 });
+  hNoAutoHire.api.enterPhase('household');
+  const copperBeforeAutoXun = hNoAutoHire.api.getState().铜钱;
+  hNoAutoHire.api.pickAction('h_rest');
+  hNoAutoHire.api.commit();
+  hNoAutoHire.api.playerNext(); // 自动结算中旬和下旬并停在夏清账·上旬
+  const noAutoHireLedgerText = JSON.stringify(hNoAutoHire.api.getLedger());
+  const noAutoHireStole300 = !noAutoHireLedgerText.includes('雇工顾住田面')
+    && !hNoAutoHire.api.getLedger().some((e) => (e.deltas || []).some((d) => d.k === '铜钱' && d.d <= -300));
+
+  // 校验晚年买田归在“顾家”而非“挣钱”
+  hCross.api.patchState({ 年龄: 55, 白银: 10, 铜钱: 1500, 体魄: 85, 老季: 2, 老旬: 1 });
+  hCross.api.enterPhase('elder');
+  const crossElderHtml = hCross.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  const buyLandCardMatch = crossElderHtml.match(/<button[^>]*data-id="e_elder_buy_land"[\s\S]*?<\/button>/);
+  const buyLandUnderGuJia = !!(buyLandCardMatch && buyLandCardMatch[0].includes('顾家') && !buyLandCardMatch[0].includes('挣钱'));
+
+  // 5) 女子新人生（明代江南闺阁女线）
+  const hFem = createHarness();
+  hFem.api.setWorldEventsEnabled(false);
+  hFem.api.restartFromBirthFemale('establishment');
+  const femChoices = hFem.api.getChoices().map((c) => c.name);
+  hFem.api.choose(0); // 女线一 · 江南织坊女东家
+  hFem.api.next();
+  const femState = clone(hFem.api.getState());
+  const femStatusHtml = hFem.elements.get('status').innerHTML;
+
+  // 6) 第2代真实世系校验：生员独子重开后，先父已辞世、无虚构长兄、年代绝不倒跳，且支持从1岁重开幼年！
+  const hGen2 = createHarness();
+  hGen2.api.setWorldEventsEnabled(false);
+  hGen2.api.restartAt16();
+  chooseRoute(hGen2.api, '路径五 · 读书应举');
+  hGen2.api.patchState({ 年龄: 58, 生员身份: true, 童试层级: 3, 优免启用: true, 身份: '民籍·生员', 妻室: true, 子数: 1, 女数: 0, 白银: 6, 铜钱: 2000, 存米: 4, 田亩: 5 });
+  hGen2.api.enterPhase('death');
+  const gen1DeathAge = hGen2.api.getState().年龄;
+  const gen1DeathEraYear = hGen2.window.__MING_WORLD.eraYearNumber(hGen2.api.getState(), 1);
+  const gen1DeathHtml = hGen2.elements.get('stage').innerHTML;
+  hGen2.api.restartWithHeir('establishment');
+  const gen2State = clone(hGen2.api.getState());
+  const gen2StageHtml = hGen2.elements.get('stage').innerHTML;
+  const gen2EraYear = hGen2.window.__MING_WORLD.eraYearNumber(gen2State, 2);
+
+  // 同时校验从 1 岁重开第 2 代幼年按钮路径
+  const hGen2Child = createHarness();
+  hGen2Child.api.setWorldEventsEnabled(false);
+  hGen2Child.api.restartAt16();
+  chooseRoute(hGen2Child.api, '路径五 · 读书应举');
+  hGen2Child.api.patchState({ 年龄: 58, 生员身份: true, 童试层级: 3, 优免启用: true, 妻室: true, 子数: 1, 白银: 5, 存米: 4, 田亩: 5 });
+  hGen2Child.api.enterPhase('death');
+  hGen2Child.api.restartWithHeir('childhood');
+  const gen2ChildPhase = hGen2Child.api.getPhase();
+  const gen2ChildAge = hGen2Child.api.getState().年龄;
+
+  const checks = {
+    ventureTycoonFullLoop: ventureEnteredMarriage
+      && venturePostRoute.工坊规模 === 5
+      && venturePostRoute.累计海贸次 >= 1
+      && ventureElderHasDividend
+      && ventureDeathHtml.includes('江南巨富传世')
+      && (hVenture.window.__INV || []).length === 0,
+    daoistCourtAndImmortalLegend: daoistPostRoute.道派 === '武当全真派'
+      && daoistPostRoute.敕封真人 === true
+      && daoistPostRoute.优免启用 === true
+      && daoistElderHasRetreat
+      && daoistDeathState.年龄 >= 82
+      && daoistDeathHtml.includes('入山羽化')
+      && (hDaoist.window.__INV || []).length === 0,
+    militaryAntiWokouRankLadder: milPostRoute.军阶 === '抗倭守备'
+      && milPostRoute.优免启用 === true
+      && milPostRoute.抗倭战功次 >= 3
+      && milElderHasMemoir
+      && milDeathHtml.includes('抗倭名将留名')
+      && (hMil.window.__INV || []).length === 0,
+    crossRouteVentureAndExemptCorvee: crossHasStartVenture
+      && crossAfterFamily.工坊规模 >= 1
+      && crossFamilyResolve.includes('差役优免')
+      && buyLandUnderGuJia
+      && noAutoHireStole300
+      && (hCross.window.__INV || []).length === 0
+      && (hNoAutoHire.window.__INV || []).length === 0,
+    femaleModeAuthenticRoutes: femChoices.length === 6
+      && femChoices.some((c) => c.includes('织坊女东家'))
+      && femChoices.some((c) => c.includes('女冠问道'))
+      && femChoices.some((c) => c.includes('巾帼乡勇'))
+      && !femChoices.some((c) => c.includes('读书应举'))
+      && hFem.api.getPhase() === 'venture'
+      && femState.性别 === '女'
+      && femStatusHtml.includes('闺阁女线')
+      && (hFem.window.__INV || []).length === 0,
+    gen2CastChronologyAndChildhoodOption: gen1DeathHtml.includes('btn-pnext-childhood')
+      && gen1DeathHtml.includes('btn-pnext-female')
+      && gen2State.承继身份 === '独子'
+      && gen2EraYear >= gen1DeathEraYear
+      && gen2StageHtml.includes('先父（上一代）')
+      && gen2StageHtml.includes('已辞世')
+      && !gen2StageHtml.includes('老实佃农')
+      && !gen2StageHtml.includes('<b>长兄</b>')
+      && gen2ChildPhase === 'childhood'
+      && gen2ChildAge === 1
+      && (hGen2.window.__INV || []).length === 0
+      && (hGen2Child.window.__INV || []).length === 0
+  };
+  return {
+    venture: { scale: venturePostRoute.工坊规模, seaTrades: venturePostRoute.累计海贸次, silver: venturePostRoute.白银 },
+    daoist: { sect: daoistPostRoute.道派, dao: daoistDeathState.道行, court: daoistPostRoute.敕封真人, deathAge: daoistDeathState.年龄 },
+    military: { rank: milPostRoute.军阶, merit: milPostRoute.军功, wins: milPostRoute.抗倭战功次 },
+    gen2: { gen1DeathAge, gen1DeathEraYear, gen2EraYear, gen2ChildPhase, gen2ChildAge },
+    checks,
+    ok: Object.values(checks).every(Boolean)
+  };
+}
+
 function collectFailures(node, path = 'summary') {
   const failures = [];
   if (Array.isArray(node)) {
@@ -48706,7 +48933,8 @@ const TEST_BUILDERS = {
   designDeliverablesSyncRegression: runDesignDeliverablesSyncRegression,
   playerFacingClarityAndMarriedEconomyRegression: runPlayerFacingClarityAndMarriedEconomyRegression,
   v03ExpansionAndPixelSliceRegression: runV03ExpansionAndPixelSliceRegression,
-  examProgressionCraftAndSurvivalAlwaysVisibleRegression: runExamProgressionCraftAndSurvivalAlwaysVisibleRegression
+  examProgressionCraftAndSurvivalAlwaysVisibleRegression: runExamProgressionCraftAndSurvivalAlwaysVisibleRegression,
+  v04HighCeilingRoutesRegression: runV04HighCeilingRoutesRegression
 };
 
 const TEST_SUITES = {
