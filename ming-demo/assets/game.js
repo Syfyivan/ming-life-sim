@@ -8304,7 +8304,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       ? settleMilitaryFoundingBurden('civilExam:' + S.举业年, { copper: 80, label: '军户原籍这一举业年' })
       : '';
     if (S.举业年 === 1) tracePhase('route:civilExam');
-    if (S.举业年 === 1) {
+    if (S.举业年 === 1 && (S.举季 || 1) === 1 && currentExamXun() === 1 && !ledger.some(function (e) { return e.name === '立身分路·读书应举'; })) {
       var firstYearNotes = baselineNotes.concat(inherited);
       recordEntry('立身分路·读书应举', examBefore, '你把家中有限的银钱、纸墨与人情先压到读书上：供读不等于录取，只意味着这一户先把资源让给你。' + (firstYearNotes.length ? ' 起手先承下这层底子：' + firstYearNotes.join('；') + '。' : '') + (examMilitaryNote ? (' ' + examMilitaryNote) : ''));
     }
@@ -8399,7 +8399,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (st.settle) st.settle(log);       // 该阶段的收尾结算（概率分支等）
     if (st.shock !== false) rollShock(log); // 外部冲击：外生于玩家选择，一程一掷
     clampAttr('体魄'); clampAttr('家族');
-    recordEntry(st.title + '：' + (lifePicks.length ? lifePicks.map(function (p) { return p.name; }).join('、') : '未作安排'), before, '');
+    var ledgerNote = '';
+    if (phase === 'civilExam' && lifePicks.some(function (p) { return p.id === 'e_exam'; })) {
+      var examHeadline = log.filter(function (l) { return /〔(?:县试|府试|院试)回话〕|〔应场受阻〕/.test(String(l && l[0] || '')); })[0];
+      if (S.本年应试结果 && S.本年应试结果 !== '未下场') {
+        ledgerNote = '【应试结果：' + S.本年应试结果 + '】' + (examHeadline ? (' ' + String(examHeadline[0]).slice(0, 64)) : '');
+      } else if (examHeadline) {
+        ledgerNote = String(examHeadline[0]).slice(0, 80);
+      }
+    }
+    recordEntry(st.title + '：' + (lifePicks.length ? lifePicks.map(function (p) { return p.name; }).join('、') : '未作安排'), before, ledgerNote);
     var after = snapshot();
     var balanceLine = '守恒：白银 ' + before.白银 + '→' + after.白银 + ' ｜ 铜钱 ' + before.铜钱 + '→' + after.铜钱 + ' ｜ 存米 ' + before.存米 + '→' + after.存米;
     var rh = '<div class="resolve"><h4>结算 · ' + st.title + '（' + S.年龄 + '岁）</h4>';
@@ -8718,6 +8727,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function examEntryNextStepText() {
+    if (S.生员身份) {
+      return '你已考中生员（秀才），童试三关全部通过！本年余下时节可安心抄书/手艺攒钱、顾家或养身，往后中年还会迎来提学岁考补廪与南京应天府乡试。';
+    }
+    if (S.本年下场 && S.本年应试结果 && S.本年应试结果 !== '未下场') {
+      if (S.本年应试结果 === '落第') {
+        return '今年已下场应试（结果：落第），每年仅可正式下场一次。本年余下时节可攒钱、养身或温书，明年春夏再重新备考' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '。';
+      }
+      return '恭喜！今年已考过【' + S.本年应试结果 + '】！每年仅可正式下场一次，冬清账可安心抄书/手艺攒钱、养身或继续磨文笔，明年春夏再备考下一关「' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '」。';
+    }
     var code = examAttemptStructuralGapCode();
     var season = examSeasonInfo(S.举季 || 1);
     var xun = currentExamXun();
@@ -9023,6 +9041,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     // 让玩家看不出“改选会替换原方案”。
     if (phase === 'civilExam' && currentExamXun() === 1) {
       var keepExamYearOneUpperSupportVisible = !!S
+        && !(S.本年下场 && S.本年应试结果 && S.本年应试结果 !== '未下场' && S.本年应试结果 !== '落第')
         && (S.举业年 || 0) === 1
         && ((S.举季 || 0) === 3 || (S.举季 || 0) === 4)
         && (
@@ -9161,7 +9180,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     // 举业路每旬保底露出一张“可连选”的挣钱/养身兜底卡（抄书/凭手艺接活补贴，或歇息养身），
     // 避免父账与主读法选完后，剩下的精力只能对着纯花钱碎账卡发呆。
     // 注：第3年且延婚/供读双高危、尚未落子时保留 e_delay_upper 以显露急迫婚压；一旦已选定主读法或处于常年，立即确保可连选挣钱/歇息卡露出。
-    if (phase === 'civilExam' && !examPinnedVisibleIds) {
+    if (phase === 'civilExam' && (!examPinnedVisibleIds || (lifePicks.length > 0 && lifeRemainAP() > 0))) {
       var year3DelayUrgent = (S.举业年 || 0) >= 3 && (S.本年延婚牵扯 || 0) >= 3 && (S.供读压力 || 0) >= 3 && lifePicks.length === 0;
       var hasRepeatableUseful = visible.some(function (a) {
         return a && a.can !== false && !a.once && !lifeActionChoiceGroup(a) && (
@@ -9182,6 +9201,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             for (var vi = 1; vi < visible.length; vi += 1) {
               var pv = visible[vi];
               if (!pv || pv.id !== preferredSwapIds[pi]) continue;
+              if (lifePicks.some(function (p) { return p.id === pv.id; })) continue;
               // 若粜米卡当前可用且玩家尚未落子，保留给供读筹款；仅在无米不可用或已落子留余力时优先腾位
               if (/^e_(family|mid|tail)_grain$/.test(pv.id) && pv.can !== false && lifePicks.length === 0) continue;
               foundIdx = vi; break;
@@ -9192,6 +9212,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             for (var si = visible.length - 1; si >= 1; si -= 1) {
               var cand = visible[si];
               if (!cand) continue;
+              if (lifePicks.some(function (p) { return p.id === cand.id; })) continue;
               var grp = lifeActionChoiceGroup(cand);
               if (grp && grp.id === 'exam-study-mode') continue;
               if (['e_exam', 'e_guarantee', 'e_family_cash', 'e_winter_debt_note', 'e_fail_tutor_bridge'].indexOf(cand.id) >= 0) continue;
@@ -9297,8 +9318,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       }
       if (id === 'e_copy') return '挣现钱：不花现钱即可接，直接挣铜钱缓解供读，同时攒教书抄账后路与文笔。';
       if (id === 'e_rest' || id === 'e_mend') return '保底：先保住身体；不直接推进读书主线。';
-      if (id === 'e_delay_upper' || id === 'e_delay_split') return '【防额外扣费】提前安顿婚期口风与杂费，避免旬末被额外扣碎钱或加重供读压力；不急时可跳过。';
-      if (/^e_year\d_/.test(id)) return '【防旬末漏耗】本季专项小账：选它花小钱顺带推进材料/稳供读，并免除本旬末额外摩擦扣费；手头紧时也可跳过不选。';
+      if (id === 'e_delay_upper' || id === 'e_delay_split') return '【不选会怎样】不会立刻扣现钱，但拖婚压力会继续累高并拉低考场胜率；手头紧或今年已考完时可跳过不选。';
+      if (/^e_year\d_/.test(id)) return '【不选会怎样】若本旬也没选抄书、父账、半耕或歇息，旬末会额外硬扣 40–100 文杂费（没钱则扣体魄/家族）；若已选抄书、父账或歇息则可跳过不花这笔钱！';
       if (actionKind(a) === '养身') return '保底：这一步保身体，不直接推进考试资格。';
       if (actionKind(a) === '挣钱') return '岔路：这一步先解决现钱，不直接推进考试资格。';
     }
