@@ -1,0 +1,683 @@
+(function () {
+  'use strict';
+
+  var DATA = window.MING_V1_DATA;
+  var STATE = window.MING_V1_STATE;
+  var SIM = window.MING_V1_SIM;
+  var ART = window.MING_V1_ART;
+
+  var ui = {
+    view: 'setup', // 'setup' | 'play'
+    setup: {
+      gender: 'random', // 'random' | '男' | '女'
+      originId: 'tenant',
+      startMode: 'childhood'
+    },
+    sideTab: 'cast', // 'cast' | 'skills' | 'ledger' | 'chronicle'
+    matchModalOpen: false,
+    matchFeedback: '',
+    heirOpts: {
+      childIndex: 0,
+      startMode: 'childhood',
+      gender: 'auto'
+    }
+  };
+
+  var S = null;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function remainAP() {
+    if (!S) return 0;
+    var used = (S.picks || []).length;
+    return Math.max(0, (S.apMax || 0) - used);
+  }
+
+  function stageLabel(st) {
+    if (st === 'childhood') return '幼年成长';
+    if (st === 'choose_route') return '十六立身';
+    if (st === 'youth') return '青年成业';
+    if (st === 'adult') return '壮年持家';
+    if (st === 'elder') return '晚年晚晴';
+    return '一生落幕';
+  }
+
+  function stageNarrative(S) {
+    var era = DATA.formatMingYear(S.adYear);
+    if (S.stage === 'childhood') {
+      if (S.age <= 2) return era + '，你在江南一户' + S.originName + '呱呱坠地。灶下柴烟袅袅，屋梁挂着几串干菜，全家正盘算着如何把你安稳养大。';
+      if (S.age <= 7) return era + '，你已' + S.age + '岁，正是开蒙认字或初学手艺的好年纪。' + (S.carryNote || '父母看着你渐长，盘算着给你铺哪块立身底子。');
+      if (S.age <= 12) return era + '，你已' + S.age + '岁，懂事伶俐，已能帮家里搭把手，也能趁着少年时光磨出一两样本事。';
+      return era + '，你已十五岁（' + (S.gender === '女' ? '将及笄' : '将成丁入黄册') + '），明年就要真正择路立身。抓紧这最后一年把识字、手艺或筋骨再扎实一层。';
+    }
+    if (S.stage === 'choose_route') {
+      return era + '，你已十六岁！' + (S.carryNote ? (S.carryNote + ' ') : '') + '少年底子已打下（识字' + S.skills.literacy + ' · 手艺' + S.skills.craft + ' · 农事' + S.skills.farm + ' · 武艺' + S.skills.martial + '），今朝立身，你先踏上哪一条江南活路？';
+    }
+    if (S.stage === 'youth') {
+      var spouseHint = S.spouse ? ('与' + S.spouse.name + '新婚共济，') : (S.age >= 20 ? '年过二十已可托媒相看议亲（也可自在独身），' : '');
+      return era + '，你' + S.age + '岁，正走在「' + S.routeName + '」的青年立身期。' + spouseHint + '眼下精力充沛，最宜打磨核心本事、攒本钱与广结乡里人情。';
+    }
+    if (S.stage === 'adult') {
+      var homeHint = S.spouse
+        ? ('家中与' + S.spouse.name + '相伴（夫妻情分 ' + S.spouse.affection + '/100）' + (S.children.length ? ('，膝下育有 ' + S.children.length + ' 名儿女') : '，尚在二人世界') + '。')
+        : '你眼下独身自在，全副心气尽可押在志业、交友或择偶成家上。';
+      return era + '，你已' + S.age + '岁，行至壮年持家之岁。' + homeHint + '每程跨度三年，后台已自动替你理清柴米口粮与常态收支，你只管定夺最要紧的人生大事。';
+    }
+    if (S.stage === 'elder') {
+      return era + '，你已' + S.age + '岁，步入江南晚晴。' + (S.health >= 65 ? '老当益壮，依然大有可为：著书授徒、再圆功名梦、置田传家、泛舟游山水或亲择嗣子！' : '岁数渐高，宜放缓脚步、品茶将养、把家业与心愿稳妥托付。');
+    }
+    return '';
+  }
+
+  function renderTopbar() {
+    var el = document.getElementById('topbar');
+    if (ui.view === 'setup' || !S) {
+      el.innerHTML =
+        '<div class="topbar-inner">' +
+          '<div class="topbar-row">' +
+            '<div class="brand">明·江南一生 <span class="brand-seal">v1.0</span></div>' +
+            '<div class="top-meta">明代江南普通人人生模拟 · 不评分 · 只记真账 · 人物鲜活</div>' +
+            '<div class="top-actions">' +
+              '<a class="btn-ghost" href="../index.html" style="text-decoration:none">项目主页</a>' +
+              '<a class="btn-ghost" href="../ming-demo/" style="text-decoration:none">旧版 Demo</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var rem = remainAP();
+    var debtHtml = S.debt > 0 ? '<span class="hud-pill warn">债 <b>' + S.debt + '两</b></span>' : '';
+    var apHtml = (S.stage !== 'choose_route' && S.stage !== 'death')
+      ? '<span class="hud-pill ap-pill" title="' + esc(SIM.apReason(S)) + '">可用精力 <b>' + rem + ' / ' + S.apMax + '</b></span>'
+      : '';
+
+    el.innerHTML =
+      '<div class="topbar-inner">' +
+        '<div class="topbar-row">' +
+          '<div class="brand">明·江南一生 <span class="brand-seal">第' + S.generation + '代</span></div>' +
+          '<div class="top-meta">' +
+            '<strong>' + S.age + '岁 · ' + esc(STATE.identityLabel(S)) + '</strong>' +
+            '<span>' + esc(DATA.formatMingYear(S.adYear)) + '</span>' +
+            '<span>· ' + esc(stageLabel(S.stage)) + '</span>' +
+          '</div>' +
+          '<div class="top-actions">' +
+            '<button class="btn-ghost" data-ui="go-setup">新开人生</button>' +
+            '<a class="btn-ghost" href="../index.html" style="text-decoration:none">主页</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hud-strip">' +
+          '<span class="hud-pill">银 <b>' + S.silver + '两</b></span>' +
+          '<span class="hud-pill info">钱 <b>' + S.copper + '文</b></span>' +
+          '<span class="hud-pill">米 <b>' + S.rice + '石</b></span>' +
+          '<span class="hud-pill">田 <b>' + S.land + '亩</b></span>' +
+          debtHtml +
+          '<span class="hud-pill good">体魄 <b>' + S.health + '</b></span>' +
+          '<span class="hud-pill good">心气 <b>' + S.mood + '</b></span>' +
+          '<span class="hud-pill">家族 <b>' + S.family + '</b></span>' +
+          apHtml +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderSetupView() {
+    var saved = STATE.loadState();
+    var savedBar = saved.ok
+      ? '<div class="turn-recap" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:0">' +
+          '<div><strong>检测到自动存档</strong><div style="color:var(--muted);font-size:.8rem">' + esc(saved.summary) + '</div></div>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button class="btn-primary" data-ui="resume-save" style="padding:8px 18px;font-size:.84rem">读档继续 →</button>' +
+            '<button class="btn-ghost" data-ui="clear-save">清除存档</button>' +
+          '</div>' +
+        '</div>'
+      : '';
+
+    var genderOpts = [
+      { id: 'random', title: '随机投胎', sub: '听凭天命降生为男儿或女子' },
+      { id: '男', title: '男子开局', sub: '可走科举功名、商号、机坊、修道、抗倭等 7 路' },
+      { id: '女', title: '女子开局', sub: '可走晚明闺塾诗社才女、织坊女东家、女冠、巾帼抗倭等 7 路' }
+    ];
+    var startOpts = [
+      { id: 'childhood', title: '从 1 岁出生（推荐）', sub: '4 程紧凑幼年（1/6/10/15岁），亲手打下识字、手艺、农事与体魄底子' },
+      { id: 'establishment', title: '直接从 16 岁立身', sub: '跳过幼年，直接从十六岁七路分叉开启江南风云' }
+    ];
+
+    var html = '<section class="panel setup-hero">' +
+      savedBar +
+      '<div class="setup-kicker">MING JIANGNAN · 1551–1644 · REBUILT V1.0</div>' +
+      '<h1 class="setup-title">一户人家，一生烟火。</h1>' +
+      '<p class="setup-sub">彻底砍掉冗杂碎账按钮，柴米税役由底层账本自动守恒结算；每一程只做真正改变命运与情感的抉择——从十六立身、相看成家、新婚添丁到儿女长成与多代传世。</p>';
+
+    html += '<div class="setup-block"><h3>一、择定降生性别（不再塞在顶栏）</h3><div class="seg-row">';
+    genderOpts.forEach(function (g) {
+      html += '<button class="seg-btn' + (ui.setup.gender === g.id ? ' active' : '') + '" data-setup-gender="' + g.id + '">' +
+        '<strong>' + esc(g.title) + '</strong><small>' + esc(g.sub) + '</small></button>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="setup-block"><h3>二、择定初代出生家世（明代民籍 / 军籍 / 匠籍）</h3><div class="origin-grid">';
+    DATA.ORIGINS.forEach(function (o) {
+      html += '<button class="origin-card' + (ui.setup.originId === o.id ? ' active' : '') + '" data-setup-origin="' + o.id + '">' +
+        '<span class="tag">' + esc(o.registry) + '</span>' +
+        '<strong>' + esc(o.name) + '</strong>' +
+        '<p>' + esc(o.desc) + '</p>' +
+        '<div class="res">银' + o.start.silver + '两 · 钱' + o.start.copper + '文 · 米' + o.start.rice + '石 · 田' + o.start.land + '亩' + (o.start.debt ? (' · 债' + o.start.debt + '两') : '') + '</div>' +
+      '</button>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="setup-block"><h3>三、择定启程年纪</h3><div class="seg-row">';
+    startOpts.forEach(function (st) {
+      html += '<button class="seg-btn' + (ui.setup.startMode === st.id ? ' active' : '') + '" data-setup-start="' + st.id + '">' +
+        '<strong>' + esc(st.title) + '</strong><small>' + esc(st.sub) + '</small></button>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="setup-footer">' +
+      '<button class="btn-primary" data-ui="start-new">开启这一世江南人生 →</button>' +
+      '<span style="font-size:.8rem;color:var(--muted)">自动保存至浏览器本地 · 严格三币守恒 · 绝无评分排名</span>' +
+    '</div></section>';
+
+    return html;
+  }
+
+  function renderSidePanel() {
+    var tabs = [
+      { id: 'cast', label: '人物羁绊' },
+      { id: 'skills', label: '能力阶梯' },
+      { id: 'ledger', label: '流水账本' },
+      { id: 'chronicle', label: '平生纪事' }
+    ];
+    var h = '<aside class="panel side-panel"><div class="tabs">';
+    tabs.forEach(function (t) {
+      h += '<button class="tab-btn' + (ui.sideTab === t.id ? ' active' : '') + '" data-tab="' + t.id + '">' + t.label + '</button>';
+    });
+    h += '</div><div class="side-body">';
+
+    if (ui.sideTab === 'cast') {
+      if (S.spouse) {
+        var aff = S.spouse.affection || 60;
+        var affLabel = aff >= 85 ? '琴瑟和鸣' : (aff >= 75 ? '举案齐眉·增收+90' : (aff >= 55 ? '相敬如宾' : '待多关怀'));
+        h += '<div class="npc-card highlight">' +
+          '<div class="npc-head"><strong>' + (S.gender === '女' ? '夫君' : '妻室') + ' · ' + esc(S.spouse.name) + '</strong><span>' + esc(S.spouse.trait) + '</span></div>' +
+          '<p>' + esc(S.spouse.personality) + '</p>' +
+          '<div style="display:flex;justify-content:space-between;font-size:.72rem;margin-top:6px"><span>夫妻情分 · ' + affLabel + '</span><b>' + aff + '/100</b></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + aff + '%"></div></div>' +
+        '</div>';
+      } else {
+        h += '<div class="npc-card"><div class="npc-head"><strong>婚室状况</strong><span>未婚</span></div>' +
+          '<p>' + (S.age >= 20 ? '已至适婚年纪，可随时托媒相看选伴，也可自在独身一生。' : '尚未及婚龄，待年满二十即可相看议亲。') + '</p></div>';
+      }
+
+      if (S.children.length) {
+        S.children.forEach(function (c) {
+          var cAge = Math.max(0, S.age - (c.bornAge || S.age));
+          h += '<div class="npc-card highlight">' +
+            '<div class="npc-head"><strong>' + (c.adopted ? '过继嗣子' : (c.sex === '男' ? '爱子' : '爱女')) + ' · ' + esc(c.name) + '</strong><span>' + cAge + '岁 · ' + esc(c.sex) + '</span></div>' +
+            '<p>志向/近况：' + esc(c.aspiration || '成长中') + '</p>' +
+          '</div>';
+        });
+      }
+
+      var f = S.cast.father;
+      h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(f.role) + '</strong><span>' + esc(f.status) + '</span></div><p>' + esc(f.note) + '</p></div>';
+      var m = S.cast.mother;
+      h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(m.role) + '</strong><span>' + esc(m.status) + '</span></div><p>' + esc(m.note) + '</p></div>';
+      if (S.cast.brother) {
+        var b = S.cast.brother;
+        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(b.role) + '</strong><span>' + esc(b.status) + '</span></div><p>' + esc(b.note) + '</p></div>';
+      }
+      var p = S.cast.peer;
+      h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(p.role) + ' · ' + esc(p.name) + '</strong><span>情谊 ' + p.trust + '</span></div><p>平行人生：' + esc(p.track) + '。' + esc(p.note) + '</p></div>';
+    } else if (ui.sideTab === 'skills') {
+      var wealth = STATE.computeWealthTier(S);
+      h += '<div class="npc-card highlight"><div class="npc-head"><strong>当前家境 · ' + esc(wealth.label) + '</strong><span>' + esc(S.registry) + '</span></div><p>' + esc(wealth.note) + (S.taxExempt ? '（已享丁役优免）' : '') + '</p></div>';
+
+      // 路线专属晋级阶梯
+      if (S.gender === '男' && (S.route === 'scholar' || S.examTier > 0)) {
+        var tier = DATA.EXAM_TIERS[Math.min(S.examTier, DATA.EXAM_TIERS.length - 1)];
+        h += '<div class="npc-card"><div class="npc-head"><strong>科举功名阶梯</strong><span>第 ' + S.examTier + '/6 阶</span></div>' +
+          '<p>当前：<b>' + esc(tier.name) + '</b>' + (tier.nextExam ? (' → 下一关：<b>' + esc(tier.nextExam) + '</b>') : '（已登进士巅峰）') + '</p></div>';
+      }
+      if (S.route === 'literati_lady') {
+        var lf = DATA.LADY_FAME_TIERS[Math.min(S.ladyFame || 0, DATA.LADY_FAME_TIERS.length - 1)];
+        h += '<div class="npc-card"><div class="npc-head"><strong>江南才女名望</strong><span>第 ' + S.ladyFame + '/4 阶</span></div>' +
+          '<p>当前：<b>' + esc(lf.name) + '</b>' + (lf.nextGoal ? (' → 下一目标：<b>' + esc(lf.nextGoal) + '</b>') : '（已成江南文坛大家）') + '</p></div>';
+      }
+      if (S.ventureScale > 0 || S.route === 'venture') {
+        var vs = DATA.VENTURE_SCALES[Math.min(S.ventureScale || 0, 5)];
+        h += '<div class="npc-card"><div class="npc-head"><strong>市镇实业规模</strong><span>第 ' + S.ventureScale + '/5 阶</span></div>' +
+          '<p>' + esc(vs.name) + '（常态每程利润：铜钱+' + vs.copperProfit + (vs.silverProfit ? (' · 白银+' + vs.silverProfit + '两') : '') + '）</p></div>';
+      }
+      if (S.route === 'daoist') {
+        h += '<div class="npc-card"><div class="npc-head"><strong>修道境界</strong><span>' + esc(S.daoSect || '未定派') + '</span></div>' +
+          '<p>道行 ' + S.daoLevel + ' 层' + (S.daoTitle ? (' · ' + esc(S.daoTitle)) : '') + '（道行≥10 且体魄硬朗可成九旬羽化传奇）</p></div>';
+      }
+      if (S.route === 'military') {
+        var mr = DATA.MILITARY_RANKS[Math.min(S.militaryRank || 0, DATA.MILITARY_RANKS.length - 1)];
+        h += '<div class="npc-card"><div class="npc-head"><strong>抗倭军阶</strong><span>' + esc(mr.name) + '</span></div>' +
+          '<p>累计军功 ' + S.militaryMerit + '（升至抗倭守备即享武职优免）</p></div>';
+      }
+
+      var sks = [
+        { name: '识字 / 文才', val: S.skills.literacy, max: 12 },
+        { name: '手艺 / 织绣', val: S.skills.craft, max: 12 },
+        { name: '农事 / 耕织', val: S.skills.farm, max: 12 },
+        { name: '武艺 / 胆识', val: S.skills.martial, max: 12 },
+        { name: '商誉 / 乡望', val: S.reputation, max: 15 }
+      ];
+      sks.forEach(function (sk) {
+        var pct = Math.min(100, Math.round((sk.val / sk.max) * 100));
+        h += '<div class="skill-row"><div class="skill-top"><span>' + sk.name + '</span><b>' + sk.val + ' / ' + sk.max + '</b></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
+      });
+    } else if (ui.sideTab === 'ledger') {
+      if (!S.ledger.length) {
+        h += '<p style="font-size:.8rem;color:var(--muted)">尚无流水入账，完成第一程后将在此逐笔列明三币守恒明细。</p>';
+      } else {
+        S.ledger.slice(0, 30).forEach(function (item) {
+          h += '<div class="ledger-item">' +
+            '<strong>' + item.age + '岁 · ' + esc(item.label) + '</strong>' +
+            '<div class="bal">银 ' + item.before.silver + '→' + item.after.silver + ' ｜ 钱 ' + item.before.copper + '→' + item.after.copper + ' ｜ 米 ' + item.before.rice + '→' + item.after.rice + ' ｜ 田 ' + item.before.land + '→' + item.after.land + '</div>' +
+            (item.note ? '<div class="note">' + esc(item.note) + '</div>' : '') +
+          '</div>';
+        });
+      }
+    } else {
+      S.chronicle.slice().reverse().forEach(function (ch) {
+        h += '<div class="chronicle-item">' +
+          '<span class="age">' + ch.age + '岁 · ' + esc(DATA.formatMingYear(ch.adYear)) + '</span>' +
+          '<strong>' + esc(ch.title) + '</strong>' +
+          '<p>' + esc(ch.detail) + '</p>' +
+        '</div>';
+      });
+    }
+
+    h += '</div></aside>';
+    return h;
+  }
+
+  function renderDeathMain() {
+    var ds = S.deathSummary;
+    var kids = S.children || [];
+    var h = '<div class="death-box">' +
+      '<div class="setup-kicker">' + (ds.isImmortal ? 'LEGENDARY ASCENSION · 方外传奇' : 'LIFE CHRONICLE · 一生落幕') + '</div>' +
+      '<h2 class="death-headline">' + esc(ds.headline) + '</h2>' +
+      '<p style="color:var(--muted);margin-bottom:16px">' + esc(ds.body) + '</p>';
+
+    h += '<div class="turn-recap"><h4>身后实存家底（严格守恒 · 零评分排名）</h4>' +
+      '<div style="font-family:var(--mono);font-size:.86rem;color:var(--ink)">白银 ' + S.silver + ' 两 · 铜钱 ' + S.copper + ' 文 · 存米 ' + S.rice + ' 石 · 田产 ' + S.land + ' 亩' + (S.debt > 0 ? (' · 旧债 ' + S.debt + ' 两') : ' · 无负债') + '</div></div>';
+
+    h += '<div class="section-bar"><h3>《家族世系简谱》</h3><small>累计 ' + S.lineageHistory.length + ' 代</small></div><div class="lineage-grid">';
+    S.lineageHistory.forEach(function (row) {
+      h += '<div class="lineage-row"><strong>第 ' + row.generation + ' 代（' + esc(row.gender) + '）· ' + esc(row.identity) + '</strong>' +
+        '<div style="color:var(--muted);font-size:.76rem">' + esc(DATA.formatMingYear(row.birthAdYear)) + ' – ' + esc(DATA.formatMingYear(row.deathAdYear)) + '（享年 ' + row.deathAge + ' 岁）｜ ' + esc(row.estateText) + '</div></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="section-bar"><h3>开启第 ' + (S.generation + 1) + ' 代传承</h3><small>真实承继家底、顺延明代年代、绝不冒出虚构兄长</small></div>';
+
+    if (kids.length > 0) {
+      h += '<div class="seg-row" style="margin-bottom:12px">';
+      kids.forEach(function (c, idx) {
+        h += '<button class="seg-btn' + (ui.heirOpts.childIndex === idx ? ' active' : '') + '" data-heir-child="' + idx + '">' +
+          '<strong>传予 · ' + esc(c.name) + '（' + esc(c.sex) + '）</strong>' +
+          '<small>' + esc(c.aspiration || '承家后辈') + (kids.length >= 2 ? '（诸子析产承半数家底）' : '（独承全部家底）') + '</small></button>';
+      });
+      h += '</div>';
+    } else {
+      h += '<p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">本代未育子嗣，将按明代宗法由旁支贤侄承祧接手本房家业。</p>';
+    }
+
+    h += '<div class="seg-row" style="margin-bottom:16px">' +
+      '<button class="seg-btn' + (ui.heirOpts.startMode === 'childhood' ? ' active' : '') + '" data-heir-start="childhood"><strong>从 1 岁重开第 ' + (S.generation + 1) + ' 代幼年</strong><small>亲历下一代成长与开蒙</small></button>' +
+      '<button class="seg-btn' + (ui.heirOpts.startMode === 'establishment' ? ' active' : '') + '" data-heir-start="establishment"><strong>直接从 16 岁立身接班</strong><small>先父已辞世安葬，直接择路立身</small></button>' +
+    '</div>';
+
+    h += '<div style="display:flex;gap:12px;flex-wrap:wrap">' +
+      '<button class="btn-primary" data-ui="start-next-gen">以第 ' + (S.generation + 1) + ' 代身份续写江南家史 →</button>' +
+      '<button class="btn-secondary" data-ui="go-setup">回到开局另起新族</button>' +
+    '</div></div>';
+
+    return h;
+  }
+
+  function renderMainStage() {
+    if (S.stage === 'death') return '<section class="panel">' + renderDeathMain() + '</section>';
+
+    var h = '<section class="panel">';
+    h += '<div class="scene-banner">' + ART.renderSceneSvg(S) +
+      '<div class="scene-overlay">' +
+        '<div class="scene-badge"><strong>' + esc(stageLabel(S.stage)) + ' · ' + S.age + '岁</strong><div>' + esc(S.routeName) + '</div></div>' +
+        '<div class="scene-climate">' + esc(S.climate.tag) + ' · ' + esc(S.climate.name) + '（米价 ' + S.climate.ricePrice + '文/石）</div>' +
+      '</div></div>';
+
+    h += '<div class="panel-pad">';
+    h += '<div class="narrative-box"><p class="narrative-lead">' + esc(stageNarrative(S)) + '</p>' +
+      '<p class="climate-note">年景：' + esc(S.climate.note) + '</p></div>';
+
+    if (ui.matchFeedback) {
+      h += '<div class="turn-recap" style="border-left-color:var(--accent)"><h4>相看议亲回话</h4><p>' + esc(ui.matchFeedback) + '</p></div>';
+    }
+
+    if (S.turnSummary && !S.activeEvent) {
+      var ts = S.turnSummary;
+      h += '<div class="turn-recap"><h4>上程结算（' + ts.fromAge + '岁 → ' + ts.toAge + '岁）</h4><ul>';
+      ts.logs.forEach(function (line) { h += '<li>' + esc(line) + '</li>'; });
+      h += '</ul>';
+      if (ts.econNotes.length) {
+        h += '<div class="econ-line">底层自动家计：' + esc(ts.econNotes.join(' ｜ ')) + '</div>';
+      }
+      h += '</div>';
+    }
+
+    // 1. 十六岁选路
+    if (S.stage === 'choose_route') {
+      var routes = DATA.getRoutesForGender(S.gender);
+      h += '<div class="section-bar"><h3>十六立身 · 择定你的人生主干（共 ' + routes.length + ' 路）</h3><small>中年后仍可买田、续考或跨路拓展，不会锁死</small></div>';
+      h += '<div class="card-grid">';
+      routes.forEach(function (r) {
+        h += '<button class="act-card" data-choose-route="' + r.id + '">' +
+          '<div class="act-top"><strong>' + esc(r.name) + '</strong><span class="act-ap">' + esc(r.tag) + '</span></div>' +
+          '<div class="act-desc">' + esc(r.summary) + '</div>' +
+          '<div class="act-eff">' + esc(r.unlockHint) + '</div>' +
+        '</button>';
+      });
+      h += '</div></div></section>';
+      return h;
+    }
+
+    // 2. 当程突发际遇卡（先做决定再安排本程精力）
+    if (S.activeEvent) {
+      var ev = S.activeEvent;
+      h += '<div class="event-card">' +
+        '<span class="event-tag">本程际遇 · ' + esc(ev.tag) + '</span>' +
+        '<h3>' + esc(ev.title) + '</h3>' +
+        '<p class="event-scene">' + esc(ev.scene) + '</p>';
+      if (S.activeEventResult) {
+        h += '<div class="event-outcome"><strong>抉择结果（' + esc(S.activeEventResult.choiceLabel) + '）：</strong><br>' + esc(S.activeEventResult.outcomeText) + '</div>' +
+          '<button class="btn-primary" data-ui="dismiss-event">继续安排本程精力 →</button>';
+      } else {
+        h += '<div class="event-choices">';
+        ev.choices.forEach(function (c) {
+          h += '<button class="event-choice-btn" data-ev-choice="' + c.index + '"' + (c.can ? '' : ' disabled') + '>' +
+            '<strong>' + esc(c.label) + '</strong>' +
+            '<div class="meta"><span class="cost">' + esc(c.costText) + '</span><span class="eff">' + esc(c.effectText) + '</span></div>' +
+            (!c.can && c.why ? '<div class="act-why" style="margin-top:5px">' + esc(c.why) + '</div>' : '') +
+          '</button>';
+        });
+        h += '</div>';
+      }
+      h += '</div></div></section>';
+      return h;
+    }
+
+    // 3. 精选行动卡（按分组呈现，绝无碎账杂费按钮）
+    var actions = SIM.getTurnActions(S);
+    var rem = remainAP();
+    var groups = [];
+    var groupMap = {};
+    actions.forEach(function (a) {
+      if (!groupMap[a.group]) {
+        groupMap[a.group] = [];
+        groups.push({ name: a.group, items: groupMap[a.group] });
+      }
+      groupMap[a.group].push(a);
+    });
+
+    h += '<div class="section-bar"><h3>本程安排（可用精力 ' + rem + ' / ' + S.apMax + '）</h3><small>' + esc(SIM.apReason(S)) + '</small></div>';
+
+    groups.forEach(function (g) {
+      h += '<div class="action-group"><div class="group-label">◆ ' + esc(g.name) + '</div><div class="card-grid">';
+      g.items.forEach(function (a) {
+        var count = (S.picks || []).filter(function (pid) { return pid === a.id; }).length;
+        var blocked = !a.can || (!a.isModalAction && ((a.once && count > 0) || rem < a.cost));
+        var whyText = !a.can ? a.why : ((a.once && count > 0) ? '本程已选（可在底部栏点击撤销）' : (rem < a.cost && !a.isModalAction ? '本程精力已用完，可直接结算或撤销重选' : ''));
+        h += '<button class="act-card' + (count > 0 ? ' picked' : '') + '" data-act="' + a.id + '"' + (a.isModalAction ? ' data-modal="match"' : '') + (blocked ? ' disabled' : '') + '>' +
+          '<div class="act-top"><strong>' + esc(a.name) + '</strong><span class="act-ap">' + (a.isModalAction ? '相看' : (count > 0 ? ('已选 ×' + count) : ('精力 ' + a.cost))) + '</span></div>' +
+          '<div class="act-cost">' + esc(a.costText) + '</div>' +
+          '<div class="act-eff">' + esc(a.effectText) + '</div>' +
+          '<div class="act-desc">' + esc(a.desc) + '</div>' +
+          (blocked && whyText ? '<div class="act-why">' + esc(whyText) + '</div>' : '') +
+        '</button>';
+      });
+      h += '</div></div>';
+    });
+
+    h += '</div></section>';
+    return h;
+  }
+
+  function renderDock() {
+    var dock = document.getElementById('dock');
+    if (ui.view !== 'play' || !S || S.stage === 'choose_route' || S.stage === 'death' || S.activeEvent) {
+      dock.style.display = 'none';
+      return;
+    }
+    dock.style.display = 'block';
+    var rem = remainAP();
+    var pips = '';
+    for (var i = 0; i < S.apMax; i++) {
+      pips += '<span class="pip' + (i < rem ? '' : ' used') + '"></span>';
+    }
+    var actions = SIM.getTurnActions(S);
+    var picksHtml = '';
+    if (S.picks.length) {
+      S.picks.forEach(function (pid, idx) {
+        var found = actions.filter(function (a) { return a.id === pid; })[0];
+        var label = found ? found.name : pid;
+        picksHtml += '<button class="pick-pill" data-undo-idx="' + idx + '" title="点击撤销">' + esc(label) + ' <i>×</i></button>';
+      });
+    } else {
+      picksHtml = '<span class="dock-hint">点选上方 1–' + S.apMax + ' 张卡片加入本程计划，无需来回滚页</span>';
+    }
+    var commitTxt = S.stage === 'childhood' ? '结算这一程并长大 →' : '定夺本程并结家计账 →';
+    dock.innerHTML = '<div class="dock-inner">' +
+      '<div class="dock-ap">可用精力 <b>' + rem + '</b> / ' + S.apMax + ' ' + pips + '</div>' +
+      '<div class="dock-picks">' + picksHtml + '</div>' +
+      '<button class="btn-primary" data-ui="commit-turn" style="padding:9px 22px;font-size:.86rem">' + commitTxt + '</button>' +
+    '</div>';
+  }
+
+  function renderModal() {
+    var root = document.getElementById('modal-root');
+    if (!ui.matchModalOpen || !S || S.spouse) {
+      root.innerHTML = '';
+      return;
+    }
+    var cands = SIM.getMatchmakingCandidates(S);
+    var h = '<div class="modal-mask" data-ui="close-match">' +
+      '<div class="modal-box" onclick="event.stopPropagation()">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">' +
+          '<div><div class="setup-kicker">MATCHMAKING · 亲选良缘</div><h3 style="font-family:var(--serif);font-size:1.3rem">托媒相看议亲（择定心仪之人）</h3></div>' +
+          '<button class="btn-ghost" data-ui="close-match">暂不成婚 · 关闭</button>' +
+        '</div>' +
+        '<p style="font-size:.84rem;color:var(--muted);margin-top:6px">三位候选对象各有性情与长处。成婚当程先过新婚燕尔（0男0女），不会秒生娃；婚后陪伴谈心增进情分，来年自渐有添丁喜信。</p>' +
+        '<div class="cand-grid">';
+    cands.forEach(function (c) {
+      h += '<div class="cand-card">' +
+        '<h4>' + esc(c.name) + '</h4>' +
+        '<div class="sub">' + esc(c.origin) + ' · ' + esc(c.trait) + '</div>' +
+        '<p>' + esc(c.personality) + '</p>' +
+        '<p style="color:var(--ink)"><b>喜尚：</b>' + esc(c.likes) + '</p>' +
+        '<div style="font-family:var(--mono);font-size:.74rem;color:var(--accent)">需备礼 ' + c.giftCostCopper + '文 · 奁产+' + c.dowryCopper + '文 · 成算约 ' + c.probPct + '%</div>' +
+        '<button class="btn-primary" style="margin-top:auto;padding:8px 14px;font-size:.82rem" data-propose="' + c.id + '"' + (c.canAfford ? '' : ' disabled') + '>' + (c.canAfford ? ('托媒下聘 · 求娶/许配 ' + esc(c.name)) : ('银钱不足 ' + c.giftCostCopper + '文')) + '</button>' +
+      '</div>';
+    });
+    h += '</div></div></div>';
+    root.innerHTML = h;
+  }
+
+  function render(preserveScroll) {
+    var y = preserveScroll ? (window.scrollY || 0) : 0;
+    renderTopbar();
+    var app = document.getElementById('app');
+    if (ui.view === 'setup' || !S) {
+      app.innerHTML = renderSetupView();
+    } else {
+      app.innerHTML = '<div class="workspace">' + renderMainStage() + renderSidePanel() + '</div>';
+    }
+    renderDock();
+    renderModal();
+    if (preserveScroll) {
+      window.scrollTo(0, y);
+    }
+  }
+
+  function startNewGame() {
+    var chosenGender = ui.setup.gender === 'random'
+      ? (Math.random() < 0.5 ? '男' : '女')
+      : ui.setup.gender;
+    S = STATE.createInitialState({
+      originId: ui.setup.originId,
+      gender: chosenGender,
+      startMode: ui.setup.startMode,
+      generation: 1
+    });
+    ui.view = 'play';
+    ui.sideTab = 'cast';
+    ui.matchFeedback = '';
+    STATE.saveState(S);
+    render(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button');
+    if (!btn) {
+      if (ev.target.getAttribute && ev.target.getAttribute('data-ui') === 'close-match') {
+        ui.matchModalOpen = false;
+        render(true);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute('data-setup-gender')) {
+      ui.setup.gender = btn.getAttribute('data-setup-gender');
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-setup-origin')) {
+      ui.setup.originId = btn.getAttribute('data-setup-origin');
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-setup-start')) {
+      ui.setup.startMode = btn.getAttribute('data-setup-start');
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-tab')) {
+      ui.sideTab = btn.getAttribute('data-tab');
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-choose-route')) {
+      if (SIM.chooseRoute(S, btn.getAttribute('data-choose-route'))) {
+        STATE.saveState(S);
+        render(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    if (btn.hasAttribute('data-ev-choice')) {
+      SIM.resolveActiveEvent(S, Number(btn.getAttribute('data-ev-choice')));
+      STATE.saveState(S);
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-modal') && btn.getAttribute('data-modal') === 'match') {
+      ui.matchModalOpen = true;
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-propose')) {
+      var res = SIM.marryCandidate(S, btn.getAttribute('data-propose'));
+      ui.matchModalOpen = false;
+      ui.matchFeedback = res.msg || '';
+      STATE.saveState(S);
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-act')) {
+      var actId = btn.getAttribute('data-act');
+      if (remainAP() > 0) {
+        S.picks.push(actId);
+        render(true);
+      }
+      return;
+    }
+    if (btn.hasAttribute('data-undo-idx')) {
+      var idx = Number(btn.getAttribute('data-undo-idx'));
+      if (idx >= 0 && idx < S.picks.length) {
+        S.picks.splice(idx, 1);
+        render(true);
+      }
+      return;
+    }
+    if (btn.hasAttribute('data-heir-child')) {
+      ui.heirOpts.childIndex = Number(btn.getAttribute('data-heir-child'));
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-heir-start')) {
+      ui.heirOpts.startMode = btn.getAttribute('data-heir-start');
+      render(true);
+      return;
+    }
+
+    var action = btn.getAttribute('data-ui');
+    if (action === 'start-new') { startNewGame(); return; }
+    if (action === 'go-setup') { ui.view = 'setup'; ui.matchModalOpen = false; render(false); return; }
+    if (action === 'resume-save') {
+      var loaded = STATE.loadState();
+      if (loaded.ok) {
+        S = loaded.state;
+        ui.view = 'play';
+        render(false);
+      }
+      return;
+    }
+    if (action === 'clear-save') { STATE.clearSave(); render(true); return; }
+    if (action === 'dismiss-event') {
+      SIM.dismissEventResult(S);
+      STATE.saveState(S);
+      render(false);
+      return;
+    }
+    if (action === 'commit-turn') {
+      ui.matchFeedback = '';
+      SIM.commitTurn(S);
+      STATE.saveState(S);
+      render(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (action === 'close-match') {
+      ui.matchModalOpen = false;
+      render(true);
+      return;
+    }
+    if (action === 'start-next-gen') {
+      S = SIM.startNextGeneration(S, {
+        childIndex: ui.heirOpts.childIndex,
+        startMode: ui.heirOpts.startMode
+      });
+      ui.heirOpts.childIndex = 0;
+      ui.matchFeedback = '';
+      STATE.saveState(S);
+      render(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+  });
+
+  // 首次打开直接进干净创角页（有存档时顶部醒目展示“读档继续”）
+  render(false);
+})();

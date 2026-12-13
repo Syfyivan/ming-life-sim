@@ -54,6 +54,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`Ming Life Sim static server (no live-reload) listening at:`);
   console.log(`  Portal:    http://${HOST}:${PORT}/`);
+  console.log(`  V1.0 App:  http://${HOST}:${PORT}/ming-v1/`);
   console.log(`  Text Demo: http://${HOST}:${PORT}/ming-demo/`);
   console.log(`  Pixel 1st: http://${HOST}:${PORT}/ming-pixel/`);
   console.log(`  GDD:       http://${HOST}:${PORT}/ming-life-sim-gdd/ming-life-sim-gdd.html`);
