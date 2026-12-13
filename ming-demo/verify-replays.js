@@ -43299,6 +43299,31 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
   hLegacySave.api.importSaveSnapshot(exported);
   const importedState = clone(hLegacySave.api.getState());
 
+  // 6. 校验 55 岁晚年（已成家 0男0女 · 生员 · 银12 · 钱2525 · 体魄89）：体魄>=75享3点精力、零“含饴弄孙/与诸子协商”穿帮、露出全部7项晚年志业与逸趣，且立嗣+买田+游江南与五旬中举均正常生效
+  const hElderRich = createHarness();
+  hElderRich.api.setRandomSequence(new Array(20).fill(0.01));
+  chooseRoute(hElderRich.api, '路径五 · 读书应举');
+  hElderRich.api.patchState({
+    年龄: 55, 识字: true, 识字层级: 2, 识字进度: 4, 技艺: '篾木泥水', 技艺进度: 4,
+    生员身份: true, 童试层级: 3, 举业结局: '成生员', 优免启用: true,
+    妻室: true, 子数: 0, 女数: 0, 田亩: 4, 白银: 12, 铜钱: 2525, 存米: 0,
+    体魄: 89, 家族: 100, 文章火候: 5, 老季: 2, 老旬: 1
+  });
+  hElderRich.api.enterPhase('elder');
+  const elderApHealthy = hElderRich.api.getStageAP();
+  const elderRichHtml = hElderRich.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  hElderRich.api.pickAction('e_elder_adopt');
+  hElderRich.api.pickAction('e_elder_buy_land');
+  hElderRich.api.pickAction('e_elder_travel');
+  hElderRich.api.commit();
+  const elderAfterEstate = clone(hElderRich.api.getState());
+  // 再检验五旬老秀才赴南京乡试中举
+  hElderRich.api.patchState({ 老季: 3, 老旬: 1, 本年养老续考: false, 体魄: 85, 白银: 8 });
+  hElderRich.api.enterPhase('elder');
+  hElderRich.api.pickAction('e_elder_xiangshi');
+  hElderRich.api.commit();
+  const elderAfterJuren = clone(hElderRich.api.getState());
+
   const checks = {
     countyIdentityAndRewards: county.postState.童试层级 === 1
       && county.postState.身份.includes('县试已过')
@@ -43346,6 +43371,16 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
       && /data-id="f_xiangshi"/.test(adultXiucaiHtml)
       && /data-id="f_buy_land"/.test(adultXiucaiHtml)
       && (hAdult.window.__INV || []).length === 0,
+    elderRichGameplayAndChildlessClean: elderApHealthy === 3
+      && !elderRichHtml.includes('含饴弄孙')
+      && !elderRichHtml.includes('与诸子协商轮养')
+      && ['e_elder_xiangshi', 'e_elder_teach', 'e_elder_adopt', 'e_elder_buy_land', 'e_elder_mediate', 'e_elder_craft_teach', 'e_elder_travel'].every((id) => elderRichHtml.includes(`data-id="${id}"`))
+      && elderAfterEstate.子数 === 1
+      && elderAfterEstate.田亩 === 5
+      && !!(elderAfterEstate._heirPrep && elderAfterEstate._heirPrep.study === 1)
+      && elderAfterJuren.功名进阶 === '举人'
+      && elderAfterJuren.身份.includes('举人')
+      && (hElderRich.window.__INV || []).length === 0,
     zeroInvariants: county.inv.length === 0 && prefecture.inv.length === 0
   };
   return { examMatrix, checks, ok: Object.values(checks).every(Boolean) };
