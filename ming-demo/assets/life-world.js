@@ -280,6 +280,21 @@
     var cast = S._cast;
     var age = Number(S.年龄 || 1);
 
+    // 兼容旧档：若第2代为独子或旁支继子，清掉旧版遗留的虚构“长兄”
+    if (gen > 1 && cast.brother && (
+      S.承继身份 === '独子' || S.承继身份 === '旁支继子'
+      || (S._carry && (S._carry.承继身份 === '独子' || S._carry.承继身份 === '旁支继子'))
+      || (S.兄弟总数 !== undefined && Number(S.兄弟总数) <= 1)
+      || /独子|旁支/.test(String(S.身份 || ''))
+    )) {
+      cast.brother = null;
+    }
+
+    // 兼容旧档：已婚却尚未初始化夫妻情分的存档，按60（相敬如宾）起步
+    if (S.妻室 && !(Number(S.夫妻情分) > 0)) {
+      S.夫妻情分 = 60;
+    }
+
     // 第2代幼年走到16岁时，先父自然辞世传产；第1代按常规年龄流逝
     if (gen > 1 && age >= 16 && cast.father && cast.father.status !== '已辞世') {
       cast.father.status = '已辞世';
@@ -330,14 +345,15 @@
     var curGirls = cast.children.filter(function (c) { return c.sex === '女'; }).length;
     while (curBoys < targetBoys) {
       var bName = CHILD_NAMES_BOY[(curBoys + Math.floor(hashNum(seed + '|b|' + curBoys) * CHILD_NAMES_BOY.length)) % CHILD_NAMES_BOY.length];
-      cast.children.push({ sex: '男', name: bName, bornAge: Math.max(22, age - 2), aspiration: '未定' });
+      cast.children.push({ sex: '男', name: bName, bornAge: S._justBornAge ? Number(S._justBornAge) : Math.max(20, age - 1), aspiration: '未定' });
       curBoys += 1;
     }
     while (curGirls < targetGirls) {
       var gName = CHILD_NAMES_GIRL[(curGirls + Math.floor(hashNum(seed + '|g|' + curGirls) * CHILD_NAMES_GIRL.length)) % CHILD_NAMES_GIRL.length];
-      cast.children.push({ sex: '女', name: gName, bornAge: Math.max(22, age - 2), aspiration: '持家' });
+      cast.children.push({ sex: '女', name: gName, bornAge: S._justBornAge ? Number(S._justBornAge) : Math.max(20, age - 1), aspiration: '持家' });
       curGirls += 1;
     }
+    if (S._justBornAge) delete S._justBornAge;
 
     // 同步路线关键人物与第 6 位固定人物：同里同甲同龄参照「王小乙」（走与主角不同的平行人生）
     var route = String(S.路线 || '');
@@ -423,7 +439,9 @@
       rows.push('<li><b>同辈手足</b>（无兄长分产）：' + (S.承继身份 === '独子' ? '独承这一房家业，无需与兄长析产。' : '以旁支承祧接手本房旧产，须与族中长老和睦往来。') + '</li>');
     }
     if (cast.wife) {
-      rows.push('<li><b>' + (isFemaleCast ? '夫君' : '妻室') + ' · ' + esc(cast.wife.surname) + '</b>（' + esc(cast.wife.trait) + '）：' + esc(cast.wife.note) + '</li>');
+      var affVal = clamp(Math.round(Number(S && S.夫妻情分) || 60), 0, 100);
+      var affWord = affVal >= 85 ? '琴瑟和鸣' : (affVal >= 72 ? '举案齐眉' : (affVal >= 55 ? '相敬如宾' : '略生罅隙'));
+      rows.push('<li><b>' + (isFemaleCast ? '夫君' : '妻室') + ' · ' + esc(cast.wife.surname) + '</b>（' + esc(cast.wife.trait) + ' · 情分 ' + affVal + '/100 ' + affWord + '）：' + esc(cast.wife.note) + '</li>');
     }
     if (cast.children.length) {
       var kids = cast.children.map(function (c) {
@@ -1068,41 +1086,46 @@
 
     // ─── 6. 举业路（civilExam）专属风波 ───
     if (phase === 'civilExam') {
-      pool.push({
-        id: 'evt_exam_clerk_bribe',
-        tag: '科场暗流',
-        title: '同窗暗约凑银打点礼房书吏',
-        scene: '县试将近，两位家境殷实的同窗拉你进茶楼低声道：礼房书吏透风，每人凑两百文茶水费，既能免去保结刁难，卷子排号也能占个好位置。刘塾师平日最恨这种歪门邪道。',
-        choices: [
-          {
-            label: '严词拒绝，只靠真才实学应试',
-            cost: '无支出',
-            effect: '文章火候+1、家族+3，刘塾师另眼相看',
-            can: function () { return true; },
-            run: function (st, log) {
-              st.文章火候 = (st.文章火候 || 0) + 1;
-              st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
-              recordChronicle(st, '拒贿守正', '童试前拒不同窗凑银通关节，潜心改文，得刘塾师称许。', generation);
-              log.push(['你起身拱手辞谢。刘塾师闻知后连夜替你多批改了两篇八股：文章火候+1、家族+3。', 'good']);
+      if (!S.生员身份) {
+        var examTierForBribe = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
+        var nextExamName = examTierForBribe >= 2 ? '院试' : (examTierForBribe === 1 ? '府试' : '县试');
+        var examClerkRole = examTierForBribe >= 2 ? '学道衙门书吏' : (examTierForBribe === 1 ? '府衙礼房书吏' : '县衙礼房书吏');
+        pool.push({
+          id: 'evt_exam_clerk_bribe',
+          tag: '科场暗流',
+          title: '同窗暗约凑银打点' + examClerkRole,
+          scene: nextExamName + '将近，两位家境殷实的同窗拉你进茶楼低声道：' + examClerkRole + '透风，每人凑两百文茶水费，既能免去保结刁难，卷子排号也能占个好位置。刘塾师平日最恨这种歪门邪道。',
+          choices: [
+            {
+              label: '严词拒绝，只靠真才实学应试',
+              cost: '无支出',
+              effect: '文章火候+1、家族+3，刘塾师另眼相看',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.文章火候 = (st.文章火候 || 0) + 1;
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                recordChronicle(st, '拒贿守正', nextExamName + '前拒不同窗凑银通关节，潜心改文，得刘塾师称许。', generation);
+                log.push(['你起身拱手辞谢。刘塾师闻知后连夜替你多批改了两篇八股：文章火候+1、家族+3。', 'good']);
+              }
+            },
+            {
+              label: '凑出铜钱跟着打点，免被书吏卡手续',
+              cost: '铜钱-200',
+              effect: '保结更顺（保结履历/互结推进），但寒门钱袋大出血',
+              can: function (st) { return (st.铜钱 || 0) >= 200; },
+              why: '铜钱不足200文',
+              run: function (st, log) {
+                spendCopperSafe(st, 200);
+                st.保结履历已具 = true;
+                st.本年保帖底样次数 = (st.本年保帖底样次数 || 0) + 1;
+                st.家族 = clamp((st.家族 || 0) - 2, 0, 100);
+                recordChronicle(st, '随俗打点', nextExamName + '前为免保结遭书吏刁难，咬牙随同窗凑了二百文茶水费。', generation);
+                log.push(['银钱递进去后，衙门办事果然痛快了许多，只是想起母亲纺布钱心里不是滋味：铜钱-200、保帖底样+1、家族-2。', 'bad']);
+              }
             }
-          },
-          {
-            label: '凑出铜钱跟着打点，免被书吏卡手续',
-            cost: '铜钱-200',
-            effect: '保结更顺（保结履历/互结推进），但寒门钱袋大出血',
-            can: function (st) { return (st.铜钱 || 0) >= 200; },
-            why: '铜钱不足200文',
-            run: function (st, log) {
-              spendCopperSafe(st, 200);
-              st.保结履历已具 = true;
-              st.本年保帖底样次数 = (st.本年保帖底样次数 || 0) + 1;
-              st.家族 = clamp((st.家族 || 0) - 2, 0, 100);
-              recordChronicle(st, '随俗打点', '为免保结遭书吏刁难，咬牙随同窗凑了二百文茶水费。', generation);
-              log.push(['银钱递进去后，礼房办事果然痛快了许多，只是想起母亲纺布钱心里不是滋味：铜钱-200、保帖底样+1、家族-2。', 'bad']);
-            }
-          }
-        ]
-      });
+          ]
+        });
+      }
 
       pool.push({
         id: 'evt_exam_petition_job',
@@ -1663,6 +1686,185 @@
         var spRole = isFemSp ? '夫君' : '妻室';
         var inlawHome = isFemSp ? '婆家' : '岳家';
         var inlawKin = isFemSp ? '小叔子' : '小舅子';
+        if (S._newlywedPendingBirth && (S.子数 || 0) === 0 && (S.女数 || 0) === 0 && ((S.家季 || 1) >= 3 || (S.家年 || 1) >= 2 || phase === 'household')) {
+          var rollChildbirthChoice = function (st, log, mode) {
+            var curAge = Number(st.年龄 || 26);
+            var affBonus = (Number(st.夫妻情分) || 60) >= 75 ? 0.08 : 0;
+            var careBonus = mode === 'grand' ? 0.08 : (mode === 'warm' ? 0.05 : 0);
+            var bSeed = worldSeedOf(st, generation) + '|newborn|' + curAge + '|' + mode;
+            var r1 = hashNum(bSeed + '|1');
+            var r2 = hashNum(bSeed + '|2');
+            var sons = 0;
+            var daus = 0;
+            if (curAge <= 34) {
+              sons = r1 < (0.58 + affBonus + careBonus) ? 1 : (r1 < 0.86 ? 2 : 0);
+              daus = r2 < 0.45 ? 1 : 0;
+              if (sons === 0 && daus === 0) daus = 1;
+            } else if (curAge <= 42) {
+              sons = r1 < (0.50 + affBonus + careBonus) ? 1 : 0;
+              daus = r2 < 0.44 ? 1 : 0;
+            } else {
+              sons = r1 < (0.34 + affBonus + careBonus) ? 1 : 0;
+              daus = r2 < 0.30 ? 1 : 0;
+            }
+            st._newlywedPendingBirth = false;
+            st._justBornAge = curAge;
+            st.子数 = sons;
+            st.女数 = daus;
+            var feedCost = Math.min(st.存米 || 0, sons + daus);
+            st.存米 = Math.max(0, (st.存米 || 0) - feedCost);
+            ensureCast(st, generation);
+            var kidsTxt = (sons + daus > 0)
+              ? ('平安育成 ' + sons + ' 男 ' + daus + ' 女' + (feedCost > 0 ? ('（月子与育儿先耗存米' + feedCost + '石）') : ''))
+              : '此番怀胎辛苦，终究未得留住孩儿（婚育有常，往后仍可养身或晚年择立嗣子）';
+            var titleChron = (sons > 0 && daus > 0) ? '喜得儿女双全' : (sons > 0 ? '喜添麟儿' : (daus > 0 ? '喜得千金' : '求子未遂'));
+            recordChronicle(st, titleChron, curAge + '岁时' + (isFemSp ? '怀胎分娩' : (wifeName + '分娩')) + '，' + kidsTxt + '。', generation);
+            log.push(['〔添丁喜信〕' + kidsTxt + '。', (sons + daus > 0) ? 'good' : 'bad']);
+          };
+          pool.push({
+            id: 'evt_newlywed_childbirth',
+            tag: '瓜瓞绵绵',
+            title: isFemSp ? '婚后有喜·十月怀胎临盆在即' : ('婚后有喜·' + wifeName + '怀胎十月将临盆'),
+            scene: '成婚磨合了这些时日，家中终于传来喜信——' + (isFemSp ? '你已有身孕，转眼便到临盆之期，' + wifeName + '忙前忙后烧热水、备襁褓。' : (wifeName + '有了身孕，转眼怀胎十月临盆在即，产房里热水布巾早已备齐。')) + '请镇上老稳婆、备红糖鸡米坐月子、满月分红蛋都要花钱，你打算如何操办？',
+            choices: [
+              {
+                label: '请镇上老稳婆接生，满月办红蛋酒告慰亲邻',
+                cost: '铜钱-160',
+                effect: '夫妻情分+10、家族+6，母子平安育成把握最高',
+                can: function (st) { return (st.铜钱 || 0) >= 160; },
+                why: '铜钱不足160文',
+                run: function (st, log) {
+                  spendCopperSafe(st, 160);
+                  st.夫妻情分 = clamp((st.夫妻情分 || 60) + 10, 0, 100);
+                  st.家族 = clamp((st.家族 || 0) + 6, 0, 100);
+                  log.push(['请来镇上口碑最好的陈老稳婆，满月又给乡邻分了红蛋：铜钱-160、夫妻情分+10、家族+6。', 'good']);
+                  rollChildbirthChoice(st, log, 'grand');
+                }
+              },
+              {
+                label: '简朴请邻里产婆，余钱买红糖鸡蛋好好调养月子',
+                cost: '铜钱-60',
+                effect: '夫妻情分+8、家族+3、体魄+1，细水长流护母子',
+                can: function (st) { return (st.铜钱 || 0) >= 60; },
+                why: '铜钱不足60文',
+                run: function (st, log) {
+                  spendCopperSafe(st, 60);
+                  st.夫妻情分 = clamp((st.夫妻情分 || 60) + 8, 0, 100);
+                  st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                  st.体魄 = clamp((st.体魄 || 50) + 1, 0, 100);
+                  log.push(['不摆排场，把现钱全花在产婆与红糖鸡蛋上，' + wifeName + '看在眼里满心暖意：铜钱-60、夫妻情分+8、家族+3。', 'good']);
+                  rollChildbirthChoice(st, log, 'warm');
+                }
+              },
+              {
+                label: '家计吃紧，只靠母亲与邻婶照拂接生',
+                cost: '无支出',
+                effect: '保住现钱、夫妻情分+3，只是产房格外辛苦',
+                can: function () { return true; },
+                run: function (st, log) {
+                  st.夫妻情分 = clamp((st.夫妻情分 || 60) + 3, 0, 100);
+                  log.push(['母亲与邻婶守了一整夜才把孩子接出来，省下现钱却让产房众人熬红了眼：夫妻情分+3。', 'good']);
+                  rollChildbirthChoice(st, log, 'frugal');
+                }
+              }
+            ]
+          });
+        }
+
+        pool.push({
+          id: 'evt_spouse_festival',
+          tag: '夫妻烟火',
+          title: '江南灯市庙会·与' + wifeName + '暂歇营生同游',
+          scene: '镇上城隍庙会张灯结彩，河岸卖糖画、荷花灯与桂花糕的摊子排了半里长。连日里你忙生计、' + wifeName + '操持灶下织机，难得今夜月色正好，' + wifeName + '换了件浆洗得干干净净的细布衣裳，眼里藏着几分期盼。',
+          choices: [
+            {
+              label: '带六十文陪' + wifeName + '逛灯市、买盒桂花糕和花灯',
+              cost: '铜钱-60',
+              effect: '夫妻情分+11、体魄+3、家族+3，留下难忘烟火记忆',
+              can: function (st) { return (st.铜钱 || 0) >= 60; },
+              why: '铜钱不足60文',
+              run: function (st, log) {
+                spendCopperSafe(st, 60);
+                st.夫妻情分 = clamp((st.夫妻情分 || 60) + 11, 0, 100);
+                st.体魄 = clamp((st.体魄 || 50) + 3, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                recordChronicle(st, '携伴游灯市', '与' + wifeName + '同游江南灯市庙会，烟火人间难得偷闲。', generation);
+                log.push(['桥头灯火映水，' + wifeName + '提着莲花灯笑得眉眼弯弯，连日疲惫一扫而空：铜钱-60、夫妻情分+11、体魄+3、家族+3。', 'good']);
+              }
+            },
+            {
+              label: '不花闲钱，牵着手沿运河石桥散步说心里话',
+              cost: '无支出',
+              effect: '夫妻情分+7、体魄+2、家族+2',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.夫妻情分 = clamp((st.夫妻情分 || 60) + 7, 0, 100);
+                st.体魄 = clamp((st.体魄 || 50) + 2, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 2, 0, 100);
+                log.push(['两人在石桥上看了一晚花灯倒影，说起从前与往后的打算，心里踏实了许多：夫妻情分+7、体魄+2、家族+2。', 'good']);
+              }
+            },
+            {
+              label: '实在走不开，留在灯下赶完手头活计挣现钱',
+              cost: '夫妻情分-4',
+              effect: '铜钱+90、体魄-1，但' + wifeName + '暗自失落',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.铜钱 = (st.铜钱 || 0) + 90;
+                st.体魄 = clamp((st.体魄 || 50) - 1, 0, 100);
+                st.夫妻情分 = clamp((st.夫妻情分 || 60) - 4, 0, 100);
+                log.push([wifeName + '默默把换下的好衣裳折回箱底，替你添了一盏灯油：铜钱+90、体魄-1、夫妻情分-4。', 'bad']);
+              }
+            }
+          ]
+        });
+
+        pool.push({
+          id: 'evt_spouse_quarrel_makeup',
+          tag: '家室磨合',
+          title: '油盐琐事起小口角·夜灯下夫妻交心',
+          scene: '一连几日阴雨连绵，米价略涨、灶下柴湿烟重，你和' + wifeName + '为一笔节礼与家计开销拌了几句嘴。晚饭桌上谁也没先开口，夜深了屋里只剩油灯哔剥作响。',
+          choices: [
+            {
+              label: '先低头递碗热姜茶，把家里的账摊开一起商量',
+              cost: '体魄-1',
+              effect: '夫妻情分+9、家族+3，彼此心结彻底解开',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 50) - 1, 0, 100);
+                st.夫妻情分 = clamp((st.夫妻情分 || 60) + 9, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
+                log.push(['你先递过热茶赔了个不是，两人把油盐杂账一笔笔理顺，' + wifeName + '眼眶一热反倒笑出了声：夫妻情分+9、家族+3。', 'good']);
+              }
+            },
+            {
+              label: '绕到街口买两碗热腾腾的阳春面端回桌前赔礼',
+              cost: '铜钱-40',
+              effect: '夫妻情分+11、体魄+1、家族+2',
+              can: function (st) { return (st.铜钱 || 0) >= 40; },
+              why: '铜钱不足40文',
+              run: function (st, log) {
+                spendCopperSafe(st, 40);
+                st.夫妻情分 = clamp((st.夫妻情分 || 60) + 11, 0, 100);
+                st.体魄 = clamp((st.体魄 || 50) + 1, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 2, 0, 100);
+                log.push(['热气腾腾的葱油面摆上桌，气话全化在热汤里：铜钱-40、夫妻情分+11、体魄+1、家族+2。', 'good']);
+              }
+            },
+            {
+              label: '拉不下脸面，各自闷头睡去不管它',
+              cost: '夫妻情分-6',
+              effect: '家族-2，冷战几日家里气氛沉闷',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.夫妻情分 = clamp((st.夫妻情分 || 60) - 6, 0, 100);
+                st.家族 = clamp((st.家族 || 0) - 2, 0, 100);
+                log.push(['两人连着三日没正眼说话，屋里冷清得连灶火都不旺：夫妻情分-6、家族-2。', 'bad']);
+              }
+            }
+          ]
+        });
+
         pool.push({
           id: 'evt_spouse_loom',
           tag: '夫妻共济',
@@ -2336,6 +2538,8 @@
       return S._seenWorldEvents.indexOf(ev.id) < 0;
     });
     if (!pool.length) return null;
+    var priorityBirth = pool.filter(function (ev) { return ev.id === 'evt_newlywed_childbirth'; })[0];
+    if (priorityBirth) return priorityBirth;
     var seed = worldSeedOf(S, generation) + '|ev|' + phase + '|' + (S.年龄 || 1) + '|' + S._seenWorldEvents.length + '|' + ((opts && opts.salt) || '');
     return pickByHash(pool, seed);
   }
@@ -2346,16 +2550,36 @@
     var climate = getYearClimate(S, generation);
     var route = String(S.路线 || '');
     var isMil = S.户籍类型 === '军籍';
+    var notes = [];
+    // 新婚延迟生育兜底：若跨过婚后第2年仍未触发临盆弹窗，自动自然结算添丁，避免永远卡在0男0女
+    if (S.妻室 && S._newlywedPendingBirth && (S.子数 || 0) === 0 && (S.女数 || 0) === 0 && Number(S.年龄 || 0) >= Number(S._marriageAtAge || 20) + 2) {
+      var hAge = Number(S.年龄 || 28);
+      var hSeed = worldSeedOf(S, generation) + '|hidden-birth|' + hAge;
+      var hAff = (Number(S.夫妻情分) || 60) >= 75 ? 0.08 : 0;
+      var hSons = hAge <= 36 ? (hashNum(hSeed + '|s') < (0.62 + hAff) ? 1 : 0) : (hashNum(hSeed + '|s') < (0.42 + hAff) ? 1 : 0);
+      var hDaus = hashNum(hSeed + '|d') < 0.45 ? 1 : 0;
+      if (hAge <= 34 && hSons === 0 && hDaus === 0) hDaus = 1;
+      S._newlywedPendingBirth = false;
+      S._justBornAge = hAge;
+      S.子数 = hSons;
+      S.女数 = hDaus;
+      cast = ensureCast(S, generation);
+      if (hSons + hDaus > 0) {
+        notes.push('婚后喜添' + hSons + '男' + hDaus + '女');
+        recordChronicle(S, hSons > 0 ? '婚后添丁' : '喜得千金', hAge + '岁时家中添丁，育成' + hSons + '男' + hDaus + '女。', generation);
+      }
+    }
     var kids = Math.max(0, Math.floor(S.子数 || 0)) + Math.max(0, Math.floor(S.女数 || 0));
     var mouths = (S.妻室 ? 2 : 1) + kids;
     // 明代江南“男耕女织”：已婚家庭妻室纺绩织布与操持家计能稳补一笔日常家用；
     // 儿女长至半大（主角约36岁后）也能下田帮耕或做零活分担家计，不会25年一直只吃不干。
     var wifeBaseHelp = S.妻室 ? 520 : 0;
+    var wifeHarmonyBonus = (S.妻室 && (Number(S.夫妻情分) || 0) >= 75) ? 80 : 0;
     var grownKidsHelpCopper = (kids > 0 && Number(S.年龄 || 30) >= 36) ? (Math.min(2, kids) * 240) : 0;
-    var wifeCopper = wifeBaseHelp + ((cast && cast.wife) ? (cast.wife.copperBonus + cast.wife.bodyCost) : 0);
+    var wifeCopper = wifeBaseHelp + wifeHarmonyBonus + ((cast && cast.wife) ? (cast.wife.copperBonus + cast.wife.bodyCost) : 0);
     var wifeRice = (cast && cast.wife) ? cast.wife.riceBonus : 0;
-    var notes = [];
-    notes.push(climate.era + '（' + climate.tag + '·' + climate.name + '）');
+    notes.unshift(climate.era + '（' + climate.tag + '·' + climate.name + '）');
+    if (wifeHarmonyBonus > 0) notes.push('夫妻同心持家增收+80文');
 
     // 1. 按路线与田产计算当年真实总产与净收（严格有界，五路与婚育/单身均保持明代江南合理量级）
     var riceIn = 0;

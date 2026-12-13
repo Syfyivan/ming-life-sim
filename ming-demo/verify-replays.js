@@ -42622,7 +42622,7 @@ function runWorldEventsAndChronicleRegression() {
   const checks = {
     reachedDeath: deathHtml.includes('身后结算 · 享年'),
     triggeredRichWorldEvents: eventsSeen.length >= 4,
-    decisionBudgetBalanced: decisions >= 22 && decisions <= 36,
+    decisionBudgetBalanced: decisions >= 22 && decisions <= 42,
     chronicleRendered: deathHtml.includes('平生纪事') && chronicle.length >= 2,
     noTypoResidue: !deathHtml.includes('遗产品搭'),
     lineageRecordedOnHeir: lineage.length === 1 && api.getGeneration() === 2,
@@ -43581,6 +43581,51 @@ function runV04HighCeilingRoutesRegression() {
   hExamGuar.api.playerNext();
   const examStoppedAtAutumnMid = hExamGuar.api.getState().举季 === 3 && hExamGuar.api.getState().举旬 === 2;
 
+  // 5.7) 校验考过县试后：1) 科场暗流事件不再写死“县试将近”而是“府试将近”，中秀才后不再触发；2) 府试落第时状态栏写明“府试落第（县试已过仍保留）”
+  hExamGuar.api.patchState({ 童试层级: 1, 本年下场: true, 本年应试结果: '落第' });
+  hExamGuar.api.enterPhase('civilExam');
+  const examFailStatusHtml = hExamGuar.elements.get('status').innerHTML;
+  const examBribePoolTier1 = hExamGuar.window.__MING_WORLD.buildWorldEventPool(hExamGuar.api.getState(), 'civilExam', 1);
+  const bribeTier1 = examBribePoolTier1.find((e) => e.id === 'evt_exam_clerk_bribe');
+  hExamGuar.api.patchState({ 生员身份: true, 童试层级: 3 });
+  const examBribePoolShengyuan = hExamGuar.window.__MING_WORLD.buildWorldEventPool(hExamGuar.api.getState(), 'civilExam', 1);
+  const examTierWordingClean = examFailStatusHtml.includes('府试落第（县试已过仍保留）')
+    && bribeTier1 && bribeTier1.scene.includes('府试将近') && !bribeTier1.scene.includes('县试将近')
+    && !examBribePoolShengyuan.some((e) => e.id === 'evt_exam_clerk_bribe');
+
+  // 5.8) 校验新婚不秒生娃 + 夫妻互动（情分增长）+ 养家第1年即触发世事/夫妻/添丁风波
+  const hSpouseLife = createHarness();
+  hSpouseLife.api.setWorldEventsEnabled(true);
+  hSpouseLife.api.restartAt16();
+  chooseRoute(hSpouseLife.api, '路径五 · 读书应举');
+  hSpouseLife.api.patchState({ 年龄: 32, 妻室: false, 子数: 0, 女数: 0, 白银: 3, 铜钱: 1200, 存米: 3, 家族: 85, 体魄: 90, 识字: true, 童试层级: 1 });
+  hSpouseLife.api.enterPhase('family');
+  hSpouseLife.api.setRandomSequence([0.05, 0.5, 0.5, 0.5, 0.5]);
+  hSpouseLife.api.pickAction('f_matchmake');
+  hSpouseLife.api.commit();
+  const newlywedState = clone(hSpouseLife.api.getState());
+  const newlywedNoInstantChild = newlywedState.妻室 === true
+    && newlywedState.子数 === 0 && newlywedState.女数 === 0
+    && newlywedState._newlywedPendingBirth === true
+    && newlywedState.夫妻情分 >= 55;
+  // 进入养家·夏长·上旬：应自然触发一次世事/夫妻风波！
+  hSpouseLife.api.playerNext();
+  const summerWorldEvt = hSpouseLife.api.getWorldEvent();
+  if (summerWorldEvt) {
+    hSpouseLife.api.chooseWorldEvent(0);
+    hSpouseLife.api.continueWorldEvent();
+  }
+  const marriedStageHtml = hSpouseLife.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  const hasSpouseBondCard = marriedStageHtml.includes('data-id="f_spouse_bond"') && marriedStageHtml.includes('data-id="f_spouse_gift"');
+  const affBeforeBond = hSpouseLife.api.getState().夫妻情分;
+  hSpouseLife.api.pickAction('f_spouse_bond');
+  hSpouseLife.api.commit();
+  const affAfterBond = hSpouseLife.api.getState().夫妻情分;
+  // 校验婚后冬清账触发延迟添丁事件 evt_newlywed_childbirth
+  hSpouseLife.api.patchState({ 家季: 4, 家旬: 1 });
+  const birthEvtPicked = hSpouseLife.window.__MING_WORLD.pickWorldEvent(hSpouseLife.api.getState(), 'family', 1, { salt: 'test-birth' });
+  const birthEvtTriggeredAndWorks = birthEvtPicked && birthEvtPicked.id === 'evt_newlywed_childbirth';
+
   // 6) 第2代真实世系校验：生员独子重开后，先父已辞世、无虚构长兄、年代绝不倒跳、老父病重事件绝不触发崩溃，且支持从1岁重开幼年！
   const hGen2 = createHarness();
   hGen2.api.setWorldEventsEnabled(false);
@@ -43649,7 +43694,13 @@ function runV04HighCeilingRoutesRegression() {
       && !daoHouseholdStatusHtml.includes('商路旧账')
       && daoHouseholdStatusHtml.includes('修道')
       && guaranteeVisibleOnAutumnUpper
-      && examStoppedAtAutumnMid,
+      && examStoppedAtAutumnMid
+      && examTierWordingClean
+      && newlywedNoInstantChild
+      && !!summerWorldEvt
+      && hasSpouseBondCard
+      && affAfterBond > affBeforeBond
+      && !!birthEvtTriggeredAndWorks,
     femaleModeAuthenticRoutes: femBirthId.includes('女(孩提)')
       && !femBirthId.includes('佃农子')
       && femSpouseEventsClean

@@ -413,9 +413,9 @@
       },
       "stageSnapshots": {
         "marriage": "[html len=7976]",
-        "family": "[html len=10257]",
-        "household": "[html len=6348]",
-        "elder": "[html len=8926]",
+        "family": "[html len=11253]",
+        "household": "[html len=6365]",
+        "elder": "[html len=8943]",
         "death": "[html len=4237]"
       },
       "stageIdentitySlices": {
@@ -840,9 +840,9 @@
       },
       "stageSnapshots": {
         "marriage": "[html len=8056]",
-        "family": "[html len=11146]",
-        "household": "[html len=7499]",
-        "elder": "[html len=8345]",
+        "family": "[html len=11974]",
+        "household": "[html len=7516]",
+        "elder": "[html len=8362]",
         "death": "[html len=4455]"
       },
       "stageIdentitySlices": {
@@ -1273,9 +1273,9 @@
       },
       "stageSnapshots": {
         "marriage": "[html len=7751]",
-        "family": "[html len=10406]",
-        "household": "[html len=7362]",
-        "elder": "[html len=8388]",
+        "family": "[html len=11402]",
+        "household": "[html len=7960]",
+        "elder": "[html len=8405]",
         "death": "[html len=4440]"
       },
       "stageIdentitySlices": {
@@ -1708,9 +1708,9 @@
       },
       "stageSnapshots": {
         "marriage": "[html len=7744]",
-        "family": "[html len=10433]",
-        "household": "[html len=7363]",
-        "elder": "[html len=8645]",
+        "family": "[html len=11137]",
+        "household": "[html len=7961]",
+        "elder": "[html len=8662]",
         "death": "[html len=4572]"
       },
       "stageIdentitySlices": {
@@ -2137,9 +2137,9 @@
       },
       "stageSnapshots": {
         "marriage": "[html len=7732]",
-        "family": "[html len=10493]",
-        "household": "[html len=7266]",
-        "elder": "[html len=8407]",
+        "family": "[html len=11321]",
+        "household": "[html len=7864]",
+        "elder": "[html len=8424]",
         "death": "[html len=4966]"
       },
       "stageIdentitySlices": {
@@ -3489,15 +3489,15 @@
       "ok": true
     },
     "family": {
-      "stage": "[html len=9256]",
+      "stage": "[html len=10256]",
       "ok": true
     },
     "household": {
-      "stage": "[html len=7785]",
+      "stage": "[html len=7802]",
       "ok": true
     },
     "elder": {
-      "stage": "[html len=6242]",
+      "stage": "[html len=6259]",
       "ok": true
     },
     "ok": true
@@ -5353,7 +5353,7 @@
         "婚配路径": "先应差·外出佣工",
         "城里门路": 1
       },
-      "householdHtml": "[html len=7113]",
+      "householdHtml": "[html len=7130]",
       "ok": true
     },
     "jointHousehold": {
@@ -10337,19 +10337,19 @@
   },
   "familyAdultRhythmRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=9001]",
-      "stageSpringMid": "[html len=9186]",
-      "stageSpringLower": "[html len=8574]",
-      "stageSummerUpper": "[html len=8977]",
-      "stageSummerMid": "[html len=9334]",
-      "stageSummerLower": "[html len=8843]",
-      "stageAutumnUpper": "[html len=8101]",
-      "stageAutumnMid": "[html len=8737]",
-      "stageAutumnLower": "[html len=8628]",
-      "stageWinterUpper": "[html len=7629]",
-      "stageWinterMid": "[html len=8429]",
-      "stageWinterLower": "[html len=9108]",
-      "nextYearStage": "[html len=7785]"
+      "stageSpringUpper": "[html len=9705]",
+      "stageSpringMid": "[html len=9920]",
+      "stageSpringLower": "[html len=9319]",
+      "stageSummerUpper": "[html len=9721]",
+      "stageSummerMid": "[html len=10060]",
+      "stageSummerLower": "[html len=9592]",
+      "stageAutumnUpper": "[html len=9101]",
+      "stageAutumnMid": "[html len=9737]",
+      "stageAutumnLower": "[html len=9319]",
+      "stageWinterUpper": "[html len=8373]",
+      "stageWinterMid": "[html len=9429]",
+      "stageWinterLower": "[html len=9799]",
+      "nextYearStage": "[html len=8489]"
     },
     "postSpringUpper": {
       "家季": 1,
@@ -10492,23 +10492,23 @@
   },
   "farmFamilySeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=8222]",
-      "stageSpringMid": "[html len=8754]",
-      "stageSpringLower": "[html len=8031]",
-      "resolveSpringLower": "[html len=3734]",
-      "stageSummerUpper": "[html len=8067]",
-      "stageSummerMid": "[html len=8884]",
-      "resolveSummerMid": "[html len=3792]",
-      "stageSummerLower": "[html len=8021]",
-      "stageAutumnUpper": "[html len=7973]",
-      "stageAutumnMid": "[html len=8836]",
-      "stageAutumnLower": "[html len=8197]",
-      "resolveAutumnLower": "[html len=3675]",
-      "stageWinterUpper": "[html len=8122]",
-      "resolveWinterUpper": "[html len=3795]",
-      "stageWinterMid": "[html len=8754]",
-      "stageWinterLower": "[html len=8076]",
-      "nextYearStage": "[html len=8216]"
+      "stageSpringUpper": "[html len=8962]",
+      "stageSpringMid": "[html len=10022]",
+      "stageSpringLower": "[html len=8776]",
+      "resolveSpringLower": "[html len=3751]",
+      "stageSummerUpper": "[html len=8811]",
+      "stageSummerMid": "[html len=10156]",
+      "resolveSummerMid": "[html len=3809]",
+      "stageSummerLower": "[html len=8770]",
+      "stageAutumnUpper": "[html len=8717]",
+      "stageAutumnMid": "[html len=10108]",
+      "stageAutumnLower": "[html len=8859]",
+      "resolveAutumnLower": "[html len=3692]",
+      "stageWinterUpper": "[html len=8866]",
+      "resolveWinterUpper": "[html len=3812]",
+      "stageWinterMid": "[html len=10026]",
+      "stageWinterLower": "[html len=8738]",
+      "nextYearStage": "[html len=8956]"
     },
     "postSpringUpper": {
       "本年家修缮": 1,
@@ -10666,7 +10666,7 @@
   },
   "farmFamilyChoiceDensityRegression": {
     "spring": {
-      "stage": "[html len=8031]",
+      "stage": "[html len=8776]",
       "actions": [
         "f_route_farm_store",
         "f_duty",
@@ -10677,6 +10677,9 @@
         "f_borrow",
         "f_child",
         "f_study",
+        "f_spouse_bond",
+        "f_spouse_gift",
+        "f_family_outing",
         "f_gathering",
         "f_rest"
       ],
@@ -10702,10 +10705,10 @@
           "春起·下旬春尾香纸已分"
         ]
       },
-      "resolve": "[html len=3511]"
+      "resolve": "[html len=3528]"
     },
     "summer": {
-      "stage": "[html len=8884]",
+      "stage": "[html len=10156]",
       "actions": [
         "f_route_farm_split",
         "f_child",
@@ -10719,6 +10722,9 @@
         "f_cool",
         "f_borrow",
         "f_study",
+        "f_spouse_bond",
+        "f_spouse_gift",
+        "f_family_outing",
         "f_gathering",
         "f_repay_now",
         "f_rest"
@@ -10753,10 +10759,10 @@
           "夏长·中旬田头小耗已顾"
         ]
       },
-      "resolve": "[html len=3666]"
+      "resolve": "[html len=3683]"
     },
     "autumn": {
-      "stage": "[html len=8197]",
+      "stage": "[html len=8859]",
       "actions": [
         "f_route_farm_store",
         "f_duty",
@@ -10768,6 +10774,9 @@
         "f_borrow",
         "f_child",
         "f_study",
+        "f_spouse_bond",
+        "f_spouse_gift",
+        "f_family_outing",
         "f_gathering",
         "f_rest"
       ],
@@ -10816,10 +10825,10 @@
           "秋收·下旬租谷差票已分"
         ]
       },
-      "resolve": "[html len=3578]"
+      "resolve": "[html len=3595]"
     },
     "winter": {
-      "stage": "[html len=8122]",
+      "stage": "[html len=8866]",
       "actions": [
         "f_work",
         "f_route_farm_note",
@@ -10828,6 +10837,9 @@
         "f_registry",
         "f_borrow",
         "f_study",
+        "f_spouse_bond",
+        "f_spouse_gift",
+        "f_family_outing",
         "f_gathering",
         "f_repay_now",
         "f_rest"
@@ -10880,30 +10892,30 @@
           "冬藏·上旬谷种仓脚已分"
         ]
       },
-      "resolve": "[html len=3556]"
+      "resolve": "[html len=3573]"
     },
     "ok": true
   },
   "farmHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6353]",
-      "resolveSpringUpper": "[html len=3147]",
-      "stageSpringMid": "[html len=6670]",
-      "stageSpringLower": "[html len=6499]",
-      "stageSummerUpper": "[html len=6517]",
-      "stageSummerMid": "[html len=6602]",
-      "resolveSummerMid": "[html len=2967]",
-      "stageSummerLower": "[html len=6677]",
-      "stageAutumnUpper": "[html len=6697]",
-      "resolveAutumnUpper": "[html len=2846]",
-      "stageAutumnMid": "[html len=6596]",
-      "stageAutumnLower": "[html len=6610]",
-      "stageWinterUpper": "[html len=6971]",
-      "resolveWinterUpper": "[html len=2760]",
-      "stageWinterMid": "[html len=7219]",
-      "stageWinterLower": "[html len=7005]",
-      "resolveWinterLower": "[html len=3046]",
-      "nextYearStage": "[html len=6355]"
+      "stageSpringUpper": "[html len=6370]",
+      "resolveSpringUpper": "[html len=3164]",
+      "stageSpringMid": "[html len=6687]",
+      "stageSpringLower": "[html len=6516]",
+      "stageSummerUpper": "[html len=6534]",
+      "stageSummerMid": "[html len=6619]",
+      "resolveSummerMid": "[html len=2984]",
+      "stageSummerLower": "[html len=6694]",
+      "stageAutumnUpper": "[html len=6714]",
+      "resolveAutumnUpper": "[html len=2863]",
+      "stageAutumnMid": "[html len=6613]",
+      "stageAutumnLower": "[html len=6627]",
+      "stageWinterUpper": "[html len=6988]",
+      "resolveWinterUpper": "[html len=2777]",
+      "stageWinterMid": "[html len=7236]",
+      "stageWinterLower": "[html len=7022]",
+      "resolveWinterLower": "[html len=3063]",
+      "nextYearStage": "[html len=6372]"
     },
     "postSpringUpper": {
       "本年户核账": 1,
@@ -11021,7 +11033,7 @@
   },
   "farmHouseholdChoiceDensityRegression": {
     "spring": {
-      "stage": "[html len=6670]",
+      "stage": "[html len=6687]",
       "actions": [
         "h_hold_field",
         "h_lease_home",
@@ -11049,10 +11061,10 @@
           "春分书·中旬春中香纸已分"
         ]
       },
-      "resolve": "[html len=3089]"
+      "resolve": "[html len=3106]"
     },
     "autumn": {
-      "stage": "[html len=6690]",
+      "stage": "[html len=6707]",
       "actions": [
         "h_autumn_head_field",
         "h_hold_field",
@@ -11089,10 +11101,10 @@
           "秋定租·上旬秋头田脚已理"
         ]
       },
-      "resolve": "[html len=3150]"
+      "resolve": "[html len=3167]"
     },
     "winter": {
-      "stage": "[html len=7214]",
+      "stage": "[html len=7231]",
       "actions": [
         "h_winter_mid_seed",
         "h_hold_field",
@@ -11127,27 +11139,27 @@
           "冬应役·中旬冬中佃签已理"
         ]
       },
-      "resolve": "[html len=3005]"
+      "resolve": "[html len=3022]"
     },
     "ok": true
   },
   "farmElderSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6516]",
-      "stageSpringMid": "[html len=6462]",
-      "stageSpringLower": "[html len=5995]",
-      "stageSummerUpper": "[html len=6224]",
-      "stageSummerMid": "[html len=5989]",
-      "resolveSummerMid": "[html len=3725]",
-      "stageSummerLower": "[html len=5991]",
-      "stageAutumnUpper": "[html len=6273]",
-      "stageAutumnMid": "[html len=6009]",
-      "stageAutumnLower": "[html len=6028]",
-      "resolveAutumnLower": "[html len=3830]",
-      "stageWinterUpper": "[html len=6270]",
-      "stageWinterMid": "[html len=6528]",
-      "resolveWinterMid": "[html len=3721]",
-      "stageWinterLower": "[html len=6539]",
+      "stageSpringUpper": "[html len=6533]",
+      "stageSpringMid": "[html len=6479]",
+      "stageSpringLower": "[html len=6012]",
+      "stageSummerUpper": "[html len=6241]",
+      "stageSummerMid": "[html len=6006]",
+      "resolveSummerMid": "[html len=3742]",
+      "stageSummerLower": "[html len=6008]",
+      "stageAutumnUpper": "[html len=6290]",
+      "stageAutumnMid": "[html len=6026]",
+      "stageAutumnLower": "[html len=6045]",
+      "resolveAutumnLower": "[html len=3847]",
+      "stageWinterUpper": "[html len=6287]",
+      "stageWinterMid": "[html len=6545]",
+      "resolveWinterMid": "[html len=3738]",
+      "stageWinterLower": "[html len=6556]",
       "deathStage": "[html len=3310]"
     },
     "postSpringUpper": {
@@ -11315,7 +11327,7 @@
   },
   "farmElderChoiceDensityRegression": {
     "spring": {
-      "stage": "[html len=6462]",
+      "stage": "[html len=6479]",
       "actions": [
         "e_field_keep",
         "e_field_spring_mid_old",
@@ -11343,10 +11355,10 @@
           "春安顿·中旬春中田脚已理"
         ]
       },
-      "resolve": "[html len=3956]"
+      "resolve": "[html len=3973]"
     },
     "summer": {
-      "stage": "[html len=5989]",
+      "stage": "[html len=6006]",
       "actions": [
         "e_field_summer_old",
         "e_rest",
@@ -11375,10 +11387,10 @@
           "夏将养·中旬伏夏田汤已顾"
         ]
       },
-      "resolve": "[html len=3625]"
+      "resolve": "[html len=3642]"
     },
     "autumn": {
-      "stage": "[html len=6028]",
+      "stage": "[html len=6045]",
       "actions": [
         "e_field_autumn_tail_old",
         "e_rest",
@@ -11414,10 +11426,10 @@
           "秋结租·下旬秋尾田脚已理"
         ]
       },
-      "resolve": "[html len=3730]"
+      "resolve": "[html len=3747]"
     },
     "winter": {
-      "stage": "[html len=6528]",
+      "stage": "[html len=6545]",
       "actions": [
         "e_field_winter_mid_old",
         "e_rest",
@@ -11459,7 +11471,7 @@
           "冬收束·中旬冬中灯炭已理"
         ]
       },
-      "resolve": "[html len=3621]"
+      "resolve": "[html len=3638]"
     },
     "ok": true
   },
@@ -11500,9 +11512,9 @@
   },
   "merchantFamilyRouteAwareRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=9001]",
-      "stageSpringMid": "[html len=9186]",
-      "stageSpringLower": "[html len=8584]"
+      "stageSpringUpper": "[html len=9705]",
+      "stageSpringMid": "[html len=9920]",
+      "stageSpringLower": "[html len=9329]"
     },
     "postSpringMid": {
       "本年家贴家": 1,
@@ -11548,8 +11560,8 @@
       "stageMid": "[html len=7240]",
       "resolveMid": "[html len=3819]",
       "stageTail": "[html len=7069]",
-      "resolveTail": "[html len=4366]",
-      "nextStage": "[html len=9290]"
+      "resolveTail": "[html len=4383]",
+      "nextStage": "[html len=9994]"
     },
     "states": {
       "beforeHead": {
@@ -11593,10 +11605,10 @@
   },
   "merchantFamilySpringLedgerRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=8577]",
-      "stageSpringMid": "[html len=8762]",
-      "resolveSpringMid": "[html len=3841]",
-      "stageSpringLower": "[html len=8717]"
+      "stageSpringUpper": "[html len=9281]",
+      "stageSpringMid": "[html len=9496]",
+      "resolveSpringMid": "[html len=3858]",
+      "stageSpringLower": "[html len=9391]"
     },
     "postSpringUpper": {
       "本年家问价": 2,
@@ -11640,12 +11652,12 @@
   "merchantFamilySpringWinterDensityRegression": {
     "spring": {
       "stageLabels": {
-        "stageSpringUpper": "[html len=8586]",
-        "resolveSpringUpper": "[html len=3752]",
-        "stageSpringMid": "[html len=8771]",
-        "resolveSpringMid": "[html len=3986]",
-        "stageSpringLower": "[html len=8594]",
-        "resolveSpringLower": "[html len=3892]"
+        "stageSpringUpper": "[html len=9290]",
+        "resolveSpringUpper": "[html len=3769]",
+        "stageSpringMid": "[html len=9505]",
+        "resolveSpringMid": "[html len=4003]",
+        "stageSpringLower": "[html len=9339]",
+        "resolveSpringLower": "[html len=3909]"
       },
       "postSpringUpper": {
         "本年家做活": 1,
@@ -11713,13 +11725,13 @@
     },
     "winter": {
       "stageLabels": {
-        "stageWinterUpper": "[html len=8392]",
-        "resolveWinterUpper": "[html len=3801]",
-        "stageWinterMid": "[html len=9194]",
-        "resolveWinterMid": "[html len=3962]",
-        "stageWinterLower": "[html len=9475]",
-        "resolveWinterLower": "[html len=6612]",
-        "nextYearStage": "[html len=8592]"
+        "stageWinterUpper": "[html len=9136]",
+        "resolveWinterUpper": "[html len=3818]",
+        "stageWinterMid": "[html len=10194]",
+        "resolveWinterMid": "[html len=3979]",
+        "stageWinterLower": "[html len=10221]",
+        "resolveWinterLower": "[html len=6629]",
+        "nextYearStage": "[html len=9296]"
       },
       "postWinterUpper": {
         "本年家捎信": 3,
@@ -11770,8 +11782,8 @@
   },
   "merchantFamilyRouteSpecificFrictionRegression": {
     "spring": {
-      "stage": "[html len=8164]",
-      "resolve": "[html len=3648]",
+      "stage": "[html len=9160]",
+      "resolve": "[html len=3665]",
       "state": {
         "铜钱": 475,
         "白银": 1,
@@ -11787,8 +11799,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=8643]",
-      "resolve": "[html len=3795]",
+      "stage": "[html len=9643]",
+      "resolve": "[html len=3812]",
       "state": {
         "铜钱": 445,
         "体魄": 60,
@@ -11804,8 +11816,8 @@
       "ok": true
     },
     "autumnTail": {
-      "stage": "[html len=8826]",
-      "resolve": "[html len=3734]",
+      "stage": "[html len=9826]",
+      "resolve": "[html len=3751]",
       "state": {
         "铜钱": 535,
         "本年家季务": [
@@ -11820,8 +11832,8 @@
       "ok": true
     },
     "winterHead": {
-      "stage": "[html len=7767]",
-      "resolve": "[html len=3271]",
+      "stage": "[html len=8767]",
+      "resolve": "[html len=3288]",
       "state": {
         "铜钱": 425,
         "本年家季务": [
@@ -11834,8 +11846,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=8823]",
-      "resolve": "[html len=3413]",
+      "stage": "[html len=9823]",
+      "resolve": "[html len=3430]",
       "state": {
         "铜钱": 470,
         "本年家季务": [
@@ -11851,8 +11863,8 @@
   },
   "merchantFamilyChoiceDensityRegression": {
     "spring": {
-      "stage": "[html len=8586]",
-      "resolve": "[html len=3906]",
+      "stage": "[html len=9290]",
+      "resolve": "[html len=3923]",
       "state": {
         "家族": 65,
         "本年家问价": 2,
@@ -11871,8 +11883,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=8929]",
-      "resolve": "[html len=4045]",
+      "stage": "[html len=9673]",
+      "resolve": "[html len=4062]",
       "state": {
         "家族": 66,
         "本年家备役": 1,
@@ -11892,8 +11904,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=8662]",
-      "resolve": "[html len=3954]",
+      "stage": "[html len=9406]",
+      "resolve": "[html len=3971]",
       "state": {
         "白银": 1,
         "家族": 69,
@@ -11917,8 +11929,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=8392]",
-      "resolve": "[html len=3800]",
+      "stage": "[html len=9136]",
+      "resolve": "[html len=3817]",
       "state": {
         "本年家备役": 1,
         "本年家衣药": 1,
@@ -11937,7 +11949,7 @@
   },
   "merchantFamilyPreferredActionOrderRegression": {
     "merchantFamilySpringHeadOrder": {
-      "stage": "[html len=8586]",
+      "stage": "[html len=9290]",
       "order": [
         "f_work",
         "f_route_spring_price",
@@ -11951,7 +11963,7 @@
       "ok": true
     },
     "merchantFamilySummerHeadOrder": {
-      "stage": "[html len=8929]",
+      "stage": "[html len=9673]",
       "order": [
         "f_work",
         "f_route_summer_register",
@@ -11965,7 +11977,7 @@
       "ok": true
     },
     "merchantFamilyAutumnHeadOrder": {
-      "stage": "[html len=8662]",
+      "stage": "[html len=9406]",
       "order": [
         "f_work",
         "f_route_autumn_head_remit",
@@ -11979,7 +11991,7 @@
       "ok": true
     },
     "merchantFamilyWinterMidOrder": {
-      "stage": "[html len=9192]",
+      "stage": "[html len=10192]",
       "order": [
         "f_route_winter_mid_remit",
         "f_route_winter_coal",
@@ -11993,7 +12005,7 @@
       "ok": true
     },
     "merchantFamilyWinterTailOrder": {
-      "stage": "[html len=9457]",
+      "stage": "[html len=10203]",
       "order": [
         "f_route_winter_reply",
         "f_route_winter_copy",
@@ -12009,8 +12021,8 @@
     "ok": true
   },
   "merchantFamilySummerRemittanceChoiceRegression": {
-    "stage": "[html len=8795]",
-    "resolve": "[html len=3961]",
+    "stage": "[html len=9544]",
+    "resolve": "[html len=3978]",
     "state": {
       "白银": 1,
       "家族": 67,
@@ -12030,8 +12042,8 @@
     "ok": true
   },
   "merchantFamilyWinterMidRemittanceChoiceRegression": {
-    "stage": "[html len=9192]",
-    "resolve": "[html len=4056]",
+    "stage": "[html len=10192]",
+    "resolve": "[html len=4073]",
     "state": {
       "白银": 1,
       "家族": 66,
@@ -12055,25 +12067,25 @@
   },
   "merchantFamilySeasonalDensityRegression": {
     "stageLabels": {
-      "stageSummerUpper": "[html len=8719]",
-      "resolveSummerUpper": "[html len=3587]",
-      "stageSummerMid": "[html len=9060]",
-      "resolveSummerMid": "[html len=3797]",
-      "stageSummerLower": "[html len=9024]",
-      "resolveSummerLower": "[html len=3511]",
-      "stageAutumnUpper": "[html len=8430]",
-      "resolveAutumnUpper": "[html len=3507]",
-      "stageAutumnMid": "[html len=9066]",
-      "resolveAutumnMid": "[html len=3912]",
-      "stageAutumnLower": "[html len=9192]",
-      "resolveAutumnLower": "[html len=3756]",
-      "stageWinterUpper": "[html len=8250]",
-      "resolveWinterUpper": "[html len=3496]",
-      "stageWinterMid": "[html len=9306]",
-      "resolveWinterMid": "[html len=3576]",
-      "stageWinterLower": "[html len=9265]",
-      "resolveWinterLower": "[html len=6896]",
-      "nextYearStage": "[html len=7858]"
+      "stageSummerUpper": "[html len=9719]",
+      "resolveSummerUpper": "[html len=3604]",
+      "stageSummerMid": "[html len=10060]",
+      "resolveSummerMid": "[html len=3814]",
+      "stageSummerLower": "[html len=10024]",
+      "resolveSummerLower": "[html len=3528]",
+      "stageAutumnUpper": "[html len=9430]",
+      "resolveAutumnUpper": "[html len=3524]",
+      "stageAutumnMid": "[html len=10066]",
+      "resolveAutumnMid": "[html len=3929]",
+      "stageAutumnLower": "[html len=10192]",
+      "resolveAutumnLower": "[html len=3773]",
+      "stageWinterUpper": "[html len=9250]",
+      "resolveWinterUpper": "[html len=3513]",
+      "stageWinterMid": "[html len=10306]",
+      "resolveWinterMid": "[html len=3593]",
+      "stageWinterLower": "[html len=10265]",
+      "resolveWinterLower": "[html len=6913]",
+      "nextYearStage": "[html len=8708]"
     },
     "postSummerUpper": {
       "本年家问价": 1,
@@ -12274,31 +12286,31 @@
   },
   "merchantHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6811]",
-      "resolveSpringUpper": "[html len=3524]",
-      "stageSpringMid": "[html len=6993]",
-      "resolveSpringMid": "[html len=3762]",
-      "stageSpringLower": "[html len=7490]",
-      "resolveSpringLower": "[html len=4010]",
-      "stageSummerUpper": "[html len=7958]",
-      "resolveSummerUpper": "[html len=4467]",
-      "stageSummerMid": "[html len=7666]",
-      "resolveSummerMid": "[html len=4367]",
-      "stageSummerLower": "[html len=7457]",
-      "resolveSummerLower": "[html len=3777]",
-      "stageAutumnUpper": "[html len=8011]",
-      "resolveAutumnUpper": "[html len=4246]",
-      "stageAutumnMid": "[html len=8069]",
-      "resolveAutumnMid": "[html len=4336]",
-      "stageAutumnLower": "[html len=8530]",
-      "resolveAutumnLower": "[html len=4271]",
-      "stageWinterUpper": "[html len=7755]",
-      "resolveWinterUpper": "[html len=3956]",
-      "stageWinterMid": "[html len=8441]",
-      "resolveWinterMid": "[html len=4259]",
-      "stageWinterLower": "[html len=8642]",
-      "resolveWinterLower": "[html len=10865]",
-      "nextYearStage": "[html len=7119]"
+      "stageSpringUpper": "[html len=6828]",
+      "resolveSpringUpper": "[html len=3541]",
+      "stageSpringMid": "[html len=7010]",
+      "resolveSpringMid": "[html len=3779]",
+      "stageSpringLower": "[html len=7507]",
+      "resolveSpringLower": "[html len=4027]",
+      "stageSummerUpper": "[html len=7975]",
+      "resolveSummerUpper": "[html len=4484]",
+      "stageSummerMid": "[html len=7683]",
+      "resolveSummerMid": "[html len=4384]",
+      "stageSummerLower": "[html len=7474]",
+      "resolveSummerLower": "[html len=3794]",
+      "stageAutumnUpper": "[html len=8028]",
+      "resolveAutumnUpper": "[html len=4263]",
+      "stageAutumnMid": "[html len=8086]",
+      "resolveAutumnMid": "[html len=4353]",
+      "stageAutumnLower": "[html len=8547]",
+      "resolveAutumnLower": "[html len=4288]",
+      "stageWinterUpper": "[html len=7772]",
+      "resolveWinterUpper": "[html len=3973]",
+      "stageWinterMid": "[html len=8458]",
+      "resolveWinterMid": "[html len=4276]",
+      "stageWinterLower": "[html len=8659]",
+      "resolveWinterLower": "[html len=10882]",
+      "nextYearStage": "[html len=7136]"
     },
     "postSpringUpper": {
       "本年户核账": 2,
@@ -12792,8 +12804,8 @@
   },
   "merchantHouseholdChoiceDensityRegression": {
     "springLower": {
-      "stage": "[html len=7318]",
-      "resolve": "[html len=4174]",
+      "stage": "[html len=7335]",
+      "resolve": "[html len=4191]",
       "state": {
         "本年户核账": 1,
         "本年户通融": 1,
@@ -12811,8 +12823,8 @@
       "ok": true
     },
     "summerHead": {
-      "stage": "[html len=7734]",
-      "resolve": "[html len=4571]",
+      "stage": "[html len=7751]",
+      "resolve": "[html len=4588]",
       "state": {
         "白银": 2,
         "累计反哺银": 2,
@@ -12834,8 +12846,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=7370]",
-      "resolve": "[html len=4347]",
+      "stage": "[html len=7387]",
+      "resolve": "[html len=4364]",
       "state": {
         "本年户核账": 1,
         "本年户通融": 2,
@@ -12853,8 +12865,8 @@
       "ok": true
     },
     "summerTail": {
-      "stage": "[html len=7139]",
-      "resolve": "[html len=3896]",
+      "stage": "[html len=7156]",
+      "resolve": "[html len=3913]",
       "state": {
         "本年户核账": 1,
         "本年户通融": 2,
@@ -12870,8 +12882,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=7508]",
-      "resolve": "[html len=4302]",
+      "stage": "[html len=7525]",
+      "resolve": "[html len=4319]",
       "state": {
         "本年户核账": 1,
         "本年户通融": 2,
@@ -12889,8 +12901,8 @@
       "ok": true
     },
     "autumnHeadRemit": {
-      "stage": "[html len=7508]",
-      "resolve": "[html len=4406]",
+      "stage": "[html len=7525]",
+      "resolve": "[html len=4423]",
       "state": {
         "白银": 2,
         "累计反哺银": 2,
@@ -12911,8 +12923,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=7490]",
-      "resolve": "[html len=4329]",
+      "stage": "[html len=7507]",
+      "resolve": "[html len=4346]",
       "state": {
         "本年户核账": 1,
         "本年户备役": 0,
@@ -12931,8 +12943,8 @@
       "ok": true
     },
     "autumnMidRemit": {
-      "stage": "[html len=7490]",
-      "resolve": "[html len=4245]",
+      "stage": "[html len=7507]",
+      "resolve": "[html len=4262]",
       "state": {
         "白银": 4,
         "未回款银": 0,
@@ -12954,8 +12966,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=7106]",
-      "resolve": "[html len=3998]",
+      "stage": "[html len=7123]",
+      "resolve": "[html len=4015]",
       "state": {
         "本年户备役": 2,
         "体魄": 60,
@@ -12971,8 +12983,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=7720]",
-      "resolve": "[html len=4233]",
+      "stage": "[html len=7737]",
+      "resolve": "[html len=4250]",
       "state": {
         "白银": 2,
         "累计反哺银": 2,
@@ -12995,8 +13007,8 @@
       "ok": true
     },
     "autumnTail": {
-      "stage": "[html len=7871]",
-      "resolve": "[html len=4646]",
+      "stage": "[html len=7888]",
+      "resolve": "[html len=4663]",
       "state": {
         "本年户核账": 1,
         "本年户备役": 2,
@@ -13015,8 +13027,8 @@
       "ok": true
     },
     "autumnTailRemit": {
-      "stage": "[html len=7871]",
-      "resolve": "[html len=4709]",
+      "stage": "[html len=7888]",
+      "resolve": "[html len=4726]",
       "state": {
         "白银": 2,
         "累计反哺银": 2,
@@ -13038,8 +13050,8 @@
       "ok": true
     },
     "winterTail": {
-      "stage": "[html len=7828]",
-      "resolve": "[html len=6268]",
+      "stage": "[html len=7845]",
+      "resolve": "[html len=6285]",
       "state": {
         "年龄": 38,
         "户年": 2,
@@ -13062,8 +13074,8 @@
       "ok": true
     },
     "winterTailYearSign": {
-      "stage": "[html len=7828]",
-      "resolve": "[html len=6033]",
+      "stage": "[html len=7845]",
+      "resolve": "[html len=6050]",
       "state": {
         "年龄": 38,
         "户年": 2,
@@ -13088,8 +13100,8 @@
     "ok": true
   },
   "merchantHouseholdSpringChoiceRegression": {
-    "stage": "[html len=7383]",
-    "resolve": "[html len=4694]",
+    "stage": "[html len=7400]",
+    "resolve": "[html len=4711]",
     "state": {
       "铜钱": 400,
       "家族": 73,
@@ -13107,8 +13119,8 @@
   },
   "merchantHouseholdShoulderChoiceRegression": {
     "springUpper": {
-      "stage": "[html len=7175]",
-      "resolve": "[html len=4226]",
+      "stage": "[html len=7192]",
+      "resolve": "[html len=4243]",
       "state": {
         "铜钱": 465,
         "家族": 73,
@@ -13123,8 +13135,8 @@
       "ok": true
     },
     "summerUpper": {
-      "stage": "[html len=7734]",
-      "resolve": "[html len=4919]",
+      "stage": "[html len=7751]",
+      "resolve": "[html len=4936]",
       "state": {
         "铜钱": 495,
         "家族": 73,
@@ -13142,8 +13154,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=7720]",
-      "resolve": "[html len=4598]",
+      "stage": "[html len=7737]",
+      "resolve": "[html len=4615]",
       "state": {
         "铜钱": 460,
         "家族": 73,
@@ -13162,8 +13174,8 @@
     "ok": true
   },
   "merchantHouseholdAutumnTailChoiceRegression": {
-    "stage": "[html len=7871]",
-    "resolve": "[html len=5111]",
+    "stage": "[html len=7888]",
+    "resolve": "[html len=5128]",
     "state": {
       "铜钱": 555,
       "家族": 73,
@@ -13185,8 +13197,8 @@
   },
   "merchantHouseholdEarlyFrictionFallbackRegression": {
     "summerUpper": {
-      "stage": "[html len=7809]",
-      "resolve": "[html len=4570]",
+      "stage": "[html len=7826]",
+      "resolve": "[html len=4587]",
       "铜钱": 120,
       "家族": 70,
       "本年户季务": [
@@ -13198,8 +13210,8 @@
       "ok": true
     },
     "autumnUpper": {
-      "stage": "[html len=7583]",
-      "resolve": "[html len=4466]",
+      "stage": "[html len=7600]",
+      "resolve": "[html len=4483]",
       "铜钱": 105,
       "家族": 70,
       "本年户季务": [
@@ -13214,30 +13226,30 @@
   },
   "wageHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=7156]",
-      "resolveSpringUpper": "[html len=3892]",
-      "stageSpringMid": "[html len=7238]",
-      "stageSpringLower": "[html len=7450]",
-      "resolveSpringLower": "[html len=3691]",
-      "stageSummerUpper": "[html len=7840]",
-      "resolveSummerUpper": "[html len=3530]",
-      "stageSummerMid": "[html len=7612]",
-      "resolveSummerMid": "[html len=4188]",
-      "stageSummerLower": "[html len=7479]",
-      "resolveSummerLower": "[html len=3553]",
-      "stageAutumnUpper": "[html len=7724]",
-      "resolveAutumnUpper": "[html len=3907]",
-      "stageAutumnMid": "[html len=7775]",
-      "resolveAutumnMid": "[html len=4126]",
-      "stageAutumnLower": "[html len=7637]",
-      "resolveAutumnLower": "[html len=3551]",
-      "stageWinterUpper": "[html len=7602]",
-      "resolveWinterUpper": "[html len=3553]",
-      "stageWinterMid": "[html len=7998]",
-      "resolveWinterMid": "[html len=4187]",
-      "stageWinterLower": "[html len=7741]",
-      "resolveWinterLower": "[html len=7262]",
-      "nextYearStage": "[html len=7331]"
+      "stageSpringUpper": "[html len=7173]",
+      "resolveSpringUpper": "[html len=3909]",
+      "stageSpringMid": "[html len=7255]",
+      "stageSpringLower": "[html len=7467]",
+      "resolveSpringLower": "[html len=3708]",
+      "stageSummerUpper": "[html len=7857]",
+      "resolveSummerUpper": "[html len=3547]",
+      "stageSummerMid": "[html len=7629]",
+      "resolveSummerMid": "[html len=4205]",
+      "stageSummerLower": "[html len=7496]",
+      "resolveSummerLower": "[html len=3570]",
+      "stageAutumnUpper": "[html len=7741]",
+      "resolveAutumnUpper": "[html len=3924]",
+      "stageAutumnMid": "[html len=7792]",
+      "resolveAutumnMid": "[html len=4143]",
+      "stageAutumnLower": "[html len=7654]",
+      "resolveAutumnLower": "[html len=3568]",
+      "stageWinterUpper": "[html len=7619]",
+      "resolveWinterUpper": "[html len=3570]",
+      "stageWinterMid": "[html len=8015]",
+      "resolveWinterMid": "[html len=4204]",
+      "stageWinterLower": "[html len=7758]",
+      "resolveWinterLower": "[html len=7279]",
+      "nextYearStage": "[html len=7348]"
     },
     "postSpringUpper": {
       "本年户核账": 1,
@@ -13603,7 +13615,7 @@
   },
   "wageHouseholdChoiceDensityRegression": {
     "springUpper": {
-      "stage": "[html len=7156]",
+      "stage": "[html len=7173]",
       "state": {
         "本年户核账": 1,
         "本年户通融": 2,
@@ -13617,8 +13629,8 @@
       "ok": true
     },
     "autumnUpper": {
-      "stage": "[html len=7724]",
-      "resolve": "[html len=3907]",
+      "stage": "[html len=7741]",
+      "resolve": "[html len=3924]",
       "state": {
         "本年户核账": 4,
         "本年户通融": 10,
@@ -13651,8 +13663,8 @@
       "ok": true
     },
     "spring": {
-      "stage": "[html len=7450]",
-      "resolve": "[html len=3691]",
+      "stage": "[html len=7467]",
+      "resolve": "[html len=3708]",
       "state": {
         "本年户催账": 1,
         "本年户备役": 1,
@@ -13671,8 +13683,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=7479]",
-      "resolve": "[html len=3553]",
+      "stage": "[html len=7496]",
+      "resolve": "[html len=3570]",
       "state": {
         "本年户通融": 8,
         "家族": 79,
@@ -13701,8 +13713,8 @@
       "ok": true
     },
     "summerMid": {
-      "stage": "[html len=7612]",
-      "resolve": "[html len=4188]",
+      "stage": "[html len=7629]",
+      "resolve": "[html len=4205]",
       "state": {
         "本年户核账": 3,
         "本年户通融": 7,
@@ -13729,8 +13741,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=7637]",
-      "resolve": "[html len=3551]",
+      "stage": "[html len=7654]",
+      "resolve": "[html len=3568]",
       "state": {
         "本年户备役": 4,
         "本年户通融": 10,
@@ -13770,8 +13782,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=7775]",
-      "resolve": "[html len=4126]",
+      "stage": "[html len=7792]",
+      "resolve": "[html len=4143]",
       "state": {
         "本年户核账": 5,
         "本年户通融": 12,
@@ -13809,8 +13821,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=7998]",
-      "resolve": "[html len=4187]",
+      "stage": "[html len=8015]",
+      "resolve": "[html len=4204]",
       "state": {
         "本年户核账": 7,
         "本年户通融": 16,
@@ -13859,8 +13871,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=7741]",
-      "resolve": "[html len=7262]",
+      "stage": "[html len=7758]",
+      "resolve": "[html len=7279]",
       "state": {
         "应役": "平安应役",
         "委托营生": "分得薄田自耕",
@@ -13877,30 +13889,30 @@
   },
   "apprenticeHouseholdSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6836]",
-      "resolveSpringUpper": "[html len=3600]",
-      "stageSpringMid": "[html len=7166]",
-      "stageSpringLower": "[html len=6982]",
-      "resolveSpringLower": "[html len=3370]",
-      "stageSummerUpper": "[html len=6999]",
-      "resolveSummerUpper": "[html len=3298]",
-      "stageSummerMid": "[html len=7074]",
-      "resolveSummerMid": "[html len=3459]",
-      "stageSummerLower": "[html len=7086]",
-      "resolveSummerLower": "[html len=3530]",
-      "stageAutumnUpper": "[html len=7163]",
-      "resolveAutumnUpper": "[html len=3636]",
-      "stageAutumnMid": "[html len=7197]",
-      "resolveAutumnMid": "[html len=3779]",
-      "stageAutumnLower": "[html len=7265]",
-      "resolveAutumnLower": "[html len=3677]",
-      "stageWinterUpper": "[html len=7172]",
-      "resolveWinterUpper": "[html len=3593]",
-      "stageWinterMid": "[html len=7382]",
-      "resolveWinterMid": "[html len=3286]",
-      "stageWinterLower": "[html len=7399]",
-      "resolveWinterLower": "[html len=5243]",
-      "nextYearStage": "[html len=6800]"
+      "stageSpringUpper": "[html len=7434]",
+      "resolveSpringUpper": "[html len=3617]",
+      "stageSpringMid": "[html len=7764]",
+      "stageSpringLower": "[html len=7580]",
+      "resolveSpringLower": "[html len=3387]",
+      "stageSummerUpper": "[html len=7597]",
+      "resolveSummerUpper": "[html len=3315]",
+      "stageSummerMid": "[html len=7672]",
+      "resolveSummerMid": "[html len=3476]",
+      "stageSummerLower": "[html len=7684]",
+      "resolveSummerLower": "[html len=3547]",
+      "stageAutumnUpper": "[html len=7761]",
+      "resolveAutumnUpper": "[html len=3653]",
+      "stageAutumnMid": "[html len=7795]",
+      "resolveAutumnMid": "[html len=3796]",
+      "stageAutumnLower": "[html len=7863]",
+      "resolveAutumnLower": "[html len=3694]",
+      "stageWinterUpper": "[html len=7770]",
+      "resolveWinterUpper": "[html len=3610]",
+      "stageWinterMid": "[html len=7980]",
+      "resolveWinterMid": "[html len=3303]",
+      "stageWinterLower": "[html len=7997]",
+      "resolveWinterLower": "[html len=5260]",
+      "nextYearStage": "[html len=7398]"
     },
     "postSpringUpper": {
       "本年户核账": 2,
@@ -14174,8 +14186,8 @@
   },
   "apprenticeHouseholdChoiceDensityRegression": {
     "springUpper": {
-      "stage": "[html len=6836]",
-      "resolve": "[html len=3600]",
+      "stage": "[html len=7434]",
+      "resolve": "[html len=3617]",
       "state": {
         "本年户核账": 2,
         "本年户通融": 2,
@@ -14188,7 +14200,7 @@
       "ok": true
     },
     "springMid": {
-      "stage": "[html len=7166]",
+      "stage": "[html len=7764]",
       "state": {
         "委托营生": "出佃收租",
         "本年户备役": 1,
@@ -14205,8 +14217,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=7086]",
-      "resolve": "[html len=3530]",
+      "stage": "[html len=7684]",
+      "resolve": "[html len=3547]",
       "state": {
         "本年户催账": 2,
         "本年户季务": [
@@ -14233,8 +14245,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=7197]",
-      "resolve": "[html len=3779]",
+      "stage": "[html len=7795]",
+      "resolve": "[html len=3796]",
       "state": {
         "本年户催账": 3,
         "本年户季务": [
@@ -14270,8 +14282,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=7399]",
-      "resolve": "[html len=5243]",
+      "stage": "[html len=7997]",
+      "resolve": "[html len=5260]",
       "state": {
         "应役": "平安应役",
         "委托待收租谷": 1,
@@ -14324,8 +14336,8 @@
   },
   "examHouseholdSeasonalDensityRegression": {
     "spring": {
-      "stage": "[html len=6893]",
-      "resolve": "[html len=4175]",
+      "stage": "[html len=7491]",
+      "resolve": "[html len=4192]",
       "state": {
         "铜钱": 875,
         "家族": 74,
@@ -14342,8 +14354,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=6856]",
-      "resolve": "[html len=3736]",
+      "stage": "[html len=7454]",
+      "resolve": "[html len=3753]",
       "state": {
         "铜钱": 850,
         "体魄": 60,
@@ -14359,8 +14371,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=6721]",
-      "resolve": "[html len=4453]",
+      "stage": "[html len=7125]",
+      "resolve": "[html len=4470]",
       "state": {
         "铜钱": 845,
         "体魄": 60,
@@ -14380,8 +14392,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=7002]",
-      "resolve": "[html len=5366]",
+      "stage": "[html len=7600]",
+      "resolve": "[html len=5383]",
       "state": {
         "铜钱": 865,
         "家族": 79,
@@ -14402,8 +14414,8 @@
   },
   "examHouseholdChoiceDensityRegression": {
     "springUpper": {
-      "stage": "[html len=6893]",
-      "resolve": "[html len=4175]",
+      "stage": "[html len=7491]",
+      "resolve": "[html len=4192]",
       "state": {
         "铜钱": 875,
         "家族": 74,
@@ -14420,8 +14432,8 @@
       "ok": true
     },
     "springMid": {
-      "stage": "[html len=6724]",
-      "resolve": "[html len=4115]",
+      "stage": "[html len=7322]",
+      "resolve": "[html len=4132]",
       "state": {
         "委托营生": "书户分得薄田出佃",
         "委托待收租谷": 1,
@@ -14438,8 +14450,8 @@
       "ok": true
     },
     "springLower": {
-      "stage": "[html len=6894]",
-      "resolve": "[html len=4136]",
+      "stage": "[html len=7492]",
+      "resolve": "[html len=4153]",
       "state": {
         "铜钱": 865,
         "家族": 74,
@@ -14457,8 +14469,8 @@
       "ok": true
     },
     "summerUpper": {
-      "stage": "[html len=6856]",
-      "resolve": "[html len=3736]",
+      "stage": "[html len=7454]",
+      "resolve": "[html len=3753]",
       "state": {
         "铜钱": 850,
         "体魄": 60,
@@ -14474,8 +14486,8 @@
       "ok": true
     },
     "summerMid": {
-      "stage": "[html len=7005]",
-      "resolve": "[html len=4077]",
+      "stage": "[html len=7603]",
+      "resolve": "[html len=4094]",
       "state": {
         "铜钱": 855,
         "体魄": 59,
@@ -14494,8 +14506,8 @@
       "ok": true
     },
     "summerLower": {
-      "stage": "[html len=6734]",
-      "resolve": "[html len=3873]",
+      "stage": "[html len=7332]",
+      "resolve": "[html len=3890]",
       "state": {
         "铜钱": 885,
         "家族": 73,
@@ -14511,8 +14523,8 @@
       "ok": true
     },
     "autumnLower": {
-      "stage": "[html len=6480]",
-      "resolve": "[html len=3919]",
+      "stage": "[html len=6884]",
+      "resolve": "[html len=3936]",
       "state": {
         "铜钱": 780,
         "家族": 74,
@@ -14528,8 +14540,8 @@
       "ok": true
     },
     "autumnUpper": {
-      "stage": "[html len=6721]",
-      "resolve": "[html len=4453]",
+      "stage": "[html len=7125]",
+      "resolve": "[html len=4470]",
       "state": {
         "铜钱": 845,
         "体魄": 60,
@@ -14549,8 +14561,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=6497]",
-      "resolve": "[html len=3863]",
+      "stage": "[html len=6901]",
+      "resolve": "[html len=3880]",
       "state": {
         "铜钱": 775,
         "家族": 74,
@@ -14566,8 +14578,8 @@
       "ok": true
     },
     "winterUpper": {
-      "stage": "[html len=6875]",
-      "resolve": "[html len=4117]",
+      "stage": "[html len=7473]",
+      "resolve": "[html len=4134]",
       "state": {
         "铜钱": 865,
         "家族": 74,
@@ -14585,8 +14597,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=7043]",
-      "resolve": "[html len=4036]",
+      "stage": "[html len=7641]",
+      "resolve": "[html len=4053]",
       "state": {
         "铜钱": 875,
         "家族": 74,
@@ -14603,8 +14615,8 @@
       "ok": true
     },
     "winterLower": {
-      "stage": "[html len=7002]",
-      "resolve": "[html len=5366]",
+      "stage": "[html len=7600]",
+      "resolve": "[html len=5383]",
       "state": {
         "铜钱": 865,
         "家族": 79,
@@ -14625,30 +14637,30 @@
   },
   "merchantElderSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6114]",
-      "resolveSpringUpper": "[html len=3260]",
-      "stageSpringMid": "[html len=6264]",
-      "resolveSpringMid": "[html len=3730]",
-      "stageSpringLower": "[html len=5853]",
-      "resolveSpringLower": "[html len=3545]",
-      "stageSummerUpper": "[html len=6513]",
-      "resolveSummerUpper": "[html len=3398]",
-      "stageSummerMid": "[html len=6919]",
-      "resolveSummerMid": "[html len=3393]",
-      "stageSummerLower": "[html len=6501]",
-      "resolveSummerLower": "[html len=3518]",
-      "stageAutumnUpper": "[html len=7526]",
-      "resolveAutumnUpper": "[html len=3540]",
-      "stageAutumnMid": "[html len=7088]",
-      "resolveAutumnMid": "[html len=3563]",
-      "stageAutumnLower": "[html len=6568]",
-      "resolveAutumnLower": "[html len=3790]",
-      "stageWinterUpper": "[html len=6881]",
-      "resolveWinterUpper": "[html len=3452]",
-      "stageWinterMid": "[html len=6782]",
-      "resolveWinterMid": "[html len=3897]",
-      "stageWinterLower": "[html len=7332]",
-      "resolveWinterLower": "[html len=4213]",
+      "stageSpringUpper": "[html len=6131]",
+      "resolveSpringUpper": "[html len=3277]",
+      "stageSpringMid": "[html len=6281]",
+      "resolveSpringMid": "[html len=3747]",
+      "stageSpringLower": "[html len=5870]",
+      "resolveSpringLower": "[html len=3562]",
+      "stageSummerUpper": "[html len=6530]",
+      "resolveSummerUpper": "[html len=3415]",
+      "stageSummerMid": "[html len=6936]",
+      "resolveSummerMid": "[html len=3410]",
+      "stageSummerLower": "[html len=6518]",
+      "resolveSummerLower": "[html len=3535]",
+      "stageAutumnUpper": "[html len=7543]",
+      "resolveAutumnUpper": "[html len=3557]",
+      "stageAutumnMid": "[html len=7105]",
+      "resolveAutumnMid": "[html len=3580]",
+      "stageAutumnLower": "[html len=6585]",
+      "resolveAutumnLower": "[html len=3807]",
+      "stageWinterUpper": "[html len=6898]",
+      "resolveWinterUpper": "[html len=3469]",
+      "stageWinterMid": "[html len=6799]",
+      "resolveWinterMid": "[html len=3914]",
+      "stageWinterLower": "[html len=7349]",
+      "resolveWinterLower": "[html len=4230]",
       "deathStage": "[html len=3293]"
     },
     "postSpringUpper": {
@@ -14975,8 +14987,8 @@
   },
   "merchantElderChoiceDensityRegression": {
     "springHead": {
-      "stage": "[html len=6114]",
-      "resolve": "[html len=3452]",
+      "stage": "[html len=6131]",
+      "resolve": "[html len=3469]",
       "state": {
         "体魄": 63,
         "家族": 70,
@@ -14989,8 +15001,8 @@
       "ok": true
     },
     "spring": {
-      "stage": "[html len=5887]",
-      "resolve": "[html len=3742]",
+      "stage": "[html len=5904]",
+      "resolve": "[html len=3759]",
       "state": {
         "体魄": 59,
         "家族": 69,
@@ -15004,8 +15016,8 @@
       "ok": true
     },
     "summer": {
-      "stage": "[html len=6012]",
-      "resolve": "[html len=3411]",
+      "stage": "[html len=6029]",
+      "resolve": "[html len=3428]",
       "state": {
         "体魄": 63,
         "家族": 70,
@@ -15018,8 +15030,8 @@
       "ok": true
     },
     "summerMid": {
-      "stage": "[html len=6541]",
-      "resolve": "[html len=3449]",
+      "stage": "[html len=6558]",
+      "resolve": "[html len=3466]",
       "state": {
         "体魄": 63,
         "家族": 70,
@@ -15032,8 +15044,8 @@
       "ok": true
     },
     "summerMidSchool": {
-      "stage": "[html len=6541]",
-      "resolve": "[html len=3577]",
+      "stage": "[html len=6558]",
+      "resolve": "[html len=3594]",
       "state": {
         "体魄": 60,
         "家族": 70,
@@ -15047,8 +15059,8 @@
       "ok": true
     },
     "summerTail": {
-      "stage": "[html len=5999]",
-      "resolve": "[html len=3532]",
+      "stage": "[html len=6016]",
+      "resolve": "[html len=3549]",
       "state": {
         "体魄": 62,
         "家族": 70,
@@ -15061,8 +15073,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=6935]",
-      "resolve": "[html len=3554]",
+      "stage": "[html len=6952]",
+      "resolve": "[html len=3571]",
       "state": {
         "体魄": 59,
         "家族": 69,
@@ -15075,8 +15087,8 @@
       "ok": true
     },
     "autumnHeadSchool": {
-      "stage": "[html len=6935]",
-      "resolve": "[html len=3624]",
+      "stage": "[html len=6952]",
+      "resolve": "[html len=3641]",
       "state": {
         "商路供读银": 2,
         "体魄": 60,
@@ -15090,8 +15102,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=6586]",
-      "resolve": "[html len=3756]",
+      "stage": "[html len=6603]",
+      "resolve": "[html len=3773]",
       "state": {
         "白银": 6,
         "未回款银": 0,
@@ -15107,8 +15119,8 @@
       "ok": true
     },
     "autumnMidSchool": {
-      "stage": "[html len=6586]",
-      "resolve": "[html len=3774]",
+      "stage": "[html len=6603]",
+      "resolve": "[html len=3791]",
       "state": {
         "白银": 6,
         "未回款银": 0,
@@ -15125,8 +15137,8 @@
       "ok": true
     },
     "autumnMidRemit": {
-      "stage": "[html len=6390]",
-      "resolve": "[html len=3782]",
+      "stage": "[html len=6407]",
+      "resolve": "[html len=3799]",
       "state": {
         "白银": 5,
         "未回款银": 0,
@@ -15144,8 +15156,8 @@
       "ok": true
     },
     "autumnTailSchool": {
-      "stage": "[html len=6485]",
-      "resolve": "[html len=3866]",
+      "stage": "[html len=6502]",
+      "resolve": "[html len=3883]",
       "state": {
         "体魄": 59,
         "家族": 69,
@@ -15159,8 +15171,8 @@
       "ok": true
     },
     "autumnTailDrag": {
-      "stage": "[html len=6285]",
-      "resolve": "[html len=3894]",
+      "stage": "[html len=6302]",
+      "resolve": "[html len=3911]",
       "state": {
         "体魄": 59,
         "家族": 69,
@@ -15174,8 +15186,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=5829]",
-      "resolve": "[html len=3439]",
+      "stage": "[html len=5846]",
+      "resolve": "[html len=3456]",
       "state": {
         "白银": 5,
         "田亩": 3,
@@ -15190,8 +15202,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=6194]",
-      "resolve": "[html len=3876]",
+      "stage": "[html len=6211]",
+      "resolve": "[html len=3893]",
       "state": {
         "体魄": 61,
         "家族": 70,
@@ -15205,8 +15217,8 @@
       "ok": true
     },
     "winterTail": {
-      "stage": "[html len=6734]",
-      "resolve": "[html len=4098]",
+      "stage": "[html len=6751]",
+      "resolve": "[html len=4115]",
       "state": {
         "体魄": 59,
         "家族": 71,
@@ -15224,8 +15236,8 @@
   },
   "merchantElderShoulderConflictRegression": {
     "springHeadBody": {
-      "stage": "[html len=6114]",
-      "resolve": "[html len=3359]",
+      "stage": "[html len=6131]",
+      "resolve": "[html len=3376]",
       "state": {
         "体魄": 60,
         "家族": 69,
@@ -15237,8 +15249,8 @@
       "ok": true
     },
     "summerHeadSchool": {
-      "stage": "[html len=6012]",
-      "resolve": "[html len=3585]",
+      "stage": "[html len=6029]",
+      "resolve": "[html len=3602]",
       "state": {
         "体魄": 61,
         "家族": 70,
@@ -15252,8 +15264,8 @@
       "ok": true
     },
     "summerTailDrag": {
-      "stage": "[html len=5999]",
-      "resolve": "[html len=3821]",
+      "stage": "[html len=6016]",
+      "resolve": "[html len=3838]",
       "state": {
         "体魄": 59,
         "家族": 70,
@@ -15270,8 +15282,8 @@
   },
   "merchantElderSchoolFundRegression": {
     "summerMid": {
-      "stage": "[html len=6541]",
-      "resolve": "[html len=3577]",
+      "stage": "[html len=6558]",
+      "resolve": "[html len=3594]",
       "choices": [
         "e_route_summer_school_old",
         "e_route_summer_wharf_old",
@@ -15295,8 +15307,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=6586]",
-      "resolve": "[html len=3774]",
+      "stage": "[html len=6603]",
+      "resolve": "[html len=3791]",
       "choices": [
         "e_collect_old",
         "e_route_autumn_remit_old",
@@ -15322,8 +15334,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=6194]",
-      "resolve": "[html len=3790]",
+      "stage": "[html len=6211]",
+      "resolve": "[html len=3807]",
       "state": {
         "商路供读银": 2,
         "体魄": 64,
@@ -15338,8 +15350,8 @@
       "ok": true
     },
     "winterTail": {
-      "stage": "[html len=6734]",
-      "resolve": "[html len=4034]",
+      "stage": "[html len=6751]",
+      "resolve": "[html len=4051]",
       "state": {
         "商路供读银": 2,
         "体魄": 63,
@@ -15357,8 +15369,8 @@
   },
   "merchantDeathClosureRegression": {
     "home": {
-      "stage": "[html len=7258]",
-      "resolve": "[html len=3692]",
+      "stage": "[html len=7275]",
+      "resolve": "[html len=3709]",
       "deathStage": "[html len=3428]",
       "state": {
         "本年养老归乡": 1,
@@ -15374,8 +15386,8 @@
       "ok": true
     },
     "away": {
-      "stage": "[html len=7258]",
-      "resolve": "[html len=3534]",
+      "stage": "[html len=7275]",
+      "resolve": "[html len=3551]",
       "deathStage": "[html len=3476]",
       "state": {
         "本年养老归乡": 0,
@@ -15394,29 +15406,29 @@
   },
   "wageElderSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=5172]",
-      "stageSpringMid": "[html len=5137]",
-      "resolveSpringMid": "[html len=3675]",
-      "stageSpringLower": "[html len=5338]",
-      "resolveSpringLower": "[html len=3867]",
-      "stageSummerUpper": "[html len=5939]",
-      "resolveSummerUpper": "[html len=3736]",
-      "stageSummerMid": "[html len=6276]",
-      "resolveSummerMid": "[html len=3686]",
-      "stageSummerLower": "[html len=5941]",
-      "resolveSummerLower": "[html len=3805]",
-      "stageAutumnUpper": "[html len=6446]",
-      "resolveAutumnUpper": "[html len=4121]",
-      "stageAutumnMid": "[html len=6378]",
-      "resolveAutumnMid": "[html len=3685]",
-      "stageAutumnLower": "[html len=5339]",
-      "resolveAutumnLower": "[html len=3837]",
-      "stageWinterUpper": "[html len=6135]",
-      "resolveWinterUpper": "[html len=3933]",
-      "stageWinterMid": "[html len=5380]",
-      "resolveWinterMid": "[html len=3782]",
-      "stageWinterLower": "[html len=6090]",
-      "resolveWinterLower": "[html len=4243]",
+      "stageSpringUpper": "[html len=5189]",
+      "stageSpringMid": "[html len=5154]",
+      "resolveSpringMid": "[html len=3692]",
+      "stageSpringLower": "[html len=5355]",
+      "resolveSpringLower": "[html len=3884]",
+      "stageSummerUpper": "[html len=5956]",
+      "resolveSummerUpper": "[html len=3753]",
+      "stageSummerMid": "[html len=6293]",
+      "resolveSummerMid": "[html len=3703]",
+      "stageSummerLower": "[html len=5958]",
+      "resolveSummerLower": "[html len=3822]",
+      "stageAutumnUpper": "[html len=6463]",
+      "resolveAutumnUpper": "[html len=4138]",
+      "stageAutumnMid": "[html len=6395]",
+      "resolveAutumnMid": "[html len=3702]",
+      "stageAutumnLower": "[html len=5356]",
+      "resolveAutumnLower": "[html len=3854]",
+      "stageWinterUpper": "[html len=6152]",
+      "resolveWinterUpper": "[html len=3950]",
+      "stageWinterMid": "[html len=5397]",
+      "resolveWinterMid": "[html len=3799]",
+      "stageWinterLower": "[html len=6107]",
+      "resolveWinterLower": "[html len=4260]",
       "deathStage": "[html len=3149]"
     },
     "postSpringUpper": {
@@ -15730,7 +15742,7 @@
     "ok": true
   },
   "wageElderCarryNoteRegression": {
-    "elderStage": "[html len=5450]",
+    "elderStage": "[html len=5467]",
     "checks": {
       "rentCarryNoteVisible": true,
       "householdCarryNoteVisible": true,
@@ -15742,8 +15754,8 @@
   },
   "wageElderChoiceDensityRegression": {
     "springLower": {
-      "stage": "[html len=4947]",
-      "resolve": "[html len=4005]",
+      "stage": "[html len=4964]",
+      "resolve": "[html len=4022]",
       "state": {
         "体魄": 61,
         "家族": 69,
@@ -15756,8 +15768,8 @@
       "ok": true
     },
     "summerUpper": {
-      "stage": "[html len=5281]",
-      "resolve": "[html len=3750]",
+      "stage": "[html len=5298]",
+      "resolve": "[html len=3767]",
       "state": {
         "体魄": 62,
         "家族": 69,
@@ -15770,8 +15782,8 @@
       "ok": true
     },
     "summerLower": {
-      "stage": "[html len=5282]",
-      "resolve": "[html len=3819]",
+      "stage": "[html len=5299]",
+      "resolve": "[html len=3836]",
       "state": {
         "体魄": 61,
         "家族": 69,
@@ -15784,8 +15796,8 @@
       "ok": true
     },
     "autumnUpper": {
-      "stage": "[html len=6068]",
-      "resolve": "[html len=4135]",
+      "stage": "[html len=6085]",
+      "resolve": "[html len=4152]",
       "state": {
         "体魄": 58,
         "家族": 68,
@@ -15799,8 +15811,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=6000]",
-      "resolve": "[html len=3715]",
+      "stage": "[html len=6017]",
+      "resolve": "[html len=3732]",
       "state": {
         "铜钱": 870,
         "体魄": 62,
@@ -15814,8 +15826,8 @@
       "ok": true
     },
     "autumnLower": {
-      "stage": "[html len=5313]",
-      "resolve": "[html len=3941]",
+      "stage": "[html len=5330]",
+      "resolve": "[html len=3958]",
       "state": {
         "体魄": 61,
         "家族": 69,
@@ -15828,8 +15840,8 @@
       "ok": true
     },
     "winterUpper": {
-      "stage": "[html len=5452]",
-      "resolve": "[html len=3703]",
+      "stage": "[html len=5469]",
+      "resolve": "[html len=3720]",
       "state": {
         "铜钱": 855,
         "体魄": 62,
@@ -15843,8 +15855,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=5302]",
-      "resolve": "[html len=3753]",
+      "stage": "[html len=5319]",
+      "resolve": "[html len=3770]",
       "state": {
         "体魄": 62,
         "家族": 69,
@@ -15857,8 +15869,8 @@
       "ok": true
     },
     "winterLower": {
-      "stage": "[html len=6012]",
-      "resolve": "[html len=4369]",
+      "stage": "[html len=6029]",
+      "resolve": "[html len=4386]",
       "state": {
         "体魄": 61,
         "家族": 70,
@@ -15876,29 +15888,29 @@
   },
   "apprenticeElderSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=6122]",
-      "stageSpringMid": "[html len=5755]",
-      "resolveSpringMid": "[html len=3580]",
-      "stageSpringLower": "[html len=5823]",
-      "resolveSpringLower": "[html len=3680]",
-      "stageSummerUpper": "[html len=6275]",
-      "resolveSummerUpper": "[html len=3586]",
-      "stageSummerMid": "[html len=6484]",
-      "resolveSummerMid": "[html len=3571]",
-      "stageSummerLower": "[html len=6275]",
-      "resolveSummerLower": "[html len=3663]",
-      "stageAutumnUpper": "[html len=6706]",
-      "resolveAutumnUpper": "[html len=3559]",
-      "stageAutumnMid": "[html len=6220]",
-      "resolveAutumnMid": "[html len=3632]",
-      "stageAutumnLower": "[html len=5812]",
-      "resolveAutumnLower": "[html len=3677]",
-      "stageWinterUpper": "[html len=6493]",
-      "resolveWinterUpper": "[html len=3629]",
-      "stageWinterMid": "[html len=6388]",
-      "resolveWinterMid": "[html len=3616]",
-      "stageWinterLower": "[html len=6951]",
-      "resolveWinterLower": "[html len=4375]",
+      "stageSpringUpper": "[html len=6139]",
+      "stageSpringMid": "[html len=5772]",
+      "resolveSpringMid": "[html len=3597]",
+      "stageSpringLower": "[html len=5840]",
+      "resolveSpringLower": "[html len=3697]",
+      "stageSummerUpper": "[html len=6292]",
+      "resolveSummerUpper": "[html len=3603]",
+      "stageSummerMid": "[html len=6501]",
+      "resolveSummerMid": "[html len=3588]",
+      "stageSummerLower": "[html len=6292]",
+      "resolveSummerLower": "[html len=3680]",
+      "stageAutumnUpper": "[html len=6723]",
+      "resolveAutumnUpper": "[html len=3576]",
+      "stageAutumnMid": "[html len=6237]",
+      "resolveAutumnMid": "[html len=3649]",
+      "stageAutumnLower": "[html len=5829]",
+      "resolveAutumnLower": "[html len=3694]",
+      "stageWinterUpper": "[html len=6510]",
+      "resolveWinterUpper": "[html len=3646]",
+      "stageWinterMid": "[html len=6405]",
+      "resolveWinterMid": "[html len=3633]",
+      "stageWinterLower": "[html len=6968]",
+      "resolveWinterLower": "[html len=4392]",
       "deathStage": "[html len=3179]"
     },
     "checkpoints": {
@@ -16196,8 +16208,8 @@
   },
   "apprenticeElderChoiceDensityRegression": {
     "springMid": {
-      "stage": "[html len=5783]",
-      "resolve": "[html len=3594]",
+      "stage": "[html len=5800]",
+      "resolve": "[html len=3611]",
       "state": {
         "本年养老旧识": 1,
         "本年养老季务": [
@@ -16208,8 +16220,8 @@
       }
     },
     "summerUpper": {
-      "stage": "[html len=5758]",
-      "resolve": "[html len=3590]",
+      "stage": "[html len=5775]",
+      "resolve": "[html len=3607]",
       "state": {
         "体魄": 61,
         "本年养老季务": [
@@ -16220,8 +16232,8 @@
       }
     },
     "summerLower": {
-      "stage": "[html len=5757]",
-      "resolve": "[html len=3669]",
+      "stage": "[html len=5774]",
+      "resolve": "[html len=3686]",
       "state": {
         "家族": 69,
         "本年养老季务": [
@@ -16232,8 +16244,8 @@
       }
     },
     "autumnUpper": {
-      "stage": "[html len=6188]",
-      "resolve": "[html len=3565]",
+      "stage": "[html len=6205]",
+      "resolve": "[html len=3582]",
       "state": {
         "本年养老收租": 1,
         "本年养老季务": [
@@ -16244,8 +16256,8 @@
       }
     },
     "autumnMid": {
-      "stage": "[html len=6194]",
-      "resolve": "[html len=3616]",
+      "stage": "[html len=6211]",
+      "resolve": "[html len=3633]",
       "state": {
         "本年养老铺账": 1,
         "本年养老季务": [
@@ -16256,8 +16268,8 @@
       }
     },
     "autumnLower": {
-      "stage": "[html len=6301]",
-      "resolve": "[html len=3781]",
+      "stage": "[html len=6318]",
+      "resolve": "[html len=3798]",
       "state": {
         "本年养老季务": [
           "秋结租·下旬·秋尾铺脚",
@@ -16267,8 +16279,8 @@
       }
     },
     "winterMid": {
-      "stage": "[html len=6316]",
-      "resolve": "[html len=3587]",
+      "stage": "[html len=6333]",
+      "resolve": "[html len=3604]",
       "state": {
         "体魄": 61,
         "家族": 69,
@@ -16280,8 +16292,8 @@
       }
     },
     "winterLower": {
-      "stage": "[html len=6877]",
-      "resolve": "[html len=4269]",
+      "stage": "[html len=6894]",
+      "resolve": "[html len=4286]",
       "state": {
         "体魄": 60,
         "家族": 70,
@@ -16298,29 +16310,29 @@
   },
   "examElderSeasonalDensityRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=7425]",
-      "resolveSpringUpper": "[html len=3370]",
-      "stageSpringMid": "[html len=7385]",
-      "resolveSpringMid": "[html len=3716]",
-      "stageSpringLower": "[html len=6739]",
-      "stageSummerUpper": "[html len=6722]",
-      "resolveSummerUpper": "[html len=3525]",
-      "stageSummerMid": "[html len=6700]",
-      "resolveSummerMid": "[html len=3495]",
-      "stageSummerLower": "[html len=6724]",
-      "resolveSummerLower": "[html len=3632]",
-      "stageAutumnUpper": "[html len=7421]",
-      "resolveAutumnUpper": "[html len=3762]",
-      "stageAutumnMid": "[html len=7580]",
-      "resolveAutumnMid": "[html len=3500]",
-      "stageAutumnLower": "[html len=6594]",
-      "resolveAutumnLower": "[html len=3784]",
-      "stageWinterUpper": "[html len=7492]",
-      "resolveWinterUpper": "[html len=3878]",
-      "stageWinterMid": "[html len=7558]",
-      "resolveWinterMid": "[html len=3775]",
-      "stageWinterLower": "[html len=7597]",
-      "resolveWinterLower": "[html len=4108]",
+      "stageSpringUpper": "[html len=7442]",
+      "resolveSpringUpper": "[html len=3387]",
+      "stageSpringMid": "[html len=7402]",
+      "resolveSpringMid": "[html len=3733]",
+      "stageSpringLower": "[html len=6756]",
+      "stageSummerUpper": "[html len=6739]",
+      "resolveSummerUpper": "[html len=3542]",
+      "stageSummerMid": "[html len=6717]",
+      "resolveSummerMid": "[html len=3512]",
+      "stageSummerLower": "[html len=6741]",
+      "resolveSummerLower": "[html len=3649]",
+      "stageAutumnUpper": "[html len=7438]",
+      "resolveAutumnUpper": "[html len=3779]",
+      "stageAutumnMid": "[html len=7597]",
+      "resolveAutumnMid": "[html len=3517]",
+      "stageAutumnLower": "[html len=6611]",
+      "resolveAutumnLower": "[html len=3801]",
+      "stageWinterUpper": "[html len=7509]",
+      "resolveWinterUpper": "[html len=3895]",
+      "stageWinterMid": "[html len=7575]",
+      "resolveWinterMid": "[html len=3792]",
+      "stageWinterLower": "[html len=7614]",
+      "resolveWinterLower": "[html len=4125]",
       "deathStage": "[html len=3203]"
     },
     "postSpringUpper": {
@@ -16665,8 +16677,8 @@
   },
   "examElderChoiceDensityRegression": {
     "springUpper": {
-      "stage": "[html len=7425]",
-      "resolve": "[html len=3546]",
+      "stage": "[html len=7442]",
+      "resolve": "[html len=3563]",
       "state": {
         "铜钱": 915,
         "体魄": 60,
@@ -16681,8 +16693,8 @@
       "ok": true
     },
     "spring": {
-      "stage": "[html len=7413]",
-      "resolve": "[html len=3832]",
+      "stage": "[html len=7430]",
+      "resolve": "[html len=3849]",
       "state": {
         "铜钱": 870,
         "体魄": 56,
@@ -16697,8 +16709,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=7448]",
-      "resolve": "[html len=3880]",
+      "stage": "[html len=7465]",
+      "resolve": "[html len=3897]",
       "state": {
         "铜钱": 870,
         "体魄": 56,
@@ -16713,8 +16725,8 @@
       "ok": true
     },
     "autumnMid": {
-      "stage": "[html len=7607]",
-      "resolve": "[html len=3621]",
+      "stage": "[html len=7624]",
+      "resolve": "[html len=3638]",
       "state": {
         "铜钱": 1115,
         "体魄": 56,
@@ -16728,8 +16740,8 @@
       "ok": true
     },
     "autumnLower": {
-      "stage": "[html len=6965]",
-      "resolve": "[html len=3872]",
+      "stage": "[html len=6982]",
+      "resolve": "[html len=3889]",
       "state": {
         "铜钱": 860,
         "体魄": 56,
@@ -16743,8 +16755,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=7487]",
-      "resolve": "[html len=3955]",
+      "stage": "[html len=7504]",
+      "resolve": "[html len=3972]",
       "state": {
         "白银": 5,
         "田亩": 3,
@@ -16763,8 +16775,8 @@
       "ok": true
     },
     "winterMid": {
-      "stage": "[html len=7475]",
-      "resolve": "[html len=3730]",
+      "stage": "[html len=7492]",
+      "resolve": "[html len=3747]",
       "state": {
         "铜钱": 855,
         "体魄": 60,
@@ -16779,8 +16791,8 @@
       "ok": true
     },
     "winterLower": {
-      "stage": "[html len=7514]",
-      "resolve": "[html len=4118]",
+      "stage": "[html len=7531]",
+      "resolve": "[html len=4135]",
       "state": {
         "铜钱": 865,
         "体魄": 56,
@@ -16799,7 +16811,7 @@
   "examTutorOutcomeLifecycleRegression": {
     "stageLabels": {
       "marriageStage": "[html len=6942]",
-      "elderStage": "[html len=6794]",
+      "elderStage": "[html len=6811]",
       "deathStage": "[html len=2972]",
       "heirStage": "[html len=8013]"
     },
@@ -16864,7 +16876,7 @@
       "pendingRentCount": 1,
       "inheritedNarrativeCount": 1,
       "examOutcomeCount": 1,
-      "stage": "[html len=6887]"
+      "stage": "[html len=7485]"
     },
     "elder": {
       "identityCount": 2,
@@ -16876,24 +16888,24 @@
       "inheritedNarrativeCount": 1,
       "examOutcomeCount": 2,
       "eventCount": 1,
-      "stage": "[html len=7425]"
+      "stage": "[html len=7442]"
     },
     "ok": true
   },
   "apprenticeFamilySeasonalDensityRegression": {
     "stageLabels": {
-      "stageSummerUpper": "[html len=8238]",
-      "stageSummerMid": "[html len=9264]",
-      "stageSummerLower": "[html len=8298]",
-      "resolveSummerLower": "[html len=3955]",
-      "stageAutumnUpper": "[html len=7668]",
-      "resolveAutumnUpper": "[html len=3818]",
-      "stageAutumnMid": "[html len=8430]",
-      "resolveAutumnMid": "[html len=3937]",
-      "stageAutumnLower": "[html len=8384]",
-      "resolveAutumnLower": "[html len=4039]",
-      "stageWinterUpper": "[html len=7983]",
-      "stageWinterMid": "[html len=8369]"
+      "stageSummerUpper": "[html len=8982]",
+      "stageSummerMid": "[html len=10536]",
+      "stageSummerLower": "[html len=9570]",
+      "resolveSummerLower": "[html len=3972]",
+      "stageAutumnUpper": "[html len=8412]",
+      "resolveAutumnUpper": "[html len=3835]",
+      "stageAutumnMid": "[html len=9702]",
+      "resolveAutumnMid": "[html len=3954]",
+      "stageAutumnLower": "[html len=9656]",
+      "resolveAutumnLower": "[html len=4056]",
+      "stageWinterUpper": "[html len=8727]",
+      "stageWinterMid": "[html len=9641]"
     },
     "postSummerUpper": {
       "本年家做活": 1,
@@ -17141,11 +17153,11 @@
   "apprenticeFamilySpringWinterDensityRegression": {
     "spring": {
       "stageLabels": {
-        "stageSpringUpper": "[html len=8613]",
-        "stageSpringMid": "[html len=8636]",
-        "resolveSpringMid": "[html len=3783]",
-        "stageSpringLower": "[html len=8327]",
-        "resolveSpringLower": "[html len=3883]"
+        "stageSpringUpper": "[html len=9353]",
+        "stageSpringMid": "[html len=9904]",
+        "resolveSpringMid": "[html len=3800]",
+        "stageSpringLower": "[html len=9595]",
+        "resolveSpringLower": "[html len=3900]"
       },
       "postSpringUpper": {
         "本年家做活": 1,
@@ -17206,11 +17218,11 @@
     },
     "winter": {
       "stageLabels": {
-        "stageWinterUpper": "[html len=8460]",
-        "stageWinterMid": "[html len=8846]",
-        "resolveWinterMid": "[html len=4096]",
-        "stageWinterLower": "[html len=8489]",
-        "resolveWinterLower": "[html len=5365]"
+        "stageWinterUpper": "[html len=9204]",
+        "stageWinterMid": "[html len=10118]",
+        "resolveWinterMid": "[html len=4113]",
+        "stageWinterLower": "[html len=9761]",
+        "resolveWinterLower": "[html len=5382]"
       },
       "postWinterUpper": {
         "本年家捎信": 1,
@@ -17259,8 +17271,8 @@
     "ok": true
   },
   "apprenticeFamilyChoiceDensityRegression": {
-    "stage": "[html len=8489]",
-    "resolve": "[html len=4803]",
+    "stage": "[html len=9761]",
+    "resolve": "[html len=4820]",
     "state": {
       "家年": 2,
       "铜钱": 970,
@@ -17270,9 +17282,9 @@
   },
   "wageFamilyRouteAwareRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=7900]",
-      "stageSpringMid": "[html len=8480]",
-      "stageSpringLower": "[html len=8476]"
+      "stageSpringUpper": "[html len=8640]",
+      "stageSpringMid": "[html len=9476]",
+      "stageSpringLower": "[html len=9222]"
     },
     "postSpringUpper": {
       "本年家捎信": 1,
@@ -17319,20 +17331,20 @@
   },
   "wageFamilySeasonalDensityRegression": {
     "stageLabels": {
-      "stageSummerUpper": "[html len=8574]",
-      "resolveSummerUpper": "[html len=3707]",
-      "stageSummerMid": "[html len=9061]",
-      "resolveSummerMid": "[html len=4302]",
-      "stageSummerLower": "[html len=8101]",
-      "resolveSummerLower": "[html len=3686]",
-      "stageAutumnUpper": "[html len=8285]",
-      "resolveAutumnUpper": "[html len=3530]",
-      "stageAutumnMid": "[html len=9209]",
-      "resolveAutumnMid": "[html len=4355]",
-      "stageAutumnLower": "[html len=8598]",
-      "resolveAutumnLower": "[html len=4235]",
-      "stageWinterUpper": "[html len=8637]",
-      "resolveWinterUpper": "[html len=4419]"
+      "stageSummerUpper": "[html len=9406]",
+      "resolveSummerUpper": "[html len=3724]",
+      "stageSummerMid": "[html len=10061]",
+      "resolveSummerMid": "[html len=4319]",
+      "stageSummerLower": "[html len=8851]",
+      "resolveSummerLower": "[html len=3703]",
+      "stageAutumnUpper": "[html len=9029]",
+      "resolveAutumnUpper": "[html len=3547]",
+      "stageAutumnMid": "[html len=10209]",
+      "resolveAutumnMid": "[html len=4372]",
+      "stageAutumnLower": "[html len=9348]",
+      "resolveAutumnLower": "[html len=4252]",
+      "stageWinterUpper": "[html len=9381]",
+      "resolveWinterUpper": "[html len=4436]"
     },
     "postSummerUpper": {
       "本年家捎信": 1,
@@ -17532,8 +17544,8 @@
   },
   "wageFamilyChoiceDensityRegression": {
     "summer": {
-      "stage": "[html len=9061]",
-      "resolve": "[html len=4301]",
+      "stage": "[html len=10061]",
+      "resolve": "[html len=4318]",
       "state": {
         "铜钱": 760,
         "本年家衣药": 2,
@@ -17552,8 +17564,8 @@
       "ok": true
     },
     "autumn": {
-      "stage": "[html len=8285]",
-      "resolve": "[html len=3677]",
+      "stage": "[html len=9029]",
+      "resolve": "[html len=3694]",
       "state": {
         "铜钱": 1140,
         "本年家做活": 1,
@@ -17571,8 +17583,8 @@
       "ok": true
     },
     "autumnTail": {
-      "stage": "[html len=8598]",
-      "resolve": "[html len=4240]",
+      "stage": "[html len=9348]",
+      "resolve": "[html len=4257]",
       "state": {
         "本年家催账": 1,
         "本年家备役": 1,
@@ -17589,8 +17601,8 @@
       "ok": true
     },
     "winterUpper": {
-      "stage": "[html len=8637]",
-      "resolve": "[html len=4421]",
+      "stage": "[html len=9381]",
+      "resolve": "[html len=4438]",
       "state": {
         "本年家供读": 1,
         "本年家捎信": 2,
@@ -17609,8 +17621,8 @@
       "ok": true
     },
     "winter": {
-      "stage": "[html len=9167]",
-      "resolve": "[html len=4350]",
+      "stage": "[html len=10167]",
+      "resolve": "[html len=4367]",
       "state": {
         "本年家备役": 1,
         "本年家衣药": 2,
@@ -17631,12 +17643,12 @@
   "wageFamilySpringWinterDensityRegression": {
     "spring": {
       "stageLabels": {
-        "stageSpringUpper": "[html len=8368]",
-        "resolveSpringUpper": "[html len=3989]",
-        "stageSpringMid": "[html len=8948]",
-        "resolveSpringMid": "[html len=3990]",
-        "stageSpringLower": "[html len=8480]",
-        "resolveSpringLower": "[html len=3994]"
+        "stageSpringUpper": "[html len=9108]",
+        "resolveSpringUpper": "[html len=4006]",
+        "stageSpringMid": "[html len=9944]",
+        "resolveSpringMid": "[html len=4007]",
+        "stageSpringLower": "[html len=9226]",
+        "resolveSpringLower": "[html len=4011]"
       },
       "postSpringUpper": {
         "本年家做活": 1,
@@ -17699,13 +17711,13 @@
     },
     "winter": {
       "stageLabels": {
-        "stageWinterUpper": "[html len=8637]",
-        "resolveWinterUpper": "[html len=4409]",
-        "stageWinterMid": "[html len=9167]",
-        "resolveWinterMid": "[html len=4351]",
-        "stageWinterLower": "[html len=8485]",
-        "resolveWinterLower": "[html len=5732]",
-        "nextYearStage": "[html len=8356]"
+        "stageWinterUpper": "[html len=9381]",
+        "resolveWinterUpper": "[html len=4426]",
+        "stageWinterMid": "[html len=10167]",
+        "resolveWinterMid": "[html len=4368]",
+        "stageWinterLower": "[html len=9235]",
+        "resolveWinterLower": "[html len=5749]",
+        "nextYearStage": "[html len=9096]"
       },
       "postWinterUpper": {
         "本年家衣药": 1,
@@ -17761,9 +17773,9 @@
   },
   "apprenticeFamilyRouteAwareRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=8136]",
-      "stageSpringMid": "[html len=8159]",
-      "stageSpringLower": "[html len=8256]"
+      "stageSpringUpper": "[html len=8876]",
+      "stageSpringMid": "[html len=9427]",
+      "stageSpringLower": "[html len=9524]"
     },
     "postSpringUpper": {
       "本年家捎信": 2,
@@ -17823,9 +17835,9 @@
   },
   "examFamilyRouteAwareRegression": {
     "stageLabels": {
-      "stageSpringUpper": "[html len=8626]",
-      "stageSpringMid": "[html len=8660]",
-      "stageSpringLower": "[html len=9326]"
+      "stageSpringUpper": "[html len=9454]",
+      "stageSpringMid": "[html len=9928]",
+      "stageSpringLower": "[html len=10594]"
     },
     "postSpringUpper": {
       "本年家捎信": 1,
@@ -17866,9 +17878,9 @@
   "examLifecycleCarryDossierRegression": {
     "stageLabels": {
       "marriageStage": "[html len=7147]",
-      "familyStage": "[html len=9075]",
-      "householdStage": "[html len=7513]",
-      "elderStage": "[html len=6882]"
+      "familyStage": "[html len=10071]",
+      "householdStage": "[html len=7917]",
+      "elderStage": "[html len=6899]"
     },
     "ok": true
   },
@@ -17879,7 +17891,7 @@
       "stageMid": "[html len=7299]",
       "resolveMid": "[html len=3842]",
       "stageTail": "[html len=7441]",
-      "resolveTail": "[html len=4469]"
+      "resolveTail": "[html len=4486]"
     },
     "states": {
       "beforeHead": {
@@ -17921,20 +17933,20 @@
   },
   "examFamilySeasonalDensityRegression": {
     "stageLabels": {
-      "stageSummerUpper": "[html len=8931]",
-      "resolveSummerUpper": "[html len=3856]",
-      "stageSummerMid": "[html len=9479]",
-      "resolveSummerMid": "[html len=4015]",
-      "stageSummerLower": "[html len=9133]",
-      "resolveSummerLower": "[html len=4070]",
-      "stageAutumnUpper": "[html len=9037]",
-      "resolveAutumnUpper": "[html len=4114]",
-      "stageAutumnMid": "[html len=9442]",
-      "resolveAutumnMid": "[html len=4279]",
-      "stageAutumnLower": "[html len=9642]",
-      "resolveAutumnLower": "[html len=4127]",
-      "stageWinterUpper": "[html len=9179]",
-      "resolveWinterUpper": "[html len=4183]"
+      "stageSummerUpper": "[html len=9763]",
+      "resolveSummerUpper": "[html len=3873]",
+      "stageSummerMid": "[html len=10751]",
+      "resolveSummerMid": "[html len=4032]",
+      "stageSummerLower": "[html len=10405]",
+      "resolveSummerLower": "[html len=4087]",
+      "stageAutumnUpper": "[html len=9869]",
+      "resolveAutumnUpper": "[html len=4131]",
+      "stageAutumnMid": "[html len=10442]",
+      "resolveAutumnMid": "[html len=4296]",
+      "stageAutumnLower": "[html len=10914]",
+      "resolveAutumnLower": "[html len=4144]",
+      "stageWinterUpper": "[html len=10011]",
+      "resolveWinterUpper": "[html len=4200]"
     },
     "postSummerUpper": {
       "本年家捎信": 2,
@@ -18044,11 +18056,11 @@
   "examFamilySpringWinterDensityRegression": {
     "spring": {
       "stageLabels": {
-        "stageSpringUpper": "[html len=9103]",
-        "stageSpringMid": "[html len=9137]",
-        "resolveSpringMid": "[html len=3852]",
-        "stageSpringLower": "[html len=9339]",
-        "resolveSpringLower": "[html len=4247]"
+        "stageSpringUpper": "[html len=9931]",
+        "stageSpringMid": "[html len=10405]",
+        "resolveSpringMid": "[html len=3869]",
+        "stageSpringLower": "[html len=10607]",
+        "resolveSpringLower": "[html len=4264]"
       },
       "postSpringUpper": {
         "本年家做活": 1,
@@ -18089,11 +18101,11 @@
     },
     "winter": {
       "stageLabels": {
-        "stageWinterUpper": "[html len=9178]",
-        "stageWinterMid": "[html len=9539]",
-        "resolveWinterMid": "[html len=4012]",
-        "stageWinterLower": "[html len=9481]",
-        "resolveWinterLower": "[html len=6136]"
+        "stageWinterUpper": "[html len=10010]",
+        "stageWinterMid": "[html len=10539]",
+        "resolveWinterMid": "[html len=4029]",
+        "stageWinterLower": "[html len=10753]",
+        "resolveWinterLower": "[html len=6153]"
       },
       "postWinterUpper": {
         "本年家捎信": 3,
@@ -18147,8 +18159,8 @@
   "examFamilyChoiceDensityRegression": {
     "spring": {
       "stageLabels": {
-        "stageSpringLower": "[html len=9339]",
-        "resolveSpringLower": "[html len=4245]"
+        "stageSpringLower": "[html len=10607]",
+        "resolveSpringLower": "[html len=4262]"
       },
       "postSpringLower": {
         "本年家催账": 1,
@@ -18174,12 +18186,12 @@
     },
     "autumn": {
       "stageLabels": {
-        "stageAutumnUpper": "[html len=9037]",
-        "resolveAutumnUpper": "[html len=4112]",
-        "stageAutumnMid": "[html len=9442]",
-        "resolveAutumnMid": "[html len=4278]",
-        "stageAutumnLower": "[html len=9642]",
-        "resolveAutumnLower": "[html len=4127]"
+        "stageAutumnUpper": "[html len=9869]",
+        "resolveAutumnUpper": "[html len=4129]",
+        "stageAutumnMid": "[html len=10442]",
+        "resolveAutumnMid": "[html len=4295]",
+        "stageAutumnLower": "[html len=10914]",
+        "resolveAutumnLower": "[html len=4144]"
       },
       "postAutumn": {
         "本年家衣药_秋头": 2,
@@ -18220,8 +18232,8 @@
     },
     "winter": {
       "stageLabels": {
-        "stageWinterLower": "[html len=9481]",
-        "resolveWinterLower": "[html len=5807]"
+        "stageWinterLower": "[html len=10753]",
+        "resolveWinterLower": "[html len=5824]"
       },
       "postWinterLower": {
         "家年": 2,
@@ -18236,8 +18248,8 @@
   "examFamilyBodyInstitutionChoiceRegression": {
     "summer": {
       "stageLabels": {
-        "stageSummerMid": "[html len=9479]",
-        "resolveSummerMid": "[html len=4074]"
+        "stageSummerMid": "[html len=10751]",
+        "resolveSummerMid": "[html len=4091]"
       },
       "postSummerMid": {
         "本年家衣药": 2,
@@ -18258,8 +18270,8 @@
     },
     "autumn": {
       "stageLabels": {
-        "stageAutumnLower": "[html len=9642]",
-        "resolveAutumnLower": "[html len=4133]"
+        "stageAutumnLower": "[html len=10914]",
+        "resolveAutumnLower": "[html len=4150]"
       },
       "postAutumnLower": {
         "本年家催账": 1,
@@ -18282,8 +18294,8 @@
     },
     "winter": {
       "stageLabels": {
-        "stageWinterMid": "[html len=9539]",
-        "resolveWinterMid": "[html len=4050]"
+        "stageWinterMid": "[html len=10539]",
+        "resolveWinterMid": "[html len=4067]"
       },
       "postWinterMid": {
         "本年家衣药": 2,
@@ -19693,7 +19705,7 @@
         "can": true,
         "why": ""
       },
-      "resolve": "[html len=9635]",
+      "resolve": "[html len=9641]",
       "post": {
         "本年下场": true,
         "本年应试结果": "落第",
@@ -19860,11 +19872,11 @@
     },
     "yearEnd": {
       "countyEnd": {
-        "finalStage": "[html len=10931]",
+        "finalStage": "[html len=10962]",
         "举业结局": "县试未冠"
       },
       "prefectureEnd": {
-        "finalStage": "[html len=10939]",
+        "finalStage": "[html len=10970]",
         "举业结局": "府试未冠"
       }
     },
@@ -20787,9 +20799,9 @@
     "stageLabels": {
       "stageAutumnLower": "[html len=9564]",
       "resolveAutumnLower": "[html len=4476]",
-      "stageWinterUpper": "[html len=10189]",
+      "stageWinterUpper": "[html len=10202]",
       "resolveWinterUpper": "[html len=4224]",
-      "stageWinterMid": "[html len=10010]",
+      "stageWinterMid": "[html len=10023]",
       "resolveWinterMid": "[html len=3969]"
     },
     "afterFail": {
@@ -20964,7 +20976,7 @@
   },
   "examWinterReplySeparationRegression": {
     "stageLabels": {
-      "stageWinterUpper": "[html len=10189]",
+      "stageWinterUpper": "[html len=10202]",
       "resolveWinterUpper": "[html len=4051]"
     },
     "postWinterUpper": {
@@ -21019,7 +21031,7 @@
   },
   "examCrossYearHardResetRegression": {
     "winterLowerStage": "[html len=10428]",
-    "resolveWinterLower": "[html len=8987]",
+    "resolveWinterLower": "[html len=8993]",
     "afterYearEnd": {
       "举业年": 1,
       "投塾进度": 0,
@@ -21805,7 +21817,7 @@
     ],
     "yearTwoAutumnMidStatus": "[html len=2492]",
     "yearTwoWinterMidDebtStatus": "[html len=2585]",
-    "yearThreeWinterMidFailureStatus": "[html len=2594]",
+    "yearThreeWinterMidFailureStatus": "[html len=2596]",
     "yearThreeSpringHeadStatus": "[html len=2508]",
     "yearThreeSummerHeadStatus": "[html len=2515]",
     "yearThreeAutumnHeadStatus": "[html len=2506]",
@@ -22133,7 +22145,7 @@
       "e_tail_mother_help",
       "e_tail_brother_help"
     ],
-    "status": "[html len=2518]",
+    "status": "[html len=2520]",
     "checks": {
       "order0": true,
       "order1": true,
@@ -22263,7 +22275,7 @@
     ],
     "autumnHeadStatus": "[html len=2493]",
     "autumnMidStatus": "[html len=2486]",
-    "winterHeadStatus": "[html len=2489]",
+    "winterHeadStatus": "[html len=2491]",
     "winterMidDebtStatus": "[html len=2582]",
     "winterTailStatus": "[html len=2496]",
     "checks": {
@@ -22456,7 +22468,7 @@
   },
   "lifecyclePreferredActionOrderRegression": {
     "farmFamilySpringTail": {
-      "stage": "[html len=7672]",
+      "stage": "[html len=8454]",
       "order": [
         "f_route_farm_store",
         "f_duty",
@@ -22470,7 +22482,7 @@
       "ok": true
     },
     "wageFamilySummerHead": {
-      "stage": "[html len=8389]",
+      "stage": "[html len=9255]",
       "order": [
         "f_work",
         "f_route_wage_summer_packet",
@@ -22484,7 +22496,7 @@
       "ok": true
     },
     "apprenticeFamilySummerHead": {
-      "stage": "[html len=7779]",
+      "stage": "[html len=8523]",
       "order": [
         "f_work",
         "f_route_shop_summer_head_reply",
@@ -22498,7 +22510,7 @@
       "ok": true
     },
     "examFamilySpringHead": {
-      "stage": "[html len=9103]",
+      "stage": "[html len=9931]",
       "order": [
         "f_work",
         "f_route_school_spring_contract",
@@ -22512,7 +22524,7 @@
       "ok": true
     },
     "examFamilyWinterMid": {
-      "stage": "[html len=9539]",
+      "stage": "[html len=10539]",
       "order": [
         "f_route_school_winter_mid_reply",
         "f_route_school_winter_split",
@@ -22526,7 +22538,7 @@
       "ok": true
     },
     "farmHouseholdAutumnHead": {
-      "stage": "[html len=6384]",
+      "stage": "[html len=6401]",
       "order": [
         "h_autumn_head_field",
         "h_hold_field",
@@ -22540,7 +22552,7 @@
       "ok": true
     },
     "farmHouseholdWinterMid": {
-      "stage": "[html len=6924]",
+      "stage": "[html len=6941]",
       "order": [
         "h_winter_mid_seed",
         "h_hold_field",
@@ -22554,7 +22566,7 @@
       "ok": true
     },
     "merchantHouseholdSpringHead": {
-      "stage": "[html len=7175]",
+      "stage": "[html len=7192]",
       "order": [
         "h_spring_head_reply",
         "h_spring_packet",
@@ -22568,7 +22580,7 @@
       "ok": true
     },
     "merchantHouseholdSummerHead": {
-      "stage": "[html len=7734]",
+      "stage": "[html len=7751]",
       "order": [
         "h_summer_head_remit",
         "h_summer_head_register",
@@ -22582,7 +22594,7 @@
       "ok": true
     },
     "merchantHouseholdAutumnHead": {
-      "stage": "[html len=7508]",
+      "stage": "[html len=7525]",
       "order": [
         "h_autumn_head_remit",
         "h_autumn_head_cloth_merchant",
@@ -22596,7 +22608,7 @@
       "ok": true
     },
     "merchantHouseholdAutumnLower": {
-      "stage": "[html len=7871]",
+      "stage": "[html len=7888]",
       "order": [
         "h_autumn_tail_remit",
         "h_autumn_tail_drag",
@@ -22610,7 +22622,7 @@
       "ok": true
     },
     "merchantHouseholdWinterMid": {
-      "stage": "[html len=7720]",
+      "stage": "[html len=7737]",
       "order": [
         "h_winter_register",
         "h_winter_school_packet",
@@ -22624,7 +22636,7 @@
       "ok": true
     },
     "wageHouseholdAutumnHead": {
-      "stage": "[html len=7432]",
+      "stage": "[html len=7449]",
       "order": [
         "h_wage_autumn_packet",
         "h_wage_collect",
@@ -22638,7 +22650,7 @@
       "ok": true
     },
     "wageHouseholdWinterLower": {
-      "stage": "[html len=7221]",
+      "stage": "[html len=7238]",
       "order": [
         "h_wage_winter_tail",
         "h_wage_collect",
@@ -22652,7 +22664,7 @@
       "ok": true
     },
     "apprenticeHouseholdSummerMid": {
-      "stage": "[html len=6845]",
+      "stage": "[html len=7443]",
       "order": [
         "h_summer_reply",
         "h_shop_book",
@@ -22666,7 +22678,7 @@
       "ok": true
     },
     "apprenticeHouseholdWinterLower": {
-      "stage": "[html len=6948]",
+      "stage": "[html len=7546]",
       "order": [
         "h_year_reply",
         "h_year_gift",
@@ -22680,7 +22692,7 @@
       "ok": true
     },
     "examHouseholdSpringHead": {
-      "stage": "[html len=6923]",
+      "stage": "[html len=7521]",
       "order": [
         "h_spring_packet",
         "h_spring_school_packet",
@@ -22694,7 +22706,7 @@
       "ok": true
     },
     "examHouseholdSummerMid": {
-      "stage": "[html len=7035]",
+      "stage": "[html len=7633]",
       "order": [
         "h_summer_surety",
         "h_summer_school_packet",
@@ -22708,7 +22720,7 @@
       "ok": true
     },
     "examHouseholdWinterMid": {
-      "stage": "[html len=7073]",
+      "stage": "[html len=7671]",
       "order": [
         "h_winter_mid_packet",
         "h_winter_mid_copy",
@@ -22722,7 +22734,7 @@
       "ok": true
     },
     "merchantElderSpringHead": {
-      "stage": "[html len=6114]",
+      "stage": "[html len=6131]",
       "order": [
         "e_negotiate",
         "e_route_spring_head_body_old",
@@ -22735,7 +22747,7 @@
       "ok": true
     },
     "merchantElderSummerHead": {
-      "stage": "[html len=6012]",
+      "stage": "[html len=6029]",
       "order": [
         "e_route_summer_head_school_old",
         "e_route_summer_note_old",
@@ -22748,7 +22760,7 @@
       "ok": true
     },
     "merchantElderWinterMid": {
-      "stage": "[html len=6194]",
+      "stage": "[html len=6211]",
       "order": [
         "e_route_winter_school_old",
         "e_route_winter_reply_old",
@@ -22762,7 +22774,7 @@
       "ok": true
     },
     "examElderSpringHead": {
-      "stage": "[html len=7425]",
+      "stage": "[html len=7442]",
       "order": [
         "e_negotiate",
         "e_tutor_spring_head_old",
@@ -22776,7 +22788,7 @@
       "ok": true
     },
     "examElderSummerHead": {
-      "stage": "[html len=6750]",
+      "stage": "[html len=6767]",
       "order": [
         "e_tutor_summer_soup_old",
         "e_rest",
@@ -22789,7 +22801,7 @@
       "ok": true
     },
     "examElderWinterMid": {
-      "stage": "[html len=7475]",
+      "stage": "[html len=7492]",
       "order": [
         "e_tutor_winter_mid_old",
         "e_tutor_post_old",
@@ -22803,7 +22815,7 @@
       "ok": true
     },
     "farmElderSpringMid": {
-      "stage": "[html len=5961]",
+      "stage": "[html len=5978]",
       "order": [
         "e_field_keep",
         "e_field_spring_mid_old",
@@ -22814,7 +22826,7 @@
       "ok": true
     },
     "farmElderWinterMid": {
-      "stage": "[html len=5944]",
+      "stage": "[html len=5961]",
       "order": [
         "e_field_winter_mid_old",
         "e_sell",
@@ -22825,7 +22837,7 @@
       "ok": true
     },
     "wageElderAutumnHead": {
-      "stage": "[html len=6068]",
+      "stage": "[html len=6085]",
       "order": [
         "e_wage_receipt_old",
         "e_wage_autumn_head_old",
@@ -22836,7 +22848,7 @@
       "ok": true
     },
     "wageElderWinterLower": {
-      "stage": "[html len=6012]",
+      "stage": "[html len=6029]",
       "order": [
         "e_wage_winter_tail_old",
         "e_wage_route_old",
@@ -22847,7 +22859,7 @@
       "ok": true
     },
     "apprenticeElderAutumnMid": {
-      "stage": "[html len=6194]",
+      "stage": "[html len=6211]",
       "order": [
         "e_shop_collect_old",
         "e_shop_autumn_mid_old",
@@ -22859,7 +22871,7 @@
       "ok": true
     },
     "apprenticeElderWinterLower": {
-      "stage": "[html len=6877]",
+      "stage": "[html len=6894]",
       "order": [
         "e_shop_winter_tail_old",
         "e_shop_route_old",
@@ -23062,7 +23074,7 @@
       ]
     },
     "winterUpper": {
-      "stage": "[html len=10434]",
+      "stage": "[html len=10436]",
       "resolve": "[html len=3781]",
       "文章火候": 2,
       "家族": 65,
@@ -23434,7 +23446,7 @@
       "ok": true
     },
     "family": {
-      "html": "[html len=10825]",
+      "html": "[html len=11529]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23444,7 +23456,7 @@
       "ok": true
     },
     "household": {
-      "html": "[html len=7388]",
+      "html": "[html len=7986]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23454,7 +23466,7 @@
       "ok": true
     },
     "elder": {
-      "html": "[html len=7626]",
+      "html": "[html len=7643]",
       "state": {
         "父辈路线": "徽商式亦贾亦儒",
         "承继身份": "旁支继子",
@@ -23569,12 +23581,12 @@
       },
       {
         "phase": "household",
-        "html": "[html len=5933]",
+        "html": "[html len=5950]",
         "ok": true
       },
       {
         "phase": "elder",
-        "html": "[html len=6666]",
+        "html": "[html len=6683]",
         "ok": true
       }
     ],
@@ -23589,12 +23601,12 @@
       },
       {
         "phase": "household",
-        "html": "[html len=7392]",
+        "html": "[html len=7990]",
         "ok": true
       },
       {
         "phase": "elder",
-        "html": "[html len=7630]",
+        "html": "[html len=7647]",
         "ok": true
       }
     ],
@@ -23605,8 +23617,8 @@
     "merchantChoiceNote": "从认货、坐店和跑单学起，靠熟人说合慢慢接门路。账面上的货与未回款不等于现钱，反哺家里、留试本和供读会争同一笔回钱。 上一代结清后先落到你手里的家底是白银1两、铜钱260文、存米4石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：进号就能接上旧识和账面门道；在城里更容易找到落脚与牙口；抄单核账起步更顺；家里对商路反哺供读并不陌生；你会更早记得替家里另划几手供读专账；长兄那一房先续着旧号，你这一手若再走商，多半要在旧账旁另起一支；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“出佃收租”托着走，这层租谷安排没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是经旁支接祧后，旧门路已比本支薄一层，未必还能照本支那样使。",
     "merchantStage": "[html len=9943]",
     "marriageStage": "[html len=7356]",
-    "householdStage": "[html len=7552]",
-    "elderStage": "[html len=6371]",
+    "householdStage": "[html len=7569]",
+    "elderStage": "[html len=6388]",
     "deathStage": "[html len=3552]",
     "deathCarry": {
       "父快照ID": "jiangnan_farmer_second_son",
@@ -23884,6 +23896,8 @@
       "举业累计举业自筹文": 0,
       "举业累计已结口粮石": 0,
       "妻室": false,
+      "夫妻情分": 0,
+      "_newlywedPendingBirth": false,
       "子数": 0,
       "女数": 0,
       "负债银": 1,
@@ -24073,9 +24087,9 @@
         "routeChoiceNote": "接下几亩水田，在插秧、收成、佃租、锅火与差役之间分配有限力气；守住一口粮，也要承担歉收与欠租。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：回头守田时不至只剩几亩数字，知道该怎么看水、守租和换工；田上记账、认税则不至全靠别人念给你听；去市镇卖米换钱时不至样样都吃生；农闲还能凭一点手艺补贴家计；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
         "entryStage": "[html len=6983]",
         "marriageStage": "[html len=7084]",
-        "familyStage": "[html len=8786]",
-        "householdStage": "[html len=5953]",
-        "elderStage": "[html len=6279]",
+        "familyStage": "[html len=9526]",
+        "householdStage": "[html len=5970]",
+        "elderStage": "[html len=6296]",
         "deathStage": "[html len=3645]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
@@ -24354,6 +24368,8 @@
           "举业累计举业自筹文": 0,
           "举业累计已结口粮石": 0,
           "妻室": false,
+          "夫妻情分": 0,
+          "_newlywedPendingBirth": false,
           "子数": 0,
           "女数": 0,
           "负债银": 0,
@@ -24547,9 +24563,9 @@
         "routeChoiceNote": "不守这几亩田，去替地主和市镇东家出力挣工食。长工有管饭与较稳的年工银，短工现结更快，却要承受失工与欠工钱。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：将来真回头守薄田时，不至两眼一抹黑；一上手就有熟活可跟；外出寻工不至全凭陌生脸；识字核账更不易吃闷亏；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
         "entryStage": "[html len=6352]",
         "marriageStage": "[html len=7240]",
-        "familyStage": "[html len=9167]",
-        "householdStage": "[html len=7166]",
-        "elderStage": "[html len=6451]",
+        "familyStage": "[html len=9907]",
+        "householdStage": "[html len=7183]",
+        "elderStage": "[html len=6468]",
         "deathStage": "[html len=3831]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
@@ -24828,6 +24844,8 @@
           "举业累计举业自筹文": 0,
           "举业累计已结口粮石": 0,
           "妻室": false,
+          "夫妻情分": 0,
+          "_newlywedPendingBirth": false,
           "子数": 0,
           "女数": 0,
           "负债银": 0,
@@ -25021,9 +25039,9 @@
         "routeChoiceNote": "进城求师、找人作保、立据守店，再慢慢学账与认货。能否留店不只看肯不肯吃苦，也看担保、食宿、手艺与铺中人情。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：求师说合会更快坐实；认货记账不是全然白手；上手守店比寻常学徒更快；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
         "entryStage": "[html len=8032]",
         "marriageStage": "[html len=7118]",
-        "familyStage": "[html len=9424]",
-        "householdStage": "[html len=7176]",
-        "elderStage": "[html len=6844]",
+        "familyStage": "[html len=10164]",
+        "householdStage": "[html len=7774]",
+        "elderStage": "[html len=6861]",
         "deathStage": "[html len=3887]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
@@ -25302,6 +25320,8 @@
           "举业累计举业自筹文": 0,
           "举业累计已结口粮石": 0,
           "妻室": false,
+          "夫妻情分": 0,
+          "_newlywedPendingBirth": false,
           "子数": 0,
           "女数": 0,
           "负债银": 0,
@@ -25495,9 +25515,9 @@
         "routeChoiceNote": "从认货、坐店和跑单学起，靠熟人说合慢慢接门路。账面上的货与未回款不等于现钱，反哺家里、留试本和供读会争同一笔回钱。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：进号就能接上旧识和账面门道；在城里更容易找到落脚与牙口；抄单核账起步更顺；家里对商路反哺供读并不陌生；你会更早记得替家里另划几手供读专账；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
         "entryStage": "[html len=10016]",
         "marriageStage": "[html len=7784]",
-        "familyStage": "[html len=9418]",
-        "householdStage": "[html len=7954]",
-        "elderStage": "[html len=6835]",
+        "familyStage": "[html len=10122]",
+        "householdStage": "[html len=7971]",
+        "elderStage": "[html len=6852]",
         "deathStage": "[html len=3897]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
@@ -25776,6 +25796,8 @@
           "举业累计举业自筹文": 0,
           "举业累计已结口粮石": 0,
           "妻室": false,
+          "夫妻情分": 0,
+          "_newlywedPendingBirth": false,
           "子数": 0,
           "女数": 0,
           "负债银": 1,
@@ -25969,9 +25991,9 @@
         "routeChoiceNote": "从春课、夏课磨到秋试与冬清账。束脩纸墨、保结资格、盘缠、抄写补贴、家计与身体会同时争时间；久不入场，也可转成塾馆教读。 上一代结清后先落到你手里的家底是白银2两、铜钱420文、存米3石、田2亩、另有待收委托田租1石、并背旧债2两。上一代余绪会先替你垫这几步：识字、文章和保结起步更顺；商路旧识更容易替你递条子、垫几步人情；家里更知道怎么先供几年书；束脩纸墨前头先有一笔不折现的供读专账缓冲；只是这一房还背着旧债2两，起手无论走哪条路都得先想着别让旧账再滚大；上一代临终前已把分得薄田按“兄代管薄田”托着走，兄房代管那层田面回话与租路次序没有被悄悄洗掉；委托租谷=1石/年这笔旧入项还在跑，起手盘账得把它算在家底里；待收委托田租=1石还没真正落袋，眼下不能把它当现成存米去花；只是旧门路已连薄2层，再往后多半只剩一点旧影子，未必还能照本支那样使。",
         "entryStage": "[html len=10908]",
         "marriageStage": "[html len=7981]",
-        "familyStage": "[html len=9911]",
-        "householdStage": "[html len=7712]",
-        "elderStage": "[html len=7124]",
+        "familyStage": "[html len=10739]",
+        "householdStage": "[html len=8116]",
+        "elderStage": "[html len=7141]",
         "deathStage": "[html len=3815]",
         "buttonLabel": "以次子身份 · 递归重开新一生 →",
         "deathCarry": {
@@ -26250,6 +26272,8 @@
           "举业累计举业自筹文": 0,
           "举业累计已结口粮石": 0,
           "妻室": false,
+          "夫妻情分": 0,
+          "_newlywedPendingBirth": false,
           "子数": 0,
           "女数": 0,
           "负债银": 0,
@@ -26461,21 +26485,21 @@
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "familyStage": "[html len=8579]",
+        "familyStage": "[html len=9319]",
         "familyState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "householdStage": "[html len=5898]",
+        "householdStage": "[html len=5915]",
         "householdState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "elderStage": "[html len=6096]",
+        "elderStage": "[html len=6113]",
         "elderState": {
           "父辈路线": "留乡佃田",
           "承继身份": "次子",
@@ -26534,21 +26558,21 @@
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "familyStage": "[html len=8875]",
+        "familyStage": "[html len=9615]",
         "familyState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "householdStage": "[html len=7097]",
+        "householdStage": "[html len=7114]",
         "householdState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守田·次子另起一手"
         },
-        "elderStage": "[html len=6161]",
+        "elderStage": "[html len=6178]",
         "elderState": {
           "父辈路线": "受雇长工/短工",
           "承继身份": "次子",
@@ -26607,21 +26631,21 @@
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "familyStage": "[html len=8989]",
+        "familyStage": "[html len=9729]",
         "familyState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "householdStage": "[html len=6951]",
+        "householdStage": "[html len=7549]",
         "householdState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子循城外求"
         },
-        "elderStage": "[html len=6434]",
+        "elderStage": "[html len=6451]",
         "elderState": {
           "父辈路线": "入城学徒",
           "承继身份": "次子",
@@ -26681,21 +26705,21 @@
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "familyStage": "[html len=9599]",
+        "familyStage": "[html len=10303]",
         "familyState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "householdStage": "[html len=7729]",
+        "householdStage": "[html len=7746]",
         "householdState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄续商·次子候读"
         },
-        "elderStage": "[html len=6631]",
+        "elderStage": "[html len=6648]",
         "elderState": {
           "父辈路线": "徽商式亦贾亦儒",
           "承继身份": "次子",
@@ -26754,21 +26778,21 @@
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "familyStage": "[html len=9590]",
+        "familyStage": "[html len=10418]",
         "familyState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "householdStage": "[html len=7563]",
+        "householdStage": "[html len=7967]",
         "householdState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
           "承嗣来路": "本支次子承继",
           "承继定位": "长兄守户·次子续读"
         },
-        "elderStage": "[html len=6799]",
+        "elderStage": "[html len=6816]",
         "elderState": {
           "父辈路线": "读书应举",
           "承继身份": "次子",
@@ -26823,12 +26847,12 @@
           },
           {
             "phase": "household",
-            "html": "[html len=5875]",
+            "html": "[html len=5892]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6050]",
+            "html": "[html len=6067]",
             "ok": true
           },
           {
@@ -26849,12 +26873,12 @@
           },
           {
             "phase": "household",
-            "html": "[html len=7097]",
+            "html": "[html len=7114]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6161]",
+            "html": "[html len=6178]",
             "ok": true
           },
           {
@@ -26875,12 +26899,12 @@
           },
           {
             "phase": "household",
-            "html": "[html len=6951]",
+            "html": "[html len=7549]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6434]",
+            "html": "[html len=6451]",
             "ok": true
           },
           {
@@ -26901,12 +26925,12 @@
           },
           {
             "phase": "household",
-            "html": "[html len=7687]",
+            "html": "[html len=7704]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6589]",
+            "html": "[html len=6606]",
             "ok": true
           },
           {
@@ -26927,12 +26951,12 @@
           },
           {
             "phase": "household",
-            "html": "[html len=7563]",
+            "html": "[html len=7967]",
             "ok": true
           },
           {
             "phase": "elder",
-            "html": "[html len=6799]",
+            "html": "[html len=6816]",
             "ok": true
           },
           {
@@ -27747,6 +27771,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": false,
+        "夫妻情分": 0,
+        "_newlywedPendingBirth": false,
         "子数": 0,
         "女数": 0,
         "负债银": 0,
@@ -28204,6 +28230,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": true,
+        "夫妻情分": 60,
+        "_newlywedPendingBirth": false,
         "子数": 1,
         "女数": 1,
         "负债银": 1,
@@ -28357,13 +28385,13 @@
             {
               "sex": "男",
               "name": "阿寿",
-              "bornAge": 56,
+              "bornAge": 57,
               "aspiration": "未定"
             },
             {
               "sex": "女",
               "name": "淑贞",
-              "bornAge": 56,
+              "bornAge": 57,
               "aspiration": "持家"
             }
           ],
@@ -28398,7 +28426,7 @@
         ],
         "本年养老续考": false
       },
-      "stageHtml": "[html len=5822]",
+      "stageHtml": "[html len=5839]",
       "inv": []
     },
     "legacyFarmMarriageAlias": {
@@ -28678,6 +28706,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": true,
+        "夫妻情分": 60,
+        "_newlywedPendingBirth": false,
         "子数": 1,
         "女数": 0,
         "负债银": 0,
@@ -28836,7 +28866,7 @@
             {
               "sex": "男",
               "name": "阿寿",
-              "bornAge": 34,
+              "bornAge": 35,
               "aspiration": "未定"
             }
           ],
@@ -28871,7 +28901,7 @@
         ],
         "本年户续考": false
       },
-      "stageHtml": "[html len=6449]",
+      "stageHtml": "[html len=6466]",
       "inv": []
     },
     "legacyJointMarriageAlias": {
@@ -29151,6 +29181,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": false,
+        "夫妻情分": 0,
+        "_newlywedPendingBirth": false,
         "子数": 0,
         "女数": 0,
         "负债银": 0,
@@ -29607,6 +29639,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": false,
+        "夫妻情分": 0,
+        "_newlywedPendingBirth": false,
         "子数": 0,
         "女数": 0,
         "负债银": 2,
@@ -30054,6 +30088,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": false,
+        "夫妻情分": 0,
+        "_newlywedPendingBirth": false,
         "子数": 0,
         "女数": 0,
         "负债银": 0,
@@ -30501,6 +30537,8 @@
         "举业累计举业自筹文": 0,
         "举业累计已结口粮石": 0,
         "妻室": false,
+        "夫妻情分": 0,
+        "_newlywedPendingBirth": false,
         "子数": 0,
         "女数": 0,
         "负债银": 0.84,
@@ -30768,7 +30806,7 @@
   },
   "inheritedDelegatedRentBridgeRegression": {
     "farm": {
-      "householdStage": "[html len=5717]",
+      "householdStage": "[html len=5734]",
       "beforeState": {
         "委托营生": "兄代管薄田",
         "委托租谷": 1,
@@ -30789,7 +30827,7 @@
       "ok": true
     },
     "merchant": {
-      "householdStage": "[html len=7412]",
+      "householdStage": "[html len=7429]",
       "beforeState": {
         "委托营生": "出佃收租",
         "委托租谷": 2,
@@ -30859,8 +30897,8 @@
         "家族": 62,
         "委托待收租谷": 2
       },
-      "householdStage": "[html len=7498]",
-      "elderStage": "[html len=6494]",
+      "householdStage": "[html len=7515]",
+      "elderStage": "[html len=6511]",
       "deathStage": "[html len=3512]",
       "deathCarry": {
         "委托待收租谷": 2,
@@ -36689,13 +36727,13 @@
       "父快照ID": "jiangnan_farmer_second_son",
       "父快照类型": "江南民籍次子",
       "户籍类型": "民籍",
-      "stage": "[html len=5996]"
+      "stage": "[html len=6013]"
     },
     "elder": {
       "父快照ID": "jiangnan_farmer_second_son",
       "父快照类型": "江南民籍次子",
       "户籍类型": "民籍",
-      "stage": "[html len=4753]"
+      "stage": "[html len=4770]"
     },
     "checks": {
       "householdStateCanonicalized": true,
@@ -36976,9 +37014,9 @@
     "ok": true
   },
   "currentStateLifecycleBridgeNarrativeRegression": {
-    "marriageStage": "[html len=6928]",
-    "householdStage": "[html len=7480]",
-    "elderStage": "[html len=6211]",
+    "marriageStage": "[html len=6925]",
+    "householdStage": "[html len=7494]",
+    "elderStage": "[html len=6225]",
     "checks": {
       "marriageIdentityUsesCurrentState": true,
       "marriageNarrativeUsesCurrentRouteAwareValue": true,
@@ -40885,15 +40923,22 @@
     "ok": true
   },
   "worldEventsAndChronicleRegression": {
-    "decisions": 30,
+    "decisions": 37,
     "eventsSeen": [
       "老主顾遇灾求赊一笔货",
-      "族长召议重修祠堂兼扩充宗族义田义塾",
+      "东南倭警传闻，丝茶暴跌",
       "老父入冬骤染重疾",
+      "年关债主带中人上门催契",
+      "沿海倭警逼近，县里编练乡勇保甲",
+      "镇上茶肆偶遇同里同龄人王小乙",
+      "太湖风气渐盛：拨田改种桑棉，还是稳守稻粮？",
+      "江南大水，米价一日三涨",
       "钱铺放“九出十三归”印子钱：借银周转还是守本自熬？",
-      "旧铺少东家派人结回一笔陈年尾账"
+      "族长召议重修祠堂兼扩充宗族义田义塾",
+      "城里书坊高价求购祖传旧版注疏",
+      "同龄故人王小乙白发登门还当年茶肆情"
     ],
-    "chronicleCount": 7,
+    "chronicleCount": 11,
     "lineageCount": 1,
     "checks": {
       "reachedDeath": true,
@@ -41011,17 +41056,17 @@
     "marriedResults": [
       {
         "route": "路径一 · 留乡佃田",
-        "age": 66,
+        "age": 68,
         "debt": 0,
-        "rice": 0,
+        "rice": 2,
         "married": true,
         "inv": 0
       },
       {
         "route": "路径三 · 入城学徒",
-        "age": 59,
-        "debt": 9,
-        "rice": 3,
+        "age": 63,
+        "debt": 8,
+        "rice": 6,
         "married": true,
         "inv": 0
       }

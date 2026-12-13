@@ -588,7 +588,7 @@
       本年束脩支出文: 0, 本年纸墨支出文: 0, 本年保结支出文: 0, 本年盘缠支出文: 0, 本年零耗支出文: 0, 本年衣药支出文: 0, 本年役扰支出文: 0, 本年债息增银: 0, 本年役扰已结: false, 本年债息已结: false, 本年已落举业支出文: 0, 本年举业已结口粮石: 0, 本年家中供读次: 0, 本年家中续供次: 0, 本年家中供读文: 0, 本年家中供读公账文: 0, 本年家中供读米: 0, 本年公账贴补次: 0, 本年公账贴补文: 0, 本年粜米供读文: 0, 本年粜米供读已用文: 0, 本年现钱供读已用文: 0, 本年硬银供读已用两: 0, 本年举业债补供读两: 0, 本年举业自筹文: 0, 本年举业自筹已用文: 0, 本年举业自筹缓压: 0, 本年待用公账文: 0, 本年待用米脚文: 0, 本年待用母纺文: 0, 本年待用兄让文: 0, 本年待用自筹文: 0, 本年家中贴补次: 0, 本年家中贴补米: 0, 本年母纺贴补次: 0, 本年母纺贴补文: 0, 本年母纺供读已用文: 0, 本年兄婚让读次: 0, 本年兄婚让读文: 0, 本年兄婚供读已用文: 0, 本年落第次数: 0, 本年回榜口风次数: 0, 本年身子亏空: 0, 本年延婚牵扯: 0, 本年婚事让开次数: 0, 本年供读转折旬数: 0, 本年婚事转折旬数: 0, 本年身耗转折旬数: 0,
       举业累计投塾次数: 0, 举业累计识字旬数: 0, 举业累计保结次数: 0, 举业累计保帖底样次数: 0, 举业累计馆保回话次数: 0, 举业累计婚话回札次数: 0, 举业累计教读试接次数: 0, 举业累计落第次数: 0, 举业累计应场受阻次数: 0, 举业累计身子亏空: 0, 举业累计延婚牵扯: 0, 举业累计婚事让开次数: 0, 举业累计供读转折旬数: 0, 举业累计婚事转折旬数: 0, 举业累计身耗转折旬数: 0, 举业累计家中供读次: 0, 举业累计家中续供次: 0, 举业累计公账贴补次: 0, 举业累计家中供读米: 0, 举业累计母纺贴补次: 0, 举业累计兄婚让读次: 0, 举业累计举业自筹文: 0, 举业累计已结口粮石: 0,
       // 人生链路字段
-      妻室: false, 子数: 0, 女数: 0, 负债银: 0, 口食田: 0, 分家: false, 应役: '未役',
+      妻室: false, 夫妻情分: 0, _newlywedPendingBirth: false, 子数: 0, 女数: 0, 负债银: 0, 口食田: 0, 分家: false, 应役: '未役',
       婚配路径: '未定', 合爨状态: '未合爨', 定额佃状态: '未立',
       _militaryBurdenPaidKeys: [],
       // “人情欠条”不是评分字段，只是把“借出一口急钱/回收一口人情钱”显式写进账，
@@ -6252,7 +6252,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (!action) return false;
     var id = String(action.id || '');
     // 绝不在后台静默中/下旬替玩家花大钱（如 h_hire 雇工-300文、买田-4两、乡试、立嗣、开坊、炼丹、抗倭血战等）
-    if (/^(h_hire|h_pay|f_buy_land|f_repay_now|f_retry_exam|f_xiangshi|f_matchmake|f_start_venture|f_daoist_cultivate|e_elder_buy_land|e_elder_adopt|e_elder_xiangshi|e_elder_travel|e_med|v_expand|v_sea_trade|d_alchemy|d_court|mil_battle)$/.test(id)) {
+    if (/^(h_hire|h_pay|f_buy_land|f_repay_now|f_retry_exam|f_xiangshi|f_matchmake|f_spouse_gift|f_family_outing|f_start_venture|f_daoist_cultivate|e_elder_buy_land|e_elder_adopt|e_elder_xiangshi|e_elder_travel|e_med|v_expand|v_sea_trade|d_alchemy|d_court|mil_battle)$/.test(id)) {
       return true;
     }
     var eff = String(action.eff || '');
@@ -6756,8 +6756,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           enterPhase('household');
           break;
         }
-        // 中年养家行至半程，每隔 6 年最多停下触发一次中年世事风波（避免过于密集或一键跳过十几年）
-        if (worldEventsEnabled && (S.年龄 - (S._lastMidEventAge || 0)) >= 6 && S.年龄 >= 30 && S.年龄 <= life.householdAge - 3) {
+        // 中年养家行至半程：若新婚待育优先触发添丁喜信；其余每 3 年自然穿插一次中年世事/夫妻/儿女/大决策风波
+        if (worldEventsEnabled && S.妻室 && S._newlywedPendingBirth && (S.子数 || 0) === 0 && (S.女数 || 0) === 0) {
+          S._lastMidEventAge = S.年龄;
+          if (maybeTriggerWorldEvent('family', 'newlywed-birth-' + S.年龄, function () {
+            advanceHiddenLifecycleYears(policy);
+          })) return true;
+        }
+        if (worldEventsEnabled && (S.年龄 - (S._lastMidEventAge || 0)) >= 4 && S.年龄 >= 22 && S.年龄 <= life.householdAge - 1) {
           S._lastMidEventAge = S.年龄;
           if (maybeTriggerWorldEvent('family', 'mid-family-' + S.年龄, function () {
             advanceHiddenLifecycleYears(policy);
@@ -6771,8 +6777,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           enterPhase('elder');
           break;
         }
-        // 当户行至半程，间隔 6 年触发一次中年大风波
-        if (worldEventsEnabled && (S.年龄 - (S._lastMidEventAge || 0)) >= 6 && S.年龄 >= life.householdAge + 3 && S.年龄 <= life.elderAge - 2) {
+        // 当户行至半程，间隔 4 年触发一次中年大风波与家室儿女抉择
+        if (worldEventsEnabled && (S.年龄 - (S._lastMidEventAge || 0)) >= 4 && S.年龄 >= life.householdAge + 1 && S.年龄 <= life.elderAge - 1) {
           S._lastMidEventAge = S.年龄;
           if (maybeTriggerWorldEvent('household', 'mid-house-' + S.年龄, function () {
             advanceHiddenLifecycleYears(policy);
@@ -6801,14 +6807,20 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       autoSettleLifeRound(policy);
       guard += 1;
     }
-    // 在立身五路第2年夏季 / 晚年秋季等关键节点自然穿插世事风波（不打断保结→下场连步）
+    // 在立身各路（第1年秋/第2年夏/第3年春）、养家/当户第1年（夏/冬）、晚年（夏/秋）自然穿插世事/夫妻/大决策风波
     var curPos = lifeRhythmPosition();
     if (worldEventsEnabled && curPos) {
-      var routeHit = (['wage', 'apprentice', 'merchant', 'civilExam'].indexOf(phase) >= 0)
-        && curPos.year === 2 && curPos.season === 2 && curPos.xun === 1
-        && (!prevPos || prevPos.season !== 2 || prevPhase !== phase);
-      var elderHit = (phase === 'elder' && curPos.season === 3 && curPos.xun === 1);
-      if (routeHit || elderHit) {
+      var beatChanged = (!prevPos || prevPos.year !== curPos.year || prevPos.season !== curPos.season || prevPhase !== phase);
+      var isEstablishRoute = ['wage', 'apprentice', 'merchant', 'civilExam', 'venture', 'daoist', 'military'].indexOf(phase) >= 0;
+      var routeHit = isEstablishRoute && beatChanged && curPos.xun === 1 && (
+        (curPos.year === 1 && curPos.season === 3)
+        || (curPos.year === 2 && curPos.season === 2)
+        || (curPos.year === 3 && curPos.season === 1)
+      );
+      var familyHit = phase === 'family' && beatChanged && curPos.year === 1 && curPos.xun === 1 && (curPos.season === 2 || curPos.season === 4);
+      var householdHit = phase === 'household' && beatChanged && curPos.year === 1 && curPos.xun === 1 && (curPos.season === 2 || curPos.season === 4);
+      var elderHit = phase === 'elder' && beatChanged && curPos.xun === 1 && (curPos.season === 2 || curPos.season === 3);
+      if (routeHit || familyHit || householdHit || elderHit) {
         maybeTriggerWorldEvent(phase, 'beat-' + phase + '-' + curPos.year + '-' + curPos.season, null);
         return;
       }
@@ -7109,7 +7121,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   function publicExamProgressLabel() {
     if (S.生员身份) return '已经考中秀才（享优免·润笔大涨）';
-    if (S.本年应试结果 && S.本年应试结果 !== '未下场') return examAttemptResultLabel(S.本年应试结果, S.本年应场受阻次数);
+    if (S.本年应试结果 && S.本年应试结果 !== '未下场') {
+      if (S.本年应试结果 === '落第') {
+        var failedExamName = examAttemptTargetLabel(S.童试层级, S.生员身份);
+        var keptTierNote = (S.童试层级 || 0) >= 1 ? ('（' + examTierLabel(S.童试层级, false) + '仍保留）') : '';
+        return failedExamName + '落第' + keptTierNote;
+      }
+      return examAttemptResultLabel(S.本年应试结果, S.本年应场受阻次数);
+    }
     if ((S.童试层级 || 0) >= 2) return '府试已过 · 备考院试（润笔+75文）';
     if ((S.童试层级 || 0) >= 1) return '县试已过 · 备考府试（润笔+35文）';
     if ((S.保结进度 || 0) >= 2) return '报名准备基本齐全';
@@ -7134,6 +7153,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (S.负债银 > 0) add('欠债', S.负债银 + '两', 'debt');
     if (phase === 'marriage' || phase === 'family' || phase === 'household' || phase === 'elder' || phase === 'death' || S.妻室 || S.子数 || S.女数) {
       add('家室', S.妻室 ? ('已成家 · ' + (S.子数 || 0) + '男' + (S.女数 || 0) + '女') : '未婚，也可继续独自生活');
+      if (S.妻室 && Number(S.夫妻情分) > 0 && phase !== 'death') {
+        var affNow = Math.max(0, Math.min(100, Math.round(Number(S.夫妻情分) || 60)));
+        var affTag = affNow >= 85 ? '琴瑟和鸣' : (affNow >= 75 ? '举案齐眉·持家增收' : (affNow >= 55 ? '相敬如宾' : '待多关怀'));
+        add('夫妻情分', affTag + ' (' + affNow + ')');
+      }
     }
     if (phase === 'venture' || (S.工坊规模 || 0) >= 1) {
       add('工坊实业', (S.创业门类 && S.创业门类 !== '未定' ? S.创业门类 : '筹备中') + ' · ' + (S.工坊规模 || 0) + '阶' + ((S.工坊规模 || 0) >= 5 ? '（江南巨富）' : '') + ((S.雇工数 || 0) > 0 ? (' · 雇工' + S.雇工数 + '人') : ''));
@@ -9073,9 +9097,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     }
     if (S.本年下场 && S.本年应试结果 && S.本年应试结果 !== '未下场') {
       if (S.本年应试结果 === '落第') {
-        return '今年已下场应试（结果：落第），每年仅可正式下场一次。本年余下时节可攒钱、养身或温书，明年春夏再重新备考' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '。';
+        var targetFailName = examAttemptTargetLabel(S.童试层级, S.生员身份);
+        var keptFailNote = (S.童试层级 || 0) >= 1 ? ('之前通过的「' + examTierLabel(S.童试层级, false) + '」资格仍保留，不会退回重考；') : '';
+        var nextFailTail = S.举业年 < EXAM_YEARS
+          ? ('明年春夏再重新备考' + targetFailName + '。')
+          : ('三年举业将结，成年后仍可随时在常驻栏续赴' + targetFailName + '。');
+        return '今年已下场参加' + targetFailName + '（结果：落第），每年仅可正式下场一次。' + keptFailNote + '本年余下时节可攒钱、养身或温书，' + nextFailTail;
       }
-      return '恭喜！今年已考过【' + S.本年应试结果 + '】！每年仅可正式下场一次，冬清账可安心抄书/手艺攒钱、养身或继续磨文笔，明年春夏再备考下一关「' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '」。';
+      return '恭喜！今年已考过【' + S.本年应试结果 + '】！每年仅可正式下场一次，冬清账可安心抄书/手艺攒钱、养身或继续磨文笔，'
+        + (S.举业年 < EXAM_YEARS ? ('明年春夏再备考下一关「' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '」。') : ('成年后可在常驻栏继续冲下一关「' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '」。'));
     }
     var code = examAttemptStructuralGapCode();
     var season = examSeasonInfo(S.举季 || 1);
@@ -9199,10 +9229,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       next = '接下来会以生员身份继续人生，不必再重复童试。';
     } else if (result === '落第') {
       tone = 'fail';
-      title = '参加了考试，但没有考中';
-      plainResult = '你正式进了考场，这次结果是落榜。';
-      reason = '考试已经结算为落第，不是报名受阻。';
-      next = S.举业年 < EXAM_YEARS ? '下一年可以补强文章、资格和身体后再考。' : '三年举业已经结束，接下来会带着这次落榜和家计旧账进入议亲。';
+      title = '参加了' + target + '，但没有考中';
+      plainResult = '你正式进了' + target + '考场，这次结果是' + target + '落榜。' + ((S.童试层级 || 0) >= 1 ? ('之前通过的「' + examTierLabel(S.童试层级, false) + '」资格依然保留，不会退回重考。') : '');
+      reason = target + '已经结算为落第，不是报名受阻。';
+      next = S.举业年 < EXAM_YEARS ? ('下一年可以补强文章、资格和身体后再冲' + target + '。') : ('三年举业已经结束，接下来会带着既有功名与家计进入议亲，成年后仍可随时续赴' + target + '。');
     } else if (result !== '未下场') {
       tone = 'success';
       var passed = result.replace(/已过$/, '');
@@ -9592,6 +9622,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var isAdultStudy = function (a) { return (a.id || '') === 'f_study'; };
     var isAdultExam = function (a) { return /^(f_retry_exam|f_xiangshi|h_retry_exam|e_elder_xiangshi)$/.test(a.id || ''); };
     var isAdultMatch = function (a) { return /^(f_matchmake|e_elder_adopt)$/.test(a.id || ''); };
+    var isAdultSpouse = function (a) { return /^(f_spouse_bond|f_spouse_gift|f_family_outing|h_spouse_bond)$/.test(a.id || ''); };
     var isAdultSocial = function (a) { return /^(f_gathering|f_teahouse|e_elder_mediate|e_elder_travel)$/.test(a.id || ''); };
     var isAdultFinance = function (a) { return /^(f_repay_now|f_buy_land|f_start_venture|f_daoist_cultivate|f_military_militia|e_elder_buy_land|e_elder_teach|e_elder_venture_dividend|e_elder_daoist_retreat|e_elder_military_memoir)$/.test(a.id || ''); };
     var isRest = function (a) { return /^(c|f|w|a|m|h|e|v|d|mil)_rest$|^rest$|^m_wait$/.test(a.id || ''); };
@@ -9603,7 +9634,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     };
     var basicEarnIds = ['e_copy', 'w_short', 'a_daywork', 'a_drudge', 'm_run', 'm_book', 'h_side', 'f_work', 'work', 'm_livelihood', 'e_sell', 'e_write_old', 'e_shop_collect_old', 'e_collect_old', 'e_rent', 'v_operate', 'v_peddle', 'd_ritual', 'd_herb', 'd_chant', 'mil_patrol'];
     var isBasicEarn = function (a) {
-      if (isCraftEarn(a) || isAdultExam(a) || isAdultStudy(a) || isAdultMatch(a) || isAdultSocial(a) || isAdultFinance(a)) return false;
+      if (isCraftEarn(a) || isAdultExam(a) || isAdultStudy(a) || isAdultMatch(a) || isAdultSpouse(a) || isAdultSocial(a) || isAdultFinance(a)) return false;
       return basicEarnIds.indexOf(a.id || '') >= 0 || actionKind(a) === '挣钱';
     };
     // 0. 举业路关键报名门槛卡（准备报名材料 / 正式找人担保报名 / 资格已齐下场考试）永不被6卡上限挤出页面
@@ -9614,7 +9645,13 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         addFirst(function (a) { return a.id === 'e_exam' && a.can !== false; }, all);
       }
     }
-    // 0.5 成年/晚年核心人生拓展（读书温文 / 科举冲刺 / 说亲立嗣 / 雅集游历乡约 / 授徒还债置田）
+    // 0.5 成年/晚年核心人生拓展（夫妻相处 / 读书温文 / 科举冲刺 / 说亲立嗣 / 雅集游历乡约 / 授徒还债置田）
+    addFirst(isAdultSpouse, rawAll);
+    if (phase === 'family' && S && S.妻室) {
+      ['f_spouse_gift', 'f_family_outing'].forEach(function (sid) {
+        addFirst(function (a) { return a.id === sid; }, rawAll);
+      });
+    }
     addFirst(isAdultStudy, rawAll);
     addFirst(isAdultExam, rawAll);
     addFirst(isAdultMatch, rawAll);
@@ -9878,7 +9915,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           ? '成年生活与进阶 · 每季随时可做'
           : (phase === 'elder' ? '晚年志业与逸趣 · 老当益壮随时可做' : '常驻安排 · 每季随时可做');
         var stripSub = phase === 'family'
-          ? '读书磨文、科举续考、托媒说亲、雅集访友、还债置田与手艺挣钱随时可选'
+          ? (S && S.妻室
+            ? '夫妻相处谈心、赠物游集、读书续考、雅集访友、创业访道、还债置田与手艺挣钱随时可选'
+            : '读书磨文、科举续考、托媒说亲、雅集访友、创业访道、还债置田与手艺挣钱随时可选')
           : (phase === 'elder'
             ? '五十五岁远非枯坐等老：照样可搏乡试、坐馆著书、生前立嗣、买田传家、出任乡约、传艺或泛舟游江南'
             : '科举续考、凭手艺接活、基础挣现钱与歇息养身不会因本季选项多而消失');
@@ -16127,8 +16166,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           txt: examTierNow >= 3
             ? '你已入泮成为县学生员（秀才），享丁役优免；乡里抄书代笔润笔+120文、父兄公账愿多拨+80文、议亲成算+12%。'
             : (examTierNow === 2
-              ? '你已考过府试，距秀才只剩院试最后一步：虽尚无官职俸禄，但乡里抄书代写润笔已涨+75文、父兄公账愿多拨+60文，议亲成算+8%（不再被当普通白丁童生看待）。'
-              : '你已县试登榜，虽按明制尚无官职俸禄、后头还要冲府试，但乡邻与宗族已另眼相看：抄书代写润笔涨+35文、父兄公账愿多拨+30文，议亲成算+5%。')
+              ? '你已考过府试，距秀才只剩院试最后一步：虽尚无官职俸禄，但乡里抄书代写润笔已涨+75文、父兄公账愿多拨+60文，议亲成算+8%（不再被当普通白丁童生看待）。' + (S.本年应试结果 === '落第' ? '（今年院试虽未中，府试已过资格仍稳稳保留，下回直接续考院试。）' : '')
+              : '你已县试登榜，虽按明制尚无官职俸禄、后头还要冲府试，但乡邻与宗族已另眼相看：抄书代写润笔涨+35文、父兄公账愿多拨+30文，议亲成算+5%。' + (S.本年应试结果 === '落第' ? '（今年府试虽未中，县试已过资格仍稳稳保留，不会退回重考县试。）' : ''))
         } : null,
         {
           t: 'inst',
@@ -19942,8 +19981,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           }
           var dowry = giftTier === 2 ? 800 : 500;
           S.铜钱 += dowry; S.家族 += giftTier === 2 ? 10 : 6;
+          S.夫妻情分 = giftTier === 2 ? 65 : 58;
           log.push(['〔女方应允〕成婚成算约 ' + pct + '%，命中！妻带奁产铜钱+' + dowry + '、家族+' + (giftTier === 2 ? 10 : 6), 'good']);
-          bearChildren(log);
+          if (worldEventsEnabled) {
+            S._newlywedPendingBirth = true;
+            log.push(['〔新婚燕尔〕大礼初成，暂未添丁（0男0女）；夫妻相处一年半载后方渐有喜信，婚后可先多陪配偶持家谈心。', 'good']);
+          } else {
+            bearChildren(log);
+          }
           resetMarriageAttemptState();
         } else {
           if (giftTier === 2) {
@@ -22179,6 +22224,48 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             why: S.本年成年议亲 ? '今年已经托媒议过一回亲，待来年再看' : (matchCanPay ? '' : '需要白银1两或铜钱500文备媒礼薄聘'),
             once: true
           });
+        } else {
+          var spWorld = getWorld();
+          var spCast = spWorld && spWorld.ensureCast ? spWorld.ensureCast(S, generation) : null;
+          var spName = (spCast && spCast.wife && spCast.wife.surname) || (S.性别 === '女' ? '夫君' : '妻室');
+          var spBondName = season.id === 'spring'
+            ? ('携' + spName + '踏青逛集谈心')
+            : (season.id === 'summer'
+              ? ('夏夜摇扇陪' + spName + '纳凉夜话')
+              : (season.id === 'autumn'
+                ? ('中秋陪' + spName + '分饼赏月谈心')
+                : ('冬夜围炉替' + spName + '分担灶活')));
+          A.push({
+            id: 'f_spouse_bond',
+            name: spBondName,
+            cost: 1,
+            eff: '夫妻情分+8·家里关系+3·体魄+2（情分≥75享夫妻同心持家增收+80文/年）',
+            desc: '夫妻不只是搭伙过日子的账本：抽出一旬空闲陪' + spName + '说说话、分担琐事，既养身心，也让小家越过越暖。',
+            can: true,
+            once: true
+          });
+          A.push({
+            id: 'f_spouse_gift',
+            name: S.性别 === '女' ? ('给' + spName + '置件新青衫备好茶') : ('给' + spName + '扯匹江南新布买银簪'),
+            cost: 1,
+            eff: '铜钱-90·夫妻情分+12·家里关系+4·体魄+1',
+            desc: '平日里' + spName + '省吃俭用操持家计，花九十文买份贴心礼物，换来一屋笑声与更厚的夫妻情分。',
+            can: S.铜钱 >= 90,
+            why: S.铜钱 >= 90 ? '' : '铜钱不足90文',
+            once: true
+          });
+          if ((S.子数 || 0) + (S.女数 || 0) > 0) {
+            A.push({
+              id: 'f_family_outing',
+              name: (S.性别 === '女' ? '携夫带儿' : '携妻带儿') + '逛城隍庙会',
+              cost: 1,
+              eff: '铜钱-60·夫妻情分+6·家里关系+5·体魄+3',
+              desc: '带上一家老小去镇上看杂耍、买糖画与花灯，在柴米营生之外攒下真正属于一家人的烟火记忆。',
+              can: S.铜钱 >= 60,
+              why: S.铜钱 >= 60 ? '' : '铜钱不足60文',
+              once: true
+            });
+          }
         }
         if (S.识字) {
           var gatherName = season.id === 'spring' ? '赴春游文会雅集' : (season.id === 'summer' ? '伏夏竹林茶叙访友' : (season.id === 'autumn' ? '中秋赏月评文结社' : '冬夜围炉访同窗'));
@@ -23906,10 +23993,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                   S._marriageAtAge = S.年龄;
                   S.铜钱 += 400;
                   S.家族 += 8;
+                  S.夫妻情分 = 60;
                   if (mWorld && mWorld.ensureCast) mWorld.ensureCast(S, generation);
                   if (mWorld && mWorld.recordChronicle) mWorld.recordChronicle(S, '壮年成家立室', S.年龄 + '岁托媒议亲得成良缘，妻带奁产400文，自此夫妻携手过活。', generation);
                   log.push(['〔托媒说亲·成婚大喜！〕备礼' + (mPaidSilver ? '白银-1两' : '铜钱-500文') + '，女方家欣然应允！妻带奁产铜钱+400、家族+8，自此结束独身，夫妻共撑锅火！', 'good']);
-                  bearChildren(log);
+                  if (worldEventsEnabled) {
+                    S._newlywedPendingBirth = true;
+                    log.push(['〔新婚燕尔〕初结连理，暂未添丁（0男0女）；夫妻相处一年半载后方渐有添丁喜信，平日可多陪伴谈心增进情分。', 'good']);
+                  } else {
+                    bearChildren(log);
+                  }
                 } else {
                   S.铜钱 += 250;
                   S._adultMatchBonus = Math.min(0.30, (S._adultMatchBonus || 0) + 0.08);
@@ -23917,6 +24010,43 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 }
               } else {
                 log.push(['今年已议过亲或现钱不足，亲事暂缓。', 'bad']);
+              }
+              break;
+            case 'f_spouse_bond':
+              if (S.妻室) {
+                var sbW = getWorld();
+                var sbC = sbW && sbW.ensureCast ? sbW.ensureCast(S, generation) : null;
+                var sbN = (sbC && sbC.wife && sbC.wife.surname) || (S.性别 === '女' ? '夫君' : '妻室');
+                S.夫妻情分 = Math.min(100, Math.max(0, (Number(S.夫妻情分) || 60) + 8));
+                S.家族 += 3;
+                S.体魄 += 2;
+                pushFamilySeasonTag(stepTag + '夫妻相处');
+                log.push([p.name + '：夫妻情分+8（现 ' + S.夫妻情分 + '/100）、家里关系+3、体魄+2。与' + sbN + '卸下营生疲惫聊了半夜体己话，小家暖意融融。', 'good']);
+              }
+              break;
+            case 'f_spouse_gift':
+              if (S.妻室 && spendCopper(90)) {
+                var sgW = getWorld();
+                var sgC = sgW && sgW.ensureCast ? sgW.ensureCast(S, generation) : null;
+                var sgN = (sgC && sgC.wife && sgC.wife.surname) || (S.性别 === '女' ? '夫君' : '妻室');
+                S.夫妻情分 = Math.min(100, Math.max(0, (Number(S.夫妻情分) || 60) + 12));
+                S.家族 += 4;
+                S.体魄 += 1;
+                pushFamilySeasonTag(stepTag + '赠礼伴侣');
+                log.push([p.name + '：铜钱-90、夫妻情分+12（现 ' + S.夫妻情分 + '/100）、家里关系+4、体魄+1。' + sgN + '嘴上嗔你破费，眼里却藏不住欢喜。', 'good']);
+              } else {
+                log.push(['铜钱不足90文，这份心意暂留待宽裕时。', 'bad']);
+              }
+              break;
+            case 'f_family_outing':
+              if (S.妻室 && spendCopper(60)) {
+                S.夫妻情分 = Math.min(100, Math.max(0, (Number(S.夫妻情分) || 60) + 6));
+                S.家族 += 5;
+                S.体魄 += 3;
+                pushFamilySeasonTag(stepTag + '全家游集');
+                log.push([p.name + '：铜钱-60、夫妻情分+6（现 ' + S.夫妻情分 + '/100）、家里关系+5、体魄+3。一家老小看花灯吃糖画，笑了一路。', 'good']);
+              } else {
+                log.push(['铜钱不足60文，庙会游集改日再逛。', 'bad']);
               }
               break;
             case 'f_gathering':
@@ -27036,6 +27166,20 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             once: true
           });
         }
+        if (S.妻室) {
+          var hsW = getWorld();
+          var hsC = hsW && hsW.ensureCast ? hsW.ensureCast(S, generation) : null;
+          var hsN = (hsC && hsC.wife && hsC.wife.surname) || (S.性别 === '女' ? '夫君' : '妻室');
+          A.push({
+            id: 'h_spouse_bond',
+            name: '中年夜话·与' + hsN + '共商持家',
+            cost: 1,
+            eff: '夫妻情分+8·家里关系+3·体魄+2',
+            desc: '人到中年琐事最繁，更要抽空与' + hsN + '围灯交心、互相宽慰，守住夫妻本心。',
+            can: true,
+            once: true
+          });
+        }
         A.push({ id: 'h_rest', name: '将养身子', cost: 1, eff: '体魄+5', desc: '中年这一口身子也是账本的一部分，别把年关应役前先熬垮。', can: true });
         var preferredOrder = [];
         if (season.id === 'summer' && xun === 2) preferredOrder = ['h_summer_reply', 'h_shop_book', 'h_shop_collect', 'h_proxy'];
@@ -27355,6 +27499,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 actionCount += 1;
               } else {
                 log.push(['想在' + stepLabel + '先把年下回铺回签与来春脚单分开，但这一旬铜钱已被别处占住，只得暂缓。', 'bad']);
+              }
+              break;
+            case 'h_spouse_bond':
+              if (S.妻室) {
+                S.夫妻情分 = Math.min(100, Math.max(0, (Number(S.夫妻情分) || 60) + 8));
+                S.家族 += 3;
+                S.体魄 += 2;
+                log.push(['中年夫妻围灯夜话：夫妻情分+8（现 ' + S.夫妻情分 + '/100）、家里关系+3、体魄+2。风雨半生，彼此仍是家里最稳的靠山。', 'good']);
+                actionCount += 1;
               }
               break;
             case 'h_rest':
@@ -28977,6 +29130,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 log.push(['想在' + stepLabel + '先把冬尾药包与供读家书分开，但这一旬铜钱已被别处占住，只得暂缓。', 'bad']);
               }
               break;
+            case 'h_spouse_bond':
+              if (S.妻室) {
+                S.夫妻情分 = Math.min(100, Math.max(0, (Number(S.夫妻情分) || 60) + 8));
+                S.家族 += 3;
+                S.体魄 += 2;
+                log.push(['中年夫妻围灯夜话：夫妻情分+8（现 ' + S.夫妻情分 + '/100）、家里关系+3、体魄+2。风雨半生，彼此仍是家里最稳的靠山。', 'good']);
+                actionCount += 1;
+              }
+              break;
             case 'h_rest':
               S.体魄 += 5;
               log.push(['你在' + stepLabel + '先缓口气，把身子留到冬里应役前：体魄+5。', 'good']);
@@ -29975,6 +30137,20 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
             once: true
           });
         }
+        if (S.妻室) {
+          var hsW = getWorld();
+          var hsC = hsW && hsW.ensureCast ? hsW.ensureCast(S, generation) : null;
+          var hsN = (hsC && hsC.wife && hsC.wife.surname) || (S.性别 === '女' ? '夫君' : '妻室');
+          A.push({
+            id: 'h_spouse_bond',
+            name: '中年夜话·与' + hsN + '共商持家',
+            cost: 1,
+            eff: '夫妻情分+8·家里关系+3·体魄+2',
+            desc: '人到中年琐事最繁，更要抽空与' + hsN + '围灯交心、互相宽慰，守住夫妻本心。',
+            can: true,
+            once: true
+          });
+        }
         A.push({ id: 'h_rest', name: '将养身子', cost: 1, eff: '体魄+5', desc: '中年这一口身子也是账本的一部分，别把年关应役前先熬垮。', can: true });
         var householdExamPreferredOrder = [];
         if (season.id === 'spring' && xun === 1) householdExamPreferredOrder = ['h_spring_packet', 'h_spring_school_packet', 'h_exempt', 'h_copy_mid', 'h_clan'];
@@ -30386,6 +30562,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 actionCount += 1;
               } else {
                 log.push(['盘缠不足或今年已赴过场，续考暂缓。', 'bad']);
+              }
+              break;
+            case 'h_spouse_bond':
+              if (S.妻室) {
+                S.夫妻情分 = Math.min(100, Math.max(0, (Number(S.夫妻情分) || 60) + 8));
+                S.家族 += 3;
+                S.体魄 += 2;
+                log.push(['中年夫妻围灯夜话：夫妻情分+8（现 ' + S.夫妻情分 + '/100）、家里关系+3、体魄+2。风雨半生，彼此仍是家里最稳的靠山。', 'good']);
+                actionCount += 1;
               }
               break;
             case 'h_rest':
