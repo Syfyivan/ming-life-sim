@@ -115,6 +115,18 @@
     "craftClicksToMaster": 2,
     "craftMaxProgress": 4,
     "craftTeenPayCopper": { "mastered": 90, "perfected4": 105 },
+    "craftAdultSidePayCopper": {
+      "farm": 240,
+      "wage": 180,
+      "apprentice": { "mastered": 110, "perfected4": 140 },
+      "merchant": { "mastered": 110, "perfected4": 140 },
+      "civilExam": { "mastered": 105, "perfected4": 140 }
+    },
+    "civilExamPassRewards": {
+      "countyExam": { "giftCopper": 120, "familyGain": 4, "pressureRelief": 1, "copyBonusCopper": 35, "parentCashBonusCopper": 30, "marriageOddsBonus": 0.05 },
+      "prefectureExam": { "giftCopper": 220, "familyGain": 6, "pressureRelief": 2, "copyBonusCopper": 75, "parentCashBonusCopper": 60, "marriageOddsBonus": 0.08 },
+      "academyXiucai": { "giftCopper": 360, "familyGain": 10, "pressureRelief": "clear", "copyBonusCopper": 120, "parentCashBonusCopper": 80, "marriageOddsBonus": 0.12 }
+    },
     "craftMidlifeAnnualCopper": { "mastered": 140, "perfected4": 180 },
     "farmSkillMax": 6,
     "housekeepingMax": 6,

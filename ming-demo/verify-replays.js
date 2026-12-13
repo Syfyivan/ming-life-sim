@@ -43161,6 +43161,139 @@ function runV03ExpansionAndPixelSliceRegression() {
   return { originRuns, checks, ok: Object.values(checks).every(Boolean) };
 }
 
+function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
+  // 1. 县试 / 府试通过必须带来真实且可见的社会与经济变化（身份、贺仪盘缠、润笔涨价、父账增拨、议亲加权、纪事）
+  function measureExamPass(startTier) {
+    const h = createHarness();
+    h.api.setRandomSeed(3101 + startTier);
+    chooseRoute(h.api, '路径五 · 读书应举');
+    h.api.patchState({
+      识字: true, 识字层级: 2, 识字进度: 4, 技艺: '篾木泥水', 技艺进度: 4,
+      铜钱: 900, 存米: 3, 家族: 75, 体魄: 84,
+      供读状态: '家中供读', 供读压力: 2,
+      举业年: startTier + 1, 举季: 4, 举旬: 3, 举段: 3,
+      童试层级: startTier, 投塾进度: 2, 读书方式: '塾馆',
+      文章火候: 5, 本年馆课次数: 3, 本年评文次数: 2,
+      本年保帖底样次数: 2, 保结进度: 2, 本年保结次数: 2,
+      本年应试结果: '未下场', 本年下场: false
+    });
+    h.api.setRandomSequence(new Array(20).fill(0.01));
+    h.api.enterPhase('civilExam');
+    const preCopy = availableMap(h.api).get('e_copy');
+    const preParent = availableMap(h.api).get('e_family_cash');
+    const preFamily = h.api.getState().家族;
+    const preCopper = h.api.getState().铜钱;
+    pickByPlan(h.api, ['e_exam']);
+    h.api.commit();
+    const postState = clone(h.api.getState());
+    const postResolve = normalizeHtml(h.elements.get('stage').innerHTML);
+    const chronicle = h.api.getChronicle();
+    // 进入下一季核对润笔与父账涨价
+    h.api.patchState({ 举季: 1, 举旬: 1, 举段: 1, 本年应试结果: '未下场', 本年下场: false });
+    h.api.enterPhase('civilExam');
+    const nextCopy = availableMap(h.api).get('e_copy');
+    const nextParent = availableMap(h.api).get('e_family_cash');
+    // 核对议亲不再落入 -5% 惩罚，而是获得显式正向加权
+    h.api.patchState({ 举业结局: startTier === 0 ? '县试未冠' : '府试未冠' });
+    h.api.enterPhase('marriage');
+    const marriageHtml = normalizeHtml(h.elements.get('stage').innerHTML);
+    return {
+      preFamily,
+      preCopper,
+      preCopyEff: preCopy ? preCopy.eff : '',
+      preParentEff: preParent ? preParent.eff : '',
+      postState,
+      postResolve,
+      chronicle,
+      nextCopyEff: nextCopy ? nextCopy.eff : '',
+      nextParentEff: nextParent ? nextParent.eff : '',
+      marriageHtml,
+      inv: (h.window.__INV || []).slice()
+    };
+  }
+  const county = measureExamPass(0);
+  const prefecture = measureExamPass(1);
+  const parseCopperGain = (eff) => {
+    const m = String(eff || '').match(/铜钱\+(\d+)/);
+    return m ? Number(m[1]) : 0;
+  };
+
+  // 2. 科举路 4 季 × 3 旬共 12 个窗口：必须每一旬都在页面上直接可见「歇息」「凭手艺接活」「抄书/基础挣钱」，且 getPlayerFacingActions 仍 <= 6
+  const examMatrix = [];
+  for (let s = 1; s <= 4; s += 1) {
+    for (let x = 1; x <= 3; x += 1) {
+      const hm = createHarness();
+      chooseRoute(hm.api, '路径五 · 读书应举');
+      hm.api.patchState({
+        识字: true, 识字层级: 2, 识字进度: 4, 技艺: '篾木泥水', 技艺进度: 4,
+        铜钱: 600, 存米: 2, 家族: 75, 体魄: 80,
+        举业年: 2, 举季: s, 举旬: x, 举段: x, 投塾进度: 2, 读书方式: '塾馆'
+      });
+      hm.api.enterPhase('civilExam');
+      const visibleHtml = hm.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+      const facingCount = hm.api.getPlayerFacingActions().length;
+      examMatrix.push({
+        slot: `S${s}X${x}`,
+        facingCount,
+        hasRestBtn: /data-id="e_rest"/.test(visibleHtml),
+        hasCraftBtn: /data-id="e_craft_side"/.test(visibleHtml),
+        hasCopyBtn: /data-id="e_copy"/.test(visibleHtml)
+      });
+    }
+  }
+
+  // 3. 真正执行一次 e_craft_side，确认 +140文（纯熟4/4）、家族+1、不扣体魄、无不变量违规
+  const hCraft = createHarness();
+  hCraft.api.setRandomSequence(new Array(20).fill(0.95)); // 固定外部冲击为太平，纯粹检验手艺结算
+  chooseRoute(hCraft.api, '路径五 · 读书应举');
+  hCraft.api.patchState({ 识字: true, 技艺: '篾木泥水', 技艺进度: 4, 铜钱: 200, 家族: 70, 体魄: 80, 举业年: 1, 举季: 1, 举旬: 1, 举段: 1 });
+  hCraft.api.enterPhase('civilExam');
+  const craftBefore = clone(hCraft.api.getState());
+  hCraft.api.pickAction('e_craft_side');
+  hCraft.api.commit();
+  const craftAfter = clone(hCraft.api.getState());
+
+  // 4. 校验学徒与徽商也有独立手艺挣钱，且常驻栏保证歇息可见
+  const hApp = createHarness();
+  chooseRoute(hApp.api, '路径三 · 入城学徒');
+  hApp.api.patchState({ 技艺: '篾木泥水', 技艺进度: 4, 铜钱: 400 });
+  hApp.api.enterPhase('apprentice');
+  const appHtml = hApp.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  const hMerch = createHarness();
+  chooseRoute(hMerch.api, '路径四 · 徽商式亦贾亦儒');
+  hMerch.api.patchState({ 技艺: '篾木泥水', 技艺进度: 4, 铜钱: 400 });
+  hMerch.api.enterPhase('merchant');
+  const merchHtml = hMerch.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+
+  const checks = {
+    countyIdentityAndRewards: county.postState.童试层级 === 1
+      && county.postState.身份.includes('县试已过')
+      && county.postState.家族 >= county.preFamily + 4
+      && county.postResolve.includes('铜钱+120')
+      && county.chronicle.some((c) => c.title === '县试登榜')
+      && county.marriageHtml.includes('县试已过+5%'),
+    prefectureIdentityAndRewards: prefecture.postState.童试层级 === 2
+      && prefecture.postState.身份.includes('府试已过')
+      && prefecture.postState.家族 >= prefecture.preFamily + 6
+      && prefecture.postResolve.includes('铜钱+220')
+      && prefecture.chronicle.some((c) => c.title === '府试高中')
+      && prefecture.marriageHtml.includes('府试已过+8%'),
+    examCopyAndParentCashScaleUp: parseCopperGain(prefecture.nextCopyEff) > parseCopperGain(county.nextCopyEff)
+      && parseCopperGain(prefecture.nextParentEff) > parseCopperGain(county.nextParentEff),
+    allTwelveExamSlotsShowRestCraftAndEarn: examMatrix.every((m) => m.facingCount <= 6 && m.hasRestBtn && m.hasCraftBtn && m.hasCopyBtn),
+    civilExamCraftSideWorksCleanly: craftAfter.铜钱 >= craftBefore.铜钱 + 140
+      && craftAfter.家族 >= craftBefore.家族 + 1
+      && craftAfter.体魄 === craftBefore.体魄
+      && (hCraft.window.__INV || []).length === 0,
+    apprenticeAndMerchantHaveCraftAndRest: /data-id="a_craft_side"/.test(appHtml)
+      && /data-id="a_rest"/.test(appHtml)
+      && /data-id="m_craft_side"/.test(merchHtml)
+      && /data-id="m_rest"/.test(merchHtml),
+    zeroInvariants: county.inv.length === 0 && prefecture.inv.length === 0
+  };
+  return { examMatrix, checks, ok: Object.values(checks).every(Boolean) };
+}
+
 function collectFailures(node, path = 'summary') {
   const failures = [];
   if (Array.isArray(node)) {
@@ -48480,7 +48613,8 @@ const TEST_BUILDERS = {
   unmarriedLifecycleCopyHygieneRegression: runUnmarriedLifecycleCopyHygieneRegression,
   designDeliverablesSyncRegression: runDesignDeliverablesSyncRegression,
   playerFacingClarityAndMarriedEconomyRegression: runPlayerFacingClarityAndMarriedEconomyRegression,
-  v03ExpansionAndPixelSliceRegression: runV03ExpansionAndPixelSliceRegression
+  v03ExpansionAndPixelSliceRegression: runV03ExpansionAndPixelSliceRegression,
+  examProgressionCraftAndSurvivalAlwaysVisibleRegression: runExamProgressionCraftAndSurvivalAlwaysVisibleRegression
 };
 
 const TEST_SUITES = {
@@ -49010,7 +49144,8 @@ const TEST_SUITES = {
     'unmarriedLifecycleCopyHygieneRegression',
     'designDeliverablesSyncRegression',
     'playerFacingClarityAndMarriedEconomyRegression',
-    'v03ExpansionAndPixelSliceRegression'
+    'v03ExpansionAndPixelSliceRegression',
+    'examProgressionCraftAndSurvivalAlwaysVisibleRegression'
   ],
   'legacy-paths': [
     'legacyRegression',
