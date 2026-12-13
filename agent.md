@@ -17,8 +17,8 @@
 
 ## 当前权威文件与入口
 
-- 运行时：`ming-demo/index.html`、`ming-demo/assets/game.js`
-- 回放验证：`ming-demo/verify-replays.js`（会读取 `design-doc-specs.js` 并更新 `ming-demo/replay-summary.json`）
+- 运行时：`ming-demo/index.html`、`ming-demo/assets/storage.js`、`ming-demo/assets/life-world.js`、`ming-demo/assets/game.js`
+- 回放验证：`ming-demo/verify-replays.js`（以仓库根目录为唯一权威文档源，读取 `design-doc-specs.js` 并按紧凑摘要更新 `ming-demo/replay-summary.json`）
 - 设计主索引：`ming-paths-index.md`
 - 生命周期延伸：`ming-lifecycle-extension.md`
 - 五路正文：`ming-path-1~5-*.md`

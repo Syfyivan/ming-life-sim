@@ -108,6 +108,17 @@
   var childPicks = [];       // 本轮已排的幼年活计
   var childResolved = null;  // 本轮结算文本
   var curChildEvents = [];   // 本轮随机事件
+  var activeWorldEvent = null;        // 当前弹出的“江南世事风波”交互事件
+  var activeWorldEventOutcome = null; // 世事风波结算反馈 HTML
+  var activeWorldEventResume = null;  // 世事风波结束后的续行回调
+  var lineageHistory = [];            // 多代家族世系简谱
+  var worldEventsEnabled = (typeof window !== 'undefined' && window.location && typeof window.location.href === 'string');
+  function getWorld() {
+    return (typeof window !== 'undefined' && window.__MING_WORLD) ? window.__MING_WORLD : null;
+  }
+  function getStorage() {
+    return (typeof window !== 'undefined' && window.__MING_STORAGE) ? window.__MING_STORAGE : null;
+  }
   // 玩家看到的“新人生”默认从出生开始；16 岁立身只保留为明确标注的快速试玩入口。
   // 回放脚本仍可直接调用 restartAt16() 聚焦五路与生命周期后半段。
   var startMode = 'childhood'; // 'establishment' | 'childhood'
@@ -235,8 +246,19 @@
     return currentRegistryLabel() + '·' + suffix;
   }
 
+  function canSwitchFoundingSnapshotNow() {
+    if (generation > 1 || carryOver) return false;
+    if (phase === 'establishment') {
+      return startMode === 'establishment' && !(curStage && curStage.outcome);
+    }
+    if (phase === 'childhood') {
+      return childStage === 0 && childRound === 0 && !childResolved && childPicks.length === 0;
+    }
+    return false;
+  }
+
   function foundingSnapshotSwitches() {
-    if (generation > 1 || carryOver || startMode !== 'establishment') return [];
+    if (!canSwitchFoundingSnapshotNow()) return [];
     return Object.keys(FOUNDING_SNAPSHOTS).map(function (key) {
       var snap = FOUNDING_SNAPSHOTS[key];
       return {
@@ -248,13 +270,24 @@
     });
   }
 
-  function applyFoundingSnapshot(snapshotId) {
+  function applyFoundingSnapshot(snapshotId, opts) {
     var snap = FOUNDING_SNAPSHOTS[snapshotId] || FOUNDING_SNAPSHOTS[DEFAULT_FOUNDING_SNAPSHOT_ID];
     selectedFoundingSnapshotId = snap.id;
     if (generation > 1 || carryOver) return snap;
+    var preserveProgress = !!(opts && opts.preserveProgress);
+    var childhoodBirth = !!(opts && opts.childhoodBirth);
     Object.keys(snap.patch || {}).forEach(function (key) {
+      if (preserveProgress && ['父快照类型', '户籍类型', '父快照说明'].indexOf(key) < 0) return;
       S[key] = snap.patch[key];
     });
+    S.父快照ID = snap.id;
+    if (childhoodBirth) {
+      S.年龄 = CHILD_STAGES[0].age;
+      S.身份 = snap.patch.户籍类型 === '军籍' ? '军籍·军户子(孩提)' : '民籍·佃农子(孩提)';
+    } else if (preserveProgress) {
+      S.年龄 = 16;
+      S.身份 = identityWithRegistry('次子待立身');
+    }
     clampAttr('体魄');
     clampAttr('家族');
     return snap;
@@ -398,7 +431,7 @@
       父快照说明: (foundingSeed.patch || {}).父快照说明 || '默认样板',
       秧苗进度: 0, 已插秧: false, 田亩: 4, 租额石: 3, 菜圃进度: 0, 母出工: true, 农年: 1,
       // 幼年字段
-      识字: false, 技艺: '无', 兄弟序: 1, 农事历练: 0, 家务历练: 0, 识字进度: 0, 技艺进度: 0,
+      识字: false, 识字层级: 0, 杂字进度: 0, 技艺: '无', 兄弟序: 1, 农事历练: 0, 家务历练: 0, 识字进度: 0, 技艺进度: 0,
       // 立身与雇工路径字段
       路线: '未立身', 工年: 1, 工季: 1, 工段: 1, 雇身份: '未定', 雇工历练: 0, 雇技进度: 0, _advanceWageYear: false, _advanceWageSeason: false,
       本年雇约: '未定', 本年工食银: 0, 本年工食钱: 0, 本年口粮减免: 0, 本年帮家次数: 0, 本年短工次数: 0, 本年外出次数: 0, 本年看账次数: 0, 本年学艺次数: 0, 本年贴家次数: 0, 本年备役次数: 0, 本年季务: [],
@@ -499,11 +532,18 @@
     _yearEndNext = null;
     phase = 'childhood';
     childStage = 0; childRound = 0; childPicks = []; childResolved = null;
+    activeWorldEvent = null; activeWorldEventOutcome = null; activeWorldEventResume = null;
     if (startMode === 'childhood') {
+      if (generation <= 1 && !carryOver) {
+        applyFoundingSnapshot(selectedFoundingSnapshotId, { childhoodBirth: true });
+      }
       S.年龄 = CHILD_STAGES[0].age;
+      var birthSnap = currentFoundingSnapshot();
+      var worldModInit = getWorld();
+      if (worldModInit) worldModInit.ensureCast(S, generation);
       recordEntry('出生开账', null,
         generation > 1 ? ('第' + generation + '代降生：这一户现有田' + S.田亩 + '亩、存米' + S.存米 + '石、白银' + S.白银 + '两' + (S.负债银 > 0 ? ('、旧债' + S.负债银 + '两') : '') + '，' + inheritedRoleBirthLead(carryOver) + inheritedCarryNote(carryOver))
-          : '出生：降生于江南民籍佃农之家，排行次子。这户现有薄田4亩、存米3石、少量现钱。');
+          : ('出生：降生于' + (birthSnap.patch.户籍类型 === '军籍' ? '江南世袭军户之家' : '江南民籍佃农之家') + '，排行次子。这户现有薄田' + S.田亩 + '亩、存米' + S.存米 + '石、铜钱' + S.铜钱 + '文。'));
       tracePhase('init:childhood');
       rollChildRound();
     } else {
@@ -3312,6 +3352,7 @@
       if (progress >= 1) return '将开蒙';
       return '未开蒙';
     }
+    if (Number(S.识字层级) === 1 && progress < 2) return '实用杂字（须补经书）';
     if (progress >= 4) return '题样已熟';
     if (progress >= 3) return '能看题样';
     return '三百千底子';
@@ -5841,13 +5882,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       var t = ev.target;
       while (t && t !== stage) {
         if (t.nodeType === 1) {
-          if (t.classList.contains('act') || t.classList.contains('choice') || t.classList.contains('switch-choice') || t.classList.contains('pick-remove') ||
+          if (t.classList.contains('act') || t.classList.contains('choice') || t.classList.contains('switch-choice') || t.classList.contains('world-choice') || t.classList.contains('pick-remove') ||
             (t.id && t.id.indexOf('btn-') === 0)) break;
         }
         t = t.parentNode;
       }
       if (!t || t === stage) return;
       if (t.disabled) return;
+      if (t.classList.contains('world-choice')) {
+        resolveWorldEventChoice(parseInt(t.getAttribute('data-wi'), 10));
+        return;
+      }
       if (t.classList.contains('pick-remove')) {
         removeSelectedPick(t.getAttribute('data-pick-mode'), t.getAttribute('data-remove-id'));
         return;
@@ -5874,6 +5919,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         case 'btn-cnext': nextChildRound(); break;
         case 'btn-lcommit': commitLifeRound(); break;
         case 'btn-pnext': playerNextLifeRound(); break;
+        case 'btn-world-continue': finishWorldEvent(); break;
       }
     });
   }
@@ -5902,10 +5948,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   function isLifePlayerBeat() {
     var pos = lifeRhythmPosition();
     if (!pos) return true;
-    // 路五已补成逐旬节奏：春夏秋冬每一旬都可能单独冒出识字、投塾、保结、
-    // 应试、续供、婚话、身耗与债息分账，因此不再只停在代表旬。
+    // 举业路严格兑现《玩家体验契约》：每季上旬亲自作主决定；
+    // 秋冬中旬（待办正式报名担保）与秋冬下旬（保结已办成、亲自决定是否下场应试）额外停下来确认。
     if (phase === 'civilExam') {
-      return true;
+      if (pos.xun === 1) return true;
+      if ((pos.season === 3 || pos.season === 4) && pos.xun === 2) {
+        return !S.生员身份 && (S.保结进度 || 0) < 2 && (S.本年馆课次数 || 0) >= 1 && (S.本年保帖底样次数 || 0) >= 1;
+      }
+      if ((pos.season === 3 || pos.season === 4) && pos.xun === 3) {
+        return !S.生员身份 && ((S.保结进度 || 0) >= 1 || (S.本年保结次数 || 0) > 0) && !S.本年下场;
+      }
+      return false;
     }
     if (phase === 'merchant') return pos.xun === (pos.season === 3 ? 2 : (pos.season === 4 ? 3 : 1));
     if (phase === 'apprentice' && pos.season === 4) return pos.xun === 3;
@@ -5968,17 +6021,440 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     handlePNext();
   }
 
+  // ── 江南世事风波弹窗（资源守恒、零评分、可中断并无缝续行）──
+  var _stageRenderPolicy = { preserveUI: false, anchorSelector: '', scrollToResolve: false };
+
+  function requestInPlaceStageUpdate(anchorSelector) {
+    _stageRenderPolicy.preserveUI = true;
+    _stageRenderPolicy.anchorSelector = anchorSelector || '';
+    _stageRenderPolicy.scrollToResolve = false;
+  }
+
+  function requestResolveStageScroll() {
+    _stageRenderPolicy.preserveUI = false;
+    _stageRenderPolicy.anchorSelector = '';
+    _stageRenderPolicy.scrollToResolve = true;
+  }
+
+  function detailsStateKey(el, idx) {
+    var cls = String(el.className || '').trim();
+    var sum = el.querySelector ? el.querySelector('summary') : null;
+    var txt = sum ? String(sum.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+    return cls + '|' + txt + '|' + (txt ? '' : idx);
+  }
+
+  function updateStageHTML(html) {
+    var stage = $('stage');
+    if (!stage) return;
+    var preserve = _stageRenderPolicy.preserveUI;
+    var anchorSel = _stageRenderPolicy.anchorSelector;
+    var toResolve = _stageRenderPolicy.scrollToResolve;
+    _stageRenderPolicy.preserveUI = false;
+    _stageRenderPolicy.anchorSelector = '';
+    _stageRenderPolicy.scrollToResolve = false;
+
+    var isBrowser = typeof window !== 'undefined'
+      && typeof window.scrollY === 'number'
+      && typeof stage.querySelectorAll === 'function';
+    if (!isBrowser) {
+      stage.innerHTML = html;
+      return;
+    }
+
+    var prevX = window.scrollX || 0;
+    var prevY = window.scrollY || 0;
+    var prevHeight = stage.offsetHeight || 0;
+    var openMap = null;
+    var prevAnchorTop = null;
+
+    if (preserve) {
+      openMap = {};
+      var oldDetails = stage.querySelectorAll('details');
+      for (var i = 0; i < oldDetails.length; i += 1) {
+        openMap[detailsStateKey(oldDetails[i], i)] = !!oldDetails[i].open;
+      }
+      if (anchorSel && typeof stage.querySelector === 'function') {
+        var oldAnchor = stage.querySelector(anchorSel);
+        if (oldAnchor && typeof oldAnchor.getBoundingClientRect === 'function') {
+          prevAnchorTop = oldAnchor.getBoundingClientRect().top;
+        }
+      }
+      if (prevHeight > 0) stage.style.minHeight = prevHeight + 'px';
+    }
+
+    stage.innerHTML = html;
+
+    if (preserve && openMap) {
+      var newDetails = stage.querySelectorAll('details');
+      for (var j = 0; j < newDetails.length; j += 1) {
+        var key = detailsStateKey(newDetails[j], j);
+        if (Object.prototype.hasOwnProperty.call(openMap, key)) {
+          if (newDetails[j].open && /more-actions|action-category/.test(newDetails[j].className || '')) {
+            newDetails[j].open = true;
+          } else {
+            newDetails[j].open = openMap[key];
+          }
+        }
+      }
+      var targetY = prevY;
+      if (prevAnchorTop !== null && anchorSel && typeof stage.querySelector === 'function') {
+        var newAnchor = stage.querySelector(anchorSel);
+        if (newAnchor && typeof newAnchor.getBoundingClientRect === 'function') {
+          var delta = newAnchor.getBoundingClientRect().top - prevAnchorTop;
+          if (isFinite(delta) && Math.abs(delta) < 600) {
+            targetY = Math.max(0, prevY + delta);
+          }
+        }
+      }
+      if (typeof window.scrollTo === 'function') window.scrollTo(prevX, targetY);
+      var releaseMinHeight = function () {
+        stage.style.minHeight = '';
+        if (typeof window.scrollTo === 'function') {
+          var docH = document.documentElement ? document.documentElement.scrollHeight : (stage.scrollHeight || 0);
+          var maxY = Math.max(0, docH - (window.innerHeight || 0));
+          window.scrollTo(prevX, Math.min(targetY, maxY));
+        }
+      };
+      if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(releaseMinHeight);
+      else releaseMinHeight();
+      return;
+    }
+
+    if (toResolve && typeof stage.querySelector === 'function') {
+      var resolveEl = stage.querySelector('.resolve');
+      if (resolveEl && typeof resolveEl.getBoundingClientRect === 'function') {
+        var topbar = document.querySelector ? document.querySelector('.topbar') : null;
+        var topbarBottom = (topbar && typeof topbar.getBoundingClientRect === 'function') ? topbar.getBoundingClientRect().bottom : 0;
+        var rect = resolveEl.getBoundingClientRect();
+        if (rect.top < topbarBottom + 10 || rect.top > (window.innerHeight || 800) - 80) {
+          var destY = Math.max(0, (window.scrollY || 0) + rect.top - topbarBottom - 16);
+          if (typeof window.scrollTo === 'function') window.scrollTo({ top: destY, behavior: 'smooth' });
+        }
+      }
+    }
+  }
+
+  function renderWorldEventStage() {
+    var ev = activeWorldEvent;
+    if (!ev) return false;
+    var world = getWorld();
+    var h = '';
+    h += '<div class="season-line phase world-event-pill">◆ 江南世事风波 · ' + ev.tag + ' ｜ ' + S.年龄 + ' 岁</div>';
+    if (world) h += world.renderClimateBannerHTML(S, generation);
+    h += '<div class="story-card world-event-card">';
+    h += '<div class="story-label">WORLD EVENT · 突发抉择</div>';
+    h += '<div class="story-lead">' + ev.title + '</div>';
+    h += '<p class="narr">' + ev.scene + '</p>';
+    h += '</div>';
+    if (world) h += world.renderCastHTML(S, generation);
+
+    if (activeWorldEventOutcome) {
+      h += activeWorldEventOutcome;
+      h += '<div class="commit"><button id="btn-world-continue">记入平生账 · 继续前行 →</button></div>';
+      updateStageHTML(h);
+      return true;
+    }
+
+    var eventPrompt = (Number(S.年龄 || 0) < 15)
+      ? '你年纪尚小，当不了大人的家，但眼前这件事里你能做点什么？'
+      : '眼下此事，你如何处置？';
+    h += '<div class="ap-head"><h3>' + eventPrompt + '</h3><span class="ap-dots">无评分 · 所有代价与后果真实落账</span></div>';
+    h += '<div class="choices">';
+    ev.choices.forEach(function (c, i) {
+      var canDo = typeof c.can === 'function' ? !!c.can(S) : true;
+      h += '<button class="choice world-choice" data-wi="' + i + '"' + (canDo ? '' : ' disabled') + '>';
+      h += '<span class="ch-name">' + c.label + '</span>';
+      if (!canDo && c.why) h += renderBlockedCondition(c.why);
+      if (c.cost) h += '<span class="ch-line ch-cost">付出：' + c.cost + '</span>';
+      if (c.effect) h += '<span class="ch-line ch-gain">走向：' + c.effect + '</span>';
+      h += '</button>';
+    });
+    h += '</div>';
+    updateStageHTML(h);
+    return true;
+  }
+
+  function resolveWorldEventChoice(idx) {
+    var ev = activeWorldEvent;
+    if (!ev || activeWorldEventOutcome) return;
+    var c = ev.choices[idx];
+    if (!c) return;
+    if (typeof c.can === 'function' && !c.can(S)) return;
+    var before = snapshot();
+    var log = [];
+    if (typeof c.run === 'function') c.run(S, log);
+    clampAttr('体魄'); clampAttr('家族');
+    if (S.存米 < 0) S.存米 = 0;
+    if (S.铜钱 < 0) S.铜钱 = 0;
+    if (S.白银 < 0) S.白银 = 0;
+    recordEntry('世事风波 · ' + ev.title + '：' + c.label, before, log.length ? log[0][0] : '');
+    var after = snapshot();
+    var rh = '<div class="resolve"><h4>风波落地 · ' + ev.title + '（' + S.年龄 + '岁）</h4>';
+    log.forEach(function (l) {
+      rh += '<div class="line ' + l[1] + '">· ' + l[0] + '</div>';
+    });
+    rh += '<div class="line balance-line">守恒：白银 ' + before.白银 + '→' + after.白银 + ' ｜ 铜钱 ' + before.铜钱 + '→' + after.铜钱 + ' ｜ 存米 ' + before.存米 + '→' + after.存米 + '</div>';
+    rh += '</div>';
+    activeWorldEventOutcome = rh;
+    autoSaveGame();
+    renderStatus();
+    requestResolveStageScroll();
+    renderWorldEventStage();
+    renderLedger();
+  }
+
+  function finishWorldEvent() {
+    var resume = activeWorldEventResume;
+    activeWorldEvent = null;
+    activeWorldEventOutcome = null;
+    activeWorldEventResume = null;
+    if (typeof resume === 'function') {
+      resume();
+    } else {
+      renderStatus();
+      renderStage();
+      renderLedger();
+    }
+    autoSaveGame();
+  }
+
+  function maybeTriggerWorldEvent(targetPhase, salt, resumeFn) {
+    if (!worldEventsEnabled) return false;
+    var world = getWorld();
+    if (!world) return false;
+    var ev = world.pickWorldEvent(S, targetPhase, generation, { salt: salt || '' });
+    if (!ev) return false;
+    if (!Array.isArray(S._seenWorldEvents)) S._seenWorldEvents = [];
+    S._seenWorldEvents.push(ev.id);
+    activeWorldEvent = ev;
+    activeWorldEventOutcome = null;
+    activeWorldEventResume = resumeFn || null;
+    renderStatus();
+    renderWorldEventStage();
+    renderLedger();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return true;
+  }
+
+  // ── 自动存档与读档（版本化 localStorage + 坏档保护）──
+  function exportSaveSnapshot() {
+    var storage = getStorage();
+    var raw = {
+      phase: phase,
+      generation: generation,
+      startMode: startMode,
+      selectedFoundingSnapshotId: selectedFoundingSnapshotId,
+      carryOver: carryOver,
+      S: S,
+      ledger: ledger,
+      seq: seq,
+      xunIndex: xunIndex,
+      childStage: childStage,
+      childRound: childRound,
+      playerSeasonPolicies: playerSeasonPolicies,
+      phaseTrace: phaseTrace,
+      lineageHistory: lineageHistory,
+      gameOver: gameOver,
+      childResolved: childResolved,
+      resolved: resolved,
+      stageOutcome: (curStage && typeof curStage.outcome === 'string') ? curStage.outcome : null
+    };
+    return storage ? storage.serialize(raw) : raw;
+  }
+
+  function autoSaveGame() {
+    var storage = getStorage();
+    if (!storage || !S || !phase) return false;
+    var res = storage.save(exportSaveSnapshot());
+    updateSaveBannerUI();
+    return !!(res && res.ok);
+  }
+
+  function importSaveSnapshot(dataOrJson) {
+    var storage = getStorage();
+    var data = dataOrJson;
+    if (typeof dataOrJson === 'string') {
+      var parsed = storage ? storage.parseRaw(dataOrJson) : { ok: true, data: JSON.parse(dataOrJson) };
+      if (!parsed.ok) return { ok: false, reason: parsed.reason || '无法解析存档' };
+      data = parsed.data;
+    } else if (storage) {
+      var checked = storage.validatePayload(data);
+      if (!checked.ok) return { ok: false, reason: checked.reason };
+      data = checked.data;
+    }
+    if (!data || !data.S || !data.phase) return { ok: false, reason: '无效存档对象' };
+    generation = Math.max(1, Number(data.generation || 1));
+    startMode = data.startMode === 'establishment' ? 'establishment' : 'childhood';
+    selectedFoundingSnapshotId = FOUNDING_SNAPSHOTS[data.selectedFoundingSnapshotId]
+      ? data.selectedFoundingSnapshotId
+      : DEFAULT_FOUNDING_SNAPSHOT_ID;
+    carryOver = data.carryOver ? normalizeCarrySnapshot(data.carryOver) : null;
+    S = JSON.parse(JSON.stringify(data.S));
+    ledger = Array.isArray(data.ledger) ? JSON.parse(JSON.stringify(data.ledger)) : [];
+    seq = Math.max(0, Number(data.seq || ledger.length || 0));
+    xunIndex = Math.max(0, Number(data.xunIndex || 0));
+    childStage = Math.max(0, Math.min(CHILD_STAGE_N - 1, Number(data.childStage || 0)));
+    childRound = Math.max(0, Number(data.childRound || 0));
+    playerSeasonPolicies = data.playerSeasonPolicies ? JSON.parse(JSON.stringify(data.playerSeasonPolicies)) : {};
+    phaseTrace = Array.isArray(data.phaseTrace) ? JSON.parse(JSON.stringify(data.phaseTrace)) : [];
+    lineageHistory = Array.isArray(data.lineageHistory) ? JSON.parse(JSON.stringify(data.lineageHistory)) : [];
+    gameOver = !!data.gameOver;
+    picks = [];
+    resolved = typeof data.resolved === 'string' ? data.resolved : null;
+    lifePicks = [];
+    childPicks = [];
+    childResolved = typeof data.childResolved === 'string' ? data.childResolved : null;
+    activeWorldEvent = null;
+    activeWorldEventOutcome = null;
+    activeWorldEventResume = null;
+    phase = data.phase;
+    var worldMod = getWorld();
+    if (worldMod) worldMod.ensureCast(S, generation);
+    if (phase === 'childhood') {
+      curStage = null;
+      rollChildRound();
+    } else if (phase === 'farm') {
+      curStage = null;
+      rollXun();
+    } else if (phase === 'wage') {
+      curStage = stageWage();
+    } else if (phase === 'apprentice') {
+      curStage = stageApprentice();
+    } else if (phase === 'merchant') {
+      curStage = stageMerchant();
+    } else if (phase === 'civilExam') {
+      curStage = stageCivilExam();
+    } else {
+      rebuildCurrentPhaseStageAfterPatch();
+    }
+    if (curStage && typeof data.stageOutcome === 'string') {
+      curStage.outcome = data.stageOutcome;
+    }
+    renderStatus();
+    renderStage();
+    renderLedger();
+    updateSaveBannerUI();
+    window.scrollTo({ top: 0 });
+    return { ok: true, phase: phase, age: S.年龄, generation: generation };
+  }
+
+  function updateSaveBannerUI() {
+    var banner = document.getElementById('save-banner');
+    if (!banner) return;
+    var storage = getStorage();
+    if (!storage) { banner.innerHTML = ''; banner.style.display = 'none'; return; }
+    var info = storage.peekSummary();
+    if (info && info.corrupt) {
+      banner.style.display = 'flex';
+      banner.className = 'save-banner save-corrupt';
+      banner.innerHTML = '<span>检测到损坏的旧存档（已保留原件备份）：' + info.reason + '</span>' +
+        '<button type="button" id="btn-clear-save">清除坏档</button>';
+      var clrBtn = document.getElementById('btn-clear-save');
+      if (clrBtn) clrBtn.addEventListener('click', function () { storage.clear(); updateSaveBannerUI(); });
+      return;
+    }
+    if (info && info.ok && info.summary) {
+      banner.style.display = 'flex';
+      banner.className = 'save-banner';
+      banner.innerHTML = '<span class="save-info">已自动保存 · <b>' + info.summary + '</b></span>' +
+        '<span class="save-actions"><button type="button" id="btn-resume-save">读档继续</button>' +
+        '<button type="button" id="btn-clear-save" class="ghost">清除存档</button></span>';
+      var resBtn = document.getElementById('btn-resume-save');
+      if (resBtn) resBtn.addEventListener('click', function () {
+        var loaded = storage.load();
+        if (loaded && loaded.ok) importSaveSnapshot(loaded.data);
+      });
+      var delBtn = document.getElementById('btn-clear-save');
+      if (delBtn) delBtn.addEventListener('click', function () { storage.clear(); updateSaveBannerUI(); });
+      return;
+    }
+    banner.style.display = 'none';
+    banner.innerHTML = '';
+  }
+
+  function advanceHiddenLifecycleYears(policy) {
+    var world = getWorld();
+    var maxYears = 20;
+    var steps = 0;
+    while ((phase === 'family' || phase === 'household') && steps < maxYears) {
+      var pos = lifeRhythmPosition();
+      if (!pos || pos.year <= 1) break;
+      var life = currentLifeProfile();
+      var before = snapshot();
+      if (world) {
+        world.settleHiddenLifecycleYear(S, phase, generation, policy, {
+          before: before,
+          recordEntry: recordEntry
+        });
+      }
+      steps += 1;
+      if (phase === 'family') {
+        var baseStart = (S._marriageAtAge != null ? S._marriageAtAge : life.marriageAge) + 1;
+        S.家年 = (S.家年 || 2) + 1;
+        S.年龄 = baseStart + Math.max(0, S.家年 - 1);
+        resetFamilyYearLedger();
+        if (S.年龄 >= life.householdAge) {
+          enterPhase('household');
+          break;
+        }
+        // 中年养家行至半程，每隔 6 年最多停下触发一次中年世事风波（避免过于密集或一键跳过十几年）
+        if (worldEventsEnabled && (S.年龄 - (S._lastMidEventAge || 0)) >= 6 && S.年龄 >= 30 && S.年龄 <= life.householdAge - 3) {
+          S._lastMidEventAge = S.年龄;
+          if (maybeTriggerWorldEvent('family', 'mid-family-' + S.年龄, function () {
+            advanceHiddenLifecycleYears(policy);
+          })) return true;
+        }
+      } else if (phase === 'household') {
+        S.户年 = (S.户年 || 2) + 1;
+        S.年龄 = life.householdAge + Math.max(0, S.户年 - 1);
+        resetHouseholdYearLedger();
+        if (S.年龄 >= life.elderAge) {
+          enterPhase('elder');
+          break;
+        }
+        // 当户行至半程，间隔 6 年触发一次中年大风波
+        if (worldEventsEnabled && (S.年龄 - (S._lastMidEventAge || 0)) >= 6 && S.年龄 >= life.householdAge + 3 && S.年龄 <= life.elderAge - 2) {
+          S._lastMidEventAge = S.年龄;
+          if (maybeTriggerWorldEvent('household', 'mid-house-' + S.年龄, function () {
+            advanceHiddenLifecycleYears(policy);
+          })) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   function playerNextLifeRound() {
+    var prevPhase = phase;
+    var prevPos = lifeRhythmPosition();
     var policy = rememberCurrentSeasonPolicy();
     handlePNext();
     var guard = 0;
     while (compactLifePhase() && guard < 420) {
       var pos = lifeRhythmPosition();
       var hiddenLifecycleYear = (phase === 'family' || phase === 'household') && pos && pos.year > 1;
-      if (!hiddenLifecycleYear && isLifePlayerBeat()) break;
+      if (hiddenLifecycleYear) {
+        var pausedForEvent = advanceHiddenLifecycleYears(policy);
+        if (pausedForEvent) return;
+        break;
+      }
+      if (isLifePlayerBeat()) break;
       autoSettleLifeRound(policy);
       guard += 1;
     }
+    // 在立身五路第2年夏季 / 晚年秋季等关键节点自然穿插世事风波（不打断保结→下场连步）
+    var curPos = lifeRhythmPosition();
+    if (worldEventsEnabled && curPos) {
+      var routeHit = (['wage', 'apprentice', 'merchant', 'civilExam'].indexOf(phase) >= 0)
+        && curPos.year === 2 && curPos.season === 2 && curPos.xun === 1
+        && (!prevPos || prevPos.season !== 2 || prevPhase !== phase);
+      var elderHit = (phase === 'elder' && curPos.season === 3 && curPos.xun === 1);
+      if (routeHit || elderHit) {
+        maybeTriggerWorldEvent(phase, 'beat-' + phase + '-' + curPos.year + '-' + curPos.season, null);
+        return;
+      }
+    }
+    autoSaveGame();
   }
 
   function farmPolicy() {
@@ -6016,11 +6492,35 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       autoSettleFarmRound(policy);
       guard += 1;
     }
+    // 农路第2年夏管或第3年秋收前，在浏览器交互中自然穿插一次农路专属风波
+    if (worldEventsEnabled && phase === 'farm' && !_yearEndNext && ((S.农年 === 2 && xunIndex === 3) || (S.农年 === 3 && xunIndex === HARVEST_XUN))) {
+      if (maybeTriggerWorldEvent('farm', 'farm-' + S.农年 + '-' + xunIndex, null)) return;
+    }
+    autoSaveGame();
   }
 
   function toggleFoundingSnapshot(snapshotId) {
-    // 路线一旦结算就冻结父快照，避免先记一条民籍路线账、再把出身改成军籍。
-    if (phase !== 'establishment' || generation > 1 || carryOver || (curStage && curStage.outcome)) return false;
+    // 路线或幼年一旦开始结算就冻结父快照，避免先记一条民籍账、再把出身改成军籍。
+    if (!canSwitchFoundingSnapshotNow()) return false;
+    if (phase === 'childhood') {
+      applyFoundingSnapshot(snapshotId, { childhoodBirth: true });
+      var snap = currentFoundingSnapshot();
+      var worldMod = getWorld();
+      S._cast = null;
+      if (worldMod) worldMod.ensureCast(S, generation);
+      if (ledger.length && ledger[0].name === '出生开账') {
+        var cur = snapshot();
+        ledger[0].deltas = LK.map(function (x) { return { k: x.k, unit: x.unit, d: 0, val: cur[x.k] }; });
+        ledger[0].note = '出生：降生于' + (snap.patch.户籍类型 === '军籍' ? '江南世袭军户之家' : '江南民籍佃农之家') + '，排行次子。这户现有薄田' + S.田亩 + '亩、存米' + S.存米 + '石、铜钱' + S.铜钱 + '文。';
+      }
+      childPicks = [];
+      childResolved = null;
+      renderStatus();
+      requestInPlaceStageUpdate('.switch-choice[data-id="' + snapshotId + '"]');
+      renderChildhood();
+      renderLedger();
+      return true;
+    }
     applyFoundingSnapshot(snapshotId);
     syncEstablishmentOpeningLedger();
     picks = [];
@@ -6028,6 +6528,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     lifePicks = [];
     curStage = stageEstablishment();
     renderStatus();
+    requestInPlaceStageUpdate('.switch-choice[data-id="' + snapshotId + '"]');
     renderLifeStage();
     renderLedger();
     return true;
@@ -6094,24 +6595,82 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function publicBodyLabel(value) {
-    var body = Number(value) || 0;
-    if (body >= 70) return '精神很好';
-    if (body >= 52) return '还撑得住';
-    if (body >= 38) return '已有疲态';
-    return '需要休养';
+    var body = Math.max(0, Math.round(Number(value) || 0));
+    if (body >= 70) return '精神很好 (' + body + ')';
+    if (body >= 52) return '还撑得住 (' + body + ')';
+    if (body >= 38) return '已有疲态 (' + body + ')';
+    return '需要休养 (' + body + ')';
   }
 
   function publicFamilyLabel(value) {
-    var family = Number(value) || 0;
-    if (family >= 70) return '彼此照应';
-    if (family >= 52) return '尚算安稳';
-    if (family >= 38) return '有些紧张';
-    return '非常吃紧';
+    var family = Math.max(0, Math.round(Number(value) || 0));
+    if (family >= 70) return '彼此照应 (' + family + ')';
+    if (family >= 52) return '尚算安稳 (' + family + ')';
+    if (family >= 38) return '有些紧张 (' + family + ')';
+    return '非常吃紧 (' + family + ')';
+  }
+
+  function currentLiteracyLevel() {
+    var explicit = Number(S && S.识字层级);
+    if (explicit >= 2) return 2;
+    if (explicit === 1) return 1;
+    if (S && S.识字) return 2;
+    return 0;
+  }
+
+  function currentWealthTier() {
+    var world = getWorld();
+    if (world && typeof world.householdWealthTier === 'function') return world.householdWealthTier(S);
+    var score = (Number(S && S.田亩) || 0) * 1.5
+      + (Number(S && S.白银) || 0)
+      + (Number(S && S.铜钱) || 0) / 1000
+      + (Number(S && S.存米) || 0) * 0.5
+      - (Number(S && S.负债银) || 0) * 1.2;
+    if (score < 4.5 || (Number(S && S.负债银) || 0) >= 4) return { id: 'tight', label: '窘迫', score: score, note: '家计吃紧，交村塾束脩负担沉重；若家族关系稳（≥62）可入宗族义塾，否则宜农闲认《日用杂字》。' };
+    if (score >= 10.5) return { id: 'ample', label: '宽裕', score: score, note: '家底渐厚，送私塾束脩与请医抓药更从容。' };
+    return { id: 'modest', label: '温饱', score: score, note: '寻常小户光景：交束脩送私塾要权衡现钱与少一双劳力的机会成本。' };
+  }
+
+  function isSingleChildlessAdult() {
+    return !!(S && !S.妻室 && (Number(S.子数) || 0) <= 0 && (Number(S.女数) || 0) <= 0);
+  }
+
+  function adaptSingleAdultText(text) {
+    if (!text) return text;
+    return String(text)
+      .replace(/家里和孩子身上的/g, '家里和自家日常的')
+      .replace(/孩子身上的/g, '自家日常的')
+      .replace(/孩子和家里/g, '原籍和自家')
+      .replace(/孩子汗热/g, '伏夏暑热')
+      .replace(/孩子草鞋/g, '自家草鞋')
+      .replace(/孩子夹衣/g, '自家夹衣')
+      .replace(/孩子衣药/g, '自家衣药')
+      .replace(/孩子纸样/g, '书纸笔墨')
+      .replace(/孩子炭笔/g, '灯炭纸笔')
+      .replace(/孩子/g, '原籍晚辈')
+      .replace(/妻儿/g, '原籍老亲')
+      .replace(/孙辈/g, '族中晚辈')
+      .replace(/与诸子协商轮养/g, '与兄房宗族商议照应')
+      .replace(/召集诸子议定谁出米谁出工/g, '独身无子，可与兄房宗族商议照应或自筹口食田')
+      .replace(/与诸子协商/g, '与兄房宗族商议')
+      .replace(/诸子/g, '亲族旁支')
+      .replace(/轮养/g, '晚年照应');
+  }
+
+  function adaptSingleAdultHtml(html) {
+    if (!isSingleChildlessAdult()) return html;
+    if (phase !== 'family' && phase !== 'household' && phase !== 'elder') return html;
+    return String(html).split(/(<[^>]+>)/g).map(function (seg) {
+      if (!seg || seg.charAt(0) === '<') return seg;
+      return adaptSingleAdultText(seg);
+    }).join('');
   }
 
   function publicSkillLabel() {
     var skills = [];
-    if (S.识字) skills.push('能认常用字');
+    var litLvl = currentLiteracyLevel();
+    if (litLvl >= 2) skills.push('蒙学开蒙');
+    else if (litLvl === 1) skills.push('实用杂字');
     if (S.技艺 && S.技艺 !== '无') skills.push(S.技艺);
     if (phase === 'apprentice' && (S.学徒授艺度 || 0) > 0) skills.push('会认货看账');
     if (phase === 'merchant' && ((S.识货进度 || 0) > 0 || (S.账房进度 || 0) > 0)) skills.push('懂一点货账');
@@ -6146,7 +6705,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if ((S.保结进度 || 0) >= 2) return '报名准备基本齐全';
     if ((S.文章火候 || 0) >= 3) return '正在准备报名应试';
     if ((S.投塾进度 || 0) > 0) return '已经开始跟老师读书';
-    if (S.识字) return '已有识字底子';
+    if (S.识字) return currentLiteracyLevel() === 1 ? '仅识实用杂字，须先补正经经书蒙学' : '已有蒙学识字底子';
     return '先从识字开始';
   }
 
@@ -6174,7 +6733,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     }
     else if (phase === 'wage') add('做工处境', escapeHtml(S.雇身份 || '找活谋生'));
     else if (phase === 'farm') add('庄稼', growthInfo().label || '尚未开种');
-    else if (phase === 'establishment') add('识字', S.识字 ? '认得常用字' : '尚未识字');
+    else if (phase === 'establishment') add('识字', currentLiteracyLevel() >= 2 ? '蒙学开蒙' : (currentLiteracyLevel() === 1 ? '实用杂字' : '尚未识字'));
+    else if (phase === 'childhood') {
+      var litLvlChip = currentLiteracyLevel();
+      var litProgChip = Math.min(4, Math.max(0, Number(S.识字进度 || 0)));
+      var crfProgChip = Math.min(4, Math.max(0, Number(S.技艺进度 || 0)));
+      add('家境', currentWealthTier().label);
+      add('识字', litLvlChip >= 2 ? (litProgChip >= 4 ? '蒙学纯熟 4/4' : ('蒙学开蒙 ' + Math.max(2, litProgChip) + '/4')) : (litLvlChip === 1 ? '实用杂字' : (Math.min(2, litProgChip) + '/2')));
+      add('手艺', S.技艺 && S.技艺 !== '无' ? (crfProgChip >= 4 ? '手艺纯熟 4/4' : ('已学成 ' + Math.max(2, crfProgChip) + '/4')) : (Math.min(2, crfProgChip) + '/2'));
+      add('农事', Math.min(6, S.农事历练 || 0) + '/6');
+      add('家务', Math.min(6, S.家务历练 || 0) + '/6');
+    }
     return items;
   }
 
@@ -6310,14 +6879,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   // ═══════════════ 农事阶段渲染（旬循环）═══════════════
   function renderStage() {
+    if (activeWorldEvent) { renderWorldEventStage(); return; }
     if (phase === 'childhood') { renderChildhood(); return; }
     if (phase !== 'farm') { renderLifeStage(); return; }
     if (gameOver) return;
+    var world = getWorld();
+    if (world) world.ensureCast(S, generation);
     var farmCarryHook = xunIndex === 0 ? routeStageInheritanceHook('farm') : { note: '', dossier: '' };
     var isHarvest = (xunIndex === HARVEST_XUN);
     var isLastXun = (xunIndex === (TOTAL_XUN - 1));
     var h = '';
     h += '<div class="season-line">◆ ' + curLabel() + ' ｜ 天气：' + curWeather.k + '（' + curWeather.note + '）</div>';
+    if (world) h += world.renderClimateBannerHTML(S, generation);
     if (farmCarryHook.note) h += renderContextNote(farmCarryHook.note);
     var g = growthInfo();
     h += '<div class="crop-bar ' + g.cls + '">' +
@@ -6327,13 +6900,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       '<div class="cb-tip">' + (g.planted ? (S.秧苗进度 >= GROW_TARGET ? '禾苗已<b>长足封顶（12/12）</b>，再看水也不会长了——把人手匀去挣钱或顾家更划算。' : '离"长足丰收（12/12）"还差 ' + (GROW_TARGET - S.秧苗进度) + ' 点生长；勤看水除草、遇喜雨可加快。到 12 即封顶。') : '春耕正是插秧时，越早插下，可生长的旬数越多（生长满 12 即达丰收上限）。') + '</div>' +
       '</div>';
     if (farmCarryHook.dossier) h += lifeDossier(farmCarryHook.dossier);
+    if (world) h += world.renderCastHTML(S, generation);
     h += renderStoryBlock(narrative());
     h += renderEventsBlock(curEvents);
 
     if (resolved) {
       h += resolved;
       h += '<div class="commit"><button id="btn-next">' + (isLastXun ? (S.农年 < FARM_YEARS ? '年终结账 · 缴租嚼用当差 →' : '末年结账 · 步入成家 →') : '进入下一旬 →') + '</button></div>';
-      $('stage').innerHTML = h;
+      updateStageHTML(h);
       return;
     }
 
@@ -6349,8 +6923,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       var picked = picks.filter(function (p) { return p.id === a.id; }).length;
       var disabled = !a.can || a.cost > remainAP() || (picked > 0 && isOnce(a.id));
       var blockedText = actionBlockedText(a, picked, isOnce(a.id), remainAP());
+      var repeatTag = isOnce(a.id) ? '本回限1次' : '本回可连选';
       return '<button class="act' + (primary ? ' act-primary' : '') + (picked ? ' act-picked' : '') + '" data-id="' + a.id + '" data-source-name="' + actionSourceNameAttr(a.name) + '" data-source-desc="' + actionSourceNameAttr(a.desc) + '"' + (disabled ? ' disabled' : '') + '>' +
-        '<span class="a-role">' + (primary ? '眼下要紧' : actionKind(a)) + '</span>' +
+        '<span class="a-role">' + (primary ? '眼下要紧' : actionKind(a)) + ' · ' + repeatTag + '</span>' +
         '<span class="a-top"><span class="a-name">' + plainActionName(a.name, a.id) + '</span>' +
         '<span class="a-cost">花 ' + a.cost + ' 点精力</span></span>' +
         renderBlockedCondition(blockedText) +
@@ -6377,7 +6952,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     h += '<span class="hint">' + (picks.length ? ('已选：' + picks.map(function (p) { return plainActionName(p.name, p.id); }).join('、')) : '选好这一旬最想做的事；精力用不完也可以继续。') + '</span>';
     h += '</div>';
 
-    $('stage').innerHTML = h;
+    updateStageHTML(h);
   }
 
   function isOnce(id) { return ['plant', 'hire_plant', 'care', 'craft_side', 'harvest', 'hire_harvest', 'rest', 'exchange', 'winter_fix', 'winter_work', 'winter_repay'].indexOf(id) >= 0; }
@@ -6396,6 +6971,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (!a || !a.can || a.cost > remainAP()) return;
     if (isOnce(id) && picks.some(function (p) { return p.id === id; })) return;
     picks.push({ id: a.id, name: a.name, cost: a.cost, money: a.money || 0 });
+    requestInPlaceStageUpdate('.act[data-id="' + id + '"]');
     renderStage();
   }
 
@@ -6412,14 +6988,23 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   function removeSelectedPick(mode, id) {
     if (!id) return;
     if (mode === 'farm') {
-      if (removeLastPickById(picks, id)) renderStage();
+      if (removeLastPickById(picks, id)) {
+        requestInPlaceStageUpdate('.pick-tray, .commit');
+        renderStage();
+      }
       return;
     }
     if (mode === 'child') {
-      if (removeLastPickById(childPicks, id)) renderChildhood();
+      if (removeLastPickById(childPicks, id)) {
+        requestInPlaceStageUpdate('.pick-tray, .commit');
+        renderChildhood();
+      }
       return;
     }
-    if (removeLastPickById(lifePicks, id)) renderLifeStage();
+    if (removeLastPickById(lifePicks, id)) {
+      requestInPlaceStageUpdate('.pick-tray, .commit');
+      renderLifeStage();
+    }
   }
 
   function commitXun() {
@@ -6571,6 +7156,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     rh += '<div class="line" style="margin-top:.4rem;color:var(--muted)">这一旬过后：铜钱 ' + before.铜钱 + '→' + after.铜钱 + ' ｜ 存米 ' + before.存米 + '→' + after.存米 + ' ｜ 身体 ' + publicBodyLabel(before.体魄) + '→' + publicBodyLabel(after.体魄) + '<template class="log-debug">体魄 ' + before.体魄 + '→' + after.体魄 + '</template></div>';
     rh += '</div>';
     resolved = rh;
+    autoSaveGame();
+    requestResolveStageScroll();
     renderStage(); renderLedger(); renderStatus();
   }
 
@@ -6715,38 +7302,211 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (childRound === st.rounds - 1) curChildEvents.push({ t: 'nong', tag: '[家计]', txt: '这一段的年月将尽，段末要结一次家计账：父母耕田进米，扣佃租、全家口粮，存米随之涨落。' });
   }
 
-  // 幼年活计（eff = 显式点数标注）；cost 多为 1 点
+  // 幼年活计（eff = 显式点数标注）；按家境三档 + 识字三阶 + 技能进化真实分流
   function childActions() {
     var st = CHILD_STAGES[childStage], A = [];
+    var litLvl = currentLiteracyLevel();
+    var litProg = Math.min(4, Math.max(0, Number(S.识字进度 || 0)));
+    var crfProg = Math.min(4, Math.max(0, Number(S.技艺进度 || 0)));
+    var fldProg = Math.min(6, Math.max(0, Number(S.农事历练 || 0)));
+    var homProg = Math.min(6, Math.max(0, Number(S.家务历练 || 0)));
+    var wt = currentWealthTier();
+    var schoolCost = (wt.id === 'ample' ? 120 : 150);
+    var clanOk = (S.家族 || 0) >= 62;
     if (st.key === 'baby') {
-      A.push({ id: 'c_fine', name: '母亲停农·精养', cost: 2, eff: '体魄+8·家族+2·夭折率↓', desc: '母亲停下田里的活精心哺育（少一劳力）。', can: true, once: true });
-      A.push({ id: 'c_nurse', name: '寻常哺乳', cost: 1, eff: '体魄+3', desc: '照旧粗养，母亲仍能下田帮工。', can: true, once: true });
+      A.push({ id: 'c_fine', name: '母亲停农·精养', cost: 2, eff: '体魄+8·家族+2·夭折率↓', desc: '母亲停下田里的活精心哺育（段末家计多耗口粮，但大幅降早夭风险）。', can: true, once: true });
+      A.push({ id: 'c_nurse', name: '寻常哺乳·母照常出工', cost: 1, eff: '铜钱+30·体魄+3', desc: '照旧寻常哺育，母亲仍能下田织布贴家（比安睡少1点体魄，但替家里多添30文活钱）。', can: true, once: true });
       A.push({ id: 'c_herb', name: '求医问药', cost: 1, money: 60, eff: '铜钱-60·体魄+6·夭折率↓', desc: '请郎中抓药，度过时疫风寒。', can: S.铜钱 >= 60, why: S.铜钱 >= 60 ? '' : '铜钱不足60文' });
       A.push({ id: 'c_sib', name: '兄姊帮看顾', cost: 1, eff: '家族+3·体魄+1', desc: '哥哥姐姐轮流照看，母亲得空。', can: true });
-      A.push({ id: 'c_rest', name: '安睡将养', cost: 1, eff: '体魄+4', desc: '好生睡觉长身子。', can: true });
+      A.push({ id: 'c_rest', name: '安睡将养', cost: 1, eff: '体魄+4', desc: '好生睡觉长身子（纯补体魄，不增铜钱或家族）。', can: true });
     } else if (st.key === 'tot') {
-      A.push({ id: 'c_study', name: '入村塾·开蒙', cost: 2, money: 150, eff: '铜钱-150·识字进度+1(满2开蒙)', desc: '交束脩随蒙师认字。累计2次即识字。', can: S.铜钱 >= 150, why: S.铜钱 >= 150 ? '' : '铜钱不足150文' });
-      A.push({ id: 'c_cow', name: '放牛·拾柴', cost: 1, eff: '铜钱+20·家务历练+1', desc: '给人放牛、拾柴换几个钱，帮补家用。', can: true });
-      A.push({ id: 'c_pig', name: '打猪草·喂猪', cost: 1, eff: '家务历练+1·家族+1', desc: '割猪草喂猪，添个进项的指望。', can: true });
-      A.push({ id: 'c_field', name: '田头·帮工', cost: 1, eff: '农事历练+1·体魄+2', desc: '跟着大人在田头递秧送水。', can: true });
+      if (litLvl >= 2) {
+        A.push({
+          id: 'c_study_earn',
+          name: '帮乡邻写信·温书',
+          cost: 1,
+          eff: litProg < 4 ? '铜钱+45·识字进度+1·家族+2' : '铜钱+45·家族+2（识字已满4/4）',
+          desc: litProg < 4
+            ? '既已蒙学开蒙，帮乡邻写家书核账单既挣零钱，也能把识字底子继续磨到4/4（16岁童试加成封顶）。'
+            : '识字底子已满4/4（题样已熟），替乡邻写家书仍可稳稳挣润笔贴家、攒人情。',
+          can: true
+        });
+      } else {
+        var studyAct = {
+          id: 'c_study',
+          name: wt.id === 'ample' ? '入村塾·早早开蒙' : '入村塾·开蒙',
+          cost: 2,
+          money: schoolCost,
+          eff: '铜钱-' + schoolCost + '·识字进度+1(满2蒙学开蒙)',
+          desc: wt.id === 'ample'
+            ? '家底宽裕，早早交束脩随蒙师读《三百千》；累计2次蒙学开蒙，学成后解锁代书挣钱并直通举业底子。'
+            : '交束脩随蒙师读《三百千》。累计2次即蒙学开蒙，学会后不再白交学费并可解锁代书挣钱。',
+          can: S.铜钱 >= schoolCost,
+          why: S.铜钱 >= schoolCost ? '' : ('铜钱不足' + schoolCost + '文（家境' + wt.label + '）')
+        };
+        var clanAct = {
+          id: 'c_study_clan',
+          name: '入宗族义塾·启蒙',
+          cost: 2,
+          money: 30,
+          eff: '铜钱-30·识字进度+1(满2蒙学开蒙)',
+          desc: '明代江南宗族常设义塾（义田供师）：家族关系稳（≥62）时只需30文纸笔费，免束脩读正经蒙书。',
+          can: clanOk && S.铜钱 >= 30,
+          why: !clanOk ? '家族关系需≥62才可请入宗族义塾' : (S.铜钱 >= 30 ? '' : '铜钱不足30文')
+        };
+        if (wt.id === 'tight' && clanOk) {
+          A.push(clanAct);
+          A.push(studyAct);
+        } else {
+          A.push(studyAct);
+          A.push(clanAct);
+        }
+      }
+      A.push({ id: 'c_cow', name: '放牛·拾柴', cost: 1, eff: homProg < 6 ? '铜钱+20·家务历练+1' : '铜钱+20（家务已满6/6）', desc: '给人放牛、拾柴换几个钱，帮补家用。', can: true });
+      if (litLvl === 0) {
+        A.push({ id: 'c_study_zazi', name: '农闲认《日用杂字》', cost: 2, money: 0, eff: '杂字进度+1(满3实用杂字)', desc: '无力交束脩时，农闲跟货郎账房零散认《日用杂字》；学得慢且只够记账核契，考科举仍须补正经蒙学。', can: true });
+      }
+      A.push({ id: 'c_pig', name: '打猪草·喂猪', cost: 1, eff: homProg < 6 ? '家务历练+1·家族+1' : '家族+1（家务已满6/6）', desc: '割猪草喂猪，添个进项的指望。', can: true });
+      A.push({ id: 'c_field', name: '田头·帮工', cost: 1, eff: fldProg < 6 ? '农事历练+1·体魄+2' : '体魄+2（农事已满6/6）', desc: '跟着大人在田头递秧送水。', can: true });
       A.push({ id: 'c_care', name: '带弟妹', cost: 1, eff: '家族+3', desc: '照看更小的弟妹，母亲得空下田。', can: true });
       A.push({ id: 'c_rest', name: '玩耍将养', cost: 1, eff: '体魄+4', desc: '孩子也得歇，长身子。', can: true });
     } else if (st.key === 'kid') {
-      A.push({ id: 'c_appr', name: '拜师·学手艺', cost: 2, money: 100, eff: '铜钱-100·技艺进度+1(满2学成)', desc: '贴师父饭食随师学篾木泥水。累计2次学成。', can: S.铜钱 >= 100, why: S.铜钱 >= 100 ? '' : '铜钱不足100文' });
-      A.push({ id: 'c_study2', name: '继续读书', cost: 2, money: 150, eff: '铜钱-150·识字进度+1', desc: '继续入塾进学（累计2次开蒙）。', can: S.铜钱 >= 150, why: S.铜钱 >= 150 ? '' : '铜钱不足150文' });
-      A.push({ id: 'c_plow', name: '随父·下田', cost: 1, eff: '农事历练+1·体魄+3', desc: '正经跟父亲学庄稼把式。', can: true });
-      A.push({ id: 'c_chore', name: '挑水·舂米', cost: 1, eff: '家务历练+1·体魄+2', desc: '担起家里的重活。', can: true });
+      if (S.技艺 !== '无') {
+        A.push({
+          id: 'c_craft_kid',
+          name: '凭手艺接小活',
+          cost: 1,
+          eff: crfProg < 4 ? '铜钱+75·技艺进度+1·家族+1' : '铜钱+75·家族+1（手艺已纯熟4/4）',
+          desc: crfProg < 4
+            ? '已学成篾木泥水手艺，接乡邻小活既挣现钱，也能把技艺磨到4/4纯熟（成年农闲多挣贴补）。'
+            : '手艺已磨到4/4纯熟，帮乡邻修补竹筐农具稳稳挣现钱贴家！',
+          can: true
+        });
+      } else {
+        A.push({ id: 'c_appr', name: '拜师·学手艺', cost: 2, money: 100, eff: '铜钱-100·技艺进度+1(满2学成)', desc: '贴师父饭食随师学篾木泥水。满2次学成后立刻解锁接活挣钱，成年修屋省钱、农闲也可做副业。', can: S.铜钱 >= 100, why: S.铜钱 >= 100 ? '' : '铜钱不足100文' });
+      }
+      if (litLvl >= 2) {
+        A.push({
+          id: 'c_study_earn',
+          name: '替乡邻抄单代书',
+          cost: 1,
+          eff: litProg < 4 ? '铜钱+60·识字进度+1·家族+2' : '铜钱+60·家族+2（识字已满4/4）',
+          desc: litProg < 4
+            ? '既已蒙学开蒙，替乡邻写家书核田单既挣润笔，也可把识字底子进修到4/4（16岁童试加成上限）！'
+            : '识字底子已满4/4（题样已熟），继续代书仍能稳挣60文润笔、攒家里关系！',
+          can: true
+        });
+      } else {
+        if (litLvl === 1) {
+          A.push({ id: 'c_study_earn', name: '凭杂字替人抄简账', cost: 1, eff: '铜钱+35·家族+1', desc: '已识《日用杂字》，可替邻里抄简单收支单挣零钱；若要走举业路，仍须入塾补正经蒙学。', can: true });
+        }
+        var studyAct2 = {
+          id: 'c_study2',
+          name: litLvl === 1 ? '入村塾补经书·开蒙' : '继续读书·入村塾',
+          cost: 2,
+          money: schoolCost,
+          eff: '铜钱-' + schoolCost + '·识字进度+1(满2蒙学开蒙)',
+          desc: '交束脩入塾读正经蒙书（累计2次蒙学开蒙，学成后解锁高额代书挣钱，立身五路均受益）。',
+          can: S.铜钱 >= schoolCost,
+          why: S.铜钱 >= schoolCost ? '' : ('铜钱不足' + schoolCost + '文（家境' + wt.label + '）')
+        };
+        var clanAct2 = {
+          id: 'c_study_clan',
+          name: '入宗族义塾读书',
+          cost: 2,
+          money: 30,
+          eff: '铜钱-30·识字进度+1(满2蒙学开蒙)',
+          desc: '凭稳固家族关系入宗族义塾（只需30文纸笔费），同样积累正经蒙学开蒙进度。',
+          can: clanOk && S.铜钱 >= 30,
+          why: !clanOk ? '家族关系需≥62才可请入宗族义塾' : (S.铜钱 >= 30 ? '' : '铜钱不足30文')
+        };
+        if (wt.id === 'tight' && clanOk) {
+          A.push(clanAct2);
+          A.push(studyAct2);
+        } else {
+          A.push(studyAct2);
+          A.push(clanAct2);
+        }
+        if (litLvl === 0) {
+          A.push({ id: 'c_study_zazi', name: '农闲认《日用杂字》', cost: 2, money: 0, eff: '杂字进度+1(满3实用杂字)', desc: '免束脩慢认常用杂字（满3次成实用杂字，够核账防克扣，不能免除举业经书启蒙）。', can: true });
+        }
+      }
+      A.push({ id: 'c_plow', name: '随父·下田', cost: 1, eff: fldProg < 6 ? '农事历练+1·体魄+3' : '体魄+3（农事已满6/6）', desc: (fldProg >= 6 ? '农活已满6/6娴熟，继续下田仍可磨炼体魄。' : '正经跟父亲学庄稼把式，满3次在佃田与荒年护粮时见实效。'), can: true });
+      A.push({ id: 'c_chore', name: '挑水·舂米', cost: 1, eff: homProg < 6 ? '家务历练+1·体魄+2' : '体魄+2（家务已满6/6）', desc: (homProg >= 6 ? '家务已满6/6持家有道，继续操劳仍可强健体魄。' : '担起家中重活，满3次议亲加分、修屋与中年省碎耗。'), can: true });
       A.push({ id: 'c_hire', name: '打零工', cost: 1, eff: '铜钱+50·体魄-2', desc: '给殷实人家做零活挣现钱。', can: true });
       A.push({ id: 'c_rest', name: '歇息将养', cost: 1, eff: '体魄+4', desc: '别把半大身子累垮。', can: true });
-    } else { // teen
+    } else { // teen (15岁·将成丁)
+      var hasStudyBase = (S.识字进度 || 0) >= 1 || (S.杂字进度 || 0) >= 1 || litLvl >= 1;
       A.push({ id: 'c_strong', name: '强身·习劳', cost: 2, eff: '存米-1·体魄+10', desc: '卯足劲儿长成壮劳力（吃得多）。', can: S.存米 >= 1, why: S.存米 >= 1 ? '' : '存米不足1石', once: true });
-      A.push({ id: 'c_plow', name: '下田·历练', cost: 1, eff: '农事历练+1·体魄+3', desc: '成丁前把田里把式练扎实。', can: true });
-      A.push({ id: 'c_craft', name: '精进·手艺', cost: 1, eff: (S.技艺进度 > 0 || S.技艺 !== '无') ? '技艺进度+1·铜钱+40' : '（尚无手艺根底）', desc: '接零活磨手艺、挣现钱。', can: S.技艺进度 > 0 || S.技艺 !== '无', why: (S.技艺进度 > 0 || S.技艺 !== '无') ? '' : '未曾学过手艺' });
-      A.push({ id: 'c_study3', name: '温书·习字', cost: 1, eff: '识字进度+1', desc: '把认得的字记牢，日后记账当役不吃亏。', can: true });
+      A.push({ id: 'c_plow', name: '下田·历练', cost: 1, eff: fldProg < 6 ? '农事历练+1·体魄+3' : '体魄+3（农事已满6/6）', desc: fldProg >= 6 ? '农活已满6/6娴熟，继续下田可稳步强身。' : '成丁前把田里把式练扎实。', can: true });
+      if (S.技艺 !== '无') {
+        var teenCraftPay = crfProg >= 4 ? 105 : 90;
+        A.push({
+          id: 'c_craft',
+          name: crfProg >= 4 ? '纯熟手艺·接大活' : '手艺出师·接大活',
+          cost: 1,
+          eff: crfProg < 4 ? ('铜钱+' + teenCraftPay + '·技艺进度+1·家族+1') : ('铜钱+' + teenCraftPay + '·家族+1（手艺已纯熟4/4）'),
+          desc: crfProg >= 4
+            ? '手艺已达4/4纯熟，帮人修屋编篾工价更高（105文）且不伤体魄！'
+            : '凭已学成的手艺帮人修屋编篾，挣现钱不伤体魄，磨到4/4后成年农闲贴家更厚！',
+          can: true
+        });
+      } else {
+        A.push({ id: 'c_craft', name: '精进·手艺', cost: 1, eff: (S.技艺进度 > 0) ? '技艺进度+1·铜钱+40' : '（尚无手艺根底）', desc: '接零活磨手艺、挣现钱。', can: S.技艺进度 > 0, why: S.技艺进度 > 0 ? '' : '未曾学过手艺' });
+      }
+      if (litLvl >= 2) {
+        A.push({
+          id: 'c_study3',
+          name: '代核账册·温书',
+          cost: 1,
+          eff: litProg < 4 ? '铜钱+50·识字进度+1' : '铜钱+50（识字已满4/4）',
+          desc: litProg < 4
+            ? '凭蒙学开蒙底子帮铺面或里甲核账抄单，一边挣润笔、一边把识字底子磨到4/4封顶！'
+            : '识字底子已满4/4（题样已熟），替铺面里甲核账仍可稳挣50文润笔。',
+          can: true
+        });
+      } else if (litLvl === 1) {
+        A.push({ id: 'c_study3', name: '温习杂字·试读蒙书', cost: 1, eff: '铜钱+25·识字进度+1', desc: '已有实用杂字底子，边帮邻里抄简账边补读《三百千》向蒙学开蒙靠拢。', can: true });
+      } else if (hasStudyBase) {
+        A.push({
+          id: 'c_study3',
+          name: '温书·习字',
+          cost: 1,
+          eff: (S.识字进度 || 0) >= 1 ? '识字进度+1(满2蒙学开蒙)' : '杂字进度+1(满3实用杂字)',
+          desc: '温习早年上塾或认过的字帖，把认得的字真正记牢，日后记账当役不吃亏。',
+          can: true
+        });
+      } else {
+        A.push({
+          id: 'c_study3',
+          name: '温书·习字',
+          cost: 1,
+          eff: '（从未读过书，无书可温）',
+          desc: '必须早年入过私塾、义塾或认过杂字才能温书；若此前一字不识，可改选“临时学认杂字账目”。',
+          can: false,
+          why: '从未上过私塾或认过杂字，无书可温'
+        });
+      }
+      if (litLvl === 0) {
+        A.push({
+          id: 'c_study_zazi_teen',
+          name: '临时学认杂字账目',
+          cost: 2,
+          money: 40,
+          eff: '铜钱-40·杂字进度+1(满3实用杂字)',
+          desc: '成丁前花40文买《日用杂字》贴着账房临时认常用字；费时费钱且只达实用杂字，远不如幼年早早入塾。',
+          can: S.铜钱 >= 40,
+          why: S.铜钱 >= 40 ? '' : '铜钱不足40文'
+        });
+      }
       A.push({ id: 'c_hire', name: '打短工·攒钱', cost: 1, eff: '铜钱+80·体魄-2', desc: '给人打短工攒点防身钱。', can: true });
       A.push({ id: 'c_rest', name: '歇息将养', cost: 1, eff: '体魄+4', desc: '养回体魄。', can: true });
     }
     return A;
+  }
+
+  function childPlannedMoney() {
+    return childPicks.reduce(function (sum, p) { return sum + (p.money || 0); }, 0);
   }
 
   function isChildOnce(id) {
@@ -6757,35 +7517,98 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   function addChildPick(id) {
     var a = childActions().filter(function (x) { return x.id === id; })[0];
     if (!a || !a.can || a.cost > childRemainAP()) return;
+    if ((a.money || 0) > Math.max(0, (S.铜钱 || 0) - childPlannedMoney())) return;
     if (a.once && childPicks.some(function (p) { return p.id === id; })) return;
     childPicks.push({ id: a.id, name: a.name, cost: a.cost, money: a.money || 0 });
+    requestInPlaceStageUpdate('.act[data-id="' + id + '"]');
     renderChildhood();
   }
 
-  // 成长阶段也只展示孩子能感受到的变化；具体累计次数仍由后台保存。
+  // 幼年属性栏：展示家境三档、识字三阶、体魄、家里关系与四项全周期成长底子。
   function childDossier() {
-    var literacy = S.识字 ? '已经认得常用字' : ((S.识字进度 || 0) > 0 ? '正在学认字' : '还没开始认字');
-    var craft = S.技艺 !== '无' ? '已经学会一门手艺' : ((S.技艺进度 || 0) > 0 ? '正在跟人学手艺' : '还没有手艺');
-    var field = (S.农事历练 || 0) >= 3 ? '田里的活已经熟悉' : ((S.农事历练 || 0) > 0 ? '跟着大人做过农活' : '还不熟悉农活');
-    var home = (S.家务历练 || 0) >= 3 ? '家里的活已经能担起来' : ((S.家务历练 || 0) > 0 ? '开始帮家里做事' : '还少有家务经验');
-    return '<details class="dossier"><summary>这些年学会了什么</summary><div class="dossier-body">' +
-      '<div class="crop-bar g-ok"><div class="cb-head"><span class="cb-title">成长经历</span>' +
-      '<span class="cb-val">身体' + publicBodyLabel(S.体魄) + '</span></div>' +
-      '<div class="cb-tip">' + [literacy, craft, field, home].join(' ｜ ') + '</div></div></div></details>' +
-      '<template class="dossier-debug">识字进度=' + (S.识字进度 || 0) + '/2｜技艺进度=' + (S.技艺进度 || 0) + '/2｜农事历练=' + (S.农事历练 || 0) + '/6｜家务历练=' + (S.家务历练 || 0) + '/6｜体魄=' + S.体魄 + '</template>';
+    var litLvl = currentLiteracyLevel();
+    var lit = Math.min(4, Math.max(0, Number(S.识字进度 || 0)));
+    var zazi = Math.min(3, Math.max(0, Number(S.杂字进度 || 0)));
+    var crf = Math.min(4, Math.max(0, Number(S.技艺进度 || 0)));
+    var fld = Math.min(6, Math.max(0, Number(S.农事历练 || 0)));
+    var hom = Math.min(6, Math.max(0, Number(S.家务历练 || 0)));
+    var body = Math.max(0, Math.min(100, Math.round(Number(S.体魄 || 0))));
+    var fam = Math.max(0, Math.min(100, Math.round(Number(S.家族 || 0))));
+    var wt = currentWealthTier();
+    var litVal = litLvl >= 2
+      ? (lit >= 4 ? '蒙学纯熟 4/4' : ('蒙学开蒙 ' + Math.max(2, lit) + '/4'))
+      : (litLvl === 1 ? '实用杂字' : (lit > 0 ? ('蒙学 ' + lit + '/2') : (zazi > 0 ? ('杂字 ' + zazi + '/3') : '未识字')));
+    var litPct = litLvl >= 2
+      ? Math.round(Math.max(2, lit) / 4 * 100)
+      : (litLvl === 1 ? 45 : Math.max(Math.round(lit / 4 * 100), Math.round(zazi / 3 * 40)));
+    var litTip = litLvl >= 2
+      ? (lit >= 4
+        ? '已达上限4/4（题样已熟）：16岁举业童试识字加成已满，代书继续稳挣润笔'
+        : (lit >= 3
+          ? '已能看题样（3/4）：再温书/代书1次即满4/4封顶，举业童试加成拉满'
+          : '已开蒙（2/4·三百千底子）：代书可继续进修到4/4，在16岁举业童试给真实加成'))
+      : (litLvl === 1
+        ? '已识实用杂字：够核账防克扣、可抄简账，但考科举仍须补正经蒙学'
+        : '入私塾/宗族义塾(家族≥62)满2开蒙；或农闲免费认杂字满3成实用识字');
+    var crfVal = S.技艺 !== '无' ? (crf >= 4 ? '手艺纯熟 4/4' : ('已学成 ' + Math.max(2, crf) + '/4')) : (crf + ' / 2');
+    var crfPct = S.技艺 !== '无' ? Math.round(Math.max(2, crf) / 4 * 100) : Math.round(crf / 4 * 100);
+    var crfTip = S.技艺 !== '无'
+      ? (crf >= 4
+        ? '已达上限4/4纯熟：15岁接大活挣105文、成年修屋减费且中年农闲贴家+180文/年'
+        : '已学成傍身（' + Math.max(2, crf) + '/4）：接活挣钱同时磨到4/4纯熟，15岁与中年副业收益更高')
+      : '满 2 次学成，立刻解锁接活挣钱且不伤体魄';
+    function statCell(name, valText, pct, tip) {
+      return '<div class="stat-cell">' +
+        '<div class="stat-top"><span>' + name + '</span><b>' + valText + '</b></div>' +
+        '<div class="stat-track"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' +
+        '<div class="stat-sub">' + tip + '</div>' +
+        '</div>';
+    }
+    var wealthBanner = '<div class="wealth-strip wealth-' + wt.id + '"><strong>家境处境 · ' + wt.label + '</strong><span>' + wt.note + '</span></div>';
+    var grid = '<div class="child-stats-grid">' +
+      statCell('体魄', body + ' / 100', body, body >= 70 ? '身子结实（夭折风险降）' : (body >= 52 ? '尚算康健' : '偏弱，宜将养')) +
+      statCell('家里关系', fam + ' / 100', fam, fam >= 62 ? '宗族和睦（已达宗族义塾门槛≥62）' : (fam >= 52 ? '尚算安稳（达62可请入宗族义塾）' : '渐显紧绷')) +
+      statCell('识字三阶', litVal, litPct, litTip) +
+      statCell('手艺根底', crfVal, crfPct, crfTip) +
+      statCell('农事历练', fld + ' / 6', Math.round(fld / 6 * 100), fld >= 6 ? '农活娴熟（已满6/6）：留乡佃田与荒年护粮稳当' : (fld >= 3 ? '农活扎实：留乡佃田与荒年护粮更有把握' : '满 3 次算农活扎实')) +
+      statCell('家务历练', hom + ' / 6', Math.round(hom / 6 * 100), hom >= 6 ? '持家有道（已满6/6）：议亲+6%、修屋减费、中年每年省140文碎耗' : (hom >= 3 ? '家务麻利：议亲+4%、修屋减费、中年每年省80文碎耗' : '满 3 次起在议亲、修屋与中年家计持续生效')) +
+      '</div>';
+    return '<details class="dossier child-attrs" open><summary>幼年属性栏 · 家境、识字三阶与成长底子（16岁立身全额保留）</summary><div class="dossier-body">' +
+      wealthBanner + grid + '</div></details>' +
+      '<template class="dossier-debug">家境=' + wt.label + '｜识字层级=' + litLvl + '｜识字进度=' + lit + '/4｜杂字进度=' + zazi + '/3｜技艺进度=' + crf + '/4｜农事历练=' + fld + '/6｜家务历练=' + hom + '/6｜体魄=' + S.体魄 + '</template>';
   }
 
   function renderChildhood() {
+    if (activeWorldEvent) { renderWorldEventStage(); return; }
     if (gameOver) return;
+    var world = getWorld();
+    if (world) world.ensureCast(S, generation);
     var st = CHILD_STAGES[childStage];
     var isLast = (childRound === st.rounds - 1);
     var h = '';
     h += '<div class="season-line phase">◆ 幼年 · ' + st.name + '（' + st.age + '岁）｜ 第 ' + (childRound + 1) + ' / ' + st.rounds + ' 轮</div>';
+    if (world) h += world.renderClimateBannerHTML(S, generation);
     h += renderContextNote(st.note);
+    var birthSwitches = foundingSnapshotSwitches();
+    if (birthSwitches.length) {
+      h += '<div class="ap-head"><h3>选择出生家庭样本</h3><span class="ap-dots">开局第一轮前可切换民籍或军户，落子后锁定出身</span></div>';
+      h += '<p class="founding-explain">这两张卡只是当前试玩提供的出生家庭样本，不是你一生只有两种身份。幼年学到的识字、手艺、体魄与攒下的家底，都会完整带入十六岁立身五路。</p>';
+      h += '<div class="choices">';
+      birthSwitches.forEach(function (sw) {
+        h += '<button class="switch-choice" data-id="' + sw.id + '"' + (sw.active ? ' disabled' : '') + '>';
+        h += '<span class="ch-name">' + sw.name + (sw.active ? '（当前）' : '') + '</span>';
+        if (sw.note) h += '<span class="ch-line ch-desc">' + sw.note + '</span>';
+        h += '</button>';
+      });
+      h += '</div>';
+    }
     h += childDossier();
+    if (world) h += world.renderCastHTML(S, generation);
 
     var narr;
-    if (childStage === 0 && childRound === 0) narr = '这段人生从出生开始：你降生在江南一户民籍佃农家，<span class="em">排行次子</span>。这户有薄田 ' + S.田亩 + ' 亩、存米 ' + S.存米 + ' 石。' +
+    if (world) {
+      narr = world.childhoodRichNarrative(S, childStage, childRound, isLast, generation, carryOver, inheritedCarryNote);
+    } else if (childStage === 0 && childRound === 0) narr = '这段人生从出生开始：你降生在江南一户' + (S.户籍类型 === '军籍' ? '世袭军户' : '民籍佃农') + '家，<span class="em">排行次子</span>。这户有薄田 ' + S.田亩 + ' 亩、存米 ' + S.存米 + ' 石。' +
       (generation > 1 && carryOver ? ('这一手不是凭空重置，而是沿上一手结清后的家底接着长：' + inheritedCarryNote(carryOver)) : '') +
       '往后十几年，你一天天长大，家里也一年年在耕、在缴租、在吃饭——你的每一样活计，都掺进这本家计账里。';
     else if (isLast) narr = '这一段的日子将到头。手里还有几分气力，是再学一学、练一练，还是帮衬家里？段末就要结这几年的家计账了。';
@@ -6801,7 +7624,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       else if (isLast) btnLabel = '长大几岁 · 步入 ' + CHILD_STAGES[childStage + 1].name + ' →';
       else btnLabel = '过些日子 · 下一轮 →';
       h += '<div class="commit"><button id="btn-cnext">' + btnLabel + '</button></div>';
-      $('stage').innerHTML = h;
+      updateStageHTML(h);
       return;
     }
 
@@ -6812,10 +7635,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var childhoodExtra = childhoodActions.slice(3);
     function renderChildCard(a, primary) {
       var picked = childPicks.filter(function (p) { return p.id === a.id; }).length;
-      var disabled = !a.can || a.cost > childRemainAP() || (picked > 0 && a.once);
-      var blockedText = actionBlockedText(a, picked, !!a.once, childRemainAP());
+      var remainCopper = Math.max(0, (S.铜钱 || 0) - childPlannedMoney());
+      var lackCopperAfterPick = a.can && (a.money || 0) > remainCopper;
+      var disabled = !a.can || a.cost > childRemainAP() || lackCopperAfterPick || (picked > 0 && a.once);
+      var blockedText = (!a.can || a.cost > childRemainAP() || (picked > 0 && a.once))
+        ? actionBlockedText(a, picked, !!a.once, childRemainAP())
+        : (lackCopperAfterPick ? ('已选安排需铜钱 ' + childPlannedMoney() + ' 文，余下 ' + remainCopper + ' 文不足以再选此项') : '');
+      var repeatTag = a.once ? '本回限1次' : '本回可连选';
       return '<button class="act' + (primary ? ' act-primary' : '') + (picked ? ' act-picked' : '') + '" data-id="' + a.id + '" data-source-name="' + actionSourceNameAttr(a.name) + '" data-source-desc="' + actionSourceNameAttr(a.desc) + '"' + (disabled ? ' disabled' : '') + '>' +
-        '<span class="a-role">' + (primary ? '眼下要紧' : actionKind(a)) + '</span>' +
+        '<span class="a-role">' + (primary ? '眼下要紧' : actionKind(a)) + ' · ' + repeatTag + '</span>' +
         '<span class="a-top"><span class="a-name">' + plainActionName(a.name, a.id) + '</span>' +
         '<span class="a-cost">花 ' + a.cost + ' 点精力</span></span>' +
         renderBlockedCondition(blockedText) +
@@ -6840,7 +7668,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     h += '<span class="hint">' + (childPicks.length ? ('已选：' + childPicks.map(function (p) { return plainActionName(p.name, p.id); }).join('、')) : '选好这一轮最想做的事；精力用不完也可以继续。') + '</span>';
     h += '</div>';
 
-    $('stage').innerHTML = h;
+    updateStageHTML(h);
   }
 
   function commitChildRound() {
@@ -6850,28 +7678,119 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var wellCared = false;
     childPicks.forEach(function (p) {
       switch (p.id) {
-        case 'c_fine': S.体魄 += 8; S.家族 += 2; wellCared = true; S.母出工 = false; log.push(['母亲停农精养，体魄+8、家族+2（少一劳力，夭折率↓）', 'good']); break;
-        case 'c_nurse': S.体魄 += 3; log.push(['寻常哺乳，体魄+3', 'good']); break;
-        case 'c_herb': S.铜钱 -= p.money; S.体魄 += 6; wellCared = true; log.push(['求医问药，铜钱-60、体魄+6（夭折率↓）', 'good']); break;
+        case 'c_fine': S.体魄 += 8; S.家族 += 2; wellCared = true; log.push(['母亲停农精养，体魄+8、家族+2（少一劳力，夭折率↓）', 'good']); break;
+        case 'c_nurse': S.铜钱 += 30; S.体魄 += 3; log.push(['寻常哺乳（母亲照常下田织布），铜钱+30、体魄+3', 'good']); break;
+        case 'c_herb':
+          if (spendCopper(p.money)) { S.体魄 += 6; wellCared = true; log.push(['求医问药，铜钱-' + p.money + '、体魄+6（夭折率↓）', 'good']); }
+          else log.push(['铜钱不足，未能抓药。', 'bad']); break;
         case 'c_sib': S.家族 += 3; S.体魄 += 1; log.push(['兄姊帮看顾，家族+3、体魄+1', 'good']); break;
         case 'c_care': S.家族 += 3; log.push(['带弟妹，家族+3', 'good']); break;
-        case 'c_cow': S.铜钱 += 20; S.家务历练 += 1; log.push(['放牛拾柴，铜钱+20、家务历练+1', 'good']); break;
-        case 'c_pig': S.家务历练 += 1; S.家族 += 1; log.push(['打猪草喂猪，家务历练+1、家族+1', 'good']); break;
-        case 'c_field': S.农事历练 += 1; S.体魄 += 2; log.push(['田头帮工，农事历练+1、体魄+2', 'good']); break;
-        case 'c_plow': S.农事历练 += 1; S.体魄 += 3; log.push(['随父下田，农事历练+1、体魄+3', 'good']); break;
-        case 'c_chore': S.家务历练 += 1; S.体魄 += 2; log.push(['挑水舂米，家务历练+1、体魄+2', 'good']); break;
-        case 'c_hire': S.铜钱 += 50; S.体魄 -= 2; log.push(['打零工，铜钱+50、体魄-2', 'good']); break;
+        case 'c_cow': S.铜钱 += 20; if ((S.家务历练 || 0) < 6) { S.家务历练 = Math.min(6, (S.家务历练 || 0) + 1); log.push(['放牛拾柴，铜钱+20、家务历练+1（' + S.家务历练 + '/6）', 'good']); } else { log.push(['放牛拾柴，铜钱+20（家务已满6/6）', 'good']); } break;
+        case 'c_pig': S.家族 += 1; if ((S.家务历练 || 0) < 6) { S.家务历练 = Math.min(6, (S.家务历练 || 0) + 1); log.push(['打猪草喂猪，家务历练+1（' + S.家务历练 + '/6）、家族+1', 'good']); } else { log.push(['打猪草喂猪，家族+1（家务已满6/6）', 'good']); } break;
+        case 'c_field': S.体魄 += 2; if ((S.农事历练 || 0) < 6) { S.农事历练 = Math.min(6, (S.农事历练 || 0) + 1); log.push(['田头帮工，农事历练+1（' + S.农事历练 + '/6）、体魄+2', 'good']); } else { log.push(['田头帮工，体魄+2（农事已满6/6）', 'good']); } break;
+        case 'c_plow': S.体魄 += 3; if ((S.农事历练 || 0) < 6) { S.农事历练 = Math.min(6, (S.农事历练 || 0) + 1); log.push(['随父下田，农事历练+1（' + S.农事历练 + '/6）、体魄+3', 'good']); } else { log.push(['随父下田，体魄+3（农事已满6/6）', 'good']); } break;
+        case 'c_chore': S.体魄 += 2; if ((S.家务历练 || 0) < 6) { S.家务历练 = Math.min(6, (S.家务历练 || 0) + 1); log.push(['挑水舂米，家务历练+1（' + S.家务历练 + '/6）、体魄+2', 'good']); } else { log.push(['挑水舂米，体魄+2（家务已满6/6）', 'good']); } break;
+        case 'c_hire':
+          var hirePay = (CHILD_STAGES[childStage] && CHILD_STAGES[childStage].key === 'teen') ? 80 : 50;
+          S.铜钱 += hirePay; S.体魄 -= 2; log.push(['打零工，铜钱+' + hirePay + '、体魄-2', 'good']); break;
         case 'c_study': case 'c_study2':
-          S.铜钱 -= p.money; S.识字进度 += 1;
-          if (!S.识字 && S.识字进度 >= 2) { S.识字 = true; log.push(['入塾进学，识字进度满 2 —— 开蒙识字！铜钱-' + p.money, 'good']); }
-          else log.push(['入塾进学，识字进度+1（' + Math.min(2, S.识字进度) + '/2），铜钱-' + p.money, 'good']); break;
-        case 'c_study3': S.识字进度 += 1; if (!S.识字 && S.识字进度 >= 2) { S.识字 = true; log.push(['温书习字，识字进度满 2 —— 开蒙识字！', 'good']); } else log.push(['温书习字，识字进度+1（' + Math.min(2, S.识字进度) + '/2）', 'good']); break;
+          if (spendCopper(p.money)) {
+            S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+            if (S.识字进度 >= 2) { S.识字 = true; S.识字层级 = 2; log.push(['入塾进学，识字进度满 2 —— 蒙学开蒙（可继续温书代书进修至4/4）！铜钱-' + p.money, 'good']); }
+            else log.push(['入塾进学，识字进度+1（' + Math.min(2, S.识字进度) + '/2），铜钱-' + p.money, 'good']);
+          } else log.push(['束脩现钱不足，未能入塾。', 'bad']); break;
+        case 'c_study_clan':
+          if (spendCopper(p.money || 30)) {
+            S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+            if (S.识字进度 >= 2) { S.识字 = true; S.识字层级 = 2; log.push(['入宗族义塾读书，识字进度满 2 —— 蒙学开蒙（可继续进修至4/4）！纸笔费铜钱-' + (p.money || 30), 'good']); }
+            else log.push(['入宗族义塾读书，识字进度+1（' + Math.min(2, S.识字进度) + '/2），纸笔费铜钱-' + (p.money || 30), 'good']);
+          } else log.push(['纸笔费不足，未能入义塾。', 'bad']); break;
+        case 'c_study_zazi': case 'c_study_zazi_teen':
+          var zaziFee = p.money || 0;
+          if (!zaziFee || spendCopper(zaziFee)) {
+            S.杂字进度 = Math.min(3, (S.杂字进度 || 0) + 1);
+            if (currentLiteracyLevel() === 0 && S.杂字进度 >= 3) {
+              S.识字 = true; S.识字层级 = 1;
+              log.push(['学认《日用杂字》满 3 次 —— 达“实用杂字”层级（可核账防克扣，考科举仍须补正经蒙学）' + (zaziFee ? '，铜钱-' + zaziFee : ''), 'good']);
+            } else {
+              log.push(['学认《日用杂字》，实用杂字+1（' + Math.min(3, S.杂字进度) + '/3）' + (zaziFee ? '，铜钱-' + zaziFee : ''), 'good']);
+            }
+          } else log.push(['买杂字帖现钱不足，未能成行。', 'bad']); break;
+        case 'c_study_earn':
+          var curLitEarn = currentLiteracyLevel();
+          if (curLitEarn >= 2) {
+            var earnStudy = (CHILD_STAGES[childStage] && CHILD_STAGES[childStage].key === 'kid') ? 60 : 45;
+            S.铜钱 += earnStudy; S.家族 += 2;
+            if ((S.识字进度 || 0) < 4) {
+              S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+              log.push(['凭蒙学开蒙替乡邻抄单代书，铜钱+' + earnStudy + '、识字进度+1（' + S.识字进度 + '/4' + (S.识字进度 >= 4 ? '已满，题样已熟' : '') + '）、家族+2', 'good']);
+            } else {
+              log.push(['凭蒙学纯熟底子替乡邻抄单代书，铜钱+' + earnStudy + '、家族+2（识字已满4/4）', 'good']);
+            }
+          } else {
+            S.铜钱 += 35; S.家族 += 1;
+            log.push(['凭实用杂字替乡邻抄简单账单，铜钱+35、家族+1', 'good']);
+          }
+          break;
+        case 'c_study3':
+          var curLitTeen = currentLiteracyLevel();
+          if (curLitTeen >= 2) {
+            S.铜钱 += 50;
+            if ((S.识字进度 || 0) < 4) {
+              S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+              log.push(['代核账册并温书，铜钱+50、识字进度+1（' + S.识字进度 + '/4' + (S.识字进度 >= 4 ? '已满' : '') + '）', 'good']);
+            } else {
+              log.push(['代核账册并温书，铜钱+50（识字已满4/4）', 'good']);
+            }
+          } else if (curLitTeen === 1) {
+            S.铜钱 += 25; S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+            if (S.识字进度 >= 2) { S.识字 = true; S.识字层级 = 2; log.push(['温习杂字并补读蒙书满 2 —— 升入蒙学开蒙！铜钱+25', 'good']); }
+            else log.push(['温习杂字并补读蒙书，铜钱+25、识字进度+1（' + Math.min(2, S.识字进度) + '/2）', 'good']);
+          } else if ((S.识字进度 || 0) >= 1) {
+            S.识字进度 = Math.min(4, (S.识字进度 || 0) + 1);
+            if (S.识字进度 >= 2) { S.识字 = true; S.识字层级 = 2; log.push(['温书习字，识字进度满 2 —— 蒙学开蒙！', 'good']); }
+            else log.push(['温书习字，识字进度+1（' + Math.min(2, S.识字进度) + '/2）', 'good']);
+          } else if ((S.杂字进度 || 0) >= 1) {
+            S.杂字进度 = Math.min(3, (S.杂字进度 || 0) + 1);
+            if (S.杂字进度 >= 3) { S.识字 = true; S.识字层级 = 1; log.push(['温习旧认杂字满 3 —— 达“实用杂字”层级！', 'good']); }
+            else log.push(['温习旧认杂字，实用杂字+1（' + Math.min(3, S.杂字进度) + '/3）', 'good']);
+          }
+          break;
         case 'c_appr':
-          S.铜钱 -= p.money; S.技艺进度 += 1;
-          if (S.技艺 === '无' && S.技艺进度 >= 2) { S.技艺 = '手艺'; log.push(['随师满 2 次 —— 学成一门手艺（篾木泥水）傍身！铜钱-100', 'good']); }
-          else log.push(['拜师学艺，技艺进度+1（' + Math.min(2, S.技艺进度) + '/2），铜钱-100', 'good']); break;
-        case 'c_craft': S.技艺进度 += 1; S.铜钱 += 40; if (S.技艺 === '无' && S.技艺进度 >= 2) { S.技艺 = '手艺'; log.push(['精进手艺满 2 —— 学成手艺傍身！铜钱+40', 'good']); } else log.push(['精进手艺，技艺进度+1、铜钱+40', 'good']); break;
-        case 'c_strong': S.存米 -= 1; S.体魄 += 10; log.push(['强身习劳，体魄+10（存米-1）', 'good']); break;
+          if (spendCopper(p.money || 100)) {
+            S.技艺进度 = Math.min(4, (S.技艺进度 || 0) + 1);
+            if (S.技艺 === '无' && S.技艺进度 >= 2) { S.技艺 = '手艺'; log.push(['随师满 2 次 —— 学成一门手艺（篾木泥水）傍身！下轮起可凭手艺接活挣钱并磨到4/4纯熟。铜钱-100', 'good']); }
+            else log.push(['拜师学艺，技艺进度+1（' + Math.min(2, S.技艺进度) + '/2），铜钱-100', 'good']);
+          } else log.push(['贴饭食现钱不足，未能拜师。', 'bad']); break;
+        case 'c_craft_kid':
+          S.铜钱 += 75; S.家族 += 1;
+          if ((S.技艺进度 || 0) < 4) {
+            S.技艺进度 = Math.min(4, (S.技艺进度 || 0) + 1);
+            log.push(['凭学成的手艺接乡邻小活，铜钱+75、技艺进度+1（' + S.技艺进度 + '/4' + (S.技艺进度 >= 4 ? '已纯熟' : '') + '）、家族+1', 'good']);
+          } else {
+            log.push(['凭纯熟手艺接乡邻小活，铜钱+75、家族+1（手艺已满4/4）', 'good']);
+          }
+          break;
+        case 'c_craft':
+          if (S.技艺 !== '无') {
+            var craftPay = (S.技艺进度 || 0) >= 4 ? 105 : 90;
+            S.铜钱 += craftPay; S.家族 += 1;
+            if ((S.技艺进度 || 0) < 4) {
+              S.技艺进度 = Math.min(4, (S.技艺进度 || 0) + 1);
+              log.push(['凭出师手艺接大活，铜钱+' + craftPay + '、技艺进度+1（' + S.技艺进度 + '/4' + (S.技艺进度 >= 4 ? '已纯熟' : '') + '）、家族+1', 'good']);
+            } else {
+              log.push(['凭纯熟手艺接大活，铜钱+' + craftPay + '、家族+1（手艺已满4/4）', 'good']);
+            }
+          } else {
+            S.技艺进度 = Math.min(4, (S.技艺进度 || 0) + 1);
+            S.铜钱 += 40;
+            if (S.技艺进度 >= 2) { S.技艺 = '手艺'; log.push(['精进手艺满 2 —— 学成手艺傍身！铜钱+40', 'good']); }
+            else log.push(['精进手艺，技艺进度+1、铜钱+40', 'good']);
+          }
+          break;
+        case 'c_strong':
+          if (S.存米 >= 1) { S.存米 -= 1; S.体魄 += 10; log.push(['强身习劳，体魄+10（存米-1）', 'good']); }
+          else log.push(['存米不足，未能加餐强身。', 'bad']); break;
         case 'c_rest': S.体魄 += 4; log.push(['歇息将养，体魄+4', 'good']); break;
       }
     });
@@ -6894,28 +7813,41 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     rh += '<div class="line" style="margin-top:.4rem;color:var(--muted)">这一轮过后：铜钱 ' + before.铜钱 + '→' + after.铜钱 + ' ｜ 存米 ' + before.存米 + '→' + after.存米 + ' ｜ 身体 ' + publicBodyLabel(before.体魄) + '→' + publicBodyLabel(after.体魄) + '<template class="log-debug">体魄 ' + before.体魄 + '→' + after.体魄 + '</template></div>';
     rh += '</div>';
     childResolved = rh;
+    autoSaveGame();
+    requestResolveStageScroll();
     renderChildhood(); renderLedger(); renderStatus();
   }
 
-  // 段末家计结算：父母耕田毛产 − 佃租 − 全家口粮（占位：亩产~2石/年、每口~1石/年）
+  // 段末家计结算：父母合耕本户田产（含江南稻麦两熟与菜蔬副粮）− 佃租 − 全家口粮与盐布杂用
+  // 民籍平年基本持平微余（16岁不再莫名背4~5两债）；军户薄田略紧（约背1~3两小债，告别13两债坑）；遇歉年才真正借贷度荒。
   function settleHousehold(log, wellCared) {
     var st = CHILD_STAGES[childStage];
     var nextAge = (childStage < CHILD_STAGE_N - 1) ? CHILD_STAGES[childStage + 1].age : 16;
     var years = Math.max(1, nextAge - st.age);
-    var gross = S.田亩 * 2 * years;                    // 父母耕作毛产
+    var effField = Math.max(2, Number(S.田亩 || 4));
+    var annualGross = Math.round(effField * 2.25); // 4亩≈9石/年（稻麦两熟），3亩≈7石/年
+    var gross = annualGross * years;
     var wr = rollProb([{ p: 0.30, r: '丰' }, { p: 0.45, r: '平' }, { p: 0.25, r: '歉' }]);
-    var wd = wr === '丰' ? Math.round(gross * 0.2) : wr === '歉' ? -Math.round(gross * 0.2) : 0;
+    var wd = wr === '丰' ? Math.round(gross * 0.18) : wr === '歉' ? -Math.round(gross * 0.18) : 0;
     gross += wd;
-    var rent = S.租额石 * years;
-    // 母亲精养/求医这一段少了一个劳力，口粮照吃：多耗一点
-    var food = st.mouths * years + (wellCared ? years : 0);
+    var annualRent = Math.min(S.租额石 || 3, effField >= 4 ? 3 : 2);
+    var rent = annualRent * years;
+    // 民籍家计按 6 石/年计口粮与盐布杂用；军户薄田人家常掺粗粮省吃，按 5.5 石/年计；
+    // 母亲精养/求医这一段少一劳力，多耗约 half-years（上限 2 石）口粮，不再动辄一笔扣掉 6 石。
+    var baseFoodRate = (S.户籍类型 === '军籍') ? 5.5 : 6;
+    var food = Math.round(baseFoodRate * years) + (wellCared ? Math.min(2, Math.ceil(years / 2)) : 0);
     var net = gross - rent - food;
+    // 丰年或次代大户余粮超过单段 +6 石时，超出部分视作父母换盐布修屋与贴补长兄，避免 16 岁仓米虚爆
+    if (net > 6) net = 6;
     S.存米 += net;
-    log.push(['〔家计·经历' + years + '年〕父母耕' + S.田亩 + '亩毛产' + gross + '石（' + wr + '年）− 佃租' + rent + '石 − 全家口粮' + food + '石 = 存米' + (net >= 0 ? '+' + net : net) + '石',
+    log.push(['〔家计·经历' + years + '年〕父母耕' + effField + '亩毛产' + gross + '石（' + wr + '年）− 佃租' + rent + '石 − 全家口粮杂用' + food + '石 = 存米' + (net >= 0 ? '+' + net : net) + '石',
       net >= 0 ? 'good' : 'bad']);
     if (S.存米 < 0) {
-      var deficit = -S.存米; S.存米 = 0; S.负债银 += Math.ceil(deficit / 3); S.家族 -= 4;
-      log.push(['存米见底，青黄不接只得借贷度荒：负债+' + Math.ceil(deficit / 3) + '两、家族-4', 'bad']);
+      var deficit = -S.存米; S.存米 = 0;
+      var newDebt = Math.min(3, Math.ceil(deficit / 3));
+      S.负债银 = Math.round(((S.负债银 || 0) + newDebt) * 10) / 10;
+      S.家族 -= 4;
+      log.push(['存米见底，青黄不接只得借贷度荒：负债+' + newDebt + '两、家族-4', 'bad']);
     }
   }
 
@@ -6978,6 +7910,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var st = CHILD_STAGES[childStage];
     if (childRound < st.rounds - 1) {
       childRound += 1; rollChildRound();
+      if (worldEventsEnabled && (childStage === 1 || childStage === 2) && childRound === 1) {
+        if (maybeTriggerWorldEvent('childhood', 'child-' + childStage + '-' + childRound, function () {
+          renderChildhood(); renderStatus(); renderLedger();
+        })) return;
+      }
       renderChildhood(); renderStatus(); renderLedger();
     } else if (childStage < CHILD_STAGE_N - 1) {
       childStage += 1; childRound = 0; S.年龄 = CHILD_STAGES[childStage].age; rollChildRound();
@@ -6985,15 +7922,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     } else {
       enterEstablishment();
     }
+    autoSaveGame();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function routeBaseSummary() {
     var 底子 = [];
-    if (S.识字) 底子.push('略识文字（记账、核账、投师都不吃亏）');
-    if (S.技艺 !== '无') 底子.push('有手艺傍身（乱世多一条退路）');
-    if (S.农事历练 >= 3) 底子.push('农活扎实');
-    if (S.家务历练 >= 3) 底子.push('家务麻利');
+    var litLvl = currentLiteracyLevel();
+    if (litLvl >= 2) 底子.push('蒙学开蒙（记账、核账、投塾应举都不吃亏）');
+    else if (litLvl === 1) 底子.push('识实用杂字（记账核契防克扣，若走举业仍须补经书）');
+    if (S.技艺 !== '无') 底子.push('有手艺傍身（农闲贴家、修屋省钱、议亲加分）');
+    if (S.农事历练 >= 3) 底子.push('农活扎实（留乡佃田与荒年护粮更稳）');
+    if (S.家务历练 >= 3) 底子.push('家务麻利（议亲加分、修屋减费、中年少漏耗）');
     if (generation > 1 && carryOver) {
       if (isCollateralCarry(carryOver)) 底子.push('这一房是旁支接祧起家（门路比本支更薄一层）');
       if (isSiblingCarry(carryOver)) 底子.push('这一手是弟妹接续前账起家（旧门路没有被洗回空白）');
@@ -7041,8 +7981,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (generation > 1 && carryOver) {
       S.年龄 = 16;
       S.身份 = identityWithRegistry(currentInheritanceRole(carryOver) + '待立身');
+    } else if (startMode === 'childhood') {
+      // 从出生一步步走完幼年：完整保留幼年习得的识字、手艺、体魄、家族与家计余数，绝不重置！
+      applyFoundingSnapshot(selectedFoundingSnapshotId, { preserveProgress: true });
     } else {
       applyFoundingSnapshot(selectedFoundingSnapshotId);
+    }
+    var worldEst = getWorld();
+    if (worldEst) {
+      worldEst.ensureCast(S, generation);
+      worldEst.recordChronicle(S, '十六成丁', '年满十六入黄册成丁，面临五条立身活路。', generation);
     }
     S.路线 = '未立身';
     picks = []; resolved = null; lifePicks = []; curStage = stageEstablishment();
@@ -7275,6 +8223,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (a.once && lifePicks.some(function (p) { return p.id === id; })) return;
     if (choiceGroup) removeLifeChoiceGroupPicks(choiceGroup);
     lifePicks.push({ id: a.id, name: a.name, cost: a.cost });
+    requestInPlaceStageUpdate('.act[data-id="' + id + '"]');
     renderLifeStage();
   }
   function commitLifeRound() {
@@ -7330,7 +8279,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         phaseTrace.push(preview);
       }
     }
-    renderStatus(); renderLifeStage(); renderLedger();
+    autoSaveGame();
+    renderStatus();
+    requestResolveStageScroll();
+    renderLifeStage(); renderLedger();
   }
 
   function enterPhase(p) {
@@ -7451,12 +8403,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       '先把保结履历与廪保口风理开': '先准备报名材料并问清担保人',
       '先把春中评文回话与税则脚费分开': '先留出批改文章和跑腿的钱',
       '先把春中护嗓灯油与草鞋递话分开': '先留出药、灯油和跑腿的钱',
+      '先把秋头婚话与夹衣盘缠分开': '安顿秋头婚话与行装',
+      '先把冬头婚期回话与馆札护嗓分开': '安顿冬头婚话与护嗓',
+      '先把冬中债帖与来春帖样分开': '理清冬中债帖与来春帖样',
+      '先把年下馆信与来春帖样分开': '打点年下馆信与来春帖样',
       '歇息养身': '休息养身'
     };
     if (exact[name]) return exact[name];
     var readable = plainActionWords(name);
     var split = readable.match(/^先把(.+?)(?:分开|拆开|理开)$/);
-    if (split) return '预留好：' + split[1].replace(/与/g, '和');
+    if (split) return '打理：' + split[1].replace(/与/g, '和');
     return readable;
   }
 
@@ -7465,14 +8421,38 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (/铜钱|白银|存米|田亩|负债/.test(label)) return label + direction + amount + (unit || '');
     if (/成本档/.test(label)) return direction === '+' ? '家里读书负担加重' : '家里读书负担减轻';
     if (/供读压力/.test(label)) return direction === '+' ? '家里供书更吃紧' : '家里供书压力减轻';
-    if (/体魄|身子/.test(label)) return direction === '+' ? '身体有所恢复' : '身体会更疲惫';
-    if (/家族|人情|信誉|信任|声望/.test(label)) return direction === '+' ? '人情关系更稳' : '人情关系受损';
-    if (/文章|识字|认货|核账|问价|授艺|技艺|历练|转业/.test(label)) return direction === '+' ? '相关本领更熟练' : '相关本领有所生疏';
-    if (/报名|文书|投塾|举链|进度|准备/.test(label)) return direction === '+' ? '主线准备更进一步' : '主线准备有所退后';
-    if (/将养|歇养|衣药/.test(label)) return direction === '+' ? '照料身体更周全' : '身体照料有所欠缺';
-    if (/家书|贴家|供读|家计|回款/.test(label)) return direction === '+' ? '家中安排更稳' : '家中安排更吃紧';
+    if (/体魄|身子/.test(label)) return '体魄' + direction + amount;
+    if (/家族/.test(label)) return '家里关系' + direction + amount;
+    if (/人情|信誉|信任|声望/.test(label)) return label + direction + amount;
+    if (/识字进度/.test(label)) return '识字进度' + direction + amount;
+    if (/杂字进度/.test(label)) return '实用杂字' + direction + amount;
+    if (/技艺进度/.test(label)) return '手艺进度' + direction + amount;
+    if (/农事历练/.test(label)) return '农事' + direction + amount;
+    if (/家务历练/.test(label)) return '家务' + direction + amount;
+    if (/文章/.test(label)) return '文笔长进' + direction + amount;
+    if (/转业/.test(label)) return '教书抄账后路' + direction + amount;
+    if (/识货/.test(label)) return '识货眼力' + direction + amount;
+    if (/账房|核账/.test(label)) return '算账本领' + direction + amount;
+    if (/商历练/.test(label)) return '经商经验' + direction + amount;
+    if (/授艺|学徒历练/.test(label)) return '铺里手艺' + direction + amount;
+    if (/雇工历练|雇技/.test(label)) return '做工经验' + direction + amount;
+    if (/保帖底样|底稿/.test(label)) return '报名材料' + direction + amount;
+    if (/投塾/.test(label)) return '塾门熟络' + direction + amount;
+    if (/保结/.test(label)) return '担保进度' + direction + amount;
+    if (/正式学习/.test(label)) return '今年正式学习' + direction + amount + (unit || '');
+    if (/备役/.test(label)) return '差役准备' + direction + amount;
+    if (/通融/.test(label)) return '乡里通融' + direction + amount;
+    if (/修缮/.test(label)) return '修屋防漏' + direction + amount;
+    if (/延婚|婚话|婚事/.test(label)) return '婚事牵扯' + direction + amount;
+    if (/续供回话|回话|回签|口风/.test(label)) return '人情回话' + direction + amount;
+    if (/生长|秧苗|菜圃/.test(label)) return label + direction + amount;
+    if (/问价|跑单|催账/.test(label)) return '市面门路' + direction + amount;
+    if (/识字|认货|技艺|历练/.test(label)) return label + direction + amount;
+    if (/报名|文书|举链|进度|准备/.test(label)) return label + direction + amount;
+    if (/将养|歇养|衣药/.test(label)) return '照料身体' + direction + amount;
+    if (/家书|贴家|供读|家计|回款/.test(label)) return '家中照应' + direction + amount;
     if (/风险/.test(label)) return direction === '-' ? '风险降低' : '风险升高';
-    return '会影响后面的机会';
+    return label + direction + amount + (unit || '');
   }
 
   function plainActionEffect(eff) {
@@ -7980,6 +8960,72 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       add((kind === '挣钱' || kind === '养身') ? firstAvailable(matchesKind) : source.filter(matchesKind)[0]);
     });
     source.forEach(add);
+    // 防 0 钱死锁兜底：若页面上已有多个不可用灰项，且一个可用的“挣钱/养身/顾家”都没露出来，
+    // 在保留首位锁项与已达上限的父账提示的前提下，腾出冗余灰位给可用的挣钱/休息兜底。
+    var disabledIndices = [];
+    for (var di = 0; di < visible.length; di += 1) {
+      if (visible[di] && visible[di].can === false) disabledIndices.push(di);
+    }
+    var hasUsableEarn = visible.some(function (a) {
+      return a && a.can !== false && actionKind(a) === '挣钱';
+    });
+    var hasUsableHome = visible.some(function (a) {
+      return a && a.can !== false && actionKind(a) === '顾家';
+    });
+    var hasUsableSurvival = visible.some(function (a) {
+      return a && a.can !== false && ['挣钱', '养身', '顾家'].indexOf(actionKind(a)) >= 0;
+    });
+    if ((disabledIndices.length >= 2 && !hasUsableSurvival) || (disabledIndices.length >= 3 && (!hasUsableEarn && !hasUsableHome))) {
+      var rescuePool = [];
+      var earnFallback = source.filter(function (a) {
+        return a && a.can !== false && actionKind(a) === '挣钱' && !visible.some(function (v) { return v.id === a.id; });
+      })[0];
+      var homeFallback = source.filter(function (a) {
+        return a && a.can !== false && actionKind(a) === '顾家' && !visible.some(function (v) { return v.id === a.id; });
+      })[0];
+      var restFallback = source.filter(function (a) {
+        return a && a.can !== false && actionKind(a) === '养身' && !visible.some(function (v) { return v.id === a.id; });
+      })[0];
+      if (earnFallback) rescuePool.push(earnFallback);
+      if (homeFallback) rescuePool.push(homeFallback);
+      if (!hasUsableSurvival && restFallback) rescuePool.push(restFallback);
+      var replaceable = disabledIndices.filter(function (idx) {
+        return idx > 0 && visible[idx].id !== 'e_family_cash';
+      }).reverse();
+      for (var ri = 0; ri < rescuePool.length && ri < replaceable.length; ri += 1) {
+        visible[replaceable[ri]] = rescuePool[ri];
+      }
+    }
+    // 举业路每旬保底露出一张可用的挣钱/筹款卡（父账/粜米/母纺/抄书补贴），避免 6 张卡全是花钱项让玩家以为“只能吃老本”
+    if (phase === 'civilExam' && !examPinnedVisibleIds) {
+      var hasVisibleEarnNow = visible.some(function (a) {
+        return a && a.can !== false && (
+          actionKind(a) === '挣钱'
+          || a.id === 'e_copy'
+          || /^e_(family_cash|family_grain|mother_help|brother_help|mid_grain|mid_mother_help|mid_brother_help|tail_grain|tail_mother_help|tail_brother_help)$/.test(a.id)
+        );
+      });
+      if (!hasVisibleEarnNow) {
+        var copyOrEarn = source.filter(function (a) {
+          return a && a.can !== false && (a.id === 'e_copy' || actionKind(a) === '挣钱') && !visible.some(function (v) { return v.id === a.id; });
+        })[0];
+        if (copyOrEarn) {
+          var swapIdx = -1;
+          for (var si = visible.length - 1; si >= 1; si -= 1) {
+            var cand = visible[si];
+            if (!cand) continue;
+            var grp = lifeActionChoiceGroup(cand);
+            if (grp && grp.id === 'exam-study-mode') continue;
+            if (['e_exam', 'e_guarantee', 'e_family_cash'].indexOf(cand.id) >= 0) continue;
+            if (cand.id === 'e_literacy' && (S.识字进度 || 0) < 4) continue;
+            if (cand.id === 'e_guarantee_prep' && !(visible[0] && String(visible[0].eff || '').indexOf('保帖底样') >= 0)) continue;
+            swapIdx = si;
+            break;
+          }
+          if (swapIdx >= 1) visible[swapIdx] = copyOrEarn;
+        }
+      }
+    }
     return visible;
   }
 
@@ -8010,7 +9056,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     return html + '</div></div>';
   }
 
-  function renderExtraActionGroups(extraActions, renderCard, selected) {
+  function renderExtraActionGroups(extraActions, renderCard, selected, autoOpenAvailable) {
     var order = ['主线', '准备', '挣钱', '顾家', '养身', '其他'];
     var buckets = {};
     extraActions.forEach(function (action) {
@@ -8025,7 +9071,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       var hasPicked = actions.some(function (action) {
         return (selected || []).some(function (pick) { return pick.id === action.id; });
       });
-      html += '<details class="action-category"' + (hasPicked ? ' open' : '') + '><summary><strong>' + (kind === '主线' ? '主线备选' : kind) + '</strong><span>' + actions.length + ' 项</span></summary><div class="actions">';
+      var hasAvailable = autoOpenAvailable && actions.some(function (action) { return action.can !== false; });
+      html += '<details class="action-category"' + ((hasPicked || hasAvailable) ? ' open' : '') + '><summary><strong>' + (kind === '主线' ? '主线备选' : kind) + '</strong><span>' + actions.length + ' 项</span></summary><div class="actions">';
       actions.forEach(function (action) { html += renderCard(action, false); });
       html += '</div></details>';
     });
@@ -8049,7 +9096,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var id = (a && a.id) || '';
     if (phase === 'civilExam') {
       if (id === 'e_literacy') return '起点：先把识字底子坐实，后面才能进私塾、做文书。';
-      if (id === 'e_enroll' || id === 'e_school') return '接上一步：已有识字底子；先坐实读书去处，才能继续磨文章。';
+      if (id === 'e_enroll' || id === 'e_school') {
+        return examStudyModeQualified()
+          ? '本旬课业（每旬可选1种读法）：读书去处已定，继续寄读推进本年课业与文章，负担比塾馆轻。'
+          : '接上一步：已有识字底子；先坐实读书去处，才能继续磨文章。';
+      }
+      if (id === 'e_tutor') {
+        return examStudyModeQualified()
+          ? '本旬课业（每旬可选1种读法）：在塾馆专心温书听讲，文章涨得最稳，但更吃家里供读。'
+          : '先定塾馆去处并推进本旬课业，文章涨得最稳，但更吃家里供读。';
+      }
+      if (id === 'e_half') return '本旬课业（每旬可选1种读法）：边干农活边读书，不添家里负担、推进稍慢，秋里还能多挣1石米。';
       if (id === 'e_essay') return '接上一步：读书去处已定；这一步提高文章水平，为报名考试做准备。';
       if (id === 'e_guarantee_prep') return '前后关系：先备好报名文书 → 秋里才能正式找人担保。';
       if (id === 'e_guarantee') return '前后关系：已有文书底稿 → 找人正式担保 → 才能报名考试。';
@@ -8058,17 +9115,22 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           ? '风险选择：这一步不会补齐资格，只是在资格不齐时仍去赶考。'
           : '报名资格已齐，这一步会正式进入' + examAttemptTargetLabel(S.童试层级, S.生员身份) + '。';
       }
-      if (id === 'e_copy') return '岔路：换现钱并积累抄写谋生的后路；不直接取得考试资格。';
+      if (id === 'e_copy') return '挣现钱：不花现钱即可接，直接挣铜钱缓解供读，同时攒教书抄账后路与文笔。';
       if (id === 'e_rest' || id === 'e_mend') return '保底：先保住身体；不直接推进读书主线。';
-      if (/^e_year\d_/.test(id)) return '这是一笔必要的小安排，做好后不容易因为家里的开销中断读书。';
+      if (id === 'e_delay_upper' || id === 'e_delay_split') return '【防额外扣费】提前安顿婚期口风与杂费，避免旬末被额外扣碎钱或加重供读压力；不急时可跳过。';
+      if (/^e_year\d_/.test(id)) return '【防旬末漏耗】本季专项小账：选它花小钱顺带推进材料/稳供读，并免除本旬末额外摩擦扣费；手头紧时也可跳过不选。';
       if (actionKind(a) === '养身') return '保底：这一步保身体，不直接推进考试资格。';
       if (actionKind(a) === '挣钱') return '岔路：这一步先解决现钱，不直接推进考试资格。';
+    }
+    if (a && a.desc) {
+      var cleanDesc = String(a.desc).trim();
+      if (cleanDesc && !/成本档|识字转业值|文章火候/.test(cleanDesc)) return cleanDesc;
     }
     if (actionKind(a) === '养身') return '保底安排：保住体魄，避免后面的行动被身体卡住。';
     if (actionKind(a) === '挣钱') return '生计安排：先换现钱，通常不直接推进当前主线。';
     if (actionKind(a) === '顾家') return '家计安排：先稳住家里，会改变后续的供养和压力。';
-    if (isPrimary) return '承接前面：这是系统按你已完成的门槛和当前缺口，排在前面的一步。';
-    return '可选安排：不是当前最紧的一步，但可以用来调整资源。';
+    if (isPrimary) return '眼下关键：推进一步主线或补齐当前缺口。';
+    return '可选安排：按自家现钱与体魄酌情搭配。';
   }
 
   function decisionGuideText() {
@@ -8095,8 +9157,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var disabled = a.can === false || a.cost > availableForChoice || (picked > 0 && choiceOnce);
     var blockedText = actionBlockedText(a, picked, choiceOnce, availableForChoice);
     var role = isPrimary ? '当前关键' : actionKind(a);
+    var repeatHint = choiceOnce ? '本回限1次' : '本回可连选';
     return '<button class="act' + (isPrimary ? ' act-primary' : '') + (picked ? ' act-picked' : '') + '" data-id="' + a.id + '" data-source-name="' + actionSourceNameAttr(a.name) + '" data-source-desc="' + actionSourceNameAttr(a.desc) + '"' + (disabled ? ' disabled' : '') + '>' +
-      '<span class="a-role">' + role + '</span>' +
+      '<span class="a-role">' + role + ' · ' + repeatHint + '</span>' +
       '<span class="a-top"><span class="a-name">' + plainActionName(a.name, a.id) + '</span>' +
       '<span class="a-cost">花 ' + a.cost + ' 点精力</span></span>' +
       renderBlockedCondition(blockedText) +
@@ -8110,10 +9173,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function renderLifeStage() {
+    if (activeWorldEvent) { renderWorldEventStage(); return; }
     var st = curStage; if (!st) return;
+    var world = getWorld();
+    if (world) world.ensureCast(S, generation);
     var h = '';
     var kind = (phase === 'childhood') ? '幼年阶段' : '人生阶段';
     h += '<div class="season-line phase">◆ ' + kind + ' · ' + st.title + ' ｜ ' + S.年龄 + ' 岁</div>';
+    if (world && phase !== 'death') h += world.renderClimateBannerHTML(S, generation);
     h += renderContextNote(st.note);
     if (!st.outcome && st.switches && st.switches.length) {
       h += '<div class="ap-head"><h3>出生家庭样本</h3><span class="ap-dots">当前试玩提供两种出生户籍，再从同一户里分五路</span></div>';
@@ -8127,8 +9194,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       });
       h += '</div>';
     }
+    if (world && phase === 'death') {
+      h += world.renderDeathChronicleHTML(S, generation, lineageHistory);
+    }
     h += renderStoryBlock(st.narrative);
     h += renderEventsBlock(st.events);
+    if (world && phase !== 'death') h += world.renderCastHTML(S, generation);
     if (st.outcome) {
       h += st.outcome;
       var isChild = (phase === 'childhood');
@@ -8137,7 +9208,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       if (isChild) label = S._childDied ? '这一世早夭 · 由弟妹接续（递归重开）→' : (st.nextLabel || '长大一岁 →');
       else label = isLast ? heirRestartButtonLabel(S._carry || null, S.子数 || 0, S._heirOrdinal || 0) : (st.nextLabel || '继续 →');
       h += '<div class="commit"><button id="btn-pnext">' + label + '</button></div>';
-      $('stage').innerHTML = h;
+      updateStageHTML(adaptSingleAdultHtml(h));
       return;
     }
     // ── 多维行动点循环（成家/当户/养老已升级为此模式）──
@@ -8154,19 +9225,22 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       var extraPicked = extraActions.some(function (a) {
         return lifePicks.some(function (p) { return p.id === a.id; });
       });
+      var allPrimaryDisabled = primaryActions.length > 0
+        && primaryActions.every(function (a) { return a.can === false; })
+        && extraActions.some(function (a) { return a.can !== false; });
       h += '<div class="choice-guide"><strong>' + decisionGuideText() + '</strong>' +
         '<span>' + (phase === 'civilExam'
-          ? '举业路现在按旬停靠：这一旬的识字、投塾、保结、应试、供读、婚话与身耗都在这里拍板；本页最多显示 6 个真正有取舍的方向，互斥项会标明几选一。'
+          ? '通常每季只需亲自决定一次（每旬都可自选 1 种读书方式推进课业与文章）；秋冬的正式报名担保与下场应试是高风险步骤，会额外停下来让你亲手拍板。本页最多显示 6 个真正有取舍的方向，互斥项会标明几选一。'
           : '这一季只需要亲自决定一次。系统会按你的方向处理本季其余日常，并把小账写入人生账本；本页最多显示 6 个真正有取舍的方向，互斥项会标明几选一。')
         + '</span></div>';
-      h += '<div class="action-group-head"><strong>这一步最关键</strong><span>先看这里就够了</span></div>';
+      h += '<div class="action-group-head"><strong>这一步最关键</strong><span>' + (allPrimaryDisabled ? '上方项暂缺现钱或次数，下方已自动展开当前可做安排' : '先看这里就够了') + '</span></div>';
       h += '<div class="actions primary-actions">';
       primaryActions.forEach(function (a) { h += renderLifeActionCard(a, true); });
       h += '</div>';
       if (extraActions.length) {
-        h += '<details class="more-actions"' + (extraPicked ? ' open' : '') + '>' +
+        h += '<details class="more-actions"' + ((extraPicked || allPrimaryDisabled) ? ' open' : '') + '>' +
           '<summary><strong>其他安排</strong><span>按目的展开 · ' + extraActions.length + ' 项</span></summary>';
-        h += renderExtraActionGroups(extraActions, renderLifeActionCard, lifePicks);
+        h += renderExtraActionGroups(extraActions, renderLifeActionCard, lifePicks, allPrimaryDisabled);
         h += '</details>';
       }
       h += renderHiddenActionCatalog(allLifeActions, actionList);
@@ -8175,7 +9249,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       h += '<button id="btn-lcommit">' + (st.commitLabel || '定夺这一程 →') + '</button>';
       h += '<span class="hint">' + (lifePicks.length ? ('已选：' + lifePicks.map(function (p) { return plainActionName(p.name, p.id); }).join('、')) : '选好这一程最想做的事；精力用不完也可以继续。') + '</span>';
       h += '</div>';
-      $('stage').innerHTML = h;
+      updateStageHTML(adaptSingleAdultHtml(h));
       return;
     }
     if (st.dossier) h += st.dossier();
@@ -8194,7 +9268,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       h += '</button>';
     });
     h += '</div>';
-    $('stage').innerHTML = h;
+    updateStageHTML(adaptSingleAdultHtml(h));
   }
 
   function resolveChoice(i) {
@@ -8212,7 +9286,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     rh += '<div class="line" style="margin-top:.4rem;color:var(--muted)">守恒：白银 ' + before.白银 + '→' + after.白银 + ' ｜ 铜钱 ' + before.铜钱 + '→' + after.铜钱 + ' ｜ 存米 ' + before.存米 + '→' + after.存米 + '</div>';
     rh += '</div>';
     st.outcome = rh;
-    renderStatus(); renderLifeStage(); renderLedger();
+    autoSaveGame();
+    renderStatus();
+    requestResolveStageScroll();
+    renderLifeStage(); renderLedger();
   }
 
   // 生育 roll（婚后触发）：显式概率
@@ -11704,7 +12781,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 S.商历练 += 1;
                 S.识字进度 += 1;
                 var becameLiterate = (!S.识字 && S.识字进度 >= 2);
-                if (becameLiterate) S.识字 = true;
+                if (S.识字进度 >= 2) { S.识字 = true; S.识字层级 = 2; }
                 pushMerchantSeasonTag(season.name + xunLabel + (becameLiterate ? '开蒙识字' : '认字补课'));
                 log.push([season.id === 'winter'
                   ? ('借账房灯下认字：铜钱-' + literacyCost + '、账房进度+1、识字进度+' + 1 + (becameLiterate ? '（满2开蒙识字）' : ''))
@@ -13534,14 +14611,32 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               once: true
             });
           }
-          A.push({ id: 'e_tutor', name: season.id === 'spring' ? '先入塾定今年馆课' : '继续塾馆温书', cost: 2, eff: '塾门稳则文章火候+' + tutorGain + '·成本档+' + (season.id === 'spring' ? 2 : 1) + '·供读压力+1；塾门未稳只算借馆旁听', desc: season.id === 'spring' ? '先把今年最重也最贵的读法定下来：银钱、纸墨、人情都得先压进去。若塾门这旬还没点头，这口馆课也只能先算借馆旁听。' : '继续把时辰压在馆课与温书上，推得稳，也更吃家里；若塾门未坐实，这旬也只能先蹭馆试坐。', can: S.供读状态 !== '已断供', once: true });
-          A.push({ id: 'e_half', name: '半耕半读', cost: 1, eff: '文章火候+1' + (season.id === 'autumn' ? '·存米+1' : '') + '·体魄-1', desc: '农忙帮家里、农闲读书，推进慢些，却能把家里那口气续住。', can: true });
+          var tutorFeeDisplay = season.id === 'spring' ? 150 : 110;
+          A.push({
+            id: 'e_tutor',
+            name: season.id === 'spring' ? '先入塾定今年馆课' : '继续塾馆温书',
+            cost: 2,
+            eff: '耗束脩纸墨约' + tutorFeeDisplay + '文(不足从公账/借债垫)·塾门稳则文章火候+' + tutorGain + '·正式学习+1旬' + ((season.id === 'summer' || season.id === 'winter') ? '·体魄-1' : '') + '·成本档+' + (season.id === 'spring' ? 2 : 1) + '·供读压力+1；塾门未稳只算借馆旁听',
+            desc: season.id === 'spring'
+              ? '本旬可选（不选则本旬不扣束脩也不计正式学习，不会自动延续）：最重也最贵的读法，须先递塾帖坐稳塾门，否则只算借馆旁听。'
+              : '本旬可选（不选则省下110文与2点精力去干别的，不计正式学习）：若今年正式学习未满2旬或要冲文笔，选塾馆最稳。',
+            can: S.供读状态 !== '已断供',
+            once: true
+          });
+          A.push({
+            id: 'e_half',
+            name: '半耕半读',
+            cost: 1,
+            eff: '耗纸墨约20文·文章火候+1·正式学习+1旬' + (season.id === 'autumn' ? '·存米+1' : '') + '·体魄-1·不增供读压力',
+            desc: '本旬可选（不选则不扣纸墨也不计正式学习）：农忙帮家里、农闲读书，推进慢些，却不添家里供读负担。',
+            can: true
+          });
           A.push({
             id: 'e_school',
             name: season.id === 'spring' ? '投社学/寄读' : '低成本寄读',
             cost: 1,
-            eff: '若寄读坐实则成本档+1·文章火候+1；未被收只落投学脚费',
-            desc: '不走正经塾馆，先去探社学、族学或寄读入口。它只是低成本读法，不是默认会收；若学位、族里口风或门包没坐实，这一旬也只算把投学脚费与回话先压进去。',
+            eff: '耗束脩纸墨约80文·若寄读坐实则文章火候+1·正式学习+1旬·成本档+1；未被收只落脚费且家族-1',
+            desc: '本旬可选（不选则不扣此费）：探社学/族学寄读，比塾馆省钱但需一定家族或人情门槛；若今年课业与文笔已够下场可不必每旬都选。',
             can: S.供读状态 !== '已断供',
             once: true
           });
@@ -13556,7 +14651,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                     ? '借塾角校题样'
                     : (season.id === 'autumn' ? '先把履历题样认熟' : '灯下温旧书认帖样'))),
               cost: 1,
-              eff: '铜钱-' + literacyCost + '·识字进度+1' + (S.识字 ? '(满4稳底子)' : '(满2开蒙)') + '·文章火候+1',
+              eff: '铜钱-' + literacyCost + ((S.识字进度 || 0) >= 4 ? '·题样温熟(识字已满4/4)' : ('·识字进度+1' + (S.识字 ? '(满4稳底子)' : '(满2开蒙)'))) + '·文章火候+1',
               desc: !S.识字
                 ? (season.id === 'winter'
                   ? '年关灯下跟塾师或同窗认几行字、记几样号记。钱花得碎，却能把“只会背、不会写”的窄口慢慢撑开。'
@@ -13587,7 +14682,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 id: 'e_year1_spring_focus',
                 name: '先在春头认保帖底样',
                 cost: 1,
-                eff: '铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·投塾进度+1·把首年春头底稿压回上旬',
+                eff: '铜钱-' + guaranteePrepCost + '·保帖底样+1' + ((S.识字进度 || 0) >= 4 ? '·题样已熟(4/4)' : '·识字进度+1(满2开蒙)') + '·投塾进度+1·把首年春头底稿压回上旬',
                 desc: '首年春头还没真跑到廪保门前，但题样、姓名排行、里甲履历、塾帖回话和递话门包得先认熟。先把这层“识字底子还浅、塾门也还未坐实”的肩部旬账拆出来，秋里真递帖样时就不再连底稿和投塾口风一起从零起手。',
                 can: S.铜钱 >= guaranteePrepCost,
                 why: S.铜钱 >= guaranteePrepCost ? '' : ('铜钱不足' + guaranteePrepCost + '文'),
@@ -13598,7 +14693,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 id: 'e_year1_summer_focus',
                 name: '先在夏头抄履历草单',
                 cost: 1,
-                eff: '铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·投塾进度+1·把首年伏夏底稿压回上旬',
+                eff: '铜钱-' + guaranteePrepCost + '·保帖底样+1' + ((S.识字进度 || 0) >= 4 ? '·题样已熟(4/4)' : '·识字进度+1(满2开蒙)') + '·投塾进度+1·把首年伏夏底稿压回上旬',
                 desc: '首年伏夏一开头就得把履历草单、保帖称呼、塾门回声和递话口风先理顺。它不直接算“保结已通”，却能让秋里真跑资格时，不再连名字排行、塾门回话和帖样细账也一起临门发硬。',
                 can: S.铜钱 >= guaranteePrepCost,
                 why: S.铜钱 >= guaranteePrepCost ? '' : ('铜钱不足' + guaranteePrepCost + '文'),
@@ -13613,7 +14708,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 cost: 1,
                 eff: examYear >= 2
                   ? ('铜钱-' + guaranteePrepCost + '·保帖底样+1·把保结前手提前压进上旬')
-                  : ('铜钱-' + guaranteePrepCost + '·保帖底样+1·识字进度+1(满2开蒙)·把保结前手提前压进上旬'),
+                  : ('铜钱-' + guaranteePrepCost + '·保帖底样+1' + ((S.识字进度 || 0) >= 4 ? '·题样已熟(4/4)' : '·识字进度+1(满2开蒙)') + '·把保结前手提前压进上旬'),
                 desc: examYear >= 2
                   ? (season.id === 'spring'
                     ? '从第二举业年起，春头就得先把保结帖样、履历草单和递话口风摊开，不能再等到春中才补。家里愿续供的那口钱比首年更短，保结前手若不提早落账，秋里容易又回到临门抱脚。'
@@ -13867,6 +14962,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               });
             }
           }
+          if (S.识字) {
+            A.push({
+              id: 'e_copy',
+              name: season.id === 'winter' ? '年关抄单写契补贴' : '抄书/看账补贴',
+              cost: 1,
+              eff: '铜钱+' + copyCopper + '·识字转业值+1·文章火候+1',
+              desc: '手头紧时凭识字底子替邻里或铺面抄书核账挣现钱，不靠家里硬扛也能把锅火与纸墨续上。',
+              can: true
+            });
+          }
           A.push({ id: 'e_home', name: season.id === 'autumn' ? '回家帮父缓秋里家计' : '回家帮父与缓冲家计', cost: 1, eff: '家族+' + homeFamily + (homeRice > 0 ? ('·存米+' + homeRice) : '') + '·供读压力-1', desc: '这一旬少读一点，先让家里那口锅别翻。', can: true, once: true });
           A.push({ id: 'e_rest', name: '歇息养身', cost: 1, eff: '体魄+5', desc: '别把眼睛和身子先熬坏。', can: true });
         } else if (xun === 2) {
@@ -13960,7 +15065,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 id: 'e_year1_spring_mid_focus',
                 name: '先把首年春中识字纸样与塾门回批分开',
                 cost: 1,
-                eff: '铜钱-45·识字进度+1·文章火候+1·家族+1',
+                eff: '铜钱-45' + ((S.识字进度 || 0) >= 4 ? '·题样已熟(4/4)' : '·识字进度+1') + '·文章火候+1·家族+1',
                 desc: '首年春中最怕识字纸样、塾门回批、递话脚费和锅火小耗一起追钱。先把这层“到底开没开蒙、塾门肯不肯回一句准话”的细账拆开，首年春中就不再只靠通用评文碎费过场。',
                 can: S.铜钱 >= 45,
                 why: S.铜钱 >= 45 ? '' : '铜钱不足45文',
@@ -13984,7 +15089,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 id: 'e_year1_summer_mid_focus',
                 name: '先把首年夏中识字题样与伏夏馆批分开',
                 cost: 1,
-                eff: '铜钱-55·识字进度+1·文章火候+1·家族+1',
+                eff: '铜钱-55' + ((S.识字进度 || 0) >= 4 ? '·题样已熟(4/4)' : '·识字进度+1') + '·文章火候+1·家族+1',
                 desc: '首年伏夏中旬，最怕识字题样、伏夏馆批、潮纸脚费和塾馆茶汤一起追钱。先把这层“开蒙底子到底稳没稳、塾门回话能不能真接成夏里的馆课”拆开，首年夏中就不再只剩通用潮纸与凉药小耗。',
                 can: S.铜钱 >= 55,
                 why: S.铜钱 >= 55 ? '' : '铜钱不足55文',
@@ -14153,7 +15258,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                   ? '伏夏温经认题'
                   : (season.id === 'winter' ? '借卷样认考语' : '补一旬认题样')),
               cost: 1,
-              eff: '铜钱-' + literacyCost + '·识字进度+1' + (S.识字 ? '(满4稳底子)' : '(满2开蒙)') + '·文章火候+1',
+              eff: '铜钱-' + literacyCost + ((S.识字进度 || 0) >= 4 ? '·题样温熟(识字已满4/4)' : ('·识字进度+1' + (S.识字 ? '(满4稳底子)' : '(满2开蒙)'))) + '·文章火候+1',
               desc: !S.识字
                 ? '不求一旬就能写得好，只求把题目、号记与常用字先认全；后面誊抄补贴与写契才有路。'
                 : '不是重开蒙，而是把题面、卷样、履历和常见考语再认熟一层。识字若只停在“三百千”，投塾、评文与保结都容易只剩一层虚口风。',
@@ -15884,7 +16989,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 S.文章火候 += 1;
                 didStudy = true;
                 var becameLiterate = (!S.识字 && S.识字进度 >= 2);
-                if (becameLiterate) S.识字 = true;
+                if (S.识字进度 >= 2) { S.识字 = true; S.识字层级 = 2; }
                 pushExamSeasonTag(stepTag + (becameLiterate ? '开蒙识字' : (literacyWasLiterate ? '温书识样' : '认字补课')));
                 log.push([
                   (!literacyWasLiterate
@@ -16766,8 +17871,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       narrative: '立身数年，你已<span class="em">' + S.年龄 + '岁</span>，也到了议亲年纪。走"六礼"框架（平民多简化合并）——这一旬为<span class="em">' + stepTitle + '</span>，你有 <span class="em">4 个行动点</span>，用来筹聘礼、托媒人、递话回话与（下旬）下聘。你这些年攒下的<span class="em">识字、手艺、家族声望与路线尾账</span>，都会折进议亲的成算里；婚成之后，下一阶段读的也是这一路带出来的<span class="em">' + fertility.label + '</span>婚育窗口。' + (S.定额佃状态 === '已立定额佃' ? ' 这一回你不是白手重来，而是带着上一轮已经立下的定额佃押租账继续议亲。' : '') + (S.合爨状态 === '随兄合户' ? ' 若改走合爨，这一程便不是“先成婚再当户”，而是把婚配与立户原题一起拖进后面的共账清算。' : '') + (S.婚配路径 === '先应差·外出佣工' ? ' 你先前已经把一回差役和外出工账顶了过去，如今再议亲时，媒人看的也不只是现钱多少，还看这层城里落脚与工头熟识是不是能坐实。' : '') + (bridge.narrative ? (' ' + bridge.narrative) : '') + (rp.narrative ? rp.narrative : ''),
       dossier: function () {
         var bonus = Math.round(Math.max(0, (S._marriageBonus || 0)) * 100);
+        var hkBonusPct = (S.家务历练 || 0) >= 6 ? 6 : ((S.家务历练 || 0) >= 3 ? 4 : 0);
         var giftLabel = (S._marriageGiftTier || 0) >= 2 ? '重聘' : ((S._marriageGiftTier || 0) === 1 ? '薄聘' : '未定');
-        return lifeDossier('议亲成算 = 基础 + 路线结局 + 说合/回话筹码 +（下旬）聘礼档 + 家族声望；只在下聘下旬一次性 roll。｜筹码+' + bonus + '%｜聘礼档=' + giftLabel + '｜婚配年龄=' + life.marriageAge + '｜婚育窗口=' + fertility.label + (bridge.dossier ? '｜' + bridge.dossier : '') + (rp.dossier ? '｜' + rp.dossier : ''));
+        return lifeDossier('议亲成算 = 基础 + 路线结局 + 说合/回话筹码 +（下旬）聘礼档 + 家族声望；只在下聘下旬一次性 roll。｜筹码+' + bonus + '%' + (hkBonusPct ? ('｜家务底子+' + hkBonusPct + '%') : '') + '｜聘礼档=' + giftLabel + '｜婚配年龄=' + life.marriageAge + '｜婚育窗口=' + fertility.label + (bridge.dossier ? '｜' + bridge.dossier : '') + (rp.dossier ? '｜' + rp.dossier : ''));
       },
       events: events,
       prompt: step === 1 ? '这一旬怎么把话递出去？（分配 4 点）' : (step === 2 ? '这一旬怎么把回话与细账收住？（分配 4 点）' : '这一旬怎么下聘定亲？（分配 4 点，末了一次下聘）'),
@@ -16827,7 +17933,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       },
       settle: function (log) {
         var giftTier = (S._marriageGiftTier || 0);
-        var chance = 0.35 + rp.baseAdj + (S._marriageBonus || 0);
+        var housekeepingBonus = (S.家务历练 || 0) >= 6 ? 0.06 : ((S.家务历练 || 0) >= 3 ? 0.04 : 0);
+        var chance = 0.35 + rp.baseAdj + (S._marriageBonus || 0) + housekeepingBonus;
         var borrowedForGift = !!S._marriageBorrowedForGift;
         var fixedRentChosen = false, jointChosen = false, wageOutChosen = false, independentChosen = false;
         lifePicks.forEach(function (p) {
@@ -17298,12 +18405,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     var kitchenCost = (season.id === 'winter' ? 40 : 30);
     var dutyCost = (season.id === 'winter' ? 220 : 200);
     var mendCost = (season.id === 'summer' ? 180 : 150);
-    var repairCost = season.id === 'winter' ? 120 : (season.id === 'summer' ? 100 : 80);
+    var baseRepairCost = season.id === 'winter' ? 120 : (season.id === 'summer' ? 100 : 80);
+    var repairDiscount = ((S.家务历练 || 0) >= 3 ? 20 : 0) + (S.技艺 && S.技艺 !== '无' ? 15 : 0);
+    var repairCost = Math.max(40, baseRepairCost - repairDiscount);
     var socialCost = season.id === 'autumn' ? 80 : 60;
     var xunLead = xun === 1
       ? '上旬先把这一季的主工、主账和主顾坐实。'
       : (xun === 2
-        ? '中旬最像把市面、家里和孩子身上的零碎支出往一起拢。'
+        ? (isSingleChildlessAdult() ? '中旬最像把市面、家里和自家日常的零碎支出往一起拢。' : '中旬最像把市面、家里和孩子身上的零碎支出往一起拢。')
         : '下旬则要把差役、衣药、旧债与明年后手先收住。');
 
     function workProfile() {
@@ -27915,7 +29024,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           : ('转入' + season.name + '·' + elderXunLabel(xun + 1) + ' →')),
       ap: (season.id === 'winter' ? 3 : 2),
       commitLabel: isSeasonEnd ? '了这一季养老账 →' : '收住这一旬养老账 →',
-      note: '功能容量随龄下降，劳作让位于休息医药。奉养是与诸子协商的结果、不是默认义务；口食田与委托田租要靠人去收，旧识照应也要靠钱去维。老来真正难的，往往不是一句“谁肯养你”，而是谁愿意把米、工和回话一口口落回账上。'
+      note: '功能容量随龄下降，劳作让位于休息医药。'
+        + (isSingleChildlessAdult()
+          ? '独身无子，养老须全靠口食田与委托田租、旧积蓄及宗族亲房照应，旧识照应也要靠钱去维。老来真正难的，是如何把米、药与回话一口口落回真账上。'
+          : '奉养是与诸子协商的结果、不是默认义务；口食田与委托田租要靠人去收，旧识照应也要靠钱去维。老来真正难的，往往不是一句“谁肯养你”，而是谁愿意把米、工和回话一口口落回账上。')
         + ' 当前年内分流=' + elderMerchantSplitText + '。'
         + (bridge.note ? ' ' + bridge.note : '')
         + (ep.note ? ' ' + ep.note : ''),
@@ -27933,12 +29045,14 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         var canNegotiate = (season.id === 'spring') && xun === 1 && S.子数 > 0 && (S.本年养老协商 || 0) <= 0;
         A.push({
           id: 'e_negotiate',
-          name: '与诸子协商轮养',
+          name: isSingleChildlessAdult() ? '与兄房宗族商议照应' : '与诸子协商轮养',
           cost: 2,
-          eff: S.子数 > 0 ? '按成算得诸子供养·家族+' : '（无子·此路不通）',
-          desc: '召集诸子议定谁出米谁出工——他们可应可辞。春里先说清，后头才不至旬旬扯皮。',
+          eff: S.子数 > 0 ? '按成算得诸子供养·家族+' : '（无子·此路不通，须自筹或托族人）',
+          desc: isSingleChildlessAdult()
+            ? '独身无子，晚年须靠口食田、旧积蓄或请兄房旁支照应并议定立嗣。'
+            : '召集诸子议定谁出米谁出工——他们可应可辞。春里先说清，后头才不至旬旬扯皮。',
           can: canNegotiate,
-          why: S.子数 <= 0 ? '膝下无育成之子' : ((season.id !== 'spring') ? '这一季不便召集诸子议定轮养' : '本年已议定过轮养'),
+          why: S.子数 <= 0 ? (isSingleChildlessAdult() ? '独身无子，奉养须自筹或商托宗族亲房' : '膝下无育成之子') : ((season.id !== 'spring') ? '这一季不便召集诸子议定轮养' : '本年已议定过轮养'),
           once: true,
           prob: S.子数 > 0 ? '足额 / 半额 / 只象征奉养' : ''
         });
@@ -29458,7 +30572,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     // 但一旦已经活进当前阶段（尤其是老年/当户晚段），死亡结算不得把年龄回写得比“已经活到的年龄”更小，
     // 否则 phase trace 会出现 elder@57 → death@52 这类倒跳，闭环虽然顺序没断，时间轴却被悄悄改坏。
     var livedAge = Math.max(0, Number(S.年龄 || 0));
-    var ageRoll = Math.max(livedAge, Number(rollProb(life.deathTable) || 0));
+    var tableRoll = Number(rollProb(life.deathTable) || 0);
+    var worldDeath = getWorld();
+    var ageRoll = worldDeath
+      ? worldDeath.computeSmoothDeathAge(S, tableRoll, livedAge, generation)
+      : Math.max(livedAge, tableRoll);
     S._deathAge = ageRoll; S.年龄 = ageRoll;
     var isMerchantDeathRoute = (S.路线.indexOf('徽商') === 0 || (S.累计回钱银 || 0) > 0 || S.累计反哺银 > 0 || S.商历练 > 0);
     var merchantReturnedHome = isMerchantDeathRoute && (((S.本年养老归乡 || 0) > 0) || (S.未回款银 || 0) <= 0);
@@ -29604,12 +30722,12 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       note: '死亡不是失败结算，而是把资源账结清、生成下一代期初快照。绝嗣/破家是真实分支，不评分。',
       narrative: narrative,
       events: [
-        { t: 'life', tag: '[身后结算]', txt: '身后结算 · 享年' + ageRoll + '岁：' + (sons > 0 ? ('遗产品搭均分给 ' + sons + ' 子') : '绝嗣过继') + '，这一页只按真实结清后的遗产、旧债与承继身份落字，不把这一生抹成一句空泛结局。' },
+        { t: 'life', tag: '[身后结算]', txt: '身后结算 · 享年' + ageRoll + '岁：' + (sons > 0 ? ('遗产按份均分给 ' + sons + ' 子') : '绝嗣过继') + '，这一页只按真实结清后的遗产、旧债与承继身份落字，不把这一生抹成一句空泛结局。' },
         { t: 'rand', tag: '[丧葬]', txt: '丧葬支出：棺木等白银' + funeral + '两、米1石' + (merchantExtraFuneralCopper > 0 ? ('，另有运柩停厝铜钱' + merchantExtraFuneralCopper + '文') : '') + '，从遗产/诸子分摊账扣除（镜像入出资子账，不凭空消失）。' },
         (isMerchantDeathRoute ? { t: 'rel', tag: '[归处]', txt: merchantDiedOnRoad ? '这一次没能先把归乡船脚坐实，临终时人仍在外头，旧账与运柩停厝要一起结。' : '这一次总算先把归乡船脚与年下回签坐实，临了是在故里收束，不再把人和账都留在客途。' } : null),
         (lifecycleResidue.text ? { t: 'life', tag: '[旧账余绪]', txt: lifecycleResidue.text + '。' } : null),
         { t: 'rel', tag: '[传承]', txt: sons > 0
-          ? ('遗产品搭均分给 ' + sons + ' 子：' + inheritanceContinuationClause(S._carry) + '，分得白银' + S._carry.白银 + '两、铜钱' + S._carry.铜钱 + '文、存米' + S._carry.存米 + '石、田' + S._carry.田亩 + '亩'
+          ? ('遗产按份均分给 ' + sons + ' 子：' + inheritanceContinuationClause(S._carry) + '，分得白银' + S._carry.白银 + '两、铜钱' + S._carry.铜钱 + '文、存米' + S._carry.存米 + '石、田' + S._carry.田亩 + '亩'
             + (S._carry.委托待收租谷 > 0 ? ('，另有待收委托田租' + S._carry.委托待收租谷 + '石') : '')
             + (S._carry.负债银 > 0 ? ('，并分担旧债' + S._carry.负债银 + '两') : '')
             + '。田不足整分时，这一房也可能暂时分不到整亩，只能带着旧门路再外求。' + inheritedCarryNote(S._carry))
@@ -29632,12 +30750,23 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   // ── 下一代递归重开 ──
   function startNextGeneration(nextStart) {
+    if (S) {
+      lineageHistory.push({
+        generation: generation,
+        route: S.路线 && S.路线 !== '未定' ? S.路线 : (S._childDied ? '幼年早夭' : '未立身'),
+        age: S.年龄 || 1,
+        ending: (S._childDied ? '幼年早夭由弟妹接续' : ((S.子数 || 0) > 0 ? ('诸子均分（' + S.子数 + '子）') : '绝嗣旁支过继'))
+          + '；余产田' + (S._carry ? S._carry.田亩 : (S.田亩 || 0)) + '亩、银' + (S._carry ? S._carry.白银 : (S.白银 || 0)) + '两、米' + (S._carry ? S._carry.存米 : (S.存米 || 0)) + '石'
+      });
+      if (lineageHistory.length > 24) lineageHistory = lineageHistory.slice(-24);
+    }
     generation += 1;
     var carry = normalizeCarrySnapshot(S._carry || null);
     carryOver = carry;
     // 主闭环：默认从 16 岁立身重开；幼年“弟妹接续”分支则继续从幼年跑起。
     var start = (nextStart === 'childhood') ? 'childhood' : 'establishment';
     initState(carry, { start: start });
+    autoSaveGame();
     renderStatus(); renderStage(); renderLedger();
     window.scrollTo({ top: 0 });
   }
@@ -29696,14 +30825,30 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     $('ledger').innerHTML = h;
   }
 
-  // ── 启动 ────────────────────────────────────────
-  function restartAt16() { installDelegation(); generation = 1; carryOver = null; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'establishment' }); renderStatus(); renderStage(); renderLedger(); window.scrollTo({ top: 0 }); }
-  function restartFromBirth() { installDelegation(); generation = 1; carryOver = null; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'childhood' }); renderStatus(); renderStage(); renderLedger(); window.scrollTo({ top: 0 }); }
-  document.getElementById('btn-restart').addEventListener('click', restartFromBirth);
+  // ── 启动（若本地已有未结束存档则自动续玩，刷新页面不再丢进度）──
+  function restartAt16() { installDelegation(); generation = 1; carryOver = null; lineageHistory = []; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'establishment' }); renderStatus(); renderStage(); renderLedger(); updateSaveBannerUI(); window.scrollTo({ top: 0 }); }
+  function restartFromBirth() { installDelegation(); generation = 1; carryOver = null; lineageHistory = []; selectedFoundingSnapshotId = DEFAULT_FOUNDING_SNAPSHOT_ID; initState(null, { start: 'childhood' }); renderStatus(); renderStage(); renderLedger(); updateSaveBannerUI(); window.scrollTo({ top: 0 }); }
+  document.getElementById('btn-restart').addEventListener('click', function () {
+    var stg = getStorage();
+    if (stg) stg.clear();
+    restartFromBirth();
+  });
   var _btnBirth = document.getElementById('btn-restart-birth');
-  if (_btnBirth) _btnBirth.addEventListener('click', restartAt16);
+  if (_btnBirth) _btnBirth.addEventListener('click', function () {
+    var stg = getStorage();
+    if (stg) stg.clear();
+    restartAt16();
+  });
   installDelegation();
-  restartFromBirth();
+  (function bootInitialRun() {
+    var stg = getStorage();
+    var saved = stg ? stg.load() : null;
+    if (saved && saved.ok && saved.data && saved.data.S && saved.data.phase) {
+      var res = importSaveSnapshot(saved.data);
+      if (res && res.ok) return;
+    }
+    restartFromBirth();
+  })();
 
   // 死亡阶段无选项，进入即自动展示传承 outcome
   var _origEnter = enterPhase;
@@ -29736,7 +30881,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       );
       var rh = '<div class="resolve"><h4>身后结算 · 享年 ' + S.年龄 + ' 岁</h4>';
       rh += '<div class="line bad">· 丧葬支出：白银-' + funeralSilver + '、存米-' + funeralMi + (funeralCopper > 0 ? ('、运柩停厝铜钱' + funeralCopper + '文') : '') + '</div>';
-      if (S.子数 > 0) rh += '<div class="line good">· 遗产品搭均分给 ' + S.子数 + ' 子；你继续跟的这一房分得白银' + (S._carry.白银) + '两、铜钱' + S._carry.铜钱 + '文、存米' + S._carry.存米 + '石、田' + S._carry.田亩 + '亩' + (S._carry.委托待收租谷 > 0 ? ('，另有待收委托田租' + S._carry.委托待收租谷 + '石') : '') + (S._carry.负债银 > 0 ? ('，并分担旧债' + S._carry.负债银 + '两') : '') + '</div>';
+      if (S.子数 > 0) rh += '<div class="line good">· 遗产按份均分给 ' + S.子数 + ' 子；你继续跟的这一房分得白银' + (S._carry.白银) + '两、铜钱' + S._carry.铜钱 + '文、存米' + S._carry.存米 + '石、田' + S._carry.田亩 + '亩' + (S._carry.委托待收租谷 > 0 ? ('，另有待收委托田租' + S._carry.委托待收租谷 + '石') : '') + (S._carry.负债银 > 0 ? ('，并分担旧债' + S._carry.负债银 + '两') : '') + '</div>';
       else rh += '<div class="line bad">· 绝嗣过继：旁支承进这一房结清后的真实余产，分得白银' + S._carry.白银 + '两、铜钱' + S._carry.铜钱 + '文、存米' + S._carry.存米 + '石、田' + S._carry.田亩 + '亩' + (S._carry.委托待收租谷 > 0 ? ('，另有待收委托田租' + S._carry.委托待收租谷 + '石') : '') + (S._carry.负债银 > 0 ? ('，并接过旧债' + S._carry.负债银 + '两') : '') + '</div>';
       if (S._deathRemainderText) rh += '<div class="line">· 余数落房：' + S._deathRemainderText + '</div>';
       if (S._deathLifecycleResidueText) rh += '<div class="line">· 生命周期残账：' + S._deathLifecycleResidueText + '</div>';
@@ -29744,6 +30889,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       rh += '<div class="line" style="margin-top:.4rem;color:var(--muted)">这一世了结。账本可继承、可回放、可重开——这正是徽州文书"归户"的玩法化。</div>';
       rh += '</div>';
       curStage.outcome = rh;
+      autoSaveGame();
       renderLifeStage(); renderLedger(); renderStatus();
     }
   };
@@ -29758,9 +30904,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       getFoundingSnapshots: function () { return JSON.parse(JSON.stringify(FOUNDING_SNAPSHOTS)); },
       setFoundingSnapshot: function (snapshotId) {
         if (!FOUNDING_SNAPSHOTS[snapshotId]) return false;
-        if (phase !== 'establishment' || generation > 1 || carryOver) return false;
+        if (!canSwitchFoundingSnapshotNow()) return false;
         return toggleFoundingSnapshot(snapshotId);
       },
+      setWorldEventsEnabled: function (flag) { worldEventsEnabled = !!flag; return worldEventsEnabled; },
+      getWorldEvent: function () { return activeWorldEvent ? { id: activeWorldEvent.id, title: activeWorldEvent.title, tag: activeWorldEvent.tag, resolved: !!activeWorldEventOutcome, choices: activeWorldEvent.choices.map(function (c, i) { return { id: i, label: c.label, can: typeof c.can === 'function' ? !!c.can(S) : true }; }) } : null; },
+      chooseWorldEvent: function (idx) { resolveWorldEventChoice(idx); return true; },
+      continueWorldEvent: function () { finishWorldEvent(); return true; },
+      exportSaveSnapshot: exportSaveSnapshot,
+      importSaveSnapshot: importSaveSnapshot,
+      getChronicle: function () { return JSON.parse(JSON.stringify((S && S._chronicle) || [])); },
+      getLineageHistory: function () { return JSON.parse(JSON.stringify(lineageHistory || [])); },
       getState: function () { return JSON.parse(JSON.stringify(S)); },
       getPhase: function () { return phase; },
       getGeneration: function () { return generation; },

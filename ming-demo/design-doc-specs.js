@@ -169,6 +169,28 @@ const REQUIRED_LEDGER_SYNC_DOCS = [
 
 const REQUIRED_DESIGN_DOCS = [
   {
+    file: 'ming-core-systems-design.md',
+    mustInclude: [
+      '分龄操作主体与能动性边界',
+      '家境三档与明代江南资源获取通道',
+      '识字三阶模型',
+      '禁止 15 岁免费点“温书”白嫖开蒙',
+      '宗族义塾',
+      '幼年四维属性全周期效用矩阵',
+      '不婚与无子女边界规范'
+    ]
+  },
+  {
+    file: 'ming-design-completion-contract.md',
+    mustInclude: [
+      'design-complete-for-current-scope',
+      '不使用成功分、排名、最优路线或道德分',
+      '旧回放摘要不能代替当前注册表结果',
+      '更多地域与父快照、女性主人公完整视角、多人同县',
+      'ming-demo/design-doc-specs.js'
+    ]
+  },
+  {
     file: 'ming-player-experience-contract.md',
     mustInclude: [
       '生活细节多，不等于按钮必须多',

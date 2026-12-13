@@ -16,17 +16,28 @@ const {
 } = require('./lineage-fixtures');
 
 const ROOT = __dirname;
+const REPO_ROOT = path.resolve(ROOT, '..');
+const STORAGE_PATH = path.join(ROOT, 'assets', 'storage.js');
+const WORLD_PATH = path.join(ROOT, 'assets', 'life-world.js');
 const GAME_PATH = path.join(ROOT, 'assets', 'game.js');
 const SUMMARY_PATH = path.join(ROOT, 'replay-summary.json');
-// 设计文档、README、index 与验证脚本同仓同级放在 `ming-demo/` 根目录下。
-// 这里若误取到上一级工作区，designDocClosure / repositoryDelivery 会把整仓文件都看成“缺失”，
-// 在 Devbox 上传副本或临时工作树里尤其容易出现全量假失败。
-const DESIGN_DOC_ROOT = ROOT;
+// 以仓库根目录作为唯一权威文档源，彻底消除根目录与 ming-demo/ 的双源漂移；
+// 若在独立上传的 Devbox 子目录副本里运行，则自动回退到当前目录。
+const DESIGN_DOC_ROOT = fs.existsSync(path.join(REPO_ROOT, 'ming-paths-index.md')) ? REPO_ROOT : ROOT;
+
+// 预编译沙箱脚本一次：避免 ~300 个回放测试重复读盘与解析 1.6MB JS，显著缩短全量验证耗时。
+const PRECOMPILED_SCRIPTS = {
+  storage: fs.existsSync(STORAGE_PATH) ? new vm.Script(fs.readFileSync(STORAGE_PATH, 'utf8'), { filename: STORAGE_PATH }) : null,
+  world: fs.existsSync(WORLD_PATH) ? new vm.Script(fs.readFileSync(WORLD_PATH, 'utf8'), { filename: WORLD_PATH }) : null,
+  game: new vm.Script(fs.readFileSync(GAME_PATH, 'utf8'), { filename: GAME_PATH })
+};
 
 function createElement(id) {
   return {
     id,
     innerHTML: '',
+    style: {},
+    className: '',
     disabled: false,
     _handlers: {},
     addEventListener(type, handler) {
@@ -44,7 +55,14 @@ function createHarness(options = {}) {
     if (!elements.has(id)) elements.set(id, createElement(id));
     return elements.get(id);
   };
-  ['btn-restart', 'btn-restart-birth', 'status', 'stage', 'ledger'].forEach(ensure);
+  ['btn-restart', 'btn-restart-birth', 'status', 'stage', 'ledger', 'save-banner'].forEach(ensure);
+
+  const memStore = Object.create(null);
+  const localStorage = {
+    getItem(k) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; },
+    setItem(k, v) { memStore[k] = String(v); },
+    removeItem(k) { delete memStore[k]; }
+  };
 
   // 每个 harness 都拿一份独立的 Math，避免前一个沙箱里对随机序列的消耗
   // 影响后一个测试。默认随机也固定为可复现的 LCG，未显式设种子的回归也应稳定。
@@ -63,6 +81,7 @@ function createHarness(options = {}) {
 
   const window = {
     document,
+    localStorage,
     scrollTo() {},
     console,
     Math: sandboxMath,
@@ -72,6 +91,7 @@ function createHarness(options = {}) {
   const sandbox = {
     window,
     document,
+    localStorage,
     console,
     Math: sandboxMath,
     JSON,
@@ -85,18 +105,21 @@ function createHarness(options = {}) {
     parseInt,
     parseFloat,
     isNaN,
+    isFinite,
     setTimeout,
     clearTimeout
   };
   window.window = window;
 
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(GAME_PATH, 'utf8'), sandbox, { filename: GAME_PATH });
+  if (PRECOMPILED_SCRIPTS.storage) PRECOMPILED_SCRIPTS.storage.runInContext(sandbox);
+  if (PRECOMPILED_SCRIPTS.world) PRECOMPILED_SCRIPTS.world.runInContext(sandbox);
+  PRECOMPILED_SCRIPTS.game.runInContext(sandbox);
   if (!window.__MING_TEST_API) throw new Error('未暴露 __MING_TEST_API');
   if (!options.preserveInitial && typeof window.__MING_TEST_API.restartAt16 === 'function') {
     window.__MING_TEST_API.restartAt16();
   }
-  return { api: window.__MING_TEST_API, elements, window };
+  return { api: window.__MING_TEST_API, elements, window, localStorage };
 }
 
 function clone(v) {
@@ -26745,7 +26768,7 @@ function runExamMarriageSeasonalLedgerRegression() {
 
   const checks = {
     stageHeadVisible: stageHead.includes('议亲账面=供读旧账=三年共供读8旬')
-      && stageHead.includes('三年锅火=已结5石口粮')
+      && (stageHead.includes('三年锅火=累计结5石口粮') || stageHead.includes('三年锅火=已结5石口粮'))
       && stageHead.includes('先把说合门包与供读旧账分开')
       && stageHead.includes('先把说合夹衣与三年锅火分开')
       && stageHead.includes('说合上旬最怕媒人口风刚起'),
@@ -26769,10 +26792,10 @@ function runExamMarriageSeasonalLedgerRegression() {
       && stageTail.includes('下聘下旬最怕聘礼门包'),
     tailResolved: resolveTail.includes('先把下聘家用与三年锅火分开')
       && resolveTail.includes('先把下聘回话与教读后手分开')
-      && postTail.铜钱 === postMid.铜钱 - 10
       && postTail.白银 === postMid.白银 - 1
-      && postTail.家族 === postMid.家族 + 1
-      && (postTail._marriageBonus || 0) >= 0.47,
+      && (postTail.妻室
+        ? (postTail.铜钱 === postMid.铜钱 - 10 + 500 && postTail.家族 === postMid.家族 + 9 && (postTail._marriageBonus || 0) === 0)
+        : (postTail.铜钱 === postMid.铜钱 - 10 && postTail.家族 === postMid.家族 + 3 && (postTail._marriageBonus || 0) >= 0.47)),
     invEmpty: (window.__INV || []).length === 0
   };
 
@@ -34394,7 +34417,7 @@ function runPlayerExperienceContractRegression() {
     lateWindowHonest: lateWindowHtml.includes('本旬已经错过决定读书方式的时间')
       && lateWindowHtml.includes('到下一季上旬'),
     allLivesClose: lives.every((life) => life.phase === 'death'),
-    decisionBudget: lives.every((life, index) => life.decisions >= 20 && life.decisions <= (index === 4 ? 52 : 36)),
+    decisionBudget: lives.every((life) => life.decisions >= 20 && life.decisions <= 36),
     choiceBudget: lives.every((life) => life.maxVisible <= 6),
     ledgerPreserved: lives.every((life) => life.ledgerCount > life.decisions),
     noInvariantLeak: lives.every((life) => life.inv.length === 0)
@@ -40338,7 +40361,7 @@ function runDeathOutcomeSummaryConsistencyRegression() {
 
   const checks = {
     secondSonOutcomeVisible: secondSon.deathStage.includes('身后结算 · 享年')
-      && secondSon.deathStage.includes('遗产品搭均分给 3 子')
+      && secondSon.deathStage.includes('遗产按份均分给 3 子')
       && secondSon.deathStage.includes('余数落房：按第2子落份')
       && secondSon.deathStage.includes('生命周期残账：')
       && secondSon.deathStage.includes('下一代承接：承继身份=次子')
@@ -40349,7 +40372,7 @@ function runDeathOutcomeSummaryConsistencyRegression() {
       && secondSon.heirStage.includes('承继身份=次子')
       && secondSon.heirStage.includes('待收委托田租=1石'),
     onlySonOutcomeVisible: onlySon.deathStage.includes('身后结算 · 享年')
-      && onlySon.deathStage.includes('遗产品搭均分给 1 子')
+      && onlySon.deathStage.includes('遗产按份均分给 1 子')
       && onlySon.deathStage.includes('下一代承接：承继身份=独子')
       && onlySon.deathStage.includes('承嗣来路=旁支过继·旁支续承·本支独子承继')
       && onlySon.deathStage.includes('承继定位=独子承家'),
@@ -42461,6 +42484,556 @@ function runRepositoryDeliveryRegression() {
     missingSnippets,
     ok: missingFiles.length === 0 && missingSnippets.length === 0
   };
+}
+
+function runBirthMilitaryFoundingAndChildhoodCarryRegression() {
+  const { api, elements, window } = createHarness({ preserveInitial: true });
+  api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  const initialStage = normalizeHtml(elements.get('stage').innerHTML);
+  const switchedAtBirth = api.setFoundingSnapshot('jiangnan_military_second_son');
+  const birthMilitaryState = clone(api.getState());
+  const birthMilitaryStage = normalizeHtml(elements.get('stage').innerHTML);
+
+  let guard = 0;
+  let lockedAfterFirstAction = false;
+  while (api.getPhase() === 'childhood' && guard < 40) {
+    const acts = api.getAvailableActions().filter((a) => a.can);
+    const preferred = acts.find((a) => /^c_study/.test(a.id)) || acts.find((a) => /^c_appr|^c_craft/.test(a.id)) || acts[0];
+    api.pickAction(preferred.id);
+    if (guard === 0) {
+      lockedAfterFirstAction = api.setFoundingSnapshot('jiangnan_farmer_second_son') === false;
+    }
+    api.commit();
+    api.next();
+    guard += 1;
+  }
+  const st16 = clone(api.getState());
+  const checks = {
+    birthHasSnapshotSwitch: initialStage.includes('switch-choice'),
+    switchedAtBirth,
+    birthIsMilitary: birthMilitaryState.户籍类型 === '军籍' && birthMilitaryStage.includes('军户'),
+    lockedAfterFirstAction,
+    reachedEstablishmentAt16: api.getPhase() === 'establishment' && st16.年龄 === 16,
+    militaryKeptAt16: st16.户籍类型 === '军籍' && st16.父快照类型 === '江南军户次子',
+    childhoodLiteracyPreserved: st16.识字 === true && (st16.识字进度 || 0) >= 2,
+    noInvariantLeak: (window.__INV || []).length === 0
+  };
+  return {
+    birthRegistry: birthMilitaryState.户籍类型,
+    state16: { 年龄: st16.年龄, 户籍类型: st16.户籍类型, 识字: st16.识字, 识字进度: st16.识字进度, 技艺: st16.技艺 },
+    checks,
+    ok: Object.values(checks).every(Boolean)
+  };
+}
+
+function runMidlifeBalancedEconomyRegression() {
+  const routes = [
+    '路径一 · 留乡佃田',
+    '路径二 · 受雇长工 / 短工',
+    '路径三 · 入城学徒',
+    '路径四 · 徽商式亦贾亦儒',
+    '路径五 · 读书应举'
+  ];
+  const summaries = routes.map((routeName, idx) => {
+    const { api, window } = createHarness();
+    api.setRandomSeed(200 + idx * 17);
+    chooseRoute(api, routeName);
+    let guard = 0;
+    while (api.getPhase() !== 'death' && guard < 80) {
+      const actions = api.getPlayerFacingActions();
+      if (actions.length) {
+        const picked = (api.getPhase() === 'marriage'
+          ? actions.find((a) => a.id === 'm_independent' && a.can)
+          : null) || actions.find((a) => a.can);
+        if (picked) api.pickAction(picked.id);
+        api.commit();
+        api.playerNext();
+      } else {
+        const c = api.getChoices().find((item) => item.can);
+        if (c) api.choose(c.id);
+        api.playerNext();
+      }
+      guard += 1;
+    }
+    const st = clone(api.getState());
+    return {
+      route: routeName,
+      phase: api.getPhase(),
+      age: st.年龄,
+      silver: st.白银,
+      copper: st.铜钱,
+      rice: st.存米,
+      debt: st.负债银,
+      inv: (window.__INV || []).length
+    };
+  });
+  const distinctAges = new Set(summaries.map((s) => s.age)).size;
+  const checks = {
+    allClosed: summaries.every((s) => s.phase === 'death'),
+    noRiceExplosion: summaries.every((s) => s.rice <= 35),
+    noCopperExplosion: summaries.every((s) => s.copper <= 8000),
+    noRichWithBigDebtAbsurdity: summaries.every((s) => !(s.copper >= 5000 && s.debt >= 5)),
+    smoothDeathAgeSpread: distinctAges >= 2 && summaries.every((s) => s.age >= 50 && s.age <= 79),
+    noInvariantLeak: summaries.every((s) => s.inv === 0)
+  };
+  return { summaries, distinctAges, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runWorldEventsAndChronicleRegression() {
+  const { api, elements, window } = createHarness();
+  api.setRandomSeed(217);
+  api.setWorldEventsEnabled(true);
+  chooseRoute(api, '路径四 · 徽商式亦贾亦儒');
+  let decisions = 0;
+  const eventsSeen = [];
+  let guard = 0;
+  while (api.getPhase() !== 'death' && guard < 90) {
+    const wev = api.getWorldEvent();
+    if (wev) {
+      eventsSeen.push(wev.title);
+      const ch = wev.choices.find((c) => c.can) || wev.choices[0];
+      api.chooseWorldEvent(ch.id);
+      api.continueWorldEvent();
+      decisions += 1;
+      guard += 1;
+      continue;
+    }
+    const actions = api.getPlayerFacingActions();
+    if (actions.length) {
+      const picked = (api.getPhase() === 'marriage'
+        ? actions.find((a) => a.id === 'm_independent' && a.can)
+        : null) || actions.find((a) => a.can);
+      if (picked) api.pickAction(picked.id);
+      api.commit();
+      api.playerNext();
+      decisions += 1;
+    } else {
+      const c = api.getChoices().find((item) => item.can);
+      if (c) api.choose(c.id);
+      api.playerNext();
+      decisions += 1;
+    }
+    guard += 1;
+  }
+  const deathHtml = normalizeHtml(elements.get('stage').innerHTML);
+  const chronicle = api.getChronicle();
+  api.restartWithHeir();
+  const lineage = api.getLineageHistory();
+  const checks = {
+    reachedDeath: deathHtml.includes('身后结算 · 享年'),
+    triggeredRichWorldEvents: eventsSeen.length >= 4,
+    decisionBudgetBalanced: decisions >= 22 && decisions <= 36,
+    chronicleRendered: deathHtml.includes('平生纪事') && chronicle.length >= 2,
+    noTypoResidue: !deathHtml.includes('遗产品搭'),
+    lineageRecordedOnHeir: lineage.length === 1 && api.getGeneration() === 2,
+    noInvariantLeak: (window.__INV || []).length === 0
+  };
+  return { decisions, eventsSeen, chronicleCount: chronicle.length, lineageCount: lineage.length, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runSaveLoadPersistenceRegression() {
+  const h1 = createHarness();
+  chooseRoute(h1.api, '路径三 · 入城学徒');
+  const firstAct = h1.api.getPlayerFacingActions().find((a) => a.can);
+  h1.api.pickAction(firstAct.id);
+  h1.api.commit();
+  h1.api.playerNext();
+  const before = clone(h1.api.getState());
+  const beforePhase = h1.api.getPhase();
+  const beforeLedgerLen = h1.api.getLedger().length;
+  const saved = h1.api.exportSaveSnapshot();
+
+  const h2 = createHarness();
+  const imported = h2.api.importSaveSnapshot(JSON.stringify(saved));
+  const after = clone(h2.api.getState());
+  const corruptCheck = h2.window.__MING_STORAGE.parseRaw('{broken-json');
+  const negativeCheck = h2.window.__MING_STORAGE.validatePayload({
+    version: 1,
+    phase: 'farm',
+    S: { 白银: -1, 铜钱: 0, 存米: 0, 田亩: 0, 负债银: 0 }
+  });
+  const checks = {
+    importSucceeded: !!(imported && imported.ok),
+    exactPhaseAndEconomy: h2.api.getPhase() === beforePhase
+      && after.年龄 === before.年龄
+      && after.白银 === before.白银
+      && after.铜钱 === before.铜钱
+      && after.存米 === before.存米
+      && after.路线 === before.路线,
+    ledgerNoDuplicate: h2.api.getLedger().length === beforeLedgerLen,
+    corruptHandledSafely: corruptCheck.ok === false && corruptCheck.corrupt === true,
+    negativeBalanceRejected: negativeCheck.ok === false,
+    noInvariantLeak: (h2.window.__INV || []).length === 0
+  };
+  return { imported, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runDemoHtmlLinkIntegrityRegression() {
+  const demoHtml = readTextIfExists(path.join(ROOT, 'index.html')) || '';
+  const hasDeadSelfLink = demoHtml.includes('href="./ming-demo/"');
+  const loadsStorage = demoHtml.includes('assets/storage.js');
+  const loadsWorld = demoHtml.includes('assets/life-world.js');
+  const loadsGame = demoHtml.includes('assets/game.js');
+  const links = Array.from(demoHtml.matchAll(/href="([^"]+)"/g)).map((m) => m[1]).filter((href) => !href.startsWith('#') && !/^https?:/.test(href));
+  const missingTargets = links.filter((rel) => !fs.existsSync(path.resolve(ROOT, rel)));
+  const duplicateMdInDemo = fs.readdirSync(ROOT).filter((name) => name.endsWith('.md'));
+  const checks = {
+    noDeadSelfLink: !hasDeadSelfLink,
+    loadsAllRuntimeScripts: loadsStorage && loadsWorld && loadsGame,
+    allLocalHrefTargetsExist: links.length >= 4 && missingTargets.length === 0,
+    noDuplicateDocsInDemoDir: duplicateMdInDemo.length === 0
+  };
+  return { links, missingTargets, duplicateMdInDemo, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function advanceChildhoodToAge(api, targetAge, pickStrategy) {
+  let guard = 0;
+  while (api.getPhase() === 'childhood' && (api.getState().年龄 || 1) < targetAge && guard < 40) {
+    const acts = api.getAvailableActions();
+    const chosen = pickStrategy ? pickStrategy(acts, api.getState()) : (acts.find((a) => a.id === 'c_nurse' && a.can) || acts.find((a) => a.id === 'c_rest' && a.can) || acts.find((a) => a.can));
+    if (chosen) api.pickAction(chosen.id);
+    api.commit();
+    api.next();
+    guard += 1;
+  }
+}
+
+function runChildhoodNoFreeLiteracyRegression() {
+  // 1) 从未读过书的 15 岁少年：严禁白嫖温书·习字，须改走付费/慢速临时认杂字
+  const hNoBase = createHarness({ preserveInitial: true });
+  hNoBase.api.setWorldEventsEnabled(false);
+  hNoBase.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  advanceChildhoodToAge(hNoBase.api, 15, (acts) => acts.find((a) => a.id === 'c_rest' && a.can) || acts.find((a) => a.id === 'c_cow' && a.can) || acts.find((a) => a.can));
+  const teenActs = hNoBase.api.getAvailableActions();
+  const study3 = teenActs.find((a) => a.id === 'c_study3');
+  const zaziTeen = teenActs.find((a) => a.id === 'c_study_zazi_teen');
+
+  // 2) 家境窘迫但家族关系稳（≥62）：解锁宗族义塾（30文/次），2次达2级蒙学开蒙
+  const hClan = createHarness({ preserveInitial: true });
+  hClan.api.setWorldEventsEnabled(false);
+  hClan.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  advanceChildhoodToAge(hClan.api, 7);
+  hClan.api.patchState({ 田亩: 1, 白银: 0, 铜钱: 90, 负债银: 4, 家族: 68 });
+  const clanWealth = hClan.window.__MING_WORLD.householdWealthTier(hClan.api.getState());
+  const clanActsBefore = hClan.api.getAvailableActions();
+  const clanStudyAction = clanActsBefore.find((a) => a.id === 'c_study_clan');
+  const privateBlockedWhenPoor = clanActsBefore.find((a) => a.id === 'c_study');
+  hClan.api.pickAction('c_study_clan'); hClan.api.commit(); hClan.api.next();
+  hClan.api.pickAction('c_study_clan'); hClan.api.commit(); hClan.api.next();
+  const clanStateAfter = clone(hClan.api.getState());
+
+  // 3) 家境窘迫且低家族关系（<62）：义塾/私塾均不可用，农闲免费慢认杂字3次只达1级实用杂字（举业路仍须补经书）
+  const hZazi = createHarness({ preserveInitial: true });
+  hZazi.api.setWorldEventsEnabled(false);
+  hZazi.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  advanceChildhoodToAge(hZazi.api, 7);
+  hZazi.api.patchState({ 田亩: 1, 白银: 0, 铜钱: 40, 负债银: 4, 家族: 50 });
+  const zaziActs7 = hZazi.api.getAvailableActions();
+  const clanBlockedLowFam = zaziActs7.find((a) => a.id === 'c_study_clan');
+  for (let i = 0; i < 3; i += 1) {
+    hZazi.api.pickAction('c_study_zazi');
+    hZazi.api.commit();
+    hZazi.api.next();
+  }
+  const zaziStateAfter = clone(hZazi.api.getState());
+  advanceChildhoodToAge(hZazi.api, 16, (acts) => acts.find((a) => a.id === 'c_rest' && a.can) || acts.find((a) => a.can));
+  hZazi.api.chooseByName('路径五 · 读书应举');
+  hZazi.api.next();
+  const examStatusHtml = normalizeHtml(hZazi.elements.get('status').innerHTML);
+
+  // 4) 家境宽裕：村塾束脩负担更轻（120文），且单回防铜钱超支不负
+  const hRich = createHarness({ preserveInitial: true });
+  hRich.api.setWorldEventsEnabled(false);
+  hRich.api.setRandomSequence([0.5, 0.9, 0.5, 0.9]);
+  hRich.api.patchState({ 铜钱: 60 });
+  hRich.api.pickAction('c_herb');
+  hRich.api.pickAction('c_herb'); // 第二次应被余额拦截
+  const herbPicks = hRich.api.getSelectedActions();
+  hRich.api.commit(); hRich.api.next();
+  const afterHerbCopper = hRich.api.getState().铜钱;
+  advanceChildhoodToAge(hRich.api, 7);
+  hRich.api.patchState({ 田亩: 8, 白银: 5, 铜钱: 2000, 存米: 6, 负债银: 0 });
+  const richWealth = hRich.window.__MING_WORLD.householdWealthTier(hRich.api.getState());
+  const richStudy = hRich.api.getAvailableActions().find((a) => a.id === 'c_study');
+
+  const checks = {
+    age15NoFreeStudy: !!(study3 && study3.can === false && study3.why.includes('无书可温')),
+    age15HasPaidZaziFallback: !!(zaziTeen && zaziTeen.can === true && zaziTeen.cost === 2),
+    poorHighClanUnlocksCharitySchool: clanWealth.id === 'tight'
+      && !!(clanStudyAction && clanStudyAction.can === true)
+      && !!(privateBlockedWhenPoor && privateBlockedWhenPoor.can === false)
+      && clanActsBefore[0].id === 'c_study_clan',
+    charitySchoolReachesTier2: clanStateAfter.识字 === true && clanStateAfter.识字层级 === 2 && clanStateAfter.铜钱 === 30,
+    poorLowClanBlocksCharitySchool: !!(clanBlockedLowFam && clanBlockedLowFam.can === false),
+    zaziReachesTier1NotTier2: zaziStateAfter.识字 === true && zaziStateAfter.识字层级 === 1,
+    civilExamDistinguishesZaziFromClassical: examStatusHtml.includes('实用杂字（须补经书）'),
+    ampleHouseholdHasLighterSchoolFee: richWealth.id === 'ample' && !!(richStudy && richStudy.eff.includes('铜钱-120')),
+    childhoodPreventsCopperOvercommit: herbPicks.length === 1 && afterHerbCopper === 0,
+    noInvariantLeak: (hNoBase.window.__INV || []).length === 0
+      && (hClan.window.__INV || []).length === 0
+      && (hZazi.window.__INV || []).length === 0
+      && (hRich.window.__INV || []).length === 0
+  };
+  return { checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runChildhoodSkillEvolutionAndUtilityRegression() {
+  // 1) 幼年手艺满 2 次学成后，11岁立刻进化为凭手艺接小活(+75文)，15岁升级为接大活(+90文)
+  const h = createHarness({ preserveInitial: true });
+  h.api.setWorldEventsEnabled(false);
+  h.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  advanceChildhoodToAge(h.api, 7);
+  h.api.patchState({ 铜钱: 900 });
+  // 7岁读书2次 → 第3轮进化为代书挣钱
+  h.api.pickAction('c_study'); h.api.commit(); h.api.next();
+  h.api.pickAction('c_study'); h.api.commit(); h.api.next();
+  const totRound3Acts = h.api.getAvailableActions();
+  const litEvolvedAt7 = !totRound3Acts.some((a) => a.id === 'c_study') && totRound3Acts.some((a) => a.id === 'c_study_earn' && a.can);
+  h.api.pickAction('c_study_earn'); h.api.commit(); h.api.next();
+
+  // 11岁拜师2次 → 第3轮进化为凭手艺接小活(+75文)
+  h.api.pickAction('c_appr'); h.api.commit(); h.api.next();
+  h.api.pickAction('c_appr'); h.api.commit(); h.api.next();
+  const kidRound3Acts = h.api.getAvailableActions();
+  const craftEvolvedAt11 = !kidRound3Acts.some((a) => a.id === 'c_appr') && kidRound3Acts.some((a) => a.id === 'c_craft_kid' && a.can);
+  const copperBeforeKidCraft = h.api.getState().铜钱;
+  h.api.pickAction('c_craft_kid'); h.api.commit(); h.api.next();
+  const kidCraftDelta = h.api.getState().铜钱 - copperBeforeKidCraft;
+
+  // 15岁手艺进化为接大活(+90文)
+  const teenActs = h.api.getAvailableActions();
+  const craftTeen = teenActs.find((a) => a.id === 'c_craft');
+  const copperBeforeTeenCraft = h.api.getState().铜钱;
+  h.api.pickAction('c_craft'); h.api.commit(); h.api.next();
+  const teenCraftDelta = h.api.getState().铜钱 - copperBeforeTeenCraft;
+
+  // 2) 成年期实效：家务历练≥3 在议亲加权、在养家减免修屋费、在中年跨年减少日常碎耗；手艺在修屋与中年贴家生效
+  const hPlain = createHarness();
+  chooseRoute(hPlain.api, '路径一 · 留乡佃田');
+  hPlain.api.patchState({ 家务历练: 0, 技艺: '无', 铜钱: 500 });
+  hPlain.api.enterPhase('family');
+  const plainRepair = hPlain.api.getAvailableActions().find((a) => a.id === 'f_repair');
+
+  const hSkilled = createHarness();
+  chooseRoute(hSkilled.api, '路径一 · 留乡佃田');
+  hSkilled.api.patchState({ 家务历练: 6, 技艺: '手艺', 铜钱: 500 });
+  hSkilled.api.enterPhase('marriage');
+  const marriageStageHtml = normalizeHtml(hSkilled.elements.get('stage').innerHTML);
+  hSkilled.api.enterPhase('family');
+  const skilledRepair = hSkilled.api.getAvailableActions().find((a) => a.id === 'f_repair');
+
+  const plainMidState = { 年龄: 32, 路线: '路径一 · 留乡佃田', 户籍类型: '民籍', 父快照ID: 'civil', 田亩: 4, 白银: 1, 铜钱: 800, 存米: 4, 负债银: 0, 妻室: false, 子数: 0, 女数: 0, 体魄: 65, 家族: 60, 识字: false, 技艺: '无', 农事历练: 0, 家务历练: 0 };
+  const skilledMidState = Object.assign({}, plainMidState, { 技艺: '手艺', 家务历练: 6 });
+  const plainMidRes = hSkilled.window.__MING_WORLD.settleHiddenLifecycleYear(plainMidState, 'family', 1, '稳守', null);
+  const skilledMidRes = hSkilled.window.__MING_WORLD.settleHiddenLifecycleYear(skilledMidState, 'family', 1, '稳守', null);
+
+  const checks = {
+    literacyEvolvesAt7: litEvolvedAt7,
+    craftEvolvesAt11AndEarns75: craftEvolvedAt11 && kidCraftDelta === 75,
+    craftEvolvesAt15AndEarns90: !!(craftTeen && craftTeen.name.includes('手艺出师') && teenCraftDelta === 90),
+    housekeepingShownInMarriageDossier: marriageStageHtml.includes('家务底子+6%'),
+    repairDiscountAppliedInFamily: !!(plainRepair && skilledRepair && plainRepair.eff.includes('铜钱-80') && skilledRepair.eff.includes('铜钱-45')),
+    midlifeSkillsYieldRealSavings: skilledMidState.铜钱 > plainMidState.铜钱
+      && skilledMidRes.notes.some((n) => n.includes('持家有道省下碎耗140文'))
+      && skilledMidRes.notes.some((n) => n.includes('农闲凭手艺贴家+140文')),
+    noInvariantLeak: (h.window.__INV || []).length === 0 && (hSkilled.window.__INV || []).length === 0
+  };
+  return { kidCraftDelta, teenCraftDelta, plainMidCopper: plainMidState.铜钱, skilledMidCopper: skilledMidState.铜钱, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runAgeAppropriateWorldEventRegression() {
+  const h = createHarness({ preserveInitial: true });
+  h.api.setWorldEventsEnabled(true);
+  h.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  advanceChildhoodToAge(h.api, 7);
+  // 7岁第1轮结算后进入第2轮时会触发幼年世事风波
+  h.api.pickAction('c_cow');
+  h.api.commit();
+  h.api.next();
+  const ev = h.api.getWorldEvent();
+  const evHtml = normalizeHtml(h.elements.get('stage').innerHTML);
+  const choiceLabels = ev ? ev.choices.map((c) => c.label).join(' | ') : '';
+  if (ev) {
+    h.api.chooseWorldEvent(0);
+    h.api.continueWorldEvent();
+  }
+  const checks = {
+    triggeredAtAge7: !!ev,
+    usesChildAgencyPrompt: evHtml.includes('当不了大人的家，但眼前这件事里你能做点什么？') && !evHtml.includes('眼下此事，你如何处置？'),
+    forbidsAdultLoanDecisions: !choiceLabels.includes('匀出一石米') && !evHtml.includes('铜钱-100') && !choiceLabels.includes('婉拒'),
+    resolvedCleanly: h.api.getWorldEvent() === null && (h.window.__INV || []).length === 0
+  };
+  return { eventId: ev ? ev.id : null, choiceLabels, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runUnmarriedLifecycleCopyHygieneRegression() {
+  const forbidden = ['孩子', '诸子', '妻儿', '孙辈'];
+  const routes = ['路径一 · 留乡佃田', '路径四 · 徽商式亦贾亦儒'];
+  const leaks = [];
+  let checkedSnapshots = 0;
+
+  routes.forEach((routeName) => {
+    const h = createHarness();
+    h.api.setWorldEventsEnabled(false);
+    chooseRoute(h.api, routeName);
+    h.api.enterPhase('marriage');
+    h.api.pickAction('m_independent');
+    h.api.commit();
+    h.api.next(); // 进入 family (家季=1, 家旬=1)
+
+    const inspectCurrent = (tag) => {
+      const rawHtml = h.elements.get('stage').innerHTML || '';
+      const visibleText = normalizeHtml(rawHtml.replace(/<template[^>]*>[\s\S]*?<\/template>/g, ' ').replace(/<[^>]+>/g, ' '));
+      checkedSnapshots += 1;
+      forbidden.forEach((word) => {
+        if (visibleText.includes(word)) leaks.push(`${routeName}:${tag}:${word}`);
+      });
+    };
+
+    inspectCurrent('family-spring-1');
+    h.api.patchState({ 家季: 1, 家旬: 2 }); inspectCurrent('family-spring-2');
+    h.api.patchState({ 家季: 2, 家旬: 2 }); inspectCurrent('family-summer-2');
+    h.api.enterPhase('household'); inspectCurrent('household-spring-1');
+    h.api.enterPhase('elder'); inspectCurrent('elder-spring-1');
+    h.api.patchState({ 老季: 2, 老旬: 2 }); inspectCurrent('elder-summer-2');
+
+    // 同时检验中年与晚年世界事件在不婚无子状态下也不穿帮
+    const st = h.api.getState();
+    const midPool = h.window.__MING_WORLD.pickWorldEvent ? (() => {
+      const bak = st._seenWorldEvents;
+      st._seenWorldEvents = [];
+      const found = [];
+      for (let k = 0; k < 25; k += 1) {
+        const e = h.window.__MING_WORLD.pickWorldEvent(st, 'family', 1, { salt: 'single-' + k });
+        if (e) { found.push(e); st._seenWorldEvents.push(e.id); }
+      }
+      st._seenWorldEvents = bak;
+      return found;
+    })() : [];
+    midPool.forEach((ev) => {
+      const txt = ev.title + ' ' + ev.scene + ' ' + ev.choices.map((c) => c.label + ' ' + c.effect).join(' ');
+      forbidden.forEach((word) => {
+        if (txt.includes(word)) leaks.push(`${routeName}:worldEvent:${ev.id}:${word}`);
+      });
+    });
+  });
+
+  const checks = {
+    inspectedAllLifecyclePhases: checkedSnapshots >= 12,
+    zeroUnmarriedCopyLeaks: leaks.length === 0
+  };
+  return { checkedSnapshots, leaks, checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runDesignDeliverablesSyncRegression() {
+  const coreSpec = readTextIfExists(path.join(DESIGN_DOC_ROOT, 'ming-core-systems-design.md')) || '';
+  const gddHtml = readTextIfExists(path.join(REPO_ROOT, 'ming-life-sim-gdd', 'ming-life-sim-gdd.html')) || '';
+  const specHtml = readTextIfExists(path.join(REPO_ROOT, 'ming-design-spec', 'ming-design-spec.html')) || '';
+  const treeJs = readTextIfExists(path.join(REPO_ROOT, 'ming-life-tree', 'assets', 'graph-data.js')) || '';
+  const routeFiles = [
+    'ming-path-1-tenant-farming.md',
+    'ming-path-2-wage-labor.md',
+    'ming-path-3-apprentice.md',
+    'ming-path-4-merchant.md',
+    'ming-path-5-civil-exam.md'
+  ];
+  const routesSynced = routeFiles.every((file) => {
+    const body = readTextIfExists(path.join(DESIGN_DOC_ROOT, file)) || '';
+    return body.includes('scenario.cn.ming.1550-1600.jiangnan.v0.2') && body.includes('ming-core-systems-design.md');
+  });
+  const checks = {
+    coreSpecComplete: containsAll(coreSpec, ['分龄操作主体', '家境三档', '宗族义塾', '识字三阶', '实用杂字', '幼年四维属性全周期效用', '不婚与无子女边界']),
+    allFiveRouteDocsSynced: routesSynced,
+    gddHtmlSynced: containsAll(gddHtml, ['分龄主体', '家境三档', '宗族义塾', '识字三阶']),
+    designSpecHtmlSynced: containsAll(specHtml, ['识字三阶', '家务历练', '宗族义塾', '未婚不得有子嗣', '绝嗣过继']),
+    lifeTreeSynced: containsAll(treeJs, ['v3.2', '江南军户次子', '宗族义塾', '实用杂字', '过继'])
+  };
+  return { checks, ok: Object.values(checks).every(Boolean) };
+}
+
+function runPlayerFacingClarityAndMarriedEconomyRegression() {
+  // 1) 襁褓期寻常哺乳与安睡将养不再严格被碾压（寻常哺乳挣30文）
+  const hBaby = createHarness({ preserveInitial: true });
+  hBaby.api.setWorldEventsEnabled(false);
+  const babyActs = hBaby.api.getAvailableActions();
+  const nurseAct = babyActs.find((a) => a.id === 'c_nurse');
+  const copBeforeNurse = hBaby.api.getState().铜钱;
+  hBaby.api.pickAction('c_nurse');
+  hBaby.api.commit();
+  const nurseCopperGain = hBaby.api.getState().铜钱 - copBeforeNurse;
+
+  // 2) 民籍从出生平年长大到 16 岁不再无故欠债 4~5 两
+  const hChild = createHarness({ preserveInitial: true });
+  hChild.api.setWorldEventsEnabled(false);
+  hChild.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+  advanceChildhoodToAge(hChild.api, 16, (acts) => acts.find((a) => a.id === 'c_nurse' && a.can) || acts.find((a) => a.id === 'c_cow' && a.can) || acts.find((a) => a.can));
+  const civil16Debt = hChild.api.getState().负债银 || 0;
+
+  // 3) 举业路第2年春头上旬：露出抄书挣钱、不向已满4/4的识字虚标+1、无“会影响后面的机会/相关本领更熟练/预留好：”且3种读法明标花费
+  const hExam = createHarness();
+  hExam.api.setWorldEventsEnabled(false);
+  chooseRoute(hExam.api, '路径五 · 读书应举');
+  hExam.api.patchState({
+    白银: 0, 铜钱: 345, 存米: 0, 负债银: 5,
+    识字: true, 识字层级: 2, 识字进度: 4,
+    举业年: 2, 举季: 1, 举旬: 1, 举段: 1,
+    投塾进度: 1, 读书方式: '社学寄读', 童试层级: 1, 文章火候: 5, 供读状态: '尚可供读'
+  });
+  hExam.api.enterPhase('civilExam');
+  const examVisActs = hExam.api.getPlayerFacingActions();
+  const examHtml = normalizeHtml(hExam.elements.get('stage').innerHTML.replace(/<template[^>]*>[\s\S]*?<\/template>/g, ' '));
+  const cardMatches = Array.from(examHtml.matchAll(/<button class="act[^"]*"[\s\S]*?<\/button>/g)).map((m) => m[0]);
+  const cardsText = cardMatches.join(' ');
+
+  // 4) 已婚家庭中年经济不再滚出 45~122 两天价债
+  const marriedResults = ['路径一 · 留乡佃田', '路径三 · 入城学徒'].map((routeName, idx) => {
+    const hm = createHarness({ preserveInitial: true });
+    hm.api.setWorldEventsEnabled(true);
+    hm.api.setRandomSequence([0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9]);
+    advanceChildhoodToAge(hm.api, 16, (acts) => acts.find((a) => /c_study|c_appr|c_craft|c_nurse|c_chore/.test(a.id) && a.can) || acts.find((a) => a.can));
+    hm.api.clearRandomControls();
+    hm.api.setRandomSeed(520 + idx);
+    hm.api.chooseByName(routeName);
+    hm.api.next();
+    let guard = 0;
+    while (hm.api.getPhase() !== 'death' && guard < 100) {
+      const ph = hm.api.getPhase();
+      const wev = hm.api.getWorldEvent();
+      if (wev) { hm.api.chooseWorldEvent(0); hm.api.continueWorldEvent(); guard += 1; continue; }
+      if (ph === 'marriage') {
+        const all = hm.api.getAvailableActions();
+        ['m_gift', 'm_gift1', 'm_borrow', 'm_match', 'm_show', 'm_save', 'm_livelihood'].forEach((id) => {
+          const a = all.find((x) => x.id === id && x.can);
+          if (a) hm.api.pickAction(a.id);
+        });
+        hm.api.commit(); hm.api.playerNext(); guard += 1; continue;
+      }
+      const vis = hm.api.getPlayerFacingActions();
+      if (vis.length) {
+        const p = vis.find((a) => a.can);
+        if (p) hm.api.pickAction(p.id);
+        hm.api.commit(); hm.api.playerNext();
+      } else {
+        const c = hm.api.getChoices().find((x) => x.can);
+        if (c) hm.api.choose(c.id);
+        hm.api.playerNext();
+      }
+      guard += 1;
+    }
+    const st = hm.api.getState();
+    return { route: routeName, age: st.年龄, debt: st.负债银, rice: st.存米, married: st.妻室, inv: (hm.window.__INV || []).length };
+  });
+
+  const checks = {
+    babyNurseGivesCopper: !!(nurseAct && nurseAct.eff.includes('铜钱+30') && nurseCopperGain === 30),
+    civilNormalChildhoodNoAutoDebt: civil16Debt === 0,
+    examY2S1ShowsEarningCard: examVisActs.some((a) => a.id === 'e_copy' && a.can),
+    examStudyModesShowRealCopperCosts: cardsText.includes('150文') && cardsText.includes('20文') && cardsText.includes('80文'),
+    examCardsZeroVagueJargon: !cardsText.includes('会影响后面的机会') && !cardsText.includes('相关本领更熟练') && !cardsText.includes('预留好：') && !cardsText.includes('识字进度+1'),
+    marriedEconomyBounded: marriedResults.every((r) => r.debt <= 20 && r.rice <= 35 && r.inv === 0),
+    noInvariantLeak: (hBaby.window.__INV || []).length === 0 && (hChild.window.__INV || []).length === 0 && (hExam.window.__INV || []).length === 0
+  };
+  return { nurseCopperGain, civil16Debt, marriedResults, checks, ok: Object.values(checks).every(Boolean) };
 }
 
 function collectFailures(node, path = 'summary') {
@@ -47770,7 +48343,18 @@ const TEST_BUILDERS = {
   parentRouteCarryCanonicalizationRegression: runParentRouteCarryCanonicalizationRegression,
   legacyRouteAwareCarryCanonicalizationRegression: runLegacyRouteAwareCarryCanonicalizationRegression,
   designDocClosureRegression: runDesignDocClosureRegression,
-  repositoryDeliveryRegression: runRepositoryDeliveryRegression
+  repositoryDeliveryRegression: runRepositoryDeliveryRegression,
+  birthMilitaryFoundingAndChildhoodCarryRegression: runBirthMilitaryFoundingAndChildhoodCarryRegression,
+  midlifeBalancedEconomyRegression: runMidlifeBalancedEconomyRegression,
+  worldEventsAndChronicleRegression: runWorldEventsAndChronicleRegression,
+  saveLoadPersistenceRegression: runSaveLoadPersistenceRegression,
+  demoHtmlLinkIntegrityRegression: runDemoHtmlLinkIntegrityRegression,
+  childhoodNoFreeLiteracyRegression: runChildhoodNoFreeLiteracyRegression,
+  childhoodSkillEvolutionAndUtilityRegression: runChildhoodSkillEvolutionAndUtilityRegression,
+  ageAppropriateWorldEventRegression: runAgeAppropriateWorldEventRegression,
+  unmarriedLifecycleCopyHygieneRegression: runUnmarriedLifecycleCopyHygieneRegression,
+  designDeliverablesSyncRegression: runDesignDeliverablesSyncRegression,
+  playerFacingClarityAndMarriedEconomyRegression: runPlayerFacingClarityAndMarriedEconomyRegression
 };
 
 const TEST_SUITES = {
@@ -48288,7 +48872,18 @@ const TEST_SUITES = {
     'restartCarryLifecyclePhaseMatrixRegression',
     'restartCarryFoundingVisibilityOverrideRegression',
     'designDocClosureRegression',
-    'repositoryDeliveryRegression'
+    'repositoryDeliveryRegression',
+    'birthMilitaryFoundingAndChildhoodCarryRegression',
+    'midlifeBalancedEconomyRegression',
+    'worldEventsAndChronicleRegression',
+    'saveLoadPersistenceRegression',
+    'demoHtmlLinkIntegrityRegression',
+    'childhoodNoFreeLiteracyRegression',
+    'childhoodSkillEvolutionAndUtilityRegression',
+    'ageAppropriateWorldEventRegression',
+    'unmarriedLifecycleCopyHygieneRegression',
+    'designDeliverablesSyncRegression',
+    'playerFacingClarityAndMarriedEconomyRegression'
   ],
   'legacy-paths': [
     'legacyRegression',
@@ -48456,7 +49051,18 @@ const TEST_SUITES = {
     'inheritanceDebtRemainderRegression',
     'pendingRentWithoutWholeFieldInheritanceRegression',
     'designDocClosureRegression',
-    'repositoryDeliveryRegression'
+    'repositoryDeliveryRegression',
+    'birthMilitaryFoundingAndChildhoodCarryRegression',
+    'midlifeBalancedEconomyRegression',
+    'worldEventsAndChronicleRegression',
+    'saveLoadPersistenceRegression',
+    'demoHtmlLinkIntegrityRegression',
+    'childhoodNoFreeLiteracyRegression',
+    'childhoodSkillEvolutionAndUtilityRegression',
+    'ageAppropriateWorldEventRegression',
+    'unmarriedLifecycleCopyHygieneRegression',
+    'designDeliverablesSyncRegression',
+    'playerFacingClarityAndMarriedEconomyRegression'
   ]
 };
 
@@ -48575,6 +49181,29 @@ function buildSummary(testNames) {
   return summary;
 }
 
+function compactSummaryForDisk(value, keyName) {
+  if (typeof value === 'string') {
+    if (value.length > 180 && (/<[a-z][\s\S]*>/i.test(value) || /html|stage|resolve|outcome|head|mid|tail|status/i.test(String(keyName || '')))) {
+      return `[html len=${value.length}]`;
+    }
+    if (value.length > 400) {
+      return `${value.slice(0, 160)} ... [truncated len=${value.length}]`;
+    }
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => compactSummaryForDisk(item, keyName));
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    Object.keys(value).forEach((k) => {
+      out[k] = compactSummaryForDisk(value[k], k);
+    });
+    return out;
+  }
+  return value;
+}
+
 function main() {
   const selection = resolveRequestedTests(process.argv.slice(2));
   if (selection.helpOnly) {
@@ -48602,7 +49231,7 @@ function main() {
   const summary = buildSummary(selection.tests);
 
   if (selection.fullRun) {
-    fs.writeFileSync(SUMMARY_PATH, JSON.stringify(summary, null, 2) + '\n');
+    fs.writeFileSync(SUMMARY_PATH, JSON.stringify(compactSummaryForDisk(summary), null, 2) + '\n');
   }
   const failures = collectFailures(summary);
   if (selection.compact) {

@@ -18,9 +18,9 @@
     --mono:'Mono','PingFang SC',monospace;
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  html{min-height:100%;background:var(--bg);}
+  html{min-height:100%;background:var(--bg);overflow-anchor:none;}
   body{
-    min-height:100%; color:var(--ink); font-family:var(--font); line-height:1.62;
+    min-height:100%; color:var(--ink); font-family:var(--font); line-height:1.62; overflow-anchor:none;
     background:
       radial-gradient(900px 420px at 8% -12%, rgba(174,91,43,.10), transparent 64%),
       radial-gradient(760px 380px at 96% 100%, rgba(93,127,80,.08), transparent 64%),
@@ -67,7 +67,7 @@
   .g-dot.g-ok,.g-dot.g-good{background:var(--accent2);}.g-dot.g-good{box-shadow:0 0 6px var(--accent2);}
 
   .main{display:flex;flex-direction:column;gap:14px;padding:28px 0 44px;flex:1;}
-  .stage{background:rgba(255,250,240,.94);border:1px solid rgba(174,91,43,.16);border-radius:22px;padding:28px;box-shadow:var(--shadow);}
+  .stage{background:rgba(255,250,240,.94);border:1px solid rgba(174,91,43,.16);border-radius:22px;padding:28px;box-shadow:var(--shadow);overflow-anchor:none;}
   .season-line{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.02em;margin-bottom:12px;}
   .season-line.phase{display:inline-flex;background:var(--accent-soft);border:0;border-radius:999px;padding:.34rem .7rem;color:var(--accent);}
 
@@ -197,7 +197,60 @@
   .lg-sum{font-family:var(--mono);font-size:.7rem;color:var(--muted);}.lg-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.66rem;color:var(--muted);}.lg-name{font-size:.78rem;color:var(--ink);}
   .lg-d{font-family:var(--mono);font-size:.68rem;}.lg-up{color:var(--accent2);margin-right:.4rem;}.lg-down{color:var(--danger);margin-right:.4rem;}.lg-flat{color:var(--muted);}
   .end{text-align:center;padding:1.2rem;}.end h2{font-family:var(--serif);color:var(--accent);margin-bottom:.6rem;}.end .stat{font-family:var(--mono);font-size:.8rem;margin:.2rem 0;}
-  footer{text-align:center;font-size:.68rem;color:var(--muted);padding:18px 0 28px;border-top:1px solid rgba(174,91,43,.12);}.credi{font-family:var(--mono);}
+
+  /* 存档条、时代年景、江南世事风波、身边人簿与平生纪事 */
+  .save-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:rgba(255,250,240,.9);border:1px solid rgba(57,117,141,.28);font-size:.76rem;color:var(--muted);}
+  .save-banner.save-corrupt{border-color:rgba(176,82,82,.45);background:#fff1ea;color:#8f3f2d;}
+  .save-banner b{color:var(--ink);font-weight:600;}
+  .save-actions{display:flex;gap:8px;align-items:center;}
+  .save-banner button{cursor:pointer;border-radius:999px;padding:.32rem .75rem;font-size:.72rem;border:1px solid var(--info);background:var(--info);color:#fff;}
+  .save-banner button.ghost{background:transparent;color:var(--muted);border-color:var(--rule);}
+  .save-banner button.ghost:hover{border-color:var(--danger);color:var(--danger);}
+
+  .climate-strip{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 10px;padding:8px 12px;border-radius:11px;background:var(--paper2);border:1px solid var(--rule);border-left:3px solid var(--accent2);font-size:.75rem;line-height:1.55;}
+  .climate-strip.climate-bad{border-left-color:var(--danger);background:#fff3ec;}
+  .climate-strip.climate-thin{border-left-color:var(--accent);background:#fdf5e7;}
+  .climate-era{font-family:var(--mono);font-size:.68rem;color:var(--muted);}
+  .climate-name{color:var(--ink);font-family:var(--serif);font-size:.82rem;}
+  .climate-note{color:var(--muted);flex:1 1 260px;}
+
+  .world-event-pill{background:#f9e6dc!important;color:#8f3f2d!important;}
+  .world-event-card{background:linear-gradient(135deg,#fff5e6,#f7e5cf);border-color:rgba(174,91,43,.34);}
+  .cast-list{list-style:none;display:grid;gap:6px;padding:10px 12px;background:var(--paper2);border:1px solid var(--rule);border-radius:11px;font-size:.78rem;color:var(--muted);}
+  .cast-list b{color:var(--ink);}
+
+  /* 幼年属性栏网格与家境处境条 */
+  .child-attrs{margin:10px 0 12px;padding:10px 12px;border:1px solid rgba(174,91,43,.22);border-radius:14px;background:rgba(255,253,248,.82);}
+  .child-attrs>summary{color:var(--accent);font-weight:600;font-size:.8rem;}
+  .wealth-strip{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--paper2);border:1px solid var(--rule);border-left:3px solid var(--info);font-size:.73rem;line-height:1.5;}
+  .wealth-strip strong{color:var(--ink);font-family:var(--serif);font-size:.78rem;}
+  .wealth-strip span{color:var(--muted);flex:1 1 220px;}
+  .wealth-strip.wealth-tight{border-left-color:var(--danger);background:#fff4ee;}
+  .wealth-strip.wealth-ample{border-left-color:var(--accent2);background:#f3f8f4;}
+  .child-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;}
+  .stat-cell{padding:8px 10px;border-radius:10px;background:var(--paper2);border:1px solid var(--rule);}
+  .stat-top{display:flex;justify-content:space-between;align-items:baseline;font-size:.76rem;color:var(--ink);}
+  .stat-top b{font-family:var(--mono);font-size:.74rem;color:var(--accent);}
+  .stat-track{height:6px;background:#e8dcc9;border-radius:999px;margin:5px 0 4px;overflow:hidden;}
+  .stat-track i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .25s ease;}
+  .stat-sub{font-size:.66rem;color:var(--muted);line-height:1.4;}
+  @media(max-width:760px){.child-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+  .chronicle-card{margin:14px 0 16px;padding:18px 20px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#f6ebda);border:1px solid rgba(174,91,43,.28);}
+  .chronicle-kicker{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;color:var(--accent);margin-bottom:4px;}
+  .chronicle-lead{font-family:var(--serif);font-size:1.12rem;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .chronicle-summary{font-size:.82rem;color:var(--muted);margin-bottom:10px;line-height:1.65;}
+  .chronicle-timeline{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.8rem;color:var(--ink);line-height:1.6;}
+  .chronicle-timeline .ch-age{font-family:var(--mono);font-size:.68rem;color:var(--accent);margin-right:6px;}
+  .chronicle-empty{font-size:.8rem;color:var(--muted);}
+  .lineage-box{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);font-size:.78rem;color:var(--muted);}
+  .lineage-box>summary{color:var(--accent);font-weight:600;}
+  .lineage-box ul{margin-top:8px;padding-left:18px;display:grid;gap:4px;}
+
+  footer{text-align:center;font-size:.68rem;color:var(--muted);padding:18px 0 28px;border-top:1px solid rgba(174,91,43,.12);line-height:1.9;}.credi{font-family:var(--mono);}
+  .footer-nav{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px;}
+  .footer-nav a{color:var(--info);text-decoration:none;border-bottom:1px dashed rgba(57,117,141,.4);}
+  .footer-nav a:hover{color:var(--accent);border-bottom-color:var(--accent);}
 
   @media(max-width:760px){
     .wrap{padding:0 14px}.topbar{margin:0 -14px;padding:0 14px}header{min-height:62px;gap:8px}header .sub{display:none}
@@ -226,28 +279,24 @@
   </div>
 
   <div class="main">
+    <div id="save-banner" class="save-banner" style="display:none" aria-live="polite"></div>
     <section class="stage" id="stage"></section>
     <aside id="ledger"></aside>
   </div>
 
-  <section class="stage" aria-label="设计与交付入口">
-  <div class="season-line phase">仓库入口</div>
-  <div class="story-card">
-    <div class="story-label">DELIVERY</div>
-    <div class="story-lead">明·江南一生｜明代人生模拟</div>
-    <p class="narr">当前文字版已经闭环；未来版本继续长大。这里保留设计页、总索引与生命周期入口，避免仓库交付只剩运行时文件。</p>
-  </div>
-  <div class="events">
-    <div class="evt rel"><span class="tag">[入口]</span><a href="./ming-demo/">./ming-demo/</a></div>
-    <div class="evt rel"><span class="tag">[GDD]</span><a href="./ming-life-sim-gdd/ming-life-sim-gdd.html">./ming-life-sim-gdd/ming-life-sim-gdd.html</a></div>
-    <div class="evt rel"><span class="tag">[设计]</span><a href="./ming-design-spec/ming-design-spec.html">./ming-design-spec/ming-design-spec.html</a></div>
-    <div class="evt rel"><span class="tag">[图谱]</span><a href="./ming-life-tree/ming-life-tree.html">./ming-life-tree/ming-life-tree.html</a></div>
-  </div>
-</section>
-
-  <footer>每年以“四季 × 上中下三个代表旬位”压缩呈现 &nbsp;|&nbsp; 数值为玩法占位，非史实精确值 <span class="credi">[需核原书]</span></footer>
+  <footer>
+    <div>每年以“四季 × 上中下三个代表旬位”压缩呈现 &nbsp;|&nbsp; 数值为玩法占位，非史实精确值 <span class="credi">[需核原书]</span></div>
+    <nav class="footer-nav" aria-label="项目文档入口">
+      <a href="../index.html">项目主页</a>
+      <a href="../ming-life-sim-gdd/ming-life-sim-gdd.html">游戏设计说明 (GDD)</a>
+      <a href="../ming-design-spec/ming-design-spec.html">系统规格</a>
+      <a href="../ming-life-tree/ming-life-tree.html">人生选择图谱</a>
+    </nav>
+  </footer>
 </div>
 
-<script src="assets/game.js?v=20260812-life-feedback-1"></script>
+<script src="assets/storage.js?v=20261213-v9"></script>
+<script src="assets/life-world.js?v=20261213-v9"></script>
+<script src="assets/game.js?v=20261213-v9"></script>
 </body>
 </html>
