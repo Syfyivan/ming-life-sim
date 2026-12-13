@@ -76,7 +76,8 @@
     if (typeof data.phase !== 'string' || !data.phase) return { ok: false, reason: '缺少当前人生阶段标识' };
     var allowedPhases = [
       'childhood', 'establishment', 'farm', 'wage', 'apprentice',
-      'merchant', 'civilExam', 'marriage', 'family', 'household', 'elder', 'death'
+      'merchant', 'civilExam', 'venture', 'daoist', 'military',
+      'marriage', 'family', 'household', 'elder', 'death'
     ];
     if (allowedPhases.indexOf(data.phase) < 0) {
       return { ok: false, reason: '未知阶段：' + data.phase };

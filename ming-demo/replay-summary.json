@@ -41198,19 +41198,19 @@
   "v04HighCeilingRoutesRegression": {
     "venture": {
       "scale": 5,
-      "seaTrades": 10,
-      "silver": 44
+      "seaTrades": 5,
+      "silver": 22
     },
     "daoist": {
       "sect": "武当全真派",
-      "dao": 77,
+      "dao": 46,
       "court": true,
       "deathAge": 96
     },
     "military": {
       "rank": "抗倭守备",
-      "merit": 54,
-      "wins": 11
+      "merit": 34,
+      "wins": 6
     },
     "gen2": {
       "gen1DeathAge": 64,
@@ -41224,6 +41224,7 @@
       "daoistCourtAndImmortalLegend": true,
       "militaryAntiWokouRankLadder": true,
       "crossRouteVentureAndExemptCorvee": true,
+      "saveLoadAndEdgeCaseGuards": true,
       "femaleModeAuthenticRoutes": true,
       "gen2CastChronologyAndChildhoodOption": true
     },

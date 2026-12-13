@@ -1188,56 +1188,59 @@
         ]
       });
 
-      pool.push({
-        id: 'evt_mid_parents_ill',
-        tag: '双亲暮年',
-        title: '老父入冬骤染重疾',
-        scene: '一场寒潮过后，年迈的父亲咳喘不止、卧床难起。郎中诊完脉说须用参桂细药慢慢调养，前后至少要花三百多文甚至一两银。长兄手头也紧，兄弟俩在油灯下商量怎样分摊。',
-        choices: [
-          {
-            label: '你多出大头现钱，请城中好郎中全力医治',
-            cost: '铜钱-350',
-            effect: '老父转危为安、家族+7（绝无道德分，只记实账与亲情）',
-            can: function (st) { return (st.铜钱 || 0) >= 350; },
-            why: '现钱不足350文',
-            run: function (st, log) {
-              spendCopperSafe(st, 350);
-              st.家族 = clamp((st.家族 || 0) + 7, 0, 100);
-              if (st._cast) {
-                st._cast.father.note = '曾有一场大病被你花重金救回，老人家至今常念叨。';
-                st._cast.brother.relation = '更加亲厚';
+      if (cast && cast.father && cast.father.status !== '已辞世') {
+        var hasBro = !!(cast && cast.brother);
+        pool.push({
+          id: 'evt_mid_parents_ill',
+          tag: '双亲暮年',
+          title: '老父入冬骤染重疾',
+          scene: '一场寒潮过后，年迈的父亲咳喘不止、卧床难起。郎中诊完脉说须用参桂细药慢慢调养，前后至少要花三百多文甚至一两银。' + (hasBro ? '长兄手头也紧，兄弟俩在油灯下商量怎样分摊。' : '家里全靠你一人拿主意，油灯下你对着账本仔细盘算。'),
+          choices: [
+            {
+              label: '你多出大头现钱，请城中好郎中全力医治',
+              cost: '铜钱-350',
+              effect: '老父转危为安、家族+7（绝无道德分，只记实账与亲情）',
+              can: function (st) { return (st.铜钱 || 0) >= 350; },
+              why: '现钱不足350文',
+              run: function (st, log) {
+                spendCopperSafe(st, 350);
+                st.家族 = clamp((st.家族 || 0) + 7, 0, 100);
+                if (st._cast) {
+                  if (st._cast.father) st._cast.father.note = '曾有一场大病被你花重金救回，老人家至今常念叨。';
+                  if (st._cast.brother) st._cast.brother.relation = '更加亲厚';
+                }
+                recordChronicle(st, '竭力延医', '老父入冬重病，自掏三百五十文延请良医，老人终于熬过寒冬。', generation);
+                log.push(['连服七剂好药后，父亲总算能下床喝粥了：铜钱-350、家族+7' + (st._cast && st._cast.brother ? '，长兄也记住你这份担当。' : '，全家松了口气。'), 'good']);
               }
-              recordChronicle(st, '竭力延医', '老父入冬重病，自掏三百五十文延请良医，老人终于熬过寒冬。', generation);
-              log.push(['连服七剂好药后，父亲总算能下床喝粥了：铜钱-350、家族+7，长兄也记住你这份担当。', 'good']);
+            },
+            {
+              label: hasBro ? '与长兄各凑一半钱，再由你轮班熬药侍奉' : '抓普通草药自己熬夜侍奉照料',
+              cost: '铜钱-160·体魄-6',
+              effect: '省下一半现钱、家族+4，老人渐渐稳住',
+              can: function (st) { return (st.铜钱 || 0) >= 160; },
+              why: '现钱不足160文',
+              run: function (st, log) {
+                spendCopperSafe(st, 160);
+                st.体魄 = clamp((st.体魄 || 0) - 6, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
+                recordChronicle(st, hasBro ? '兄弟共侍疾' : '守炉侍疾', '老父病重，凑药费并夜夜守炉熬药侍奉。', generation);
+                log.push(['你守着药罐熬了十来夜，老人总算稳住了：铜钱-160、体魄-6、家族+4。', 'good']);
+              }
+            },
+            {
+              label: '手头实在拮据，只抓寻常草药并记下亏欠',
+              cost: '无直接支出（若借药则负债+1）',
+              effect: '保住家中口粮，但老父元气大损（家族-3）',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.家族 = clamp((st.家族 || 0) - 3, 0, 100);
+                recordChronicle(st, '贫病无奈', '老父重病时家计实在腾挪不开，只能抓几帖寻常草药苦撑。', generation);
+                log.push(['不是不想请好大夫，是家里米缸与现钱早见了底：未增新债，家族-3，心里添了一层沉重。', 'bad']);
+              }
             }
-          },
-          {
-            label: '与长兄各凑一半钱，再由你轮班熬药侍奉',
-            cost: '铜钱-160·体魄-6',
-            effect: '省下一半现钱、家族+4，老人渐渐稳住',
-            can: function (st) { return (st.铜钱 || 0) >= 160; },
-            why: '现钱不足160文',
-            run: function (st, log) {
-              spendCopperSafe(st, 160);
-              st.体魄 = clamp((st.体魄 || 0) - 6, 0, 100);
-              st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
-              recordChronicle(st, '兄弟共侍疾', '老父病重，与长兄对半凑药费，自己夜夜守炉熬药。', generation);
-              log.push(['兄弟俩按力分担，你守着药罐熬了十来夜：铜钱-160、体魄-6、家族+4。', 'good']);
-            }
-          },
-          {
-            label: '手头实在拮据，只抓寻常草药并记下亏欠',
-            cost: '无直接支出（若借药则负债+1）',
-            effect: '保住家中口粮，但老父元气大损（家族-3）',
-            can: function () { return true; },
-            run: function (st, log) {
-              st.家族 = clamp((st.家族 || 0) - 3, 0, 100);
-              recordChronicle(st, '贫病无奈', '老父重病时家计实在腾挪不开，只能抓几帖寻常草药苦撑。', generation);
-              log.push(['不是不想请好大夫，是家里米缸与现钱早见了底：未增新债，家族-3，心里添了一层沉重。', 'bad']);
-            }
-          }
-        ]
-      });
+          ]
+        });
+      }
 
       pool.push({
         id: 'evt_mid_land_or_debt',
@@ -1656,16 +1659,20 @@
       // ─── 7.7 夫妻日常与磨合事件链（严格门控：仅已婚触发，独身 0 泄漏）───
       if (S.妻室 && cast && cast.wife) {
         var wifeName = cast.wife.surname;
+        var isFemSp = S.性别 === '女';
+        var spRole = isFemSp ? '夫君' : '妻室';
+        var inlawHome = isFemSp ? '婆家' : '岳家';
+        var inlawKin = isFemSp ? '小叔子' : '小舅子';
         pool.push({
           id: 'evt_spouse_loom',
           tag: '夫妻共济',
-          title: '冬夜油灯下·' + wifeName + '商议添置新织机',
-          scene: '江南松江太仓一带土布畅销。夜里灯花结穗，' + wifeName + '一边理棉纱一边跟你商量：家里那台旧织机梭子总卡线，若肯花二百六十文请木匠打一台新机子，往后每年冬春多织出几匹好布，家里现钱能活络许多。',
+          title: '冬夜油灯下·与' + wifeName + '商议添置新织机',
+          scene: '江南松江太仓一带土布畅销。夜里灯花结穗，你与' + wifeName + '商量：家里那台旧织机梭子总卡线，若肯花二百六十文请木匠打一台新机子，往后每年冬春多织出几匹好布，家里现钱能活络许多。',
           choices: [
             {
               label: '咬牙拿出二百六十文请木匠打新织机',
               cost: '铜钱-260',
-              effect: wifeName + '织布贴家永久增收（每年+120文）、家族+4',
+              effect: '家中织布贴家永久增收（每年+120文）、家族+4',
               can: function (st) { return (st.铜钱 || 0) >= 260; },
               why: '铜钱不足260文',
               run: function (st, log) {
@@ -1673,9 +1680,9 @@
                 st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
                 if (st._cast && st._cast.wife) {
                   st._cast.wife.copperBonus = (st._cast.wife.copperBonus || 0) + 120;
-                  st._cast.wife.note = wifeName + '添了新织机，机杼声彻冬夜，土布贴家愈发稳当。';
+                  st._cast.wife.note = '夫妻添了新织机，机杼声彻冬夜，土布贴家愈发稳当。';
                 }
-                recordChronicle(st, '添置织机', '与妻室' + wifeName + '商议添置新棉织机，男耕女织共撑家计。', generation);
+                recordChronicle(st, '添置织机', '与' + spRole + wifeName + '商议添置新棉织机，夫妻同心共撑家计。', generation);
                 log.push(['新织机支在东厢窗下，梭声清脆利落，' + wifeName + '眉眼都舒展开了：铜钱-260、家族+4，往后每年纺绩贴家+120文。', 'good']);
               }
             },
@@ -1691,7 +1698,7 @@
                   st.家族 = clamp((st.家族 || 0) + 3, 0, 100);
                   log.push(['你凭着幼年练就的篾木手艺亲手刨换了旧机梭轴，没花一文钱也顺滑不少：家族+3、往后每年纺绩贴家+60文！', 'good']);
                 } else {
-                  log.push(['' + wifeName + '体谅手头紧，只点了点头把旧梭子绑紧接着纺：保住现钱、体魄+2。', 'good']);
+                  log.push([wifeName + '体谅手头紧，只点了点头把旧梭子绑紧接着用：保住现钱、体魄+2。', 'good']);
                 }
               }
             }
@@ -1701,8 +1708,8 @@
         pool.push({
           id: 'evt_spouse_illness',
           tag: '家室冷暖',
-          title: '寒冬浆洗劳累·' + wifeName + '风寒卧病',
-          scene: '入冬连日阴湿，' + wifeName + '在河埠头浆洗冻着了，入夜发起高热咳得直不起腰。屋里冷灶冰锅，请镇上郎中开好药是一笔不小开销，但硬扛又怕落下病根。',
+          title: '寒冬劳累·' + wifeName + '风寒卧病',
+          scene: '入冬连日阴湿，' + wifeName + '冒雨奔波受了寒，入夜发起高热咳得直不起腰。屋里冷灶冰锅，请镇上郎中开好药是一笔不小开销，但硬扛又怕落下病根。',
           choices: [
             {
               label: '立刻请城里良医诊脉抓三副好药细心煎服',
@@ -1713,8 +1720,8 @@
               run: function (st, log) {
                 spendCopperSafe(st, 220);
                 st.家族 = clamp((st.家族 || 0) + 6, 0, 100);
-                recordChronicle(st, '延医护妻', '妻室' + wifeName + '冬夜病重，倾囊请良医调治痊愈。', generation);
-                log.push(['连喝三副汤药出了透汗，' + wifeName + '退了烧，红着眼眶拉住你的袖子：铜钱-220、家族+6。', 'good']);
+                recordChronicle(st, isFemSp ? '延医护夫' : '延医护妻', spRole + wifeName + '冬夜病重，倾囊请良医调治痊愈。', generation);
+                log.push(['连喝三副汤药出了透汗，' + wifeName + '退了烧，紧握你的手连声道谢：铜钱-220、家族+6。', 'good']);
               }
             },
             {
@@ -1733,7 +1740,7 @@
             {
               label: '手头实在拮据，只熬红糖生姜汤硬扛过去',
               cost: '无支出',
-              effect: '体魄-2、家族-3，妻室落了点体弱病根',
+              effect: '体魄-2、家族-3，' + spRole + '落了点体弱病根',
               can: function () { return true; },
               run: function (st, log) {
                 st.体魄 = clamp((st.体魄 || 0) - 2, 0, 100);
@@ -1748,25 +1755,25 @@
         pool.push({
           id: 'evt_spouse_inlaws',
           tag: '姻亲急难',
-          title: '岳家遭旱颗粒无收，小舅子登门借急',
-          scene: '秋收刚过，' + wifeName + '的弟弟满脚泥泞找上门，说岳父家高田遭旱绝收，连过冬口粮都没着落，红着脸求借三百文（或一石米）渡过年关。' + wifeName + '站在门后没作声，只是把围裙攥得发白。',
+          title: inlawHome + '遭旱颗粒无收，' + inlawKin + '登门借急',
+          scene: '秋收刚过，' + wifeName + '的弟弟满脚泥泞找上门，说' + inlawHome + '高田遭旱绝收，连过冬口粮都没着落，红着脸求借三百文（或一石米）渡过年关。' + wifeName + '站在门后没作声，只是眉头紧锁。',
           choices: [
             {
-              label: '匀出三百文（或一石存米）帮衬岳家过冬',
+              label: '匀出三百文（或一石存米）帮衬' + inlawHome + '过冬',
               cost: '铜钱-300（或存米-1）',
               effect: '家族+7，姻亲感念深厚（晚年留人情回响）',
               can: function (st) { return (st.铜钱 || 0) >= 300 || (st.存米 || 0) >= 1; },
               why: '铜钱不足300文且存米不足1石',
               run: function (st, log) {
                 if (spendCopperSafe(st, 300)) {
-                  log.push(['你数出三百文塞给小舅子让丈人买粮：铜钱-300、家族+7，' + wifeName + '背过身悄悄抹了泪。', 'good']);
+                  log.push(['你数出三百文塞给' + inlawKin + '带回买粮：铜钱-300、家族+7，' + wifeName + '感激不已。', 'good']);
                 } else {
                   spendRiceSafe(st, 1);
-                  log.push(['你亲自帮着装满一石新米让小舅子挑回去：存米-1、家族+7，两家亲戚走得更近。', 'good']);
+                  log.push(['你亲自帮着装满一石新米让' + inlawKin + '挑回去：存米-1、家族+7，两家亲戚走得更近。', 'good']);
                 }
                 st.家族 = clamp((st.家族 || 0) + 7, 0, 100);
                 st._helpedInlaws = true;
-                recordChronicle(st, '周济岳家', '岳家高田遭旱时慷慨匀资周济，两家姻亲愈发和睦。', generation);
+                recordChronicle(st, '周济' + inlawHome, inlawHome + '高田遭旱时慷慨匀资周济，两家姻亲愈发和睦。', generation);
               }
             },
             {
@@ -1778,7 +1785,7 @@
               run: function (st, log) {
                 spendCopperSafe(st, 80);
                 st.家族 = clamp((st.家族 || 0) + 1, 0, 100);
-                log.push(['你如实摊开自家难处，拿出八十文请小舅子带回买粗粮：铜钱-80、家族+1。', 'good']);
+                log.push(['你如实摊开自家难处，拿出八十文请' + inlawKin + '带回买粗粮：铜钱-80、家族+1。', 'good']);
               }
             },
             {
@@ -1788,7 +1795,7 @@
               can: function () { return true; },
               run: function (st, log) {
                 st.家族 = clamp((st.家族 || 0) - 3, 0, 100);
-                log.push(['小舅子低着头吃完一碗糙米饭走了，屋里一连几日都静悄悄的：家族-3。', 'bad']);
+                log.push([inlawKin + '低着头吃完一碗糙米饭走了，屋里一连几日都静悄悄的：家族-3。', 'bad']);
               }
             }
           ]
@@ -2024,7 +2031,8 @@
         ]
       });
 
-      if (!S.妻室 && phase === 'family' && (S.年龄 || 25) <= 44) {
+      if (!S.妻室 && phase === 'family' && (S.年龄 || 25) <= 44 && S.道派 !== '武当全真派') {
+        var isFemUrge = S.性别 === '女';
         var urgeDesc = S.功名进阶 === '举人' || S.生员身份
           ? '你如今已有功名在身，亲族长辈和镇上王媒婆几乎天天登门催婚，今日又领着邻乡殷实人家的庚帖前来提亲。'
           : ((S.童试层级 || 0) >= 1
@@ -2037,9 +2045,9 @@
           scene: urgeDesc,
           choices: [
             {
-              label: '应下这门亲事，备一份薄聘立室成家',
+              label: isFemUrge ? '应下这门亲事，备一份嫁妆简礼成婚' : '应下这门亲事，备一份薄聘立室成家',
               cost: '白银-1 或 铜钱-500',
-              effect: '正式成婚（妻带奁产+400文、家族+8），开启夫妻共担家计与育儿人生',
+              effect: '正式成婚（' + (isFemUrge ? '夫家礼金' : '妻带奁产') + '+400文、家族+8），开启夫妻共担家计与育儿人生',
               can: function (st) { return (st.白银 || 0) >= 1 || (st.铜钱 || 0) >= 500; },
               why: '白银不足1两且铜钱不足500文',
               run: function (st, log) {
@@ -2059,7 +2067,7 @@
                 }
                 ensureCast(st, generation);
                 recordChronicle(st, '壮年应媒成家', (st.年龄 || 30) + '岁时应亲族媒妁之言立室成家，夫妻共撑锅火。', generation);
-                log.push(['你应下这门亲事，简礼成婚：妻带奁产铜钱+400、家族+8，自此夫妻携手共担家计。', 'good']);
+                log.push(['你应下这门亲事，简礼成婚：' + (st.性别 === '女' ? '夫家礼金' : '妻带奁产') + '铜钱+400、家族+8，自此夫妻携手共担家计。', 'good']);
               }
             },
             {

@@ -256,7 +256,36 @@
   .lineage-box>summary{color:var(--accent);font-weight:600;}
   .lineage-box ul{margin-top:8px;padding-left:18px;display:grid;gap:4px;}
 
-  footer{text-align:center;font-size:.68rem;color:var(--muted);padding:18px 0 28px;border-top:1px solid rgba(174,91,43,.12);line-height:1.9;}.credi{font-family:var(--mono);}
+  footer{text-align:center;font-size:.68rem;color:var(--muted);padding:18px 0 92px;border-top:1px solid rgba(174,91,43,.12);line-height:1.9;}.credi{font-family:var(--mono);}
+  .ap-dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:35;display:none;
+    background:rgba(255,250,240,.96);backdrop-filter:blur(16px);
+    border-top:1px solid rgba(174,91,43,.22);box-shadow:0 -8px 28px rgba(67,48,30,.12);
+    padding:10px 18px;
+  }
+  .ap-dock.active{display:block;}
+  .ap-dock-inner{max-width:932px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .ap-dock-meter{display:flex;align-items:center;gap:8px;white-space:nowrap;font-family:var(--mono);font-size:.82rem;color:var(--ink);}
+  .ap-dock-meter b{color:var(--accent);font-size:1.05rem;}
+  .ap-dock-pips{display:inline-flex;gap:4px;}
+  .ap-pip{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .ap-pip.used{background:var(--rule);}
+  .ap-dock-picks{display:flex;align-items:center;gap:6px;flex:1;min-width:140px;overflow-x:auto;scrollbar-width:none;}
+  .ap-dock-picks::-webkit-scrollbar{display:none;}
+  .ap-dock-empty{font-size:.74rem;color:var(--muted);white-space:nowrap;}
+  .ap-dock-chip{
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;
+    background:var(--accent-soft);color:var(--ink);border:1px solid rgba(174,91,43,.28);
+    border-radius:999px;padding:3px 9px;font-size:.72rem;transition:.15s ease;
+  }
+  .ap-dock-chip:hover{background:#efd0b2;border-color:var(--accent);}
+  .ap-dock-chip i{font-style:normal;color:var(--danger);font-weight:700;}
+  .ap-dock-commit{
+    cursor:pointer;border:0;border-radius:999px;padding:.5rem 1.15rem;font-size:.82rem;font-weight:600;
+    background:var(--accent);color:var(--paper);white-space:nowrap;box-shadow:0 4px 12px rgba(174,91,43,.24);
+    transition:.16s ease;margin-left:auto;
+  }
+  .ap-dock-commit:hover{background:#93491f;}
   .footer-nav{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px;}
   .footer-nav a{color:var(--info);text-decoration:none;border-bottom:1px dashed rgba(57,117,141,.4);}
   .footer-nav a:hover{color:var(--accent);border-bottom-color:var(--accent);}
@@ -309,8 +338,10 @@
   </footer>
 </div>
 
-<script src="assets/storage.js?v=20261213-v12"></script>
-<script src="assets/life-world.js?v=20261213-v17"></script>
-<script src="assets/game.js?v=20261213-v17"></script>
+  <div class="ap-dock" id="ap-dock" aria-live="polite"></div>
+
+<script src="assets/storage.js?v=20261213-v18"></script>
+<script src="assets/life-world.js?v=20261213-v18"></script>
+<script src="assets/game.js?v=20261213-v18"></script>
 </body>
 </html>

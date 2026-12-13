@@ -43518,7 +43518,16 @@ function runV04HighCeilingRoutesRegression() {
   const buyLandCardMatch = crossElderHtml.match(/<button[^>]*data-id="e_elder_buy_land"[\s\S]*?<\/button>/);
   const buyLandUnderGuJia = !!(buyLandCardMatch && buyLandCardMatch[0].includes('顾家') && !buyLandCardMatch[0].includes('挣钱'));
 
-  // 5) 女子新人生（明代江南闺阁女线）
+  // 5) 女子新人生（明代江南闺阁女线：含幼年身份防覆盖 + 15岁将及笄 + 已婚事件称谓）
+  const hFemChild = createHarness();
+  hFemChild.api.setWorldEventsEnabled(false);
+  hFemChild.api.restartFromBirthFemale('childhood');
+  const femBirthId = hFemChild.api.getState().身份;
+  hFemChild.api.patchState({ 妻室: true, 年龄: 30, 路线: '市镇创业' });
+  const femPool = hFemChild.window.__MING_WORLD.buildWorldEventPool(hFemChild.api.getState(), 'family', 1);
+  const femInlawEvt = femPool.find((e) => e.id === 'evt_spouse_inlaws');
+  const femSpouseEventsClean = !!(femInlawEvt && femInlawEvt.title.includes('婆家') && !femInlawEvt.title.includes('岳家'));
+
   const hFem = createHarness();
   hFem.api.setWorldEventsEnabled(false);
   hFem.api.restartFromBirthFemale('establishment');
@@ -43528,7 +43537,33 @@ function runV04HighCeilingRoutesRegression() {
   const femState = clone(hFem.api.getState());
   const femStatusHtml = hFem.elements.get('status').innerHTML;
 
-  // 6) 第2代真实世系校验：生员独子重开后，先父已辞世、无虚构长兄、年代绝不倒跳，且支持从1岁重开幼年！
+  // 5.5) storage.js 三新路存档/读档闭环 + 穷人进创业防软锁 + 当户状态栏不写商路旧账 + 进京献方前台可见
+  const ventureSaveRes = hFem.api.importSaveSnapshot(hFem.api.exportSaveSnapshot());
+  const hBrokeVenture = createHarness();
+  hBrokeVenture.api.setWorldEventsEnabled(false);
+  hBrokeVenture.api.restartAt16();
+  chooseRoute(hBrokeVenture.api, '路径六 · 市镇创业·实业致富');
+  hBrokeVenture.api.patchState({ 白银: 0, 铜钱: 50 });
+  const brokeVentureHasPeddle = hBrokeVenture.api.getAvailableActions().some((a) => a.id === 'v_peddle' && a.can);
+
+  const hDaoSave = createHarness();
+  hDaoSave.api.setWorldEventsEnabled(false);
+  hDaoSave.api.restartAt16();
+  chooseRoute(hDaoSave.api, '路径七 · 方外修道·入山问道');
+  hDaoSave.api.patchState({ 道派: '武当全真派', 道行: 6, 道誉: 4, 白银: 2 });
+  hDaoSave.api.enterPhase('daoist');
+  const daoCourtFrontVisible = hDaoSave.api.getPlayerFacingActions().some((a) => a.id === 'd_court');
+  const daoSaveRes = hDaoSave.api.importSaveSnapshot(hDaoSave.api.exportSaveSnapshot());
+  hDaoSave.api.enterPhase('household');
+  const daoHouseholdStatusHtml = hDaoSave.elements.get('status').innerHTML;
+
+  const hMilSave = createHarness();
+  hMilSave.api.setWorldEventsEnabled(false);
+  hMilSave.api.restartAt16();
+  chooseRoute(hMilSave.api, '路径八 · 抗倭投军·疆场立功');
+  const milSaveRes = hMilSave.api.importSaveSnapshot(hMilSave.api.exportSaveSnapshot());
+
+  // 6) 第2代真实世系校验：生员独子重开后，先父已辞世、无虚构长兄、年代绝不倒跳、老父病重事件绝不触发崩溃，且支持从1岁重开幼年！
   const hGen2 = createHarness();
   hGen2.api.setWorldEventsEnabled(false);
   hGen2.api.restartAt16();
@@ -43542,6 +43577,8 @@ function runV04HighCeilingRoutesRegression() {
   const gen2State = clone(hGen2.api.getState());
   const gen2StageHtml = hGen2.elements.get('stage').innerHTML;
   const gen2EraYear = hGen2.window.__MING_WORLD.eraYearNumber(gen2State, 2);
+  const gen2FamilyPool = hGen2.window.__MING_WORLD.buildWorldEventPool(hGen2.api.getState(), 'family', 2);
+  const gen2NoDeadFatherIllEvent = !gen2FamilyPool.some((e) => e.id === 'evt_mid_parents_ill');
 
   // 同时校验从 1 岁重开第 2 代幼年按钮路径
   const hGen2Child = createHarness();
@@ -43558,19 +43595,24 @@ function runV04HighCeilingRoutesRegression() {
     ventureTycoonFullLoop: ventureEnteredMarriage
       && venturePostRoute.工坊规模 === 5
       && venturePostRoute.累计海贸次 >= 1
+      && venturePostRoute.累计海贸次 <= 6
       && ventureElderHasDividend
       && ventureDeathHtml.includes('江南巨富传世')
       && (hVenture.window.__INV || []).length === 0,
     daoistCourtAndImmortalLegend: daoistPostRoute.道派 === '武当全真派'
       && daoistPostRoute.敕封真人 === true
       && daoistPostRoute.优免启用 === true
+      && daoistPostRoute.道行 <= 45
       && daoistElderHasRetreat
       && daoistDeathState.年龄 >= 82
       && daoistDeathHtml.includes('入山羽化')
+      && daoistDeathHtml.includes('衣冠')
+      && !daoistDeathHtml.includes('棺木等丧葬支出')
       && (hDaoist.window.__INV || []).length === 0,
     militaryAntiWokouRankLadder: milPostRoute.军阶 === '抗倭守备'
       && milPostRoute.优免启用 === true
       && milPostRoute.抗倭战功次 >= 3
+      && milPostRoute.抗倭战功次 <= 6
       && milElderHasMemoir
       && milDeathHtml.includes('抗倭名将留名')
       && (hMil.window.__INV || []).length === 0,
@@ -43581,7 +43623,17 @@ function runV04HighCeilingRoutesRegression() {
       && noAutoHireStole300
       && (hCross.window.__INV || []).length === 0
       && (hNoAutoHire.window.__INV || []).length === 0,
-    femaleModeAuthenticRoutes: femChoices.length === 6
+    saveLoadAndEdgeCaseGuards: ventureSaveRes && ventureSaveRes.ok
+      && daoSaveRes && daoSaveRes.ok
+      && milSaveRes && milSaveRes.ok
+      && brokeVentureHasPeddle
+      && daoCourtFrontVisible
+      && !daoHouseholdStatusHtml.includes('商路旧账')
+      && daoHouseholdStatusHtml.includes('修道'),
+    femaleModeAuthenticRoutes: femBirthId.includes('女(孩提)')
+      && !femBirthId.includes('佃农子')
+      && femSpouseEventsClean
+      && femChoices.length === 6
       && femChoices.some((c) => c.includes('织坊女东家'))
       && femChoices.some((c) => c.includes('女冠问道'))
       && femChoices.some((c) => c.includes('巾帼乡勇'))
@@ -43594,6 +43646,7 @@ function runV04HighCeilingRoutesRegression() {
       && gen1DeathHtml.includes('btn-pnext-female')
       && gen2State.承继身份 === '独子'
       && gen2EraYear >= gen1DeathEraYear
+      && gen2NoDeadFatherIllEvent
       && gen2StageHtml.includes('先父（上一代）')
       && gen2StageHtml.includes('已辞世')
       && !gen2StageHtml.includes('老实佃农')
