@@ -43265,6 +43265,33 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
   hMerch.api.enterPhase('merchant');
   const merchHtml = hMerch.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
 
+  // 5. 校验 33 岁未婚成年生活（已过府试）：旧档读入自动同步身份「童生(府试已过)」、显示「续赴院试·冲生员秀才」与「凭手艺接活」、且零「成家后」独身穿帮；实考院试晋级生员后再露出「赴南京应天府乡试」
+  const hAdult = createHarness();
+  hAdult.api.setRandomSequence(new Array(20).fill(0.01));
+  chooseRoute(hAdult.api, '路径五 · 读书应举');
+  hAdult.api.patchState({
+    年龄: 33, 身份: '民籍·读书子', 识字: true, 识字层级: 2, 识字进度: 4, 技艺: '篾木泥水', 技艺进度: 4,
+    童试层级: 2, 生员身份: false, 举业结局: '府试未冠', 妻室: false, 子数: 0, 女数: 0,
+    铜钱: 825, 白银: 2, 家族: 95, 体魄: 82, 文章火候: 4
+  });
+  hAdult.api.enterPhase('family');
+  const adultBeforeHtml = hAdult.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  const adultBeforeStatus = hAdult.elements.get('status').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  const adultStateSynced = clone(hAdult.api.getState());
+  hAdult.api.pickAction('f_retry_exam');
+  hAdult.api.commit();
+  const adultAfterXiucai = clone(hAdult.api.getState());
+  // 进入下一年检验生员可主动选赴南京乡试
+  hAdult.api.patchState({ 本年成年续考: false, 铜钱: 800, 白银: 2 });
+  hAdult.api.enterPhase('family');
+  const adultXiucaiHtml = hAdult.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  // 检验旧档 importSaveSnapshot 也能自动纠正「民籍·读书子」→「民籍·童生(府试已过)」
+  const hLegacySave = createHarness();
+  const exported = hAdult.api.exportSaveSnapshot();
+  exported.S.生员身份 = false; exported.S.童试层级 = 2; exported.S.身份 = '民籍·读书子'; exported.S.功名进阶 = '';
+  hLegacySave.api.importSaveSnapshot(exported);
+  const importedState = clone(hLegacySave.api.getState());
+
   const checks = {
     countyIdentityAndRewards: county.postState.童试层级 === 1
       && county.postState.身份.includes('县试已过')
@@ -43289,6 +43316,16 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
       && /data-id="a_rest"/.test(appHtml)
       && /data-id="m_craft_side"/.test(merchHtml)
       && /data-id="m_rest"/.test(merchHtml),
+    adultContinuedExamIdentitySyncAndSingleClean: adultStateSynced.身份.includes('府试已过')
+      && importedState.身份.includes('府试已过')
+      && adultBeforeStatus.includes('功名不改户籍')
+      && /data-id="f_retry_exam"/.test(adultBeforeHtml)
+      && /data-id="f_craft_side"/.test(adultBeforeHtml)
+      && !adultBeforeHtml.includes('成家后')
+      && adultAfterXiucai.生员身份 === true
+      && adultAfterXiucai.优免启用 === true
+      && /data-id="f_xiangshi"/.test(adultXiucaiHtml)
+      && (hAdult.window.__INV || []).length === 0,
     zeroInvariants: county.inv.length === 0 && prefecture.inv.length === 0
   };
   return { examMatrix, checks, ok: Object.values(checks).every(Boolean) };

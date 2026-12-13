@@ -5860,6 +5860,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     S.本年家通融 = 0;
     S.本年家捎信 = 0;
     S.本年家供读 = 0;
+    S.本年成年续考 = false;
     S.本年家人情借 = 0;
     S.本年家人情收 = 0;
     S.本年家季务 = [];
@@ -5888,6 +5889,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     S.本年户通融 = 0;
     S.本年户委托 = 0;
     S.本年户供读 = 0;
+    S.本年户续考 = false;
     S.本年户衣药 = 0;
     S.本年户季务 = [];
   }
@@ -6462,6 +6464,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     activeWorldEventOutcome = null;
     activeWorldEventResume = null;
     phase = data.phase;
+    syncExamIdentityLabel();
     var worldMod = getWorld();
     if (worldMod) worldMod.ensureCast(S, generation);
     if (phase === 'childhood') {
@@ -6789,9 +6792,35 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     return !!(S && !S.妻室 && (Number(S.子数) || 0) <= 0 && (Number(S.女数) || 0) <= 0);
   }
 
+  function syncExamIdentityLabel() {
+    if (!S) return;
+    if (S.功名进阶 === '举人') {
+      S.身份 = identityWithRegistry('举人(孝廉)');
+      return;
+    }
+    if (S.功名进阶 === '廪生') {
+      S.身份 = identityWithRegistry('廪膳生员');
+      return;
+    }
+    if (S.生员身份) {
+      S.身份 = identityWithRegistry('生员');
+      return;
+    }
+    var tier = Math.max(0, Number(S.童试层级) || 0);
+    if (tier >= 2 && /读书子|童生/.test(String(S.身份 || ''))) {
+      S.身份 = identityWithRegistry('童生(府试已过)');
+    } else if (tier >= 1 && /读书子|童生/.test(String(S.身份 || ''))) {
+      S.身份 = identityWithRegistry('童生(县试已过)');
+    }
+  }
+
   function adaptSingleAdultText(text) {
     if (!text) return text;
     return String(text)
+      .replace(/举业路成家后的家计/g, '举业路独身成年后的生计')
+      .replace(/成家后的家计/g, '独身成年后的生计')
+      .replace(/成家后/g, '成年后')
+      .replace(/你“已经成家了”/g, '你“已过而立”')
       .replace(/家里和孩子身上的/g, '家里和自家日常的')
       .replace(/孩子身上的/g, '自家日常的')
       .replace(/孩子和家里/g, '原籍和自家')
@@ -6872,7 +6901,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       items.push('<span class="chip' + (cls ? (' ' + cls) : '') + '">' + label + ' <b>' + value + '</b></span>');
     }
     add('当前身份', escapeHtml(S.身份 || '未定'));
-    add('出生户籍', escapeHtml(S.户籍类型 || '未定'));
+    add('出生户籍', escapeHtml(S.户籍类型 || '未定') + (phase !== 'childhood' && ((S.童试层级 || 0) >= 1 || S.生员身份 || S.功名进阶) ? '（世籍·功名不改户籍）' : ''));
     add('田产', (S.田亩 || 0) + '亩');
     add('家里关系', publicFamilyLabel(S.家族));
     add('会什么', publicSkillLabel());
@@ -6883,7 +6912,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (phase === 'civilExam') add('读书进展', publicExamProgressLabel());
     else if (S.功名进阶 === '举人') add('功名', '南直隶举人（孝廉）');
     else if (S.功名进阶 === '廪生') add('功名', '县学廪膳生员');
-    else if (S.生员身份 && phase !== 'childhood' && phase !== 'establishment') add('功名', '生员（秀才）');
+    else if (S.生员身份 && phase !== 'childhood' && phase !== 'establishment') add('功名', '生员（秀才·享丁役优免）');
+    else if ((S.童试层级 || 0) >= 2 && phase !== 'childhood' && phase !== 'establishment') add('科举进展', '府试已过（成年可续赴院试）');
+    else if ((S.童试层级 || 0) >= 1 && phase !== 'childhood' && phase !== 'establishment') add('科举进展', '县试已过（成年可续赴府试）');
     else if (phase === 'merchant') add('生意进展', escapeHtml(S.商身份 || '刚入行'));
     else if (phase === 'apprentice') {
       add('投师手续', publicApprenticeContractLabel());
@@ -8502,7 +8533,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     // 因此只要进入 marriage / family / household / elder / death，就先统一把承继身份、
     // 承嗣来路、承继定位与 route-aware / 委托账状态做一次当前态归一化，避免阶段首页先渲出半套旧称呼，
     // 再靠各阶段内部兜底晚一步纠正，形成“相位刚切入时文案短暂掉线”的假闭环。
-    if (p === 'marriage' || p === 'family' || p === 'household' || p === 'elder' || p === 'death') syncCurrentLifecycleCarryState();
+    if (p === 'marriage' || p === 'family' || p === 'household' || p === 'elder' || p === 'death') {
+      syncCurrentLifecycleCarryState();
+      syncExamIdentityLabel();
+    }
     if (p === 'farmRoute' || p === 'farm') { enterFarm(); return; }
     else if (p === 'wage') { enterWage(); return; }
     else if (p === 'apprentice') { enterApprentice(); return; }
@@ -9020,7 +9054,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   function actionKind(a) {
     var key = ((a && a.id) || '') + '·' + ((a && a.name) || '');
-    if (/essay|literacy|enroll|school|tutor|half|guarantee|exam|study|识字|读书|文章|报名|考试|保结|塾馆|半耕半读|寄读/.test(key)) return '主线';
+    if (/essay|literacy|enroll|school|tutor|half|guarantee|exam|study|xiangshi|识字|读书|文章|报名|考试|保结|塾馆|半耕半读|寄读|续赴|乡试/.test(key)) return '主线';
     if (/rest|mend|cure|medicine|cough|body|养身|歇息|休息|药|护嗓|补衣|补鞋/.test(key)) return '养身';
     if (/daywork|market|book|copy|work|wage|sell|earn|craft_side|帮工|跑腿|脚钱|抄书|看账|补贴|做工|卖米|赚钱|挣钱|手艺接活/.test(key)) return '挣钱';
     if (/home|family|mother|brother|grain|marriage|回家|家计|供读|贴家|婚/.test(key)) return '顾家';
@@ -9038,7 +9072,8 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       'e_delay_upper', 'e_delay_split', 'e_winter_debt_note', 'e_winter_tail_note', 'e_fail_talk', 'e_fail_tutor_bridge',
       'w_long', 'w_short', 'w_out', 'w_skill', 'w_book', 'w_home', 'w_rest',
       'a_seek', 'a_bond', 'a_sign', 'a_drudge', 'a_learn', 'a_run', 'a_book', 'a_market', 'a_craft_side', 'a_home', 'a_rest',
-      'm_shop', 'm_goods', 'm_market', 'm_wharf', 'm_run', 'm_try', 'm_book', 'm_collect', 'm_craft_side', 'm_home', 'm_rest'
+      'm_shop', 'm_goods', 'm_market', 'm_wharf', 'm_run', 'm_try', 'm_book', 'm_collect', 'm_craft_side', 'm_home', 'm_rest',
+      'f_retry_exam', 'f_xiangshi', 'f_craft_side', 'h_retry_exam'
     ].concat(examSupportHandledIds());
     if (strategic.indexOf(id) >= 0) return false;
     if (/^e_year\d_/.test(id)) return false;
@@ -9270,29 +9305,33 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
   }
 
   function alwaysAvailableSurvivalActions(allActions, shownActions) {
-    var all = (allActions || []).filter(function (a) { return a && a.can !== false && !isRoutineLedgerAction(a); });
+    var rawAll = (allActions || []).filter(function (a) { return a && !isRoutineLedgerAction(a); });
+    var all = rawAll.filter(function (a) { return a.can !== false; });
     var shown = shownActions || [];
     var out = [];
     function hasShown(pred) { return shown.some(pred) || out.some(pred); }
-    function addFirst(pred) {
+    function addFirst(pred, pool) {
       if (hasShown(pred)) return;
-      var found = all.filter(function (a) {
+      var found = (pool || all).filter(function (a) {
         return pred(a) && !shown.some(function (s) { return s.id === a.id; }) && !out.some(function (o) { return o.id === a.id; });
       })[0];
       if (found) out.push(found);
     }
+    var isAdultExam = function (a) { return /^(f_retry_exam|f_xiangshi|h_retry_exam)$/.test(a.id || ''); };
     var isRest = function (a) { return /^(c|f|w|a|m|h|e)_rest$|^rest$|^m_wait$/.test(a.id || ''); };
     var isCraftEarn = function (a) {
       var id = a.id || '';
-      if (/^(e_craft_side|a_craft_side|m_craft_side|craft_side)$/.test(id)) return true;
+      if (/^(e_craft_side|a_craft_side|m_craft_side|f_craft_side|craft_side)$/.test(id)) return true;
       if (id === 'w_skill' && S && S.技艺 && S.技艺 !== '无') return true;
       return false;
     };
     var basicEarnIds = ['e_copy', 'w_short', 'a_daywork', 'a_drudge', 'm_run', 'm_book', 'h_side', 'f_work', 'work', 'm_livelihood', 'e_sell', 'e_write_old', 'e_shop_collect_old', 'e_collect_old', 'e_rent'];
     var isBasicEarn = function (a) {
-      if (isCraftEarn(a)) return false;
+      if (isCraftEarn(a) || isAdultExam(a)) return false;
       return basicEarnIds.indexOf(a.id || '') >= 0 || actionKind(a) === '挣钱';
     };
+    // 0. 成年/中年科举续考（院试/府试/县试/南京乡试）：始终对读书人露出，让玩家一眼看见“仍可继续应试”
+    addFirst(isAdultExam, rawAll);
     // 1. 凡有幼年/已学成手艺，任何季度都应能随时凭手艺挣现钱，不被6卡上限挤掉
     if (S && S.技艺 && S.技艺 !== '无') addFirst(isCraftEarn);
     // 2. 任何季度都应保留至少一项基础挣钱/贴补方式（如抄书润笔、短工、跑单等）
@@ -9528,7 +9567,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       }
       var survivalActions = alwaysAvailableSurvivalActions(allLifeActions, actionList);
       if (survivalActions.length) {
-        h += '<section class="survival-strip"><div class="survival-head"><strong>常驻日常 · 每季随时可做</strong><span>不论哪一季、哪条路，歇息养身、凭手艺接活与基础挣现钱都不会消失</span></div><div class="actions survival-actions">';
+        h += '<section class="survival-strip"><div class="survival-head"><strong>常驻安排 · 每季随时可做</strong><span>科举续考、凭手艺接活、基础挣现钱与歇息养身不会因本季选项多而消失</span></div><div class="actions survival-actions">';
         survivalActions.forEach(function (a) { h += renderLifeActionCard(a, false); });
         h += '</div></section>';
       }
@@ -18897,12 +18936,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           }
         };
       }
-      var teach = (xun === 1 ? 150 : (xun === 2 ? 170 : 140)) + (S.生员身份 ? 60 : 20);
+      var examTierFam = S.功名进阶 === '举人' ? 4 : (S.生员身份 ? 3 : Math.max(0, Number(S.童试层级) || 0));
+      var teachTierBonus = examTierFam >= 4 ? 140 : (examTierFam >= 3 ? 80 : (examTierFam === 2 ? 55 : (examTierFam === 1 ? 35 : 20)));
+      var teach = (xun === 1 ? 150 : (xun === 2 ? 170 : 140)) + teachTierBonus;
       return {
-        name: xun === 1 ? (S.生员身份 ? '设馆授徒' : '抄写馆课') : (xun === 2 ? '代写文契抄录' : '把笔墨钱收回家里'),
+        name: xun === 1
+          ? (S.功名进阶 === '举人' ? '举人主讲/代笔' : (S.生员身份 ? '设馆授徒' : (examTierFam >= 2 ? '凭府试口碑教馆抄书' : '抄写馆课')))
+          : (xun === 2 ? '代写文契抄录' : '把笔墨钱收回家里'),
         eff: '铜钱+' + teach + '·体魄-' + (xun === 3 ? 1 : 2),
         desc: xun === 1
-          ? '举业路成家后的家计，往往靠教馆、誊抄与师门人情撑着。'
+          ? ((S.妻室 ? '举业路成家后的家计' : '举业路独身成年后的生计') + '，往往靠教馆、誊抄与师门人情撑着' + (examTierFam >= 2 && !S.生员身份 ? '（府试已过，润笔高出一档）' : '') + '。')
           : (xun === 2 ? '中旬最像把识字底子换成一点现钱：代写、誊录、看账都算。'
             : '下旬要把纸墨换来的这点钱真正拢回家，不然就只是体面话。'),
         run: function (log) {
@@ -20514,6 +20557,20 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       { t: 'rand', tag: '[行情]', txt: '今旬米价走' + (priceHigh ? '高' : '低') + '（眼下这口粮价会直接影响你这一旬怎么挪钱）。' },
       { t: 'body', tag: '[身子]', txt: season.note + (xun === 3 ? ' 到了下旬，衣药、汗疹、腰腿酸痛和明年后手常常不肯再往后拖。' : ' 这一旬里，锅火、孩子、身子和人情都在争同一笔钱。') }
     ];
+    if ((isCivilExamRouteState() || (S.童试层级 || 0) >= 1) && S.识字) {
+      if (S.功名进阶 === '举人') {
+        events.unshift({ t: 'good', tag: '[举人名分]', txt: '你已中式南直隶举人（孝廉），享正杂差徭优免；按明制「民籍/军籍/匠籍」系世袭黄册户籍，中举并不抹去原籍，只是名分与优免大为不同。' });
+      } else if (S.生员身份) {
+        events.unshift({ t: 'good', tag: '[生员续进]', txt: '你已入泮为生员（秀才），享丁役优免（明代户籍仍记原籍，功名不改户籍）；成年后每年仍可在下方选择「赴南京应天府乡试」冲举人。' });
+      } else {
+        var adultExamNextLabel = (S.童试层级 || 0) >= 2 ? '院试（冲秀才）' : ((S.童试层级 || 0) >= 1 ? '府试' : '县试');
+        events.unshift({
+          t: 'inst',
+          tag: '[科举未断]',
+          txt: '明代童生并无年龄上限，老童生三四十岁仍赴考场本是常态。你眼下' + ((S.童试层级 || 0) >= 2 ? '已过府试' : ((S.童试层级 || 0) >= 1 ? '已过县试' : '仍可续考童试')) + '（按明制户籍仍属' + (S.户籍类型 || '民籍') + '，功名不改世籍）；成年谋生之余，每年仍可在下方常驻栏选「续赴' + adultExamNextLabel + '」继续搏功名！'
+        });
+      }
+    }
     if (bridge.event) events.push(bridge.event);
     if (rp.event) events.push(rp.event);
     events.push(familyFlavorEvent(route, year, season.id, xun));
@@ -20729,6 +20786,59 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           can: true
         });
         rp.extraActions.forEach(function (x) { A.push(x); });
+        if ((isCivilExamRouteState() || (S.童试层级 || 0) >= 1) && S.识字) {
+          if (!S.生员身份) {
+            var retryTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
+            var retryTarget = retryTier === 2 ? '院试·冲生员秀才' : (retryTier === 1 ? '府试' : '县试');
+            var retryCost = retryTier === 2 ? 220 : (retryTier === 1 ? 180 : 150);
+            var retryBase = retryTier === 2 ? 0.34 : (retryTier === 1 ? 0.44 : 0.54);
+            var retryChance = Math.min(0.78, Math.max(0.18,
+              retryBase
+              + Math.min(0.18, (S.文章火候 || 0) * 0.03)
+              + ((S.识字进度 || 0) >= 4 ? 0.06 : 0)
+              + ((S.本年家供读 || 0) > 0 ? 0.08 : 0)
+              + ((S.家族 || 0) >= 75 ? 0.05 : 0)
+            ));
+            A.push({
+              id: 'f_retry_exam',
+              name: '续赴' + retryTarget,
+              cost: 1,
+              eff: '铜钱-' + retryCost + '·体魄-3·成算约' + Math.round(retryChance * 100) + '%' + (retryTier === 2 ? '（考中即入泮成生员享优免）' : '（考中晋级并得贺仪与润笔涨价）'),
+              desc: '明代童生成年仍可续考！提前问清保结门路（+8%成算）再赴考场；若未中亦能历练文章火候+1，来年再试。',
+              can: !S.本年成年续考 && S.铜钱 >= retryCost,
+              why: S.本年成年续考 ? '今年已经赴过一回考场，待来年再试' : (S.铜钱 >= retryCost ? '' : ('铜钱不足' + retryCost + '文')),
+              once: true
+            });
+          } else if (S.功名进阶 !== '举人') {
+            var xiangshiCanPay = S.白银 >= 2 || S.铜钱 >= 600;
+            var xiangshiChance = Math.min(0.36, Math.max(0.14,
+              0.16
+              + Math.min(0.12, (S.文章火候 || 0) * 0.02)
+              + (S.功名进阶 === '廪生' ? 0.06 : 0)
+            ));
+            A.push({
+              id: 'f_xiangshi',
+              name: '赴南京应天府乡试·冲举人',
+              cost: 2,
+              eff: '白银-2或铜钱-600·体魄-5·中举成算约' + Math.round(xiangshiChance * 100) + '%',
+              desc: '秋闱渡江赴南京江南贡院应试，解额森严但一旦中举即成孝廉，免正杂差徭、宗族乡里大振。',
+              can: !S.本年成年续考 && xiangshiCanPay,
+              why: S.本年成年续考 ? '今年已赴过一回考场，待来年再试' : (xiangshiCanPay ? '' : '需要白银2两或铜钱600文作赴试盘缠'),
+              once: true
+            });
+          }
+        }
+        if (S.技艺 && S.技艺 !== '无') {
+          var famCraftPay = (S.技艺进度 || 0) >= 4 ? 160 : 120;
+          A.push({
+            id: 'f_craft_side',
+            name: (S.技艺进度 || 0) >= 4 ? '凭纯熟手艺接活挣钱' : '凭幼年手艺接活挣钱',
+            cost: 1,
+            eff: '铜钱+' + famCraftPay + '·体魄-1',
+            desc: '成年谋生照样可凭幼年学的篾木泥水手艺替邻里修屋作器挣现钱，随时补贴日用或攒赶考盘缠。',
+            can: true
+          });
+        }
         A.push({ id: 'f_rest', name: '将养', cost: 1, eff: '体魄+5', desc: '别把身子熬坏。', can: true });
         if (route.indexOf('读书应举') === 0 || S.举业结局 !== '未定' || S.生员身份) {
           var familyExamPreferredOrder = [];
@@ -22325,6 +22435,89 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                       : (season.id === 'autumn' ? '先把租谷与差票分开收住' : '先把修渠钱与年礼分开')))
                   + '：铜钱-' + farmStoreCost + '、通融+1、备役+1、家族+1。不是多挣一笔，只把田头和家里的后手先留在这一旬账里。', 'good']);
               } else log.push(['想先把这一旬租谷、佃账或修渠后手收住，但这一旬铜钱不够，只得暂缓。', 'bad']);
+              break;
+            case 'f_retry_exam':
+              var rTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
+              var rCost = rTier === 2 ? 220 : (rTier === 1 ? 180 : 150);
+              var rTarget = rTier === 2 ? '院试' : (rTier === 1 ? '府试' : '县试');
+              if (!S.本年成年续考 && spendCopper(rCost)) {
+                S.本年成年续考 = true;
+                S.体魄 -= 3;
+                var rBase = rTier === 2 ? 0.34 : (rTier === 1 ? 0.44 : 0.54);
+                var rProb = Math.min(0.78, Math.max(0.18,
+                  rBase
+                  + Math.min(0.18, (S.文章火候 || 0) * 0.03)
+                  + ((S.识字进度 || 0) >= 4 ? 0.06 : 0)
+                  + ((S.本年家供读 || 0) > 0 ? 0.08 : 0)
+                  + ((S.家族 || 0) >= 75 ? 0.05 : 0)
+                ));
+                var rWorld = getWorld();
+                if (rand() < rProb) {
+                  S.童试层级 = rTier + 1;
+                  if (S.童试层级 >= 3) {
+                    S.童试层级 = 3;
+                    S.生员身份 = true; S.生员层级 = '生员'; S.优免启用 = true;
+                    S.举业结局 = '成生员';
+                    S.身份 = identityWithRegistry('生员');
+                    S.铜钱 += 360; S.家族 += 10;
+                    if (rWorld && rWorld.recordChronicle) rWorld.recordChronicle(S, '大龄入泮成生员', S.年龄 + '岁成年续赴院试终于金榜题名，入泮成为县学生员（秀才），享丁役优免，族邻致贺仪360文。', generation);
+                    pushFamilySeasonTag(stepTag + '院试入泮');
+                    log.push(['〔续赴院试·入泮成生员！〕盘缠铜钱-' + rCost + '、体魄-3；多年寒窗终于一朝入泮！族邻致贺铜钱+360、家族+10，生员功名与丁役优免正式生效（户籍仍记原籍）。此后不仅设馆润笔大涨，更可继续赴南京冲乡试！', 'good']);
+                  } else if (S.童试层级 === 2) {
+                    S.身份 = identityWithRegistry('童生(府试已过)');
+                    S.铜钱 += 220; S.家族 += 6;
+                    if (rWorld && rWorld.recordChronicle) rWorld.recordChronicle(S, '成年续考·府试高中', S.年龄 + '岁续赴府试高中，族亲凑贺仪220文，距入泮生员仅一步之遥。', generation);
+                    pushFamilySeasonTag(stepTag + '府试高中');
+                    log.push(['〔续赴府试·高中！〕盘缠铜钱-' + rCost + '、体魄-3；府试榜上有名！族亲凑贺仪铜钱+220、家族+6，身份升为童生(府试已过)，教馆润笔再涨一档；来年便可直冲院试！', 'good']);
+                  } else {
+                    S.身份 = identityWithRegistry('童生(县试已过)');
+                    S.铜钱 += 120; S.家族 += 4;
+                    if (rWorld && rWorld.recordChronicle) rWorld.recordChronicle(S, '成年续考·县试登榜', S.年龄 + '岁续赴县试登榜，族邻凑贺仪120文，明年可续赴府试。', generation);
+                    pushFamilySeasonTag(stepTag + '县试登榜');
+                    log.push(['〔续赴县试·登榜！〕盘缠铜钱-' + rCost + '、体魄-3；县试榜上有名！族邻凑贺仪铜钱+120、家族+4，身份升为童生(县试已过)，明年可再冲府试！', 'good']);
+                  }
+                } else {
+                  S.文章火候 = (S.文章火候 || 0) + 1;
+                  pushFamilySeasonTag(stepTag + rTarget + '未中');
+                  log.push(['〔续赴' + rTarget + '·未中〕盘缠铜钱-' + rCost + '、体魄-3，此番未能登榜；但场屋历练让文章火候+1（明年成算更高），明代读书人屡试不辍本是常事。', 'bad']);
+                }
+              } else {
+                log.push(['想续赴' + rTarget + '，但这旬盘缠不足或今年已赴过场，只得暂缓。', 'bad']);
+              }
+              break;
+            case 'f_xiangshi':
+              if (!S.本年成年续考 && (S.白银 >= 2 || S.铜钱 >= 600)) {
+                S.本年成年续考 = true;
+                var paidXiangshiText = '';
+                if (S.白银 >= 2) { S.白银 -= 2; paidXiangshiText = '白银-2两'; }
+                else { S.铜钱 -= 600; paidXiangshiText = '铜钱-600文'; }
+                S.体魄 -= 5;
+                var xProb = Math.min(0.36, Math.max(0.14, 0.16 + Math.min(0.12, (S.文章火候 || 0) * 0.02) + (S.功名进阶 === '廪生' ? 0.06 : 0)));
+                var xWorld = getWorld();
+                if (rand() < xProb) {
+                  S.功名进阶 = '举人';
+                  S.身份 = identityWithRegistry('举人(孝廉)');
+                  S.优免启用 = true;
+                  S.白银 += 3; S.家族 += 18;
+                  if (xWorld && xWorld.recordChronicle) xWorld.recordChronicle(S, '秋闱中举', S.年龄 + '岁渡江赴南京应天府乡试金榜题名中式举人，宗族乡里大振、致贺银三两。', generation);
+                  pushFamilySeasonTag(stepTag + '应天中举');
+                  log.push(['〔南京应天府乡试·金榜中举！〕盘缠' + paidXiangshiText + '、体魄-5；江南贡院九日三场竟高中南直隶举人（孝廉）！族乡设贺馈白银+3两、家族+18，免正杂差徭，光耀门楣！', 'good']);
+                } else {
+                  S.文章火候 = (S.文章火候 || 0) + 1;
+                  pushFamilySeasonTag(stepTag + '乡试落第');
+                  log.push(['〔南京应天府乡试·落第〕盘缠' + paidXiangshiText + '、体魄-5；南直隶解额森严，此番名落孙山，文章火候+1，返乡继续教馆以待下科。', 'bad']);
+                }
+              } else {
+                log.push(['赴南京应试盘缠不足或今年已赴过场，只得先守馆积资。', 'bad']);
+              }
+              break;
+            case 'f_craft_side':
+              var fCraftGain = (S.技艺进度 || 0) >= 4 ? 160 : 120;
+              S.铜钱 += fCraftGain;
+              S.体魄 -= 1;
+              S.本年家做活 += 1;
+              pushFamilySeasonTag(stepTag + '手艺接活');
+              log.push(['凭幼年手艺接活挣钱：铜钱+' + fCraftGain + '、体魄-1。成年日子里，当年学的手艺随时能换现钱。', 'good']);
               break;
             case 'f_rest':
               S.体魄 += 5;
@@ -28180,6 +28373,22 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           why: S.铜钱 >= 55 ? '' : '铜钱不足55文',
           once: true
         });
+        if (!S.生员身份 && S.识字) {
+          var hRetryTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
+          var hRetryTarget = hRetryTier === 2 ? '院试·冲生员秀才' : (hRetryTier === 1 ? '府试' : '县试');
+          var hRetryCost = hRetryTier === 2 ? 220 : (hRetryTier === 1 ? 180 : 150);
+          var hRetryProb = Math.min(0.75, Math.max(0.20, (hRetryTier === 2 ? 0.34 : (hRetryTier === 1 ? 0.44 : 0.54)) + Math.min(0.18, (S.文章火候 || 0) * 0.03) + ((S.家族 || 0) >= 75 ? 0.05 : 0)));
+          A.push({
+            id: 'h_retry_exam',
+            name: '中年续赴' + hRetryTarget,
+            cost: 1,
+            eff: '铜钱-' + hRetryCost + '·体魄-3·成算约' + Math.round(hRetryProb * 100) + '%',
+            desc: '明代老童生当户之年仍可入场应试：若一举考中生员，当户应役立刻享有优免！',
+            can: !S.本年户续考 && S.铜钱 >= hRetryCost,
+            why: S.本年户续考 ? '当户这一年已经赴过一回考场' : (S.铜钱 >= hRetryCost ? '' : ('铜钱不足' + hRetryCost + '文')),
+            once: true
+          });
+        }
         A.push({ id: 'h_rest', name: '将养身子', cost: 1, eff: '体魄+5', desc: '中年这一口身子也是账本的一部分，别把年关应役前先熬垮。', can: true });
         var householdExamPreferredOrder = [];
         if (season.id === 'spring' && xun === 1) householdExamPreferredOrder = ['h_spring_packet', 'h_spring_school_packet', 'h_exempt', 'h_copy_mid', 'h_clan'];
@@ -28557,6 +28766,40 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                 actionCount += 1;
               } else {
                 log.push(['想在' + stepLabel + '先把冬中馆札与' + (hasSchoolChildren ? '孩子炭笔' : '来春纸样') + '分开，但这一旬铜钱已被别处占住，只得暂缓。', 'bad']);
+              }
+              break;
+            case 'h_retry_exam':
+              var hrTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
+              var hrCost = hrTier === 2 ? 220 : (hrTier === 1 ? 180 : 150);
+              var hrTarget = hrTier === 2 ? '院试' : (hrTier === 1 ? '府试' : '县试');
+              if (!S.本年户续考 && spendCopper(hrCost)) {
+                S.本年户续考 = true;
+                S.体魄 -= 3;
+                var hrProb = Math.min(0.75, Math.max(0.20, (hrTier === 2 ? 0.34 : (hrTier === 1 ? 0.44 : 0.54)) + Math.min(0.18, (S.文章火候 || 0) * 0.03) + ((S.家族 || 0) >= 75 ? 0.05 : 0)));
+                var hrWorld = getWorld();
+                if (rand() < hrProb) {
+                  S.童试层级 = hrTier + 1;
+                  if (S.童试层级 >= 3) {
+                    S.童试层级 = 3;
+                    S.生员身份 = true; S.生员层级 = '生员'; S.优免启用 = true; S.举业结局 = '成生员';
+                    S.身份 = identityWithRegistry('生员');
+                    S.铜钱 += 360; S.家族 += 10;
+                    if (hrWorld && hrWorld.recordChronicle) hrWorld.recordChronicle(S, '中年入泮成生员', S.年龄 + '岁当户之年终过院试入泮为生员，乡里致贺360文，当即享丁役优免。', generation);
+                    log.push(['〔中年续赴院试·入泮成生员！〕盘缠铜钱-' + hrCost + '、体魄-3；白首未改读书志，终于入泮为县学生员！族邻贺仪+360文、家族+10，当户应役立刻享有优免！', 'good']);
+                  } else {
+                    var hrPref = S.童试层级 >= 2;
+                    S.身份 = identityWithRegistry(hrPref ? '童生(府试已过)' : '童生(县试已过)');
+                    S.铜钱 += hrPref ? 220 : 120; S.家族 += hrPref ? 6 : 4;
+                    if (hrWorld && hrWorld.recordChronicle) hrWorld.recordChronicle(S, hrPref ? '中年续考·府试高中' : '中年续考·县试登榜', S.年龄 + '岁中年续考过' + hrTarget + '，族邻致贺。', generation);
+                    log.push(['〔中年续赴' + hrTarget + '·过关！〕盘缠铜钱-' + hrCost + '、体魄-3；榜上有名！族邻贺仪铜钱+' + (hrPref ? 220 : 120) + '、家族+' + (hrPref ? 6 : 4) + '。', 'good']);
+                  }
+                } else {
+                  S.文章火候 = (S.文章火候 || 0) + 1;
+                  log.push(['〔中年续赴' + hrTarget + '·未中〕盘缠铜钱-' + hrCost + '、体魄-3，虽未登榜，文章火候+1，读书人的骨气仍在。', 'bad']);
+                }
+                actionCount += 1;
+              } else {
+                log.push(['盘缠不足或今年已赴过场，续考暂缓。', 'bad']);
               }
               break;
             case 'h_rest':
