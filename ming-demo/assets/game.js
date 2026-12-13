@@ -5861,6 +5861,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     S.本年家捎信 = 0;
     S.本年家供读 = 0;
     S.本年成年续考 = false;
+    S.本年成年议亲 = false;
     S.本年家人情借 = 0;
     S.本年家人情收 = 0;
     S.本年家季务 = [];
@@ -9054,9 +9055,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
 
   function actionKind(a) {
     var key = ((a && a.id) || '') + '·' + ((a && a.name) || '');
-    if (/essay|literacy|enroll|school|tutor|half|guarantee|exam|study|xiangshi|识字|读书|文章|报名|考试|保结|塾馆|半耕半读|寄读|续赴|乡试/.test(key)) return '主线';
-    if (/rest|mend|cure|medicine|cough|body|养身|歇息|休息|药|护嗓|补衣|补鞋/.test(key)) return '养身';
-    if (/daywork|market|book|copy|work|wage|sell|earn|craft_side|帮工|跑腿|脚钱|抄书|看账|补贴|做工|卖米|赚钱|挣钱|手艺接活/.test(key)) return '挣钱';
+    if (/essay|literacy|enroll|school|tutor|half|guarantee|exam|study|xiangshi|matchmake|识字|读书|文章|报名|考试|保结|塾馆|半耕半读|寄读|续赴|乡试|温书|说亲/.test(key)) return '主线';
+    if (/rest|mend|cure|medicine|cough|body|gathering|teahouse|养身|歇息|休息|药|护嗓|补衣|补鞋|雅集|茶肆/.test(key)) return '养身';
+    if (/daywork|market|book|copy|work|wage|sell|earn|craft_side|buy_land|repay_now|帮工|跑腿|脚钱|抄书|看账|补贴|做工|卖米|赚钱|挣钱|手艺接活|买田|还债/.test(key)) return '挣钱';
     if (/home|family|mother|brother|grain|marriage|回家|家计|供读|贴家|婚/.test(key)) return '顾家';
     if (/packet|split|note|reply|prep|准备|脚费|跑腿|灯油|帖|回话|担保/.test(key)) return '准备';
     return '其他';
@@ -9073,7 +9074,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       'w_long', 'w_short', 'w_out', 'w_skill', 'w_book', 'w_home', 'w_rest',
       'a_seek', 'a_bond', 'a_sign', 'a_drudge', 'a_learn', 'a_run', 'a_book', 'a_market', 'a_craft_side', 'a_home', 'a_rest',
       'm_shop', 'm_goods', 'm_market', 'm_wharf', 'm_run', 'm_try', 'm_book', 'm_collect', 'm_craft_side', 'm_home', 'm_rest',
-      'f_retry_exam', 'f_xiangshi', 'f_craft_side', 'h_retry_exam'
+      'f_study', 'f_retry_exam', 'f_xiangshi', 'f_matchmake', 'f_gathering', 'f_teahouse', 'f_repay_now', 'f_buy_land', 'f_craft_side', 'h_retry_exam'
     ].concat(examSupportHandledIds());
     if (strategic.indexOf(id) >= 0) return false;
     if (/^e_year\d_/.test(id)) return false;
@@ -9317,7 +9318,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       })[0];
       if (found) out.push(found);
     }
+    var isAdultStudy = function (a) { return (a.id || '') === 'f_study'; };
     var isAdultExam = function (a) { return /^(f_retry_exam|f_xiangshi|h_retry_exam)$/.test(a.id || ''); };
+    var isAdultMatch = function (a) { return (a.id || '') === 'f_matchmake'; };
+    var isAdultSocial = function (a) { return /^(f_gathering|f_teahouse)$/.test(a.id || ''); };
+    var isAdultFinance = function (a) { return /^(f_repay_now|f_buy_land)$/.test(a.id || ''); };
     var isRest = function (a) { return /^(c|f|w|a|m|h|e)_rest$|^rest$|^m_wait$/.test(a.id || ''); };
     var isCraftEarn = function (a) {
       var id = a.id || '';
@@ -9327,11 +9332,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     };
     var basicEarnIds = ['e_copy', 'w_short', 'a_daywork', 'a_drudge', 'm_run', 'm_book', 'h_side', 'f_work', 'work', 'm_livelihood', 'e_sell', 'e_write_old', 'e_shop_collect_old', 'e_collect_old', 'e_rent'];
     var isBasicEarn = function (a) {
-      if (isCraftEarn(a) || isAdultExam(a)) return false;
+      if (isCraftEarn(a) || isAdultExam(a) || isAdultStudy(a) || isAdultMatch(a) || isAdultSocial(a) || isAdultFinance(a)) return false;
       return basicEarnIds.indexOf(a.id || '') >= 0 || actionKind(a) === '挣钱';
     };
-    // 0. 成年/中年科举续考（院试/府试/县试/南京乡试）：始终对读书人露出，让玩家一眼看见“仍可继续应试”
+    // 0. 成年生活拓展（读书温文 / 科举续考 / 托媒说亲 / 雅集访友 / 还债置田）：让 23–40 岁活得像真实人间，而不只是几张杂账
+    addFirst(isAdultStudy, rawAll);
     addFirst(isAdultExam, rawAll);
+    addFirst(isAdultMatch, rawAll);
+    addFirst(isAdultSocial, rawAll);
+    addFirst(isAdultFinance, rawAll);
     // 1. 凡有幼年/已学成手艺，任何季度都应能随时凭手艺挣现钱，不被6卡上限挤掉
     if (S && S.技艺 && S.技艺 !== '无') addFirst(isCraftEarn);
     // 2. 任何季度都应保留至少一项基础挣钱/贴补方式（如抄书润笔、短工、跑单等）
@@ -9445,8 +9454,11 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       if (actionKind(a) === '挣钱') return '岔路：这一步先解决现钱，不直接推进考试资格。';
     }
     if (a && a.desc) {
-      var cleanDesc = String(a.desc).trim();
-      if (cleanDesc && !/成本档|识字转业值|文章火候/.test(cleanDesc)) return cleanDesc;
+      var cleanDesc = String(a.desc).trim()
+        .replace(/文章火候/g, '应试文笔')
+        .replace(/识字转业值/g, '笔墨底子')
+        .replace(/成本档/g, '读书花销');
+      if (cleanDesc) return cleanDesc;
     }
     if (actionKind(a) === '养身') return '保底安排：保住体魄，避免后面的行动被身体卡住。';
     if (actionKind(a) === '挣钱') return '生计安排：先换现钱，通常不直接推进当前主线。';
@@ -9538,8 +9550,9 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       if (st.dossier) h += st.dossier();
       if (st.guidance) h += st.guidance();
       var publicPrompt = String(st.prompt || '').replace(/（分配\s*\d+\s*点）/g, '').replace(/分配行动点/g, '安排这一程');
+      var apHint = phase === 'family' ? '（体魄≥85满4点，寻常3点）' : '';
       h += '<div class="ap-head"><h3>' + publicPrompt + '</h3>' +
-        '<span class="ap-dots">可用精力 <b>' + lifeRemainAP() + '</b> / ' + lifeAP() + '</span></div>';
+        '<span class="ap-dots">可用精力 <b>' + lifeRemainAP() + '</b> / ' + lifeAP() + (apHint ? (' <small style="color:var(--muted);font-weight:400">' + apHint + '</small>') : '') + '</span></div>';
       var allLifeActions = lifeActions();
       var actionList = playerFacingActions(allLifeActions, 6);
       var primaryActions = actionList.slice(0, Math.min(3, actionList.length));
@@ -9567,7 +9580,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       }
       var survivalActions = alwaysAvailableSurvivalActions(allLifeActions, actionList);
       if (survivalActions.length) {
-        h += '<section class="survival-strip"><div class="survival-head"><strong>常驻安排 · 每季随时可做</strong><span>科举续考、凭手艺接活、基础挣现钱与歇息养身不会因本季选项多而消失</span></div><div class="actions survival-actions">';
+        h += '<section class="survival-strip"><div class="survival-head"><strong>' + (phase === 'family' ? '成年生活与进阶 · 每季随时可做' : '常驻安排 · 每季随时可做') + '</strong><span>' + (phase === 'family' ? '读书磨文、科举续考、托媒说亲、雅集访友、还债置田与手艺挣钱随时可选' : '科举续考、凭手艺接活、基础挣现钱与歇息养身不会因本季选项多而消失') + '</span></div><div class="actions survival-actions">';
         survivalActions.forEach(function (a) { h += renderLifeActionCard(a, false); });
         h += '</div></section>';
       }
@@ -20588,6 +20601,16 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     else if (xun === 2) events.push({ t: 'rel', tag: '[碰账]', txt: '中旬最像“账碰账”：卖米、赶集、脚钱、孩子、回乡与人情都在抢这一旬仅有的两手空当。' });
     else events.push({ t: 'rel', tag: '[收尾]', txt: '下旬最像把后账翻出来：差役钱、衣药、旧债、明年春起修具，都不肯再往后拖。' });
 
+    if (!S.妻室) {
+      var urgeMsg = S.功名进阶 === '举人' || S.生员身份
+        ? '你如今已有功名在身，亲族与媒婆络绎登门说亲；若愿立室成家，随时可在下方选「托媒说亲·壮年议亲」，不愿亦可安心独身。'
+        : ((S.童试层级 || 0) >= 1
+          ? '你已' + S.年龄 + '岁又考过了' + ((S.童试层级 || 0) >= 2 ? '府试' : '县试') + '，叔伯与原籍老亲隔三差五托人带话催婚；想成家可在下方主动「托媒说亲·壮年议亲」，暂不愿亦可继续独身。'
+          : '你已' + S.年龄 + '岁仍独身一人，亲戚邻里逢节常问起亲事；愿成家可在下方主动「托媒说亲·壮年议亲」，不愿成婚也绝不勉强。');
+      events.splice(1, 0, { t: 'rel', tag: '[亲族催婚]', txt: urgeMsg });
+    }
+    var familyStageAp = (S.体魄 || 0) >= 85 ? 4 : 3;
+
     return {
       title: adultStageName + ' · 第' + year + '年' + season.name + '·' + xunLabel,
       label: S.年龄 + '岁·' + season.name + '·' + xunLabel,
@@ -20595,10 +20618,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       nextLabel: isYearEnd
         ? '又一年春起 →'
         : (xun >= 3 ? ('转入' + nextSeason.name + '·上旬 →') : ('转入' + season.name + '·' + familyXunLabel(xun + 1) + ' →')),
-      ap: 3,
+      ap: familyStageAp,
       commitLabel: isYearEnd ? ('结算这一' + adultStageName + '年 →') : '结算这一旬家计细账 →',
       shock: false,
-      note: adultStageName + '按春起、夏长、秋收、冬藏逐旬过账。每旬 3 点通常只够顾一手主营生、一手家内或市面细账，再留一手给差役、衣药、旧债或明春后手。' + (S.妻室 ? '' : ' 未婚不会锁死后续人生；你仍会做活、顾原家、当户、养老，只是不自动生成妻子与子女。')
+      note: adultStageName + '按春起、夏长、秋收、冬藏逐旬过账。壮年体魄充沛（≥85）时每旬有 4 点精力，寻常为 3 点；除了主营生与家计杂账，下方随时可读书磨文、续赴科举、托媒说亲、文会访友、还债置田或凭手艺挣现钱。' + (S.妻室 ? '' : ' 未婚不会锁死后续人生；既可继续独身，也可随时在下方托媒成家。')
         + (bridge.note ? ' ' + bridge.note : '')
         + (rp.note ? ' ' + rp.note : ''),
       narrative: '你已<span class="em">' + S.年龄 + '岁</span>，这一' + adultStageName + '年走到<span class="em">' + season.name + '·' + xunLabel + '</span>。' + singleAdultLead + season.actionLead + xunLead + ' 这次只要定本季主方向；主营生、家里细账和制度后手仍会在账本里一起发生。'
@@ -20786,6 +20809,17 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           can: true
         });
         rp.extraActions.forEach(function (x) { A.push(x); });
+        if (S.识字) {
+          A.push({
+            id: 'f_study',
+            name: S.生员身份 ? '研读经义·备考乡试' : '灯下温书·磨应试文笔',
+            cost: 1,
+            eff: '铜钱-30·体魄-1·文章火候+1（下回科举成算+3%）·识字转业值+1',
+            desc: '成年后照样可以坚持读书研经！备三十文灯油纸墨，把制艺文笔再磨厚一层，为下回赴院试或乡试攒足把握。',
+            can: S.铜钱 >= 30,
+            why: S.铜钱 >= 30 ? '' : '铜钱不足30文'
+          });
+        }
         if ((isCivilExamRouteState() || (S.童试层级 || 0) >= 1) && S.识字) {
           if (!S.生员身份) {
             var retryTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));
@@ -20804,7 +20838,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               name: '续赴' + retryTarget,
               cost: 1,
               eff: '铜钱-' + retryCost + '·体魄-3·成算约' + Math.round(retryChance * 100) + '%' + (retryTier === 2 ? '（考中即入泮成生员享优免）' : '（考中晋级并得贺仪与润笔涨价）'),
-              desc: '明代童生成年仍可续考！提前问清保结门路（+8%成算）再赴考场；若未中亦能历练文章火候+1，来年再试。',
+              desc: '明代童生成年仍可续考！提前温书磨文（每次+3%）或问清保结门路（+8%）都能抬高成算；未中也能涨历练来年再试。',
               can: !S.本年成年续考 && S.铜钱 >= retryCost,
               why: S.本年成年续考 ? '今年已经赴过一回考场，待来年再试' : (S.铜钱 >= retryCost ? '' : ('铜钱不足' + retryCost + '文')),
               once: true
@@ -20827,6 +20861,78 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               once: true
             });
           }
+        }
+        if (!S.妻室) {
+          var matchCanPay = S.白银 >= 1 || S.铜钱 >= 500;
+          var matchExamBonus = S.功名进阶 === '举人' ? 0.35 : (S.生员身份 ? 0.24 : ((S.童试层级 || 0) >= 2 ? 0.14 : ((S.童试层级 || 0) >= 1 ? 0.08 : 0)));
+          var matchProb = Math.min(0.92, Math.max(0.35,
+            0.45
+            + matchExamBonus
+            + ((S.家族 || 0) >= 75 ? 0.10 : 0)
+            + ((S.田亩 || 0) >= 5 ? 0.08 : 0)
+            + ((S.白银 || 0) >= 2 ? 0.08 : 0)
+            + ((S.负债银 || 0) === 0 ? 0.06 : 0)
+            + (S._adultMatchBonus || 0)
+          ));
+          A.push({
+            id: 'f_matchmake',
+            name: '托媒说亲·壮年议亲',
+            cost: 1,
+            eff: '白银-1或铜钱-500·成婚成算约' + Math.round(matchProb * 100) + '%（成婚得奁产+400文·家族+8）',
+            desc: '壮年未婚随时可托媒人再议亲事：功名、家底、乡望都会大幅抬高成算；若暂未成会退回半数礼钱并涨下回把握。',
+            can: !S.本年成年议亲 && matchCanPay,
+            why: S.本年成年议亲 ? '今年已经托媒议过一回亲，待来年再看' : (matchCanPay ? '' : '需要白银1两或铜钱500文备媒礼薄聘'),
+            once: true
+          });
+        }
+        if (S.识字) {
+          var gatherName = season.id === 'spring' ? '赴春游文会雅集' : (season.id === 'summer' ? '伏夏竹林茶叙访友' : (season.id === 'autumn' ? '中秋赏月评文结社' : '冬夜围炉访同窗'));
+          A.push({
+            id: 'f_gathering',
+            name: gatherName,
+            cost: 1,
+            eff: '铜钱-45·体魄+2·家族+3·文章火候+1·通融+1',
+            desc: '人生不只围着锅台转：带一壶薄酒茶点去会同窗师友，切磋文章、打听乡里风声，也给自己松一口气。',
+            can: S.铜钱 >= 45,
+            why: S.铜钱 >= 45 ? '' : '铜钱不足45文',
+            once: true
+          });
+        } else {
+          A.push({
+            id: 'f_teahouse',
+            name: '镇上茶肆听书访友',
+            cost: 1,
+            eff: '铜钱-30·体魄+3·家族+2·通融+1',
+            desc: '抽空去市镇茶肆喝碗热茶、听一段评书、会会老熟人，打听行情也顺带解解劳乏。',
+            can: S.铜钱 >= 30,
+            why: S.铜钱 >= 30 ? '' : '铜钱不足30文',
+            once: true
+          });
+        }
+        if ((S.负债银 || 0) >= 1 && xun <= 2) {
+          var canRepayNow = S.白银 >= 1 || S.铜钱 >= 1000;
+          A.push({
+            id: 'f_repay_now',
+            name: '凑钱还债·销一两旧契',
+            cost: 1,
+            eff: '白银-1或铜钱-1000·负债银-1·家族+2',
+            desc: '攒够一两现银或一千文铜钱随时可找债主当场销掉一两旧债，减轻年关滚息压力，心里也清净。',
+            can: canRepayNow,
+            why: canRepayNow ? '' : '需要白银1两或铜钱1000文（当前银' + (S.白银 || 0) + '两、钱' + (S.铜钱 || 0) + '文）'
+          });
+        }
+        if ((S.负债银 || 0) === 0 && (S.白银 >= 2 || S.铜钱 >= 1800)) {
+          var canBuyLand = S.白银 >= 4 || S.铜钱 >= 4000;
+          A.push({
+            id: 'f_buy_land',
+            name: '买田置业·添一亩水田',
+            cost: 1,
+            eff: '白银-4或铜钱-4000·田亩+1·家族+4',
+            desc: '明代江南上等水田约四两一亩：手里宽裕了置买恒产，田产既稳当又能传给后人。',
+            can: canBuyLand,
+            why: canBuyLand ? '' : '需要白银4两或铜钱4000文',
+            once: true
+          });
         }
         if (S.技艺 && S.技艺 !== '无') {
           var famCraftPay = (S.技艺进度 || 0) >= 4 ? 160 : 120;
@@ -22435,6 +22541,96 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
                       : (season.id === 'autumn' ? '先把租谷与差票分开收住' : '先把修渠钱与年礼分开')))
                   + '：铜钱-' + farmStoreCost + '、通融+1、备役+1、家族+1。不是多挣一笔，只把田头和家里的后手先留在这一旬账里。', 'good']);
               } else log.push(['想先把这一旬租谷、佃账或修渠后手收住，但这一旬铜钱不够，只得暂缓。', 'bad']);
+              break;
+            case 'f_study':
+              if (spendCopper(30)) {
+                S.体魄 -= 1;
+                S.文章火候 = (S.文章火候 || 0) + 1;
+                S.识字转业值 = (S.识字转业值 || 0) + 1;
+                S.本年家供读 = (S.本年家供读 || 0) + 1;
+                pushFamilySeasonTag(stepTag + '温书磨文');
+                log.push(['灯下温书研经：铜钱-30、体魄-1、应试文笔+1、笔墨底子+1（下回赴院试/府试/乡试成算再涨一层）。', 'good']);
+              } else {
+                log.push(['想备灯油纸墨温书，但这旬铜钱不足30文，只得改日。', 'bad']);
+              }
+              break;
+            case 'f_matchmake':
+              if (!S.妻室 && !S.本年成年议亲 && (S.白银 >= 1 || S.铜钱 >= 500)) {
+                S.本年成年议亲 = true;
+                var mPaidSilver = S.白银 >= 1;
+                if (mPaidSilver) S.白银 -= 1;
+                else S.铜钱 -= 500;
+                var mExamB = S.功名进阶 === '举人' ? 0.35 : (S.生员身份 ? 0.24 : ((S.童试层级 || 0) >= 2 ? 0.14 : ((S.童试层级 || 0) >= 1 ? 0.08 : 0)));
+                var mProb = Math.min(0.92, Math.max(0.35, 0.45 + mExamB + ((S.家族 || 0) >= 75 ? 0.10 : 0) + ((S.田亩 || 0) >= 5 ? 0.08 : 0) + ((S.白银 || 0) >= 2 ? 0.08 : 0) + ((S.负债银 || 0) === 0 ? 0.06 : 0) + (S._adultMatchBonus || 0)));
+                var mWorld = getWorld();
+                if (rand() < mProb) {
+                  S.妻室 = true;
+                  S.婚配路径 = '壮年托媒成婚';
+                  S._marriageAtAge = S.年龄;
+                  S.铜钱 += 400;
+                  S.家族 += 8;
+                  if (mWorld && mWorld.ensureCast) mWorld.ensureCast(S, generation);
+                  if (mWorld && mWorld.recordChronicle) mWorld.recordChronicle(S, '壮年成家立室', S.年龄 + '岁托媒议亲得成良缘，妻带奁产400文，自此夫妻携手过活。', generation);
+                  log.push(['〔托媒说亲·成婚大喜！〕备礼' + (mPaidSilver ? '白银-1两' : '铜钱-500文') + '，女方家欣然应允！妻带奁产铜钱+400、家族+8，自此结束独身，夫妻共撑锅火！', 'good']);
+                  bearChildren(log);
+                } else {
+                  S.铜钱 += 250;
+                  S._adultMatchBonus = Math.min(0.30, (S._adultMatchBonus || 0) + 0.08);
+                  log.push(['〔托媒说亲·暂未合意〕此番两家八字家境未尽相合，媒人退回半数礼钱铜钱+250，且熟了口风（下回说亲成算+8%）。', 'bad']);
+                }
+              } else {
+                log.push(['今年已议过亲或现钱不足，亲事暂缓。', 'bad']);
+              }
+              break;
+            case 'f_gathering':
+              if (spendCopper(45)) {
+                S.体魄 += 2; S.家族 += 3;
+                S.文章火候 = (S.文章火候 || 0) + 1;
+                S.本年家通融 = (S.本年家通融 || 0) + 1;
+                pushFamilySeasonTag(stepTag + '文会雅集');
+                log.push([p.name + '：铜钱-45、体魄+2、家族+3、应试文笔+1、乡里通融+1。与师友同窗煮茶论艺，既开眼界又舒心气。', 'good']);
+              } else {
+                log.push(['铜钱不足45文，未能赴文会雅集。', 'bad']);
+              }
+              break;
+            case 'f_teahouse':
+              if (spendCopper(30)) {
+                S.体魄 += 3; S.家族 += 2;
+                S.本年家通融 = (S.本年家通融 || 0) + 1;
+                pushFamilySeasonTag(stepTag + '茶肆访友');
+                log.push(['镇上茶肆听书访友：铜钱-30、体魄+3、家族+2、乡里通融+1。打听了四乡行情，也解了一季劳乏。', 'good']);
+              } else {
+                log.push(['铜钱不足30文，未能去茶肆歇脚。', 'bad']);
+              }
+              break;
+            case 'f_repay_now':
+              if ((S.负债银 || 0) >= 1 && (S.白银 >= 1 || S.铜钱 >= 1000)) {
+                var paidBySilver = S.白银 >= 1;
+                if (paidBySilver) S.白银 -= 1;
+                else S.铜钱 -= 1000;
+                S.负债银 -= 1;
+                S.家族 += 2;
+                S.本年家还债 = (S.本年家还债 || 0) + 1;
+                pushFamilySeasonTag(stepTag + '销契还债');
+                log.push(['凑钱还债·销一两旧契：' + (paidBySilver ? '白银-1两' : '铜钱-1000文') + '、负债银-1、家族+2。旧契销去一笔，家里轻松一截。', 'good']);
+              } else {
+                log.push(['银钱尚未凑齐一两或一千文，暂未能销契还债。', 'bad']);
+              }
+              break;
+            case 'f_buy_land':
+              if (S.白银 >= 4 || S.铜钱 >= 4000) {
+                var buyBySilver = S.白银 >= 4;
+                if (buyBySilver) S.白银 -= 4;
+                else S.铜钱 -= 4000;
+                S.田亩 = (S.田亩 || 0) + 1;
+                S.家族 += 4;
+                var landWorld = getWorld();
+                if (landWorld && landWorld.recordChronicle) landWorld.recordChronicle(S, '买田置业', S.年龄 + '岁积资添置江南水田一亩，家产增至' + S.田亩 + '亩。', generation);
+                pushFamilySeasonTag(stepTag + '置田一亩');
+                log.push(['买田置业·添一亩水田：' + (buyBySilver ? '白银-4两' : '铜钱-4000文') + '、田亩+1（现共' + S.田亩 + '亩）、家族+4！置下恒产，心里终于踏实。', 'good']);
+              } else {
+                log.push(['银钱尚未凑齐四两，买田暂缓。', 'bad']);
+              }
               break;
             case 'f_retry_exam':
               var rTier = Math.max(0, Math.min(2, Number(S.童试层级) || 0));

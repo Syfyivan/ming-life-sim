@@ -43265,25 +43265,32 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
   hMerch.api.enterPhase('merchant');
   const merchHtml = hMerch.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
 
-  // 5. 校验 33 岁未婚成年生活（已过府试）：旧档读入自动同步身份「童生(府试已过)」、显示「续赴院试·冲生员秀才」与「凭手艺接活」、且零「成家后」独身穿帮；实考院试晋级生员后再露出「赴南京应天府乡试」
+  // 5. 校验 33 岁未婚成年生活（已过府试）：旧档读入自动同步身份、体魄>=85给4点精力(<85为3点)、露出读书/院试/催婚与托媒说亲/文会雅集/还债/手艺且零独身穿帮；实测温书+院试入泮+托媒成婚+还债+置田均正常
   const hAdult = createHarness();
-  hAdult.api.setRandomSequence(new Array(20).fill(0.01));
+  hAdult.api.setRandomSequence(new Array(40).fill(0.01));
   chooseRoute(hAdult.api, '路径五 · 读书应举');
   hAdult.api.patchState({
     年龄: 33, 身份: '民籍·读书子', 识字: true, 识字层级: 2, 识字进度: 4, 技艺: '篾木泥水', 技艺进度: 4,
     童试层级: 2, 生员身份: false, 举业结局: '府试未冠', 妻室: false, 子数: 0, 女数: 0,
-    铜钱: 825, 白银: 2, 家族: 95, 体魄: 82, 文章火候: 4
+    铜钱: 1200, 白银: 2, 负债银: 2, 家族: 95, 体魄: 92, 文章火候: 4
   });
   hAdult.api.enterPhase('family');
+  const adultApHighBody = hAdult.api.getStageAP();
   const adultBeforeHtml = hAdult.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
   const adultBeforeStatus = hAdult.elements.get('status').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
   const adultStateSynced = clone(hAdult.api.getState());
+  const singleUrgeEventPresent = hAdult.window.__MING_WORLD.buildWorldEventPool(adultStateSynced, 'family', 1).some((e) => e.id === 'evt_adult_urge_marriage');
+  // 同一旬里可以温书 + 赴院试 + 托媒说亲 + 还债（4 点精力）
+  hAdult.api.pickAction('f_study');
   hAdult.api.pickAction('f_retry_exam');
+  hAdult.api.pickAction('f_matchmake');
+  hAdult.api.pickAction('f_repay_now');
   hAdult.api.commit();
   const adultAfterXiucai = clone(hAdult.api.getState());
-  // 进入下一年检验生员可主动选赴南京乡试
-  hAdult.api.patchState({ 本年成年续考: false, 铜钱: 800, 白银: 2 });
+  // 进入下一年检验体魄<85回落3点精力 + 生员可主动选赴南京乡试 + 宽裕无债可买田
+  hAdult.api.patchState({ 本年成年续考: false, 负债银: 0, 铜钱: 800, 白银: 5, 体魄: 75 });
   hAdult.api.enterPhase('family');
+  const adultApNormalBody = hAdult.api.getStageAP();
   const adultXiucaiHtml = hAdult.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
   // 检验旧档 importSaveSnapshot 也能自动纠正「民籍·读书子」→「民籍·童生(府试已过)」
   const hLegacySave = createHarness();
@@ -43318,13 +43325,26 @@ function runExamProgressionCraftAndSurvivalAlwaysVisibleRegression() {
       && /data-id="m_rest"/.test(merchHtml),
     adultContinuedExamIdentitySyncAndSingleClean: adultStateSynced.身份.includes('府试已过')
       && importedState.身份.includes('府试已过')
+      && adultApHighBody === 4
+      && adultApNormalBody === 3
       && adultBeforeStatus.includes('功名不改户籍')
+      && adultBeforeHtml.includes('亲族催婚')
+      && singleUrgeEventPresent
+      && /data-id="f_study"/.test(adultBeforeHtml)
       && /data-id="f_retry_exam"/.test(adultBeforeHtml)
+      && /data-id="f_matchmake"/.test(adultBeforeHtml)
+      && /data-id="f_gathering"/.test(adultBeforeHtml)
+      && /data-id="f_repay_now"/.test(adultBeforeHtml)
       && /data-id="f_craft_side"/.test(adultBeforeHtml)
       && !adultBeforeHtml.includes('成家后')
+      && !adultBeforeHtml.includes('可选安排：按自家现钱与体魄酌情搭配')
       && adultAfterXiucai.生员身份 === true
       && adultAfterXiucai.优免启用 === true
+      && adultAfterXiucai.妻室 === true
+      && adultAfterXiucai.负债银 === 1
+      && adultAfterXiucai.文章火候 >= 5
       && /data-id="f_xiangshi"/.test(adultXiucaiHtml)
+      && /data-id="f_buy_land"/.test(adultXiucaiHtml)
       && (hAdult.window.__INV || []).length === 0,
     zeroInvariants: county.inv.length === 0 && prefecture.inv.length === 0
   };

@@ -1978,6 +1978,70 @@
         ]
       });
 
+      if (!S.妻室 && phase === 'family' && (S.年龄 || 25) <= 44) {
+        var urgeDesc = S.功名进阶 === '举人' || S.生员身份
+          ? '你如今已有功名在身，亲族长辈和镇上王媒婆几乎天天登门催婚，今日又领着邻乡殷实人家的庚帖前来提亲。'
+          : ((S.童试层级 || 0) >= 1
+            ? '你已过' + ((S.童试层级 || 0) >= 2 ? '府试' : '县试') + '又到' + (S.年龄 || 30) + '岁年纪，原籍叔伯与媒婆隔三差五托人来催婚，今日递来一户邻村自耕农家的庚帖，说对方看中你读书本分。'
+            : '你已' + (S.年龄 || 30) + '岁仍独身一人，亲戚邻里逢节必催婚。镇上媒婆今日登门说合了一户邻村勤俭人家，问你肯不肯趁早立室成家。');
+        pool.push({
+          id: 'evt_adult_urge_marriage',
+          tag: '岁时催婚',
+          title: '亲族催婚 · 媒婆递来邻乡庚帖',
+          scene: urgeDesc,
+          choices: [
+            {
+              label: '应下这门亲事，备一份薄聘立室成家',
+              cost: '白银-1 或 铜钱-500',
+              effect: '正式成婚（妻带奁产+400文、家族+8），开启夫妻共担家计与育儿人生',
+              can: function (st) { return (st.白银 || 0) >= 1 || (st.铜钱 || 0) >= 500; },
+              why: '白银不足1两且铜钱不足500文',
+              run: function (st, log) {
+                if ((st.白银 || 0) >= 1) {
+                  st.白银 -= 1;
+                } else {
+                  spendCopperSafe(st, 500);
+                }
+                st.妻室 = true;
+                st.婚配路径 = '壮年应媒成婚';
+                st._marriageAtAge = st.年龄 || 30;
+                st.铜钱 = (st.铜钱 || 0) + 400;
+                st.家族 = clamp((st.家族 || 0) + 8, 0, 100);
+                if ((st.年龄 || 30) <= 38 && (st.子数 || 0) === 0 && (st.女数 || 0) === 0) {
+                  st.子数 = 1;
+                  if ((st.年龄 || 30) <= 34) st.女数 = 1;
+                }
+                ensureCast(st, generation);
+                recordChronicle(st, '壮年应媒成家', (st.年龄 || 30) + '岁时应亲族媒妁之言立室成家，夫妻共撑锅火。', generation);
+                log.push(['你应下这门亲事，简礼成婚：妻带奁产铜钱+400、家族+8，自此夫妻携手共担家计。', 'good']);
+              }
+            },
+            {
+              label: '先礼貌留个话头，等考中功名或清掉旧债再正式下聘',
+              cost: '无支出',
+              effect: '家族+2，后续主动「托媒说亲」成算永久+10%',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.家族 = clamp((st.家族 || 0) + 2, 0, 100);
+                st._adultMatchBonus = Math.min(0.30, (st._adultMatchBonus || 0) + 0.10);
+                log.push(['你请媒婆喝了盏粗茶，言明待家底更稳些便正式托她做媒：家族+2，往后主动托媒说亲成算+10%。', 'good']);
+              }
+            },
+            {
+              label: '婉拒媒人，明言自己安心独身过活',
+              cost: '无支出',
+              effect: '体魄+2、家族-1（尊重独身意愿，不强迫成婚）',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 0) + 2, 0, 100);
+                st.家族 = clamp((st.家族 || 0) - 1, 0, 100);
+                log.push(['你坦然谢绝媒人，言明一人过活清静自在；亲戚虽嘀咕两句，也只得由你：体魄+2、家族-1。', 'good']);
+              }
+            }
+          ]
+        });
+      }
+
       if (cast && cast.peer) {
         pool.push({
           id: 'evt_peer_wangxiaoyi_mid',
