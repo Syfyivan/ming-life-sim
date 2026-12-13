@@ -19580,7 +19580,7 @@
         "can": false,
         "why": "时间未到：请到秋试或冬清账中旬办理；当前有120文，所需80文，钱不是这次禁用的原因"
       },
-      "stage": "[html len=9740]"
+      "stage": "[html len=9990]"
     },
     "ready": {
       "action": {
@@ -19653,7 +19653,7 @@
   },
   "examGuaranteeDraftCarryRegression": {
     "spring": {
-      "stage": "[html len=9732]",
+      "stage": "[html len=9984]",
       "status": "[html len=2473]",
       "resolve": "[html len=3787]",
       "post": {
@@ -19796,7 +19796,7 @@
     "ok": true
   },
   "examAttemptBlockedStateRegression": {
-    "stageBefore": "[html len=10219]",
+    "stageBefore": "[html len=10459]",
     "before": "[html len=2521]",
     "action": {
       "can": true,
@@ -19860,11 +19860,11 @@
     },
     "yearEnd": {
       "countyEnd": {
-        "finalStage": "[html len=10691]",
+        "finalStage": "[html len=10931]",
         "举业结局": "县试未冠"
       },
       "prefectureEnd": {
-        "finalStage": "[html len=10699]",
+        "finalStage": "[html len=10939]",
         "举业结局": "府试未冠"
       }
     },
@@ -19883,7 +19883,7 @@
       "ok": true
     },
     "guarantee": {
-      "guaranteeStage": "[html len=9280]",
+      "guaranteeStage": "[html len=9844]",
       "guaranteeResolve": "[html len=3980]",
       "state": {
         "保结进度": 1,
@@ -20260,7 +20260,7 @@
       }
     },
     "yearThreeSpringHead": {
-      "stage": "[html len=9978]",
+      "stage": "[html len=10230]",
       "resolve": "[html len=3785]",
       "status": "[html len=2581]",
       "state": {
@@ -20290,7 +20290,7 @@
       }
     },
     "yearThreeSummerHead": {
-      "stage": "[html len=9982]",
+      "stage": "[html len=10234]",
       "resolve": "[html len=3980]",
       "status": "[html len=2579]",
       "state": {
@@ -21014,7 +21014,7 @@
       "保结进度": 1,
       "文章火候": 4
     },
-    "nextYearStage": "[html len=9862]",
+    "nextYearStage": "[html len=10114]",
     "ok": true
   },
   "examCrossYearHardResetRegression": {
@@ -21329,7 +21329,7 @@
       },
       {
         "phase": "death",
-        "decisions": 31,
+        "decisions": 35,
         "maxVisible": 6,
         "ledgerCount": 105,
         "inv": []
@@ -21540,7 +21540,7 @@
       "本年延婚牵扯": 1
     },
     "yearThreeSpring": {
-      "stage": "[html len=9978]",
+      "stage": "[html len=10230]",
       "resolve": "[html len=3785]",
       "本年保帖底样次数": 1,
       "供读压力": 1,
@@ -21555,7 +21555,7 @@
       ]
     },
     "yearThreeSummer": {
-      "stage": "[html len=9984]",
+      "stage": "[html len=10236]",
       "resolve": "[html len=3980]",
       "statusAfter": "[html len=2585]",
       "本年保帖底样次数": 1,
@@ -40866,8 +40866,8 @@
         "route": "路径五 · 读书应举",
         "phase": "death",
         "age": 59,
-        "silver": 4,
-        "copper": 3715,
+        "silver": 0,
+        "copper": 2720,
         "rice": 1,
         "debt": 0,
         "inv": 0

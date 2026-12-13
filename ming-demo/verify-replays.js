@@ -43563,6 +43563,24 @@ function runV04HighCeilingRoutesRegression() {
   chooseRoute(hMilSave.api, '路径八 · 抗倭投军·疆场立功');
   const milSaveRes = hMilSave.api.importSaveSnapshot(hMilSave.api.exportSaveSnapshot());
 
+  // 5.6) 举业路半耕半读在秋试·上旬也能在页面直接看到“正式找人担保报名”，且推进后必停在秋试·中旬（不再跳过）
+  const hExamGuar = createHarness();
+  hExamGuar.api.setWorldEventsEnabled(false);
+  hExamGuar.api.restartAt16();
+  chooseRoute(hExamGuar.api, '路径五 · 读书应举');
+  hExamGuar.api.patchState({
+    举业年: 3, 举季: 3, 举旬: 1, 举段: 1, 读书方式: '半耕半读',
+    识字: true, 识字层级: 2, 童试层级: 1, 文章火候: 4, 铜钱: 1500, 体魄: 90, 家族: 85,
+    本年馆课次数: 0, 本年半读次数: 2, 本年保帖底样次数: 1, 保结进度: 0
+  });
+  hExamGuar.api.enterPhase('civilExam');
+  const examAutumnUpperHtml = hExamGuar.elements.get('stage').innerHTML.replace(/<template[\s\S]*?<\/template>/g, '');
+  const guaranteeVisibleOnAutumnUpper = examAutumnUpperHtml.includes('data-id="e_guarantee"');
+  hExamGuar.api.pickAction('e_rest');
+  hExamGuar.api.commit();
+  hExamGuar.api.playerNext();
+  const examStoppedAtAutumnMid = hExamGuar.api.getState().举季 === 3 && hExamGuar.api.getState().举旬 === 2;
+
   // 6) 第2代真实世系校验：生员独子重开后，先父已辞世、无虚构长兄、年代绝不倒跳、老父病重事件绝不触发崩溃，且支持从1岁重开幼年！
   const hGen2 = createHarness();
   hGen2.api.setWorldEventsEnabled(false);
@@ -43629,7 +43647,9 @@ function runV04HighCeilingRoutesRegression() {
       && brokeVentureHasPeddle
       && daoCourtFrontVisible
       && !daoHouseholdStatusHtml.includes('商路旧账')
-      && daoHouseholdStatusHtml.includes('修道'),
+      && daoHouseholdStatusHtml.includes('修道')
+      && guaranteeVisibleOnAutumnUpper
+      && examStoppedAtAutumnMid,
     femaleModeAuthenticRoutes: femBirthId.includes('女(孩提)')
       && !femBirthId.includes('佃农子')
       && femSpouseEventsClean

@@ -6211,7 +6211,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
     if (phase === 'civilExam') {
       if (pos.xun === 1) return true;
       if ((pos.season === 3 || pos.season === 4) && pos.xun === 2) {
-        return !S.生员身份 && (S.保结进度 || 0) < 2 && (S.本年馆课次数 || 0) >= 1 && (S.本年保帖底样次数 || 0) >= 1;
+        return !S.生员身份 && (S.保结进度 || 0) < 2 && examStudyTrackReady() && (S.本年保帖底样次数 || 0) >= 1;
       }
       if ((pos.season === 3 || pos.season === 4) && pos.xun === 3) {
         return !S.生员身份 && ((S.保结进度 || 0) >= 1 || (S.本年保结次数 || 0) > 0) && !S.本年下场;
@@ -9115,7 +9115,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         return '本年还有一次机会：到冬清账中旬选“正式找人担保报名”。';
       }
       if ((season.id === 'autumn' || season.id === 'winter') && xun === 2) return '本旬选“正式找人担保报名”。';
-      if ((season.id === 'autumn' || season.id === 'winter') && xun === 1) return '到本季中旬选“正式找人担保报名”。';
+      if ((season.id === 'autumn' || season.id === 'winter') && xun === 1) return '本旬可在下方「常驻安排」栏直接选“正式找人担保报名”，也可结算后到本季中旬再选。';
       return '到秋试中旬，选“正式找人担保报名”。';
     }
     if (code === 'supportCut') return '今年已经断供，本年不能报名。下一年先留好读书钱，再重新办当年材料。';
@@ -9606,7 +9606,15 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       if (isCraftEarn(a) || isAdultExam(a) || isAdultStudy(a) || isAdultMatch(a) || isAdultSocial(a) || isAdultFinance(a)) return false;
       return basicEarnIds.indexOf(a.id || '') >= 0 || actionKind(a) === '挣钱';
     };
-    // 0. 成年/晚年核心人生拓展（读书温文 / 科举冲刺 / 说亲立嗣 / 雅集游历乡约 / 授徒还债置田）
+    // 0. 举业路关键报名门槛卡（准备报名材料 / 正式找人担保报名 / 资格已齐下场考试）永不被6卡上限挤出页面
+    if (phase === 'civilExam') {
+      addFirst(function (a) { return a.id === 'e_guarantee' && a.can !== false; }, all);
+      addFirst(function (a) { return a.id === 'e_guarantee_prep' && a.can !== false; }, all);
+      if (!examAttemptStructuralGapCode()) {
+        addFirst(function (a) { return a.id === 'e_exam' && a.can !== false; }, all);
+      }
+    }
+    // 0.5 成年/晚年核心人生拓展（读书温文 / 科举冲刺 / 说亲立嗣 / 雅集游历乡约 / 授徒还债置田）
     addFirst(isAdultStudy, rawAll);
     addFirst(isAdultExam, rawAll);
     addFirst(isAdultMatch, rawAll);
@@ -16541,6 +16549,18 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
               can: true
             });
           }
+          if (!S.生员身份 && S.保结进度 < 2 && (season.id === 'autumn' || season.id === 'winter') && examStudyTrackReady() && examGuaranteeWindowReady() && examGuaranteeDraftReady()) {
+            A.push({
+              id: 'e_guarantee',
+              name: examGuaranteeActionName(season.id),
+              cost: 1,
+              eff: '尝试逐层推进保结资格链·保结脚费先支80文·未点头则只落人情脚费',
+              desc: examGuaranteeActionDesc(),
+              can: true,
+              why: '',
+              once: true
+            });
+          }
           A.push({ id: 'e_home', name: season.id === 'autumn' ? '回家帮父缓秋里家计' : '回家帮父与缓冲家计', cost: 1, eff: '家族+' + homeFamily + (homeRice > 0 ? ('·存米+' + homeRice) : '') + '·供读压力-1', desc: '这一旬少读一点，先让家里那口锅别翻。', can: true, once: true });
           A.push({ id: 'e_rest', name: '歇息养身', cost: 1, eff: '体魄+5', desc: '别把眼睛和身子先熬坏。', can: true });
         } else if (xun === 2) {
@@ -17441,7 +17461,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
         }
         if (gapCode === 'studyMode') preferredOrder = ['e_tutor', 'e_half', 'e_school', 'e_enroll', 'e_literacy'].concat(preferredOrder);
         else if (gapCode === 'guaranteeDraft') preferredOrder = preferredOrder.concat(['e_guarantee_prep', 'e_literacy']);
-        else if (gapCode === 'guaranteePass') preferredOrder = preferredOrder.concat(['e_guarantee']);
+        else if (gapCode === 'guaranteePass' && xun >= 2) preferredOrder = preferredOrder.concat(['e_guarantee']);
         else if (gapCode === 'studyCount' || gapCode === 'article') preferredOrder = preferredOrder.concat(['e_essay', 'e_copy']);
         else if (gapCode === 'supportCut') preferredOrder = preferredOrder.concat([
           'e_copy',
