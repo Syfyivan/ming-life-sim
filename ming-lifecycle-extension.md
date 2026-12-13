@@ -2,9 +2,9 @@
 
 状态：`design-complete-for-current-scope / research-open`
 
-世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.2`
+世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.3`
 
-配套：`ming-ordinary-life-design.md`、`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-branchset-marriage-householding-23.md`、`ming-military-founding-snapshot.md`。
+配套：`ming-ordinary-life-design.md`、`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-npc-and-macro-decisions.md`、`ming-economy-balance.md`、`ming-historical-sources.md`、`ming-branchset-marriage-householding-23.md`、`ming-military-founding-snapshot.md`。
 
 ---
 
@@ -19,7 +19,7 @@
 ## 二、统一守恒与跨代字段口径
 
 1. **五路共享同一套时间/三币种/镜像/未取得守恒规则**：继续用田亩、存米、白银、铜钱、负债、待结田租和供读旧账承接事实结果。
-2. **父快照唯一源**：统一走 `父快照ID / 父快照类型 / 户籍类型`，避免民籍/军籍在 deep replay 或当前态直切时互相写坏。第二父快照总览见 `ming-military-founding-snapshot.md`，并在生命周期单列（军籍者）承接口径。
+2. **父快照唯一源**：统一走 `父快照ID / 父快照类型 / 户籍类型`，覆盖全部 5 种初代家世（民籍佃农 / 军户 / 殷实自耕户 / 匠籍轮班匠 / 寒门书香），避免民籍/军籍/匠籍在 deep replay 或当前态直切时互相写坏。第二父快照总览见 `ming-military-founding-snapshot.md`，并在生命周期单列（军籍者）承接口径；匠籍年纳班匠折银四钱五分与殷实大户里甲折银同步入账。
 3. **幼年四维底子持续生效**：识字层级、手艺、农事历练、家务历练不仅带入 16 岁立身，还继续影响议亲筹码、成年日常杂支减免、手艺副业、当户核账防赔累与中年抗风险。
 4. **未婚/无子女零穿帮边界**：未婚无子时，`成年生活` 与 `养老` 屏蔽“孩子/诸子/妻儿”文案，改以独身营生、顾念原籍父母兄房与晚年旁支立嗣口径呈现。
 
@@ -31,7 +31,7 @@
 - 玩家随时可选择“暂不成婚·继续营生”，直接进入独身成年生活。
 
 ### 3.2 养家与中年跨年理性平衡
-- 首年按四季三旬真实拆账；跨越中年多年（27–54 岁）时，采用**逐年理性家计平衡**（见 `ming-core-systems-design.md` 第六节）：按当年时代年景计算路线净收、实扣家庭人口口粮与刚性杂支（家务历练高减漏耗、有手艺添农闲贴补）、防陈米霉耗粜米、闲余现钱按 `1000文 = 1两` 自动清旧债或兑整银，并在中途穿插中年世事风波抉择（大水灾荒、双亲重病、东南倭警、置田或债主催契、子女改路分歧），告别“一键跳过十五年”与数值失真。
+- 首年按四季三旬真实拆账；跨越中年多年（27–54 岁）时，采用**逐年理性家计平衡**（见 `ming-core-systems-design.md` 第六节与 `ming-economy-balance.md`）：按当年时代年景计算路线净收、实扣家庭人口口粮与刚性杂支（家务历练高减漏耗、有手艺添农闲贴补、生员/举人享优免、匠籍纳班匠折银）、防陈米霉耗粜米、闲余现钱按 `1000文 = 1两` 自动清旧债或兑整银，并在中途穿插**中年世事风波与大决策**（大水灾荒、双亲重病、东南倭警、稻棉改种权衡、印子钱与典田抉择、宗族联姻议事、生员提学岁考补廪、南京应天府秋闱乡试、夫妻添织机/卧病/岳家借急、儿女教养遗传给第 2 代、以及同龄参照人物王小乙重逢），告别“一键跳过十五年”与数值失真。
 
 ### 3.3 当户、分家与委托营生
 - 按明代江南分家契约习惯，诸子均分田产并单列养老田/口食田；分得薄田可坐成 `分得薄田自耕`、`兄代管薄田`、`书户分得薄田出佃` 或 `出佃收租`。

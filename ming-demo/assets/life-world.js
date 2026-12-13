@@ -231,9 +231,10 @@
         mother: {
           role: '母亲',
           status: '健在',
+          spindleLedger: '独立纺绩私账自理（不并入户主公账）',
           note: isArtisan
-            ? '操持灶下、纺绩并帮手打理作坊杂务，是家中最常周旋柴米的人。'
-            : '操持灶下与纺绩，是家中最常为口粮和衣药周旋的人。'
+            ? '操持灶下、纺绩（母纺私账独立自理）并帮手打理作坊杂务，是家中最常周旋柴米的人。'
+            : '操持灶下与纺绩（母纺私账独立自理，不并入户主公账），是家中最常为口粮和衣药周旋的人。'
         },
         brother: {
           role: '长兄',
@@ -303,7 +304,7 @@
       curGirls += 1;
     }
 
-    // 同步路线关键人物
+    // 同步路线关键人物与第 6 位固定人物：同里同甲同龄参照「王小乙」（走与主角不同的平行人生）
     var route = String(S.路线 || '');
     if (!cast.mentor && route && route !== '未定') {
       if (route.indexOf('留乡佃田') >= 0) {
@@ -316,6 +317,31 @@
         cast.mentor = { name: '徽州族叔', role: '商号领路人', note: '常年跑茶丝水路，口风紧、认现钱，肯带亲侄入行却绝不替人垫赔。' };
       } else if (route.indexOf('读书') >= 0) {
         cast.mentor = { name: '刘塾师', role: '乡馆先生', note: '考了一辈子童试的老秀才，讲章法极细，也最明白寒门供读的苦。' };
+      }
+    }
+    if (!cast.peer && age >= 16 && route && route !== '未定') {
+      var peerPath = route.indexOf('留乡佃田') >= 0
+        ? { track: '入城学徒·布铺伙计', note: '同里同甲同龄人，十六岁进城学布业，少种田却常年守柜看掌柜脸色。' }
+        : (route.indexOf('读书') >= 0
+          ? { track: '留乡佃田·精耕薄田', note: '同里同甲同龄人，十六岁没去考科举，留在圩里种田织布，屋里锅火倒比书房踏实。' }
+          : (route.indexOf('徽商') >= 0
+            ? { track: '乡馆蒙师·苦读童试', note: '同里同甲同龄人，留在乡下读《四书》教蒙童，清苦却不必常年漂泊水路。' }
+            : { track: '随商走货·水路伙计', note: '同里同甲同龄人，跟着运河米茶船跑外埠，见识广但风浪大、回乡少。' }));
+      cast.peer = {
+        name: '王小乙',
+        role: '同里同龄参照',
+        track: peerPath.track,
+        status: '初入行',
+        trust: 60,
+        note: peerPath.note
+      };
+    }
+    if (cast.peer) {
+      if (age >= 50 && cast.peer.status !== '两鬓苍白') {
+        cast.peer.status = '两鬓苍白';
+        cast.peer.note = '走完半生“' + cast.peer.track + '”，各有酸甜余数，偶在村口槐树下吃茶叙旧。';
+      } else if (age >= 32 && cast.peer.status === '初入行') {
+        cast.peer.status = '中年营生';
       }
     }
 
@@ -361,6 +387,9 @@
     }
     if (cast.mentor) {
       rows.push('<li><b>' + esc(cast.mentor.role) + ' · ' + esc(cast.mentor.name) + '</b>：' + esc(cast.mentor.note) + '</li>');
+    }
+    if (cast.peer) {
+      rows.push('<li><b>' + esc(cast.peer.role) + ' · ' + esc(cast.peer.name) + '</b>（' + esc(cast.peer.track) + ' · ' + esc(cast.peer.status) + '）：' + esc(cast.peer.note) + '</li>');
     }
     if (cast.bonds.length) {
       rows.push('<li><b>人情往来记</b>：' + esc(cast.bonds.slice(-4).join('；')) + '</li>');
@@ -1825,12 +1854,179 @@
           ]
         });
       }
+      // ─── 7.9 成年战略大决策与同龄参照「王小乙」平行人生重逢（v0.3）───
+      if ((S.田亩 || 0) >= 3) {
+        pool.push({
+          id: 'evt_macro_crop_switch',
+          tag: '农商大决策',
+          title: '太湖风气渐盛：拨田改种桑棉，还是稳守稻粮？',
+          scene: '明代中后期江南太湖一带“改稻种桑棉”渐成风气：桑叶与木棉卖给市镇织户现钱极厚，但若逢水涝或米价飙升，家里缺了自给口粮便得高价籴米。看着名下这 ' + (S.田亩 || 3) + ' 亩田，你今年如何排大局？',
+          choices: [
+            {
+              label: '拨出两亩改种木棉/桑叶，搏市镇织户现钱',
+              cost: '押注当年气候与米价',
+              effect: climate.id === 'flood' ? '今岁遇涝桑棉受损（仅得铜钱+120，须自备口粮）' : '丰平年大赚市镇现钱（铜钱+460文），但少收自家稻谷',
+              can: function () { return true; },
+              run: function (st, log) {
+                if (climate.id === 'flood') {
+                  st.铜钱 = (st.铜钱 || 0) + 120;
+                  recordChronicle(st, '改种遇涝', '拨田改种木棉桑叶恰逢春涝，收成大减，见识了商品农业风险。', generation);
+                  log.push(['偏巧碰上太湖春涝，棉株泡了水，辛苦一季只换回铜钱+120文：商品农业高收益背后本就藏着天时风险。', 'bad']);
+                } else {
+                  st.铜钱 = (st.铜钱 || 0) + 460;
+                  st.商路门路 = (st.商路门路 || 0) + 1;
+                  recordChronicle(st, '稻棉兼营', '顺应江南市镇风气拨田改种桑棉，换得大笔现钱贴补家计。', generation);
+                  log.push(['秋后木棉与桑叶卖给镇上布商，实打实数回铜钱+460文，顺带摸熟了市镇行情（商路门路+1）。', 'good']);
+                }
+              }
+            },
+            {
+              label: '稳守祖法精耕稻麦，先保全家口粮不求人',
+              cost: '放弃桑棉高价现钱',
+              effect: '存米+2石、农事更扎实，荒年心里不慌',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.存米 = (st.存米 || 0) + 2;
+                st.农事历练 = Math.min(6, (st.农事历练 || 0) + 1);
+                recordChronicle(st, '稳守稻粮', '不随市面追风改种，踏实精耕稻麦多存两石自家口粮。', generation);
+                log.push(['你摇摇头：“手里有粮，米价涨到天上也不慌。”实收存米+2石、农事更稳。', 'good']);
+              }
+            }
+          ]
+        });
+      }
+
+      pool.push({
+        id: 'evt_macro_usury_or_pawn',
+        tag: '借贷大决策',
+        title: '钱铺放“九出十三归”印子钱：借银周转还是守本自熬？',
+        scene: '镇上钱铺掌柜放出风声，愿凭乡邻田契作保借出整银二两周转（实借二两、立据记债三两，俗称“印子钱”）。手头多二两活银能立刻扩业、买农具或应付急用，但利滚利压上田面也是江南农户破家最快的滑坡。',
+        choices: [
+          {
+            label: '咬牙签借据拿整银二两应急/扩业（负债+3两）',
+            cost: '负债银+3两（高利）',
+            effect: '立刻落袋白银+2两，但往后多年须从家计逐两填债',
+            can: function (st) { return (st.负债银 || 0) < 8; },
+            why: '旧债已重，钱铺拒放高利贷',
+            run: function (st, log) {
+              st.白银 = (st.白银 || 0) + 2;
+              st.负债银 = Math.round(((st.负债银 || 0) + 3) * 10) / 10;
+              recordChronicle(st, '借印子钱', '为应急周转在镇上钱铺借高利白银二两、立据记债三两。', generation);
+              log.push(['白花花二两纹银落了袋，借据上却白纸黑字写着三两本息：白银+2两、负债银+3两。', 'bad']);
+            }
+          },
+          {
+            label: '婉拒高利印子钱，量入为出硬守家底',
+            cost: '无现银入账',
+            effect: '不背高利债、家族口碑+4、体魄+2',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
+              st.体魄 = clamp((st.体魄 || 0) + 2, 0, 100);
+              log.push(['你见过太多邻户沾了印子钱丢掉田面的惨状，转身离了钱铺：守住家底，家族+4、体魄+2。', 'good']);
+            }
+          }
+        ]
+      });
+
+      pool.push({
+        id: 'evt_macro_clan_council',
+        tag: '宗族大事',
+        title: '族长召议重修祠堂兼扩充宗族义田义塾',
+        scene: '秋祭之后，族长在祠堂召齐各房头商议：重修漏雨祠堂并添置几亩族中义田，日后收益专供族内贫寒子弟免束脩入义塾。各房出钱出力全凭自愿，但在宗族里的体面与话语权，往往就看这一回。',
+        choices: [
+          {
+            label: '慷慨捐铜钱三百文（或存米一石）助建义田义塾',
+            cost: '铜钱-300（或存米-1）',
+            effect: '家族声望+10、家传书香+1，大幅稳固后辈进宗族义塾之资',
+            can: function (st) { return (st.铜钱 || 0) >= 300 || (st.存米 || 0) >= 1; },
+            why: '铜钱不足300文且存米不足1石',
+            run: function (st, log) {
+              if (spendCopperSafe(st, 300)) {
+                log.push(['你当场认捐三百文入族中义田公账，族老连声称赞：铜钱-300、家族+10、家传书香+1。', 'good']);
+              } else {
+                spendRiceSafe(st, 1);
+                log.push(['你捐出一石新米充作义塾束脩粮，族中上下刮目相看：存米-1、家族+10、家传书香+1。', 'good']);
+              }
+              st.家族 = clamp((st.家族 || 0) + 10, 0, 100);
+              st.家传书香 = (st.家传书香 || 0) + 1;
+              recordChronicle(st, '捐助义塾', '宗族扩建义田义塾时慷慨解囊，既厚族望亦泽被后辈。', generation);
+            }
+          },
+          {
+            label: '不硬充大户，自告奋勇替祠堂核账监工出力',
+            cost: '体魄-4',
+            effect: S.识字 ? '识字懂账赢得全族敬重（家族+7）' : '出力搬砖监工得家族+4',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.体魄 = clamp((st.体魄 || 0) - 4, 0, 100);
+              var fg = st.识字 ? 7 : 4;
+              st.家族 = clamp((st.家族 || 0) + fg, 0, 100);
+              log.push([st.识字 ? '你替祠堂把砖瓦工料账算得一清二楚，省下不少虚报：体魄-4、家族+7。' : '你撸起袖子连帮五天搬砖砌墙，族里都记你实诚：体魄-4、家族+4。', 'good']);
+            }
+          },
+          {
+            label: '实言自家锅火紧巴，只随例行祭拜不出份子',
+            cost: '无支出',
+            effect: '保住自家现金与存米，家族-2',
+            can: function () { return true; },
+            run: function (st, log) {
+              st.家族 = clamp((st.家族 || 0) - 2, 0, 100);
+              log.push(['你如实说明自家账紧，族长虽无责备，几家殷实堂房神色却淡了些：家族-2。', 'bad']);
+            }
+          }
+        ]
+      });
+
+      if (cast && cast.peer) {
+        pool.push({
+          id: 'evt_peer_wangxiaoyi_mid',
+          tag: '同龄参照',
+          title: '镇上茶肆偶遇同里同龄人王小乙',
+          scene: '昔日同里同甲的王小乙与你同龄，十六岁那年他走了「' + cast.peer.track + '」。如今两人都过而立，在镇上小茶肆对坐一壶粗茶，说起这些年各自撞过的坎、错过的机缘，并无谁高谁低，只有两条活路各自沉甸甸的实账。席间他提及手里正缺一笔二百文急周转，也愿把他那一行摸熟的门道讲给你听。',
+          choices: [
+            {
+              label: '拿出二百文仗义帮他周转，顺带请教他那行的门路',
+              cost: '铜钱-200',
+              effect: '城里/商路门路+1、家族+4，留下一段半生深交（晚年回响）',
+              can: function (st) { return (st.铜钱 || 0) >= 200; },
+              why: '铜钱不足200文',
+              run: function (st, log) {
+                spendCopperSafe(st, 200);
+                st.城里门路 = (st.城里门路 || 0) + 1;
+                st.家族 = clamp((st.家族 || 0) + 4, 0, 100);
+                st._helpedWangXiaoyi = true;
+                if (st._cast && st._cast.peer) {
+                  st._cast.peer.trust = clamp((st._cast.peer.trust || 60) + 20, 0, 100);
+                }
+                recordChronicle(st, '周济王小乙', '中年与走「' + cast.peer.track + '」的同龄人王小乙重逢，出二百文助其周转并互换门道。', generation);
+                log.push(['你数出二百文推过茶桌，王小乙郑重记下并把他这些年看行情防坑的窍门倾囊相授：铜钱-200、城里门路+1、家族+4。', 'good']);
+              }
+            },
+            {
+              label: '各自吐露甘苦、互道珍重，不谈银钱往来',
+              cost: '无支出',
+              effect: '保住现钱，体魄+3、家族+2',
+              can: function () { return true; },
+              run: function (st, log) {
+                st.体魄 = clamp((st.体魄 || 0) + 3, 0, 100);
+                st.家族 = clamp((st.家族 || 0) + 2, 0, 100);
+                log.push(['一壶粗茶喝到日头偏西，两人各自拎着篮子回各自的日子里去：体魄+3、家族+2。', 'good']);
+              }
+            }
+          ]
+        });
+      }
     }
 
     // ─── 8. 晚年（elder）故人重逢与回响 ───
     if (phase === 'elder') {
       var reunionTitle, reunionScene, reunionSilver = 0, reunionCopper = 0, reunionRice = 0;
-      if (S._helpedMerchantClient) {
+      if (S._helpedWangXiaoyi && cast && cast.peer) {
+        reunionTitle = '同龄故人王小乙白发登门还当年茶肆情';
+        reunionScene = '当年走「' + cast.peer.track + '」的同里同龄人王小乙如今也已两鬓霜白。趁重阳风清，他特意提着一坛绍兴黄酒、捧着三百五十文铜钱来寻你：“当年茶肆里你那二百文帮我顶过了一关，今日两个老伙计再喝一碗，不算谁赢了谁，都算熬过来了。”';
+        reunionCopper = 350;
+      } else if (S._helpedMerchantClient) {
         reunionTitle = '苏州老主顾后人千里还旧银';
         reunionScene = '当年遭火灾向你赊过货的苏州布商早已过世，他儿子如今把铺子重振起来，竟按旧账簿一路寻到江南乡下，捧着二两白银和一盒点心登门还当年雪中送炭之情。';
         reunionSilver = 2;
@@ -1932,15 +2128,16 @@
     var tian = Math.max(0, Number(S.田亩 || 0));
 
     if (route.indexOf('留乡佃田') >= 0 || S.委托营生 === '分得薄田自耕') {
-      // 明代江南 3~4 亩薄田：单身净产约 1~2 石，夫妻共耕+半大儿女帮农可收 2~4 石自给口粮
-      var effectiveMu = Math.max(2, Math.min(8, tian || 3));
-      var baseRice = Math.max(1, Math.min(4, Math.floor(effectiveMu * 0.42)));
-      var familyFarmRice = (S.妻室 ? 1 : 0) + ((kids > 0 && Number(S.年龄 || 30) >= 36) ? 1 : 0);
+      // 明代江南薄田扣完地租/官粮后净余有限：普通 3~4 亩佃户胜在口粮稳当、不易饿肚，但现银积累慢于商/匠；
+      // 唯有自有 8 亩以上的殷实自耕户才能连年多留余粮换银。
+      var effectiveMu = Math.max(2, Math.min(10, tian || 3));
+      var baseRice = Math.max(1, Math.min(2, Math.floor(effectiveMu * 0.35))) + (effectiveMu >= 8 ? 1 : 0);
+      var familyFarmRice = (S.妻室 && Number(S.年龄 || 30) >= 36 && kids > 0) ? 1 : 0;
       riceIn = Math.max(1, baseRice + familyFarmRice + climate.riceMod + wifeRice);
-      copperIn = 420 + Math.round(climate.copperMod * 0.5) + wifeCopper + Math.round(grownKidsHelpCopper * 0.5) + (effectiveMu > 4 ? (effectiveMu - 4) * 110 : 0);
-      if (policy === '挣钱') copperIn += 100;
+      copperIn = 280 + Math.round(climate.copperMod * 0.5) + wifeCopper + Math.round(grownKidsHelpCopper * 0.45) + (effectiveMu > 5 ? (effectiveMu - 5) * 90 : 0);
+      if (policy === '挣钱') copperIn += 90;
     } else if (route.indexOf('受雇') >= 0) {
-      // 雇工靠工钱买米过活：正常年纯工钱约 1460~1760 文，配妻室纺绩与半大子女帮工可稳住温饱
+      // 雇工靠工钱买米过活：正常年纯工钱约 1480~1760 文，配妻室纺绩与半大子女帮工可稳住温饱
       copperIn = 1480 + climate.copperMod + wifeCopper + grownKidsHelpCopper + (S.技艺 !== '无' ? 180 : 0) + ((S.雇工历练 || 0) >= 3 ? 120 : 0);
       riceIn = (tian > 0 ? 1 : 0) + wifeRice;
     } else if (route.indexOf('入城学徒') >= 0) {
@@ -1948,9 +2145,9 @@
       copperIn = (settledShop ? 1700 : 1480) + climate.copperMod + wifeCopper + grownKidsHelpCopper + (S.识字 ? 140 : 0);
       riceIn = (S.委托租谷 > 0 ? Math.min(2, S.委托租谷) : 0) + wifeRice;
     } else if (route.indexOf('徽商') >= 0) {
-      // 商路波动更大：丰平年赚得多，倭警/灾年易滞账
-      var merchSwing = climate.id === 'wokou' ? -340 : (climate.id === 'bumper' ? 360 : 0);
-      copperIn = 1700 + merchSwing + climate.copperMod + wifeCopper + grownKidsHelpCopper + Math.min(360, (S.商信誉 || 0) * 45);
+      // 商路波动更大：丰平年回现显著高于农路，倭警/灾年易滞账
+      var merchSwing = climate.id === 'wokou' ? -360 : (climate.id === 'bumper' ? 460 : 0);
+      copperIn = 1860 + merchSwing + climate.copperMod + wifeCopper + grownKidsHelpCopper + Math.min(380, (S.商信誉 || 0) * 50);
       riceIn = (S.委托租谷 > 0 ? Math.min(2, S.委托租谷) : 0) + wifeRice;
       // 商路若账上有未回款，正常年份偶可追回 1 两
       if ((S.未回款银 || 0) > 0 && hashNum(worldSeedOf(S, generation) + '|rec|' + S.年龄) < 0.35) {

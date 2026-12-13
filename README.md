@@ -13,6 +13,8 @@
 - `ming-multigen-ledger-*.md`：多代账本样板
 - `ming-lifecycle-extension.md`：全生命周期延伸设计
 - `ming-core-systems-design.md`：分龄主体权、5 种初代家世、家境三档与义塾、识字三阶、四维属性全周期效用与不婚边界权威规范
+- `ming-npc-and-macro-decisions.md`：成年期 L0/L1/L2 决策分层、五路宏观战略矩阵、母亲独立纺绩私账与同龄参照王小乙 NPC 状态机规范
+- `ming-economy-balance.md` + `ming-demo/data/economy-config.json`：独立经济与概率配置总表，配 `npm run verify:balance` 100 局蒙特卡洛平衡报告
 - `ming-historical-sources.md`：嘉靖—万历江南制度、物价、米价、科举解额与基层教育史料核查专卷
 - `ming-design-completion-contract.md`：文字版设计冻结范围与首个像素制作切片（已实现初版）
 

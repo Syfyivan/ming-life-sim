@@ -2,9 +2,9 @@
 
 状态：`design-complete-for-current-scope / research-open`
 
-世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.2`
+世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.3`
 
-配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-military-path-3-apprentice.md`、`ming-multigen-ledger-3-apprentice.md`。
+配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-npc-and-macro-decisions.md`、`ming-economy-balance.md`、`ming-military-path-3-apprentice.md`、`ming-multigen-ledger-3-apprentice.md`。
 
 ---
 
@@ -17,6 +17,7 @@
 - **家境与家族关系**：家族关系与现钱影响请中人、找保人的成算与垫付压力；贫苦家入店前允许先做城里零工攒手续钱（严防死锁）。
 - **识字三阶**：实用杂字（1 级）以上上手认货抄账快；蒙学开蒙（2 级）更易获掌柜准许旁听总账。
 - **手艺与家务历练**：幼年已有手艺根底者更易赢得师傅器重（授艺起步更稳）；家务麻利则在照管铺面与成年持家时显著减耗。
+- **五种初代家世差异（v0.3）**：`匠籍手艺户`从小耳濡目染、自带家传手艺底子最易早出师；`寒门书香户`蒙学开蒙上手算盘抄账最快；`殷实自耕户`投师拜礼与保人更从容；`军户`说合时需额外稳住原籍供养口风。
 
 ## 三、关键人物与独立主体权
 

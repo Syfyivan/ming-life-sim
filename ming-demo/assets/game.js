@@ -7591,10 +7591,10 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
           id: 'c_study3',
           name: '代核账册·温书',
           cost: 1,
-          eff: litProg < 4 ? '铜钱+50·识字进度+1' : '铜钱+50（识字已满4/4）',
+          eff: litProg < 4 ? '铜钱+50·识字进度+1' : '铜钱+50（幼年蒙学已满4/4；16岁进举业后再磨文章火候）',
           desc: litProg < 4
             ? '凭蒙学开蒙底子帮铺面或里甲核账抄单，一边挣润笔、一边把识字底子磨到4/4封顶！'
-            : '识字底子已满4/4（题样已熟），替铺面里甲核账仍可稳挣50文润笔。',
+            : '幼年童蒙识字已达上限4/4（16岁选「读书应举」后，再靠塾馆评文磨「文章火候」冲击县试/府试/院试与乡试）；眼下替铺面核账可稳挣50文攒束脩。',
           can: true
         });
       } else if (litLvl === 1) {
@@ -7675,7 +7675,7 @@ function applySeasonalElderFriction(log, stepLabel, season, xun, picked) {
       : (litLvl === 1 ? 45 : Math.max(Math.round(lit / 4 * 100), Math.round(zazi / 3 * 40)));
     var litTip = litLvl >= 2
       ? (lit >= 4
-        ? '已达上限4/4（题样已熟）：16岁举业童试识字加成已满，代书继续稳挣润笔'
+        ? '幼年童蒙已达上限4/4（童试识字加成已满）；16岁选「读书应举」后，再靠塾馆评文磨「文章火候」冲击县试/府试/院试与乡试'
         : (lit >= 3
           ? '已能看题样（3/4）：再温书/代书1次即满4/4封顶，举业童试加成拉满'
           : '已开蒙（2/4·三百千底子）：代书可继续进修到4/4，在16岁举业童试给真实加成'))

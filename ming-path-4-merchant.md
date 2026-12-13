@@ -2,9 +2,9 @@
 
 状态：`design-complete-for-current-scope / research-open`
 
-世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.2`
+世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.3`
 
-配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-military-path-4-merchant.md`、`ming-multigen-ledger-4-merchant.md`。
+配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-npc-and-macro-decisions.md`、`ming-economy-balance.md`、`ming-military-path-4-merchant.md`、`ming-multigen-ledger-4-merchant.md`。
 
 ---
 
@@ -17,6 +17,7 @@
 - **家境与家族关系**：家族关系决定能否顺利入族叔商号与获批试本口风；宽裕家可更早拿出独立试本银。
 - **识字三阶**：实用杂字（1 级）以上能核对水脚、牙帖与客账防吃生亏；蒙学开蒙（2 级）在商号大账房与亦贾亦儒供读衔接上优势更明显。
 - **手艺与家务历练**：家务麻利者在常年聚少离多时能减少家庭后方杂耗；手艺在商路阻运（如倭警海禁）时可作为保底退路。
+- **五种初代家世差异（v0.3）**：`殷实自耕户`余银厚实最易度过前两年垫本关口；`匠籍手艺户`熟悉市镇行情与工料价，但须防班匠银与货款两头挤现钱；`寒门书香户`本薄但懂字墨算账，走“亦贾亦儒”账房商路顺手；`军户`回钱压力更紧。
 
 ## 三、关键人物与独立主体权
 

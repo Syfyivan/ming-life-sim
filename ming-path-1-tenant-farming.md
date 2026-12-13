@@ -2,9 +2,9 @@
 
 状态：`design-complete-for-current-scope / research-open`
 
-世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.2`
+世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.3`
 
-配套：`ming-paths-shared-baseline.md`（共同父快照与全局不变量）、`ming-core-systems-design.md`（家境/识字三阶/四维能力全周期效用）、`ming-military-path-1-tenant-farming.md`（军籍版正文）、`ming-multigen-ledger-1-tenant-farming.md`（多代账本）。
+配套：`ming-paths-shared-baseline.md`（共同父快照与 5 家世总表）、`ming-core-systems-design.md`（家境/识字三阶/四维能力全周期效用）、`ming-npc-and-macro-decisions.md`（大决策与 NPC 关系网）、`ming-economy-balance.md`（数值平衡表）、`ming-military-path-1-tenant-farming.md`（军籍版正文）、`ming-multigen-ledger-1-tenant-farming.md`（多代账本）。
 
 ---
 
@@ -19,6 +19,7 @@
 - **手艺（篾木泥水）**：农闲冬夏解锁手艺副业挣现钱，不伤农时且弥补丰歉波动。
 - **农事历练**：满 3 次起手熟谙水口插秧，满 6 次农活娴熟，灾年抗减产能力更稳。
 - **家务历练**：满 3 次起手在养家/当户阶段降低锅火与岁修漏耗，议亲更受女方家看重。
+- **五种初代家世差异（v0.3）**：`殷实自耕户`（10 亩宽裕起手）抗旱涝底子厚但重役年里甲折银更重；`匠籍手艺户`（仅 2 亩）单靠耕田易紧巴，须靠农闲手艺副业抵班匠折银；`寒门书香户`体魄偏弱但识字懂账不怕吃量谷暗亏；`军户`持续承受军装盘缠外流。
 
 ## 三、关键人物与独立主体权
 

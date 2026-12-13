@@ -2,9 +2,9 @@
 
 状态：`design-complete-for-current-scope / research-open`
 
-世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.2`
+世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.3`
 
-配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-military-path-2-wage-labor.md`、`ming-multigen-ledger-2-wage-labor.md`。
+配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-npc-and-macro-decisions.md`、`ming-economy-balance.md`、`ming-military-path-2-wage-labor.md`、`ming-multigen-ledger-2-wage-labor.md`。
 
 ---
 
@@ -18,6 +18,7 @@
 - **识字三阶**：实用杂字（1 级）以上可当场核清工期与账单，遭遇东家借故扣钱时更能有理有据讨回。
 - **手艺（篾木泥水）**：农闲失工期能转接手艺零活，显著缓和冬春断工风险。
 - **体魄与家务历练**：体魄直接决定能否扛住河工抢险等高价险活；家务历练高在成年后半生降低家里日常零耗、稳住议亲与居家账。
+- **五种初代家世差异（v0.3）**：`匠籍手艺户`自带篾木手艺最易接高价熟活（仍须年纳班匠银）；`殷实自耕户`体魄与余银宽裕可作过渡攒本；`寒门书香户`体魄偏弱宜靠识字替工头核工账而非硬卖苦力；`军户`挣得现钱常须优先顶原籍军装盘缠。
 
 ## 三、关键人物与独立主体权
 

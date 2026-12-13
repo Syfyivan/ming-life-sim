@@ -1,8 +1,8 @@
 # 明代人生模拟 · 设计完成契约
 
-状态：`design-complete-for-current-scope`
+状态：`design-complete-for-current-scope`（世界版本 `scenario.cn.ming.1550-1600.jiangnan.v0.3`）
 
-本契约只判断当前正式范围的设计是否齐备，不把地图、美术、更多出生家庭或完整商品化内容伪装成现成功能。当前正式范围是两个父快照样本、五条立身路线、完整单代生命周期与下一代承接。
+本契约只判断当前正式范围的设计是否齐备，不把完整商业化美术音频、女性完整视角或多人同县伪装成现成功能。当前正式范围已包含：**2 套标准回放父快照基线（民籍佃农 / 卫所军户，含独立军籍正文与多代账本）+ 3 套扩展初代家世（殷实自耕户[宽裕] / 匠籍轮班匠[班匠折银] / 寒门书香户）共 5 种初代开局**、五条立身路线、完整单代生命周期与下一代承接，以及第五节定义的**像素版首个垂直切片**（[ming-pixel/index.html](./ming-pixel/index.html)）。
 
 ## 一、完成范围
 
@@ -29,7 +29,7 @@
 
 ## 四、变更纪律
 
-任何设计变更都要同时检查：权威 Markdown、`ming-demo/assets/game.js`、`ming-demo/design-doc-specs.js` 与相应回放。若只改文字而没有状态或测试，必须标为说明修订；若改变资源、概率或承继，必须新增或更新回放后才能宣称完成。
+任何设计变更都要同时检查：权威 Markdown（含 `ming-core-systems-design.md`、`ming-npc-and-macro-decisions.md`、`ming-economy-balance.md`、`ming-historical-sources.md`）、数据配置表 `ming-demo/data/economy-config.json`、`ming-demo/assets/game.js`、`ming-demo/design-doc-specs.js` 与相应回放。若只改文字而没有状态或测试，必须标为说明修订；若改变资源、概率或承继，必须新增或更新回放后才能宣称完成。
 
 ## 五、像素制作首个切片
 

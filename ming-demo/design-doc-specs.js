@@ -181,6 +181,36 @@ const REQUIRED_DESIGN_DOCS = [
     ]
   },
   {
+    file: 'ming-npc-and-macro-decisions.md',
+    mustInclude: [
+      'L0 底层守恒细账',
+      'L2 成年战略大决策',
+      '王小乙',
+      '独立纺绩私账',
+      '防反模式红线'
+    ]
+  },
+  {
+    file: 'ming-economy-balance.md',
+    mustInclude: [
+      'economy-config.json',
+      '100 局',
+      '蒙特卡洛',
+      '留乡佃田',
+      '徽商商路'
+    ]
+  },
+  {
+    file: 'ming-historical-sources.md',
+    mustInclude: [
+      '嘉靖四十一年',
+      '班匠折银',
+      '一条鞭法',
+      '南直隶应天府乡试',
+      'Evelyn S. Rawski'
+    ]
+  },
+  {
     file: 'ming-design-completion-contract.md',
     mustInclude: [
       'design-complete-for-current-scope',

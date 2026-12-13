@@ -42939,7 +42939,9 @@ function runDesignDeliverablesSyncRegression() {
   ];
   const routesSynced = routeFiles.every((file) => {
     const body = readTextIfExists(path.join(DESIGN_DOC_ROOT, file)) || '';
-    return body.includes('scenario.cn.ming.1550-1600.jiangnan.v0.2') && body.includes('ming-core-systems-design.md');
+    return /scenario\.cn\.ming\.1550-1600\.jiangnan\.v0\.[23]/.test(body)
+      && body.includes('ming-core-systems-design.md')
+      && body.includes('五种初代家世差异');
   });
   const checks = {
     coreSpecComplete: containsAll(coreSpec, ['分龄操作主体', '家境三档', '宗族义塾', '识字三阶', '实用杂字', '幼年四维属性全周期效用', '不婚与无子女边界']),
@@ -43106,10 +43108,21 @@ function runV03ExpansionAndPixelSliceRegression() {
   hGen2.api.restartFromCarry({ 父快照ID: 'jiangnan_farmer_second_son', 父快照类型: '江南民籍次子', 户籍类型: '民籍', 白银: 2, 铜钱: 800, 存米: 3, 田亩: 4, 负债银: 0, 家族: 65, _heirPrep: marriedMid._heirPrep }, 2);
   const gen2State = hGen2.api.getState();
 
-  // 4. 史料考据专卷 + 像素版首个垂直切片契约公式校验
+  // 4. 史料考据专卷 + 成年大决策与 NPC 关系网 + 独立数值配置总表 + 像素版首个垂直切片契约公式校验
   const repoRoot = path.resolve(__dirname, '..');
   const histDocOk = fs.existsSync(path.join(repoRoot, 'ming-historical-sources.md'))
     && fs.readFileSync(path.join(repoRoot, 'ming-historical-sources.md'), 'utf8').includes('嘉靖四十一年');
+  const npcMacroDocOk = fs.existsSync(path.join(repoRoot, 'ming-npc-and-macro-decisions.md'))
+    && fs.readFileSync(path.join(repoRoot, 'ming-npc-and-macro-decisions.md'), 'utf8').includes('王小乙');
+  const econBalanceOk = fs.existsSync(path.join(repoRoot, 'ming-economy-balance.md'))
+    && fs.existsSync(path.join(repoRoot, 'ming-demo', 'data', 'economy-config.json'))
+    && JSON.parse(fs.readFileSync(path.join(repoRoot, 'ming-demo', 'data', 'economy-config.json'), 'utf8')).foundingHouseholds.length === 5;
+  const peerCast = worldMod.ensureCast(Object.assign({}, singleXiucai), 1);
+  const wangXiaoyiAndMacroPresent = !!(peerCast && peerCast.peer && peerCast.peer.name === '王小乙')
+    && singleIds.includes('evt_peer_wangxiaoyi_mid')
+    && singleIds.includes('evt_macro_crop_switch')
+    && singleIds.includes('evt_macro_usury_or_pawn')
+    && singleIds.includes('evt_macro_clan_council');
   const pixelEngine = require(path.join(repoRoot, 'ming-pixel', 'assets', 'pixel-engine.js'));
   const psSell = pixelEngine.createInitialState({ mode: 'quick16', rice: 2, copper: 600, silver: 1, body: 70 });
   pixelEngine.selectDraftAction(psSell, 'sp_self_plant'); pixelEngine.commitSeason(psSell);
@@ -43140,6 +43153,7 @@ function runV03ExpansionAndPixelSliceRegression() {
     marriedSpouseParentingAndOriginEventsPresent: ['evt_spouse_loom', 'evt_spouse_illness', 'evt_spouse_inlaws', 'evt_parenting_educate', 'evt_parenting_daughter', 'evt_origin_artisan_banjiang', 'evt_origin_landowner_levy', 'evt_origin_scholar_books'].every((id) => marriedIds.includes(id)),
     heirPrepTransferredToGen2: !!(marriedMid._heirPrep && marriedMid._heirPrep.study === 1 && gen2State.识字进度 >= 2),
     historicalSourcesDocVerified: histDocOk,
+    npcMacroAndEconomyConfigVerified: npcMacroDocOk && econBalanceOk && wangXiaoyiAndMacroPresent,
     pixelFirstSliceContractMathOk: psSell._winterAudit.riceBeforeFood === 4
       && psQuote._winterAudit.riceBeforeFood === 5
       && psQuote._winterAudit.copperBeforeFood === cBeforeQuote

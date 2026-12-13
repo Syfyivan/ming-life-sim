@@ -2,7 +2,7 @@
 
 更新时间：2026-12-13
 
-> 2026-12 v0.3 全面收口说明：已完成权威核心规范 [ming-core-systems-design.md](./ming-core-systems-design.md)（分龄主体权、5 种初代明代江南开局家世含民/军/匠籍与三档家境、宗族义塾、识字三阶、幼年四维属性全周期效用与不婚零穿帮）、史料考据专卷 [ming-historical-sources.md](./ming-historical-sources.md)（嘉靖四十一年班匠折银、一条鞭法、米价区间与南直隶乡试文献核查）、完整文字版中年扩展（生员岁考补廪/南京应天府乡试、夫妻互动与儿女教养遗传第 2 代），并按契约第五节实装了可走动江南像素首切片 [ming-pixel/index.html](./ming-pixel/index.html)（`npm run verify:pixel` 全通过），线上 GitHub Pages 已公开部署。
+> 2026-12 v0.3 全面收口说明：已完成权威核心规范 [ming-core-systems-design.md](./ming-core-systems-design.md)（分龄主体权、5 种初代明代江南开局家世含民/军/匠籍与三档家境、宗族义塾、识字三阶、幼年四维属性全周期效用与不婚零穿帮）、成年大决策与 NPC 关系网设计 [ming-npc-and-macro-decisions.md](./ming-npc-and-macro-decisions.md)（L0/L1/L2 分层、五路宏观战略、同龄参照王小乙与母亲独立纺绩私账）、独立数值配置与 100 局蒙特卡洛平衡报告 [ming-economy-balance.md](./ming-economy-balance.md) + `ming-demo/data/economy-config.json`（`npm run verify:balance`）、史料考据专卷 [ming-historical-sources.md](./ming-historical-sources.md)（嘉靖四十一年班匠折银、一条鞭法、米价区间与南直隶乡试文献核查）、完整文字版中年扩展（生员岁考补廪/南京应天府乡试、夫妻互动与儿女教养遗传第 2 代），并按契约第五节实装了可走动江南像素首切片 [ming-pixel/index.html](./ming-pixel/index.html)（`npm run verify:pixel` 全通过），全库核心文档口径已统一至 `v0.3` 并部署至公开 GitHub Pages。
 
 ## 项目定位
 

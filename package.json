@@ -4,10 +4,11 @@
   "private": true,
   "description": "明代普通人一生文字模拟与设计文档",
   "scripts": {
-    "check:syntax": "node --check ming-demo/assets/storage.js && node --check ming-demo/assets/life-world.js && node --check ming-demo/assets/game.js && node --check ming-demo/verify-replays.js && node --check ming-demo/lineage-fixtures.js && node --check ming-demo/design-doc-specs.js && node --check ming-demo/serve.js && node --check ming-pixel/assets/pixel-engine.js && node --check ming-pixel/assets/pixel-canvas.js && node --check ming-pixel/verify-pixel.js",
+    "check:syntax": "node --check ming-demo/assets/storage.js && node --check ming-demo/assets/life-world.js && node --check ming-demo/assets/game.js && node --check ming-demo/verify-replays.js && node --check ming-demo/lineage-fixtures.js && node --check ming-demo/design-doc-specs.js && node --check ming-demo/serve.js && node --check ming-demo/scripts/balance-audit.js && node --check ming-pixel/assets/pixel-engine.js && node --check ming-pixel/assets/pixel-canvas.js && node --check ming-pixel/verify-pixel.js",
     "verify": "node ming-demo/verify-replays.js --suite current-workflow-closure --compact",
     "verify:required": "node ming-demo/verify-replays.js --suite required --compact",
     "verify:pixel": "node ming-pixel/verify-pixel.js",
+    "verify:balance": "node ming-demo/scripts/balance-audit.js",
     "verify:all": "node ming-demo/verify-replays.js --compact",
     "verify:list": "node ming-demo/verify-replays.js --list",
     "serve": "node ming-demo/serve.js"

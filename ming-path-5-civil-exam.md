@@ -2,9 +2,9 @@
 
 状态：`design-complete-for-current-scope / research-open`
 
-世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.2`
+世界版本：`scenario.cn.ming.1550-1600.jiangnan.v0.3`
 
-配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-military-path-5-civil-exam.md`、`ming-multigen-ledger-5-civil-exam.md`。
+配套：`ming-paths-shared-baseline.md`、`ming-core-systems-design.md`、`ming-npc-and-macro-decisions.md`、`ming-economy-balance.md`、`ming-historical-sources.md`、`ming-military-path-5-civil-exam.md`、`ming-multigen-ledger-5-civil-exam.md`。
 
 ---
 
@@ -19,6 +19,8 @@
   - **实用杂字（1 级）**：仅认得日用账目杂字，仍须在首年举业补足经书识字与投塾根底，节奏明显慢于蒙学出身。
   - **未识字（0 级）**：虽不禁止选择此路，但起手须先花钱花精力开蒙补底，极易在第一年就被供读与保结门槛卡在场外。
 - **家境与宗族**：宽裕家更能承受连续数年纯投入；窘迫家更依赖半耕半读、抄写自筹与家里续供回话。
+- **五种初代家世差异（v0.3）**：`殷实自耕户`是江南最能稳供童试举业的中产起点；`寒门书香户`自带家传书香与蒙学起步省去半程束脩，但一两旧债与薄产随时逼近断供；`匠籍手艺户`可凭幼年手艺在抄书/手艺补贴中额外挣现钱缓解供读（须兼缴班匠折银）；`军户`军装盘缠与束脩正面争钱。
+- **童试之后（v0.3 进阶线）**：考中生员后，中年触发 **提学道三年岁考（一等补廪膳生，岁享廪米）** 与 **秋闱赴南京江南贡院应天府乡试**（依史实 3%–5% 严酷解额比例，中举免正杂差徭、落第坐馆课徒）。
 
 ## 三、关键人物与独立主体权
 
