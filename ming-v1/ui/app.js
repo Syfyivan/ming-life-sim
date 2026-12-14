@@ -12,6 +12,7 @@
     view: 'setup', // 'setup' | 'play'
     setup: {
       gender: 'random', // 'random' | '男' | '女'
+      traitId: 'random', // 'random' | trait id
       originId: 'tenant',
       startMode: 'childhood',
       surname: initialName.surname,
@@ -20,6 +21,7 @@
     sideTab: 'cast', // 'cast' | 'skills' | 'ledger' | 'chronicle'
     matchModalOpen: false,
     pivotModalOpen: false,
+    visitModalOpen: false,
     matchFeedback: '',
     babyRenamedNotice: '',
     heirOpts: {
@@ -110,8 +112,8 @@
       el.innerHTML =
         '<div class="topbar-inner">' +
           '<div class="topbar-row">' +
-            '<div class="brand">明·江南一生 <span class="brand-seal">v2.0</span></div>' +
-            '<div class="top-meta">明清江南普通人人生模拟 · 严格三币守恒 · 八路晋级 · 世系传承</div>' +
+            '<div class="brand">明·江南一生 <span class="brand-seal">v3.0</span></div>' +
+            '<div class="top-meta">明清江南人生模拟 · 性情抉择 · 伴侣物语 · 跨代因果 · 八路蜕变</div>' +
             '<div class="top-actions">' +
               '<a class="btn-ghost" href="../index.html" style="text-decoration:none">项目主页</a>' +
               '<a class="btn-ghost" href="../ming-demo/" style="text-decoration:none">旧版 Demo</a>' +
@@ -133,6 +135,7 @@
           '<div class="brand">明·江南一生 <span class="brand-seal">第' + S.generation + '代</span></div>' +
           '<div class="top-meta">' +
             '<strong>' + esc(S.fullName) + ' · ' + S.age + '岁 · ' + esc(STATE.identityLabel(S)) + '</strong>' +
+            (S.traitName ? '<span class="trait-pill">' + esc(S.traitName) + '</span>' : '') +
             '<span>' + esc(DATA.formatMingYear(S.adYear)) + '</span>' +
             '<span>· ' + esc(stageLabel(S.stage)) + '</span>' +
           '</div>' +
@@ -199,7 +202,22 @@
         '<button class="btn-ghost" data-ui="roll-name">随机江南雅名</button>' +
       '</div></div>';
 
-    html += '<div class="setup-block"><h3>二、择定初代出生家世（明代民籍 / 军籍 / 匠籍）</h3><div class="origin-grid">';
+    html += '<div class="setup-block"><h3>二、择定主角性情底色（影响谋生增益与事件隐藏专属选项）</h3><div class="trait-grid">';
+    html += '<button class="origin-card' + (ui.setup.traitId === 'random' ? ' active' : '') + '" data-setup-trait="random">' +
+      '<span class="tag">随缘天性</span>' +
+      '<strong>随机性情（推荐）</strong>' +
+      '<p>听凭天命赋予六种江南人物性情之一，每一世皆有不同际遇解法。</p>' +
+    '</button>';
+    (DATA.TRAITS || []).forEach(function (t) {
+      html += '<button class="origin-card' + (ui.setup.traitId === t.id ? ' active' : '') + '" data-setup-trait="' + t.id + '">' +
+        '<span class="tag">' + esc(t.tag) + '</span>' +
+        '<strong>' + esc(t.name) + '</strong>' +
+        '<p>' + esc(t.short) + '</p>' +
+      '</button>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="setup-block"><h3>三、择定初代出生家世（明代民籍 / 军籍 / 匠籍）</h3><div class="origin-grid">';
     DATA.ORIGINS.forEach(function (o) {
       html += '<button class="origin-card' + (ui.setup.originId === o.id ? ' active' : '') + '" data-setup-origin="' + o.id + '">' +
         '<span class="tag">' + esc(o.registry) + '</span>' +
@@ -210,7 +228,7 @@
     });
     html += '</div></div>';
 
-    html += '<div class="setup-block"><h3>三、择定启程年纪</h3><div class="seg-row">';
+    html += '<div class="setup-block"><h3>四、择定启程年纪</h3><div class="seg-row">';
     startOpts.forEach(function (st) {
       html += '<button class="seg-btn' + (ui.setup.startMode === st.id ? ' active' : '') + '" data-setup-start="' + st.id + '">' +
         '<strong>' + esc(st.title) + '</strong><small>' + esc(st.sub) + '</small></button>';
@@ -259,28 +277,57 @@
       if (S.children.length) {
         S.children.forEach(function (c) {
           var cAge = Math.max(0, S.age - (c.bornAge || S.age));
+          var pCls = c.personalityId === 'wayward' ? 'kid-trait-pill warn' : 'kid-trait-pill';
+          var pBadge = c.personalityName ? ('<span class="' + pCls + '">' + esc(c.personalityName) + '</span>') : '';
           h += '<div class="npc-card highlight">' +
-            '<div class="npc-head"><strong>' + (c.adopted ? (c.sex === '女' ? '过继嗣女' : '过继嗣子') : (c.sex === '男' ? '爱子' : '爱女')) + ' · ' + esc(c.name) + '</strong><span>' + cAge + '岁 · ' + esc(c.sex) + '</span></div>' +
-            '<p>近况：' + esc(c.aspiration || '成长中') + '</p>' +
+            '<div class="npc-head"><strong>' + (c.adopted ? (c.sex === '女' ? '过继嗣女' : '过继嗣子') : (c.sex === '男' ? '爱子' : '爱女')) + ' · ' + esc(c.name) + ' ' + pBadge + '</strong><span>' + cAge + '岁 · ' + esc(c.sex) + '</span></div>' +
+            '<p>近况：' + esc(c.aspiration || '成长中') + (c.personalityId === 'wayward' ? '（可登门拜访耐心规劝引导）' : '') + '</p>' +
           '</div>';
         });
       }
 
+      if (S.arcs) {
+        var arcRows = [];
+        if (S.arcs.courtship && S.arcs.courtship.metName && (!S.spouse || !S.spouse.alive)) {
+          arcRows.push('<strong>河埠初缘 · ' + esc(S.arcs.courtship.metName) + '</strong>：相看议亲时成算+16%，新婚情分更高。');
+        }
+        if (S.arcs.poorScholar && S.arcs.poorScholar.status !== 'resolved') {
+          var psNote = S.arcs.poorScholar.status === 'rejected' ? '当年冷待的寒士远去未归，或有余波' : '昔年雨夜相助的赶考举子尚未回音';
+          arcRows.push('<strong>旧缘伏笔 · 许清风</strong>：' + psNote + '。');
+        }
+        if (S.arcs.heirloom && S.arcs.heirloom.status === 'kept') {
+          arcRows.push('<strong>传家秘宝 · ' + esc(S.arcs.heirloom.item || '太湖青玉印') + '</strong>：秘藏箱底，静待识货旧族寻访（可传下代）。');
+        }
+        if (S.arcs.rival && S.arcs.rival.status !== 'resolved') {
+          var rvNote = S.arcs.rival.status === 'evidence' ? '箱底暗留实证画押，静待靠山倒台清算' : '与赵家恶霸结下梁子，终须清算';
+          arcRows.push('<strong>强邻旧账 · 赵虎</strong>：' + rvNote + '（可跨代清算）。');
+        }
+        if (arcRows.length) {
+          h += '<div class="npc-card arc-card"><div class="npc-head"><strong>因果伏笔与秘藏</strong><span>' + arcRows.length + ' 条未了</span></div>' +
+            arcRows.map(function (r) { return '<p style="margin-top:4px">' + r + '</p>'; }).join('') +
+          '</div>';
+        }
+      }
+
       if (S.cast.father) {
         var f = S.cast.father;
-        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(f.role) + (f.alive && f.age ? ('（' + f.age + '岁）') : '') + '</strong><span>' + esc(f.status) + '</span></div><p>' + esc(f.note) + '</p></div>';
+        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(f.role) + (f.alive && f.age ? ('（' + f.age + '岁）') : '') + '</strong><span>' + esc(f.status) + (f.alive && f.bond != null ? (' · 情分' + f.bond) : '') + '</span></div><p>' + esc(f.note) + '</p></div>';
       }
       if (S.cast.mother) {
         var m = S.cast.mother;
-        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(m.role) + (m.alive && m.age ? ('（' + m.age + '岁）') : '') + '</strong><span>' + esc(m.status) + '</span></div><p>' + esc(m.note) + '</p></div>';
+        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(m.role) + (m.alive && m.age ? ('（' + m.age + '岁）') : '') + '</strong><span>' + esc(m.status) + (m.alive && m.bond != null ? (' · 情分' + m.bond) : '') + '</span></div><p>' + esc(m.note) + '</p></div>';
       }
       if (S.cast.brother) {
         var b = S.cast.brother;
-        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(b.role) + (b.alive && b.age ? ('（' + b.age + '岁）') : '') + '</strong><span>' + esc(b.status) + '</span></div><p>' + esc(b.note) + '</p></div>';
+        h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(b.role) + (b.alive && b.age ? ('（' + b.age + '岁）') : '') + '</strong><span>' + esc(b.status) + (b.alive && b.bond != null ? (' · 情分' + b.bond) : '') + '</span></div><p>' + esc(b.note) + '</p></div>';
       }
       var p = S.cast.peer;
       h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(p.role) + ' · ' + esc(p.name) + '</strong><span>情谊 ' + p.trust + '</span></div><p>平行人生：' + esc(p.track) + '。' + esc(p.note) + '</p></div>';
     } else if (ui.sideTab === 'skills') {
+      var traitObj = DATA.getTrait(S.traitId);
+      if (traitObj) {
+        h += '<div class="npc-card arc-card"><div class="npc-head"><strong>性情底色 · ' + esc(traitObj.name) + '</strong><span>' + esc(traitObj.tag) + '</span></div><p>' + esc(traitObj.desc) + '</p></div>';
+      }
       var wealth = STATE.computeWealthTier(S);
       h += '<div class="npc-card highlight"><div class="npc-head"><strong>当前家境 · ' + esc(wealth.label) + '</strong><span>' + esc(S.registry) + '</span></div><p>' + esc(wealth.note) + (S.taxExempt ? '（已享田赋与丁役优免）' : '') + '</p></div>';
 
@@ -485,7 +532,9 @@
       } else {
         h += '<div class="event-choices">';
         ev.choices.forEach(function (c) {
-          h += '<button class="event-choice-btn" data-ev-choice="' + c.index + '"' + (c.can ? '' : ' disabled') + '>' +
+          var tBadge = c.traitBadge ? ('<span class="trait-badge">★ ' + esc(c.traitBadge) + '专属</span>') : '';
+          h += '<button class="event-choice-btn' + (c.traitBadge ? ' trait-choice' : '') + '" data-ev-choice="' + c.index + '"' + (c.can ? '' : ' disabled') + '>' +
+            tBadge +
             '<strong>' + esc(c.label) + '</strong>' +
             '<div class="meta"><span class="cost">' + esc(c.costText) + '</span><span class="eff">' + esc(c.effectText) + '</span></div>' +
             (!c.can && c.why ? '<div class="act-why" style="margin-top:5px">' + esc(c.why) + '</div>' : '') +
@@ -521,7 +570,7 @@
         var canClick = a.isModalAction ? elig.ok : (elig.ok || count > 0);
         var modalAttr = a.isModalAction ? (' data-modal="' + (a.modalKind || 'match') + '"') : '';
         var badgeTxt = a.isModalAction
-          ? (a.modalKind === 'pivot' ? '转行' : '相看')
+          ? (a.modalKind === 'pivot' ? '转行' : (a.modalKind === 'visit' ? '拜访' : '相看'))
           : (count > 0 ? ('已选 ×' + count) : ('精力 ' + a.cost));
 
         var footerTip = '';
@@ -610,7 +659,8 @@
           '<p style="font-size:.84rem;color:var(--muted);margin-top:6px">三位候选对象各有性情与长处。婚后先过新婚烟火、陪伴谈心增进情分，来年自渐有添丁喜信。</p>' +
           '<div class="cand-grid">';
       cands.forEach(function (c) {
-        h += '<div class="cand-card">' +
+        h += '<div class="cand-card' + (c.courted ? ' courted' : '') + '">' +
+          (c.courted ? '<div class="courted-pill">★ 曾有河埠一面之缘（成算+16% · 新婚情分更高）</div>' : '') +
           '<h4>' + esc(c.name) + '</h4>' +
           '<div class="sub">' + esc(c.origin) + ' · ' + esc(c.trait) + '</div>' +
           '<p>' + esc(c.personality) + '</p>' +
@@ -619,6 +669,27 @@
           '<button class="btn-primary" style="margin-top:auto;padding:8px 14px;font-size:.82rem" data-propose="' + c.id + '"' + (c.canAfford ? '' : ' disabled') + '>' +
             (c.canAfford ? (btnVerb + esc(c.name)) : ('银钱不足 ' + c.giftCostCopper + '文')) +
           '</button>' +
+        '</div>';
+      });
+      h += '</div></div></div>';
+    } else if (ui.visitModalOpen && S && S.stage !== 'choose_route' && S.stage !== 'death') {
+      hasModal = true;
+      var targets = SIM.getVisitableNpcs(S);
+      h = '<div class="modal-mask" data-modal-backdrop="1" role="dialog" aria-modal="true" aria-label="登门拜访亲友">' +
+        '<div class="modal-box">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">' +
+            '<div><div class="setup-kicker">SOCIAL VISIT · 登门走动</div><h3 style="font-family:var(--serif);font-size:1.28rem">登门探望亲友 / 教导儿女（本程限一次 · 不耗精力）</h3></div>' +
+            '<button class="btn-ghost" data-ui="close-modal">改日再访 · 关闭</button>' +
+          '</div>' +
+          '<p style="font-size:.84rem;color:var(--muted);margin-top:6px">情分不是摆设：常探望高堂可宽慰延寿，与发小兄长小酌可打听行情，耐心教导可助散漫孩儿改过向实。</p>' +
+          '<div class="cand-grid">';
+      targets.forEach(function (t) {
+        h += '<div class="cand-card">' +
+          '<h4>' + esc(t.name) + '</h4>' +
+          '<div class="sub">' + esc(t.tag) + '</div>' +
+          '<p>' + esc(t.desc) + '</p>' +
+          '<div style="font-family:var(--mono);font-size:.74rem;color:var(--jade)">' + esc(t.effectText) + '</div>' +
+          '<button class="btn-primary" style="margin-top:auto;padding:8px 14px;font-size:.82rem" data-visit-npc="' + esc(t.id) + '">前往叙旧 / 交心 →</button>' +
         '</div>';
       });
       h += '</div></div></div>';
@@ -699,6 +770,7 @@
     S = STATE.createInitialState({
       originId: ui.setup.originId,
       gender: chosenGender,
+      traitId: ui.setup.traitId,
       startMode: ui.setup.startMode,
       surname: ui.setup.surname,
       givenName: ui.setup.givenName,
@@ -708,6 +780,7 @@
     ui.sideTab = 'cast';
     ui.matchModalOpen = false;
     ui.pivotModalOpen = false;
+    ui.visitModalOpen = false;
     ui.matchFeedback = '';
     ui.babyRenamedNotice = '';
     // 关键修复：新开局重置继承选项，防止上局 2 孩残留 childIndex 导致越界崩溃！
@@ -726,9 +799,10 @@
   document.addEventListener('keydown', function (ev) {
     var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
     var inInput = tag === 'INPUT' || tag === 'TEXTAREA';
-    if (ev.key === 'Escape' && (ui.matchModalOpen || ui.pivotModalOpen)) {
+    if (ev.key === 'Escape' && (ui.matchModalOpen || ui.pivotModalOpen || ui.visitModalOpen)) {
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
+      ui.visitModalOpen = false;
       render(true);
       return;
     }
@@ -747,6 +821,7 @@
     if (target && target.getAttribute && target.getAttribute('data-modal-backdrop') === '1') {
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
+      ui.visitModalOpen = false;
       render(true);
       return;
     }
@@ -759,6 +834,11 @@
       var rGender = ui.setup.gender === '女' ? '女' : '男';
       var rn = DATA.randomName(rGender, 'g-' + Date.now());
       ui.setup.givenName = rn.givenName;
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-setup-trait')) {
+      ui.setup.traitId = btn.getAttribute('data-setup-trait');
       render(true);
       return;
     }
@@ -806,6 +886,15 @@
       var kind = btn.getAttribute('data-modal');
       if (kind === 'match') ui.matchModalOpen = true;
       if (kind === 'pivot') ui.pivotModalOpen = true;
+      if (kind === 'visit') ui.visitModalOpen = true;
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-visit-npc')) {
+      var vRes = SIM.visitNpc(S, btn.getAttribute('data-visit-npc'));
+      ui.visitModalOpen = false;
+      ui.matchFeedback = vRes.msg || '';
+      STATE.saveState(S);
       render(true);
       return;
     }
@@ -881,6 +970,7 @@
       ui.view = 'setup';
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
+      ui.visitModalOpen = false;
       render(false);
       return;
     }
@@ -917,6 +1007,7 @@
     if (action === 'close-modal' || action === 'close-match') {
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
+      ui.visitModalOpen = false;
       render(true);
       return;
     }

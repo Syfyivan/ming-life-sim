@@ -242,6 +242,70 @@ a { color: var(--indigo); }
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 10px;
 }
+.trait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 9px;
+}
+.trait-pill {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid rgba(163, 106, 23, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.trait-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid rgba(163, 106, 23, 0.45);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-bottom: 5px;
+}
+.event-choice-btn.trait-choice {
+  border-color: rgba(163, 106, 23, 0.55);
+  background: linear-gradient(135deg, #fffdf6 0%, #fdf2dc 100%);
+}
+.event-choice-btn.trait-choice:hover:not(:disabled) {
+  border-color: var(--amber);
+  box-shadow: 0 4px 14px rgba(163, 106, 23, 0.16);
+}
+.npc-card.arc-card {
+  border-color: rgba(51, 95, 117, 0.36);
+  background: linear-gradient(135deg, #f4f9fb 0%, #eef5f7 100%);
+}
+.kid-trait-pill {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--jade);
+  background: var(--jade-soft);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.kid-trait-pill.warn {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.cand-card.courted {
+  border-color: rgba(168, 77, 36, 0.5);
+  background: #fff6ea;
+}
+.courted-pill {
+  font-size: 0.7rem;
+  font-family: var(--mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 8px;
+  border-radius: 8px;
+}
 .origin-card {
   text-align: left;
   background: var(--paper2);

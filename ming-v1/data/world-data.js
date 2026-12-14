@@ -841,9 +841,117 @@
     return null;
   }
 
+  // ═══ 主角性情底色（6 种鲜明江南性情：直接影响数值效率并解锁隐藏事件选项！） ═══
+  var TRAITS = [
+    {
+      id: 'shrewd',
+      name: '精明算计',
+      tag: '生财有道',
+      short: '商号实业与粮市获利 +12%，多事件解锁精算反赚选项',
+      desc: '眼里揉不得糊涂账，极擅察言观色、逢低吸纳，在市镇商海与田契往来里最不吃亏。',
+      tradeMult: 1.12,
+      examBonus: 0,
+      riskBonus: 0.03,
+      upkeepSave: 0.05,
+      craftBonus: 0
+    },
+    {
+      id: 'chivalrous',
+      name: '古道热肠',
+      tag: '重情仗义',
+      short: '宗族与故人情谊涨势更旺，战功与断事尤具威望，解锁仗义隐藏选项',
+      desc: '见不得弱者受欺，一诺千金；虽常替人操心破费，却极易在危难时得贵人乡邻死力相护。',
+      tradeMult: 1.0,
+      examBonus: 0,
+      riskBonus: 0.04,
+      upkeepSave: 0,
+      craftBonus: 0
+    },
+    {
+      id: 'scholarly',
+      name: '清雅文心',
+      tag: '书香灵悟',
+      short: '科举与才女扬名成算 +5%、研读悟性高，解锁引经据典隐藏选项',
+      desc: '自幼对诗书笔墨有天然灵气，谈吐温润不俗，无论应举还是结社论道都极易赢得名师青眼。',
+      tradeMult: 1.0,
+      examBonus: 0.05,
+      riskBonus: 0,
+      upkeepSave: 0,
+      craftBonus: 0
+    },
+    {
+      id: 'bold',
+      name: '胆大敢闯',
+      tag: '险中求富',
+      short: '海贸、军功与险中求财成算 +8%，解锁孤注一掷隐藏选项',
+      desc: '生就一副敢赌敢闯的江湖胆气，越是风浪大越敢押重注，极易大起大落写出传奇一生。',
+      tradeMult: 1.06,
+      examBonus: 0,
+      riskBonus: 0.08,
+      upkeepSave: 0,
+      craftBonus: 0
+    },
+    {
+      id: 'steadfast',
+      name: '沉稳持重',
+      tag: '稳守根基',
+      short: '日常持家开销再省 12%、逆境心气更稳，解锁未雨绸缪隐藏选项',
+      desc: '遇事不慌、细水长流，哪怕碰上大灾荒或冤案风波也能咬牙稳住一家老小。',
+      tradeMult: 1.0,
+      examBonus: 0.02,
+      riskBonus: 0,
+      upkeepSave: 0.12,
+      craftBonus: 0
+    },
+    {
+      id: 'ingenious',
+      name: '灵心巧手',
+      tag: '百工巧思',
+      short: '手艺、农桑与机坊出货额外 +12%，解锁巧思改良隐藏选项',
+      desc: '天生一双巧手与活脑筋，木作织绣、改种桑棉乃至修缮器具总能琢磨出胜人一筹的窍门。',
+      tradeMult: 1.04,
+      examBonus: 0,
+      riskBonus: 0.02,
+      upkeepSave: 0.05,
+      craftBonus: 0.12
+    }
+  ];
+
+  // 儿女独立性格池（让每个孩子真正长出不同命运：好学成才、巧手兴家、爱闯闯祸或散漫败家！）
+  var CHILD_PERSONALITIES = [
+    { id: 'bright', name: '聪慧好学', note: '爱翻书卷、记性极佳，极易读出名堂。' },
+    { id: 'diligent', name: '勤谨务实', note: '踏实肯干、懂得心疼父母，最稳妥顾家。' },
+    { id: 'rebellious', name: '叛逆爱闯', note: '不甘守旧、爱结交江湖客，大成或闯祸皆在一念。' },
+    { id: 'deft', name: '巧手灵心', note: '对织绣木作与商算一点就通，手艺商才出众。' },
+    { id: 'wayward', name: '散漫贪玩', note: '嘴甜却好逛茶肆赌坊，若不严加管教极易惹债。' }
+  ];
+
+  function getTrait(id) {
+    for (var i = 0; i < TRAITS.length; i++) {
+      if (TRAITS[i].id === id) return TRAITS[i];
+    }
+    return TRAITS[4];
+  }
+
+  function pickTrait(seed, generation) {
+    var idx = Math.floor(hashStr(String(seed) + '|trait|' + (generation || 1)) * TRAITS.length);
+    return TRAITS[idx] || TRAITS[0];
+  }
+
+  function pickChildPersonality(seed, idx) {
+    var r = hashStr(String(seed) + '|kidp|' + (idx || 0));
+    if (r < 0.24) return CHILD_PERSONALITIES[0];
+    if (r < 0.50) return CHILD_PERSONALITIES[1];
+    if (r < 0.72) return CHILD_PERSONALITIES[2];
+    if (r < 0.88) return CHILD_PERSONALITIES[3];
+    return CHILD_PERSONALITIES[4];
+  }
+
   var api = {
     ERAS: ERAS,
     CLIMATES: CLIMATES,
+    TRAITS: TRAITS,
+    CHILD_PERSONALITIES: CHILD_PERSONALITIES,
     SURNAMES: SURNAMES,
     MALE_GIVEN_NAMES: MALE_GIVEN_NAMES,
     FEMALE_GIVEN_NAMES: FEMALE_GIVEN_NAMES,
@@ -871,6 +979,9 @@
     randomName: randomName,
     pickPeer: pickPeer,
     hashStr: hashStr,
+    getTrait: getTrait,
+    pickTrait: pickTrait,
+    pickChildPersonality: pickChildPersonality,
     getOrigin: getOrigin,
     getRoute: getRoute,
     getVentureType: getVentureType,

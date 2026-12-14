@@ -50,26 +50,29 @@
   function computeExamProb(S) {
     var tier = DATA.EXAM_TIERS[Math.min(S.examTier || 0, DATA.EXAM_TIERS.length - 1)];
     if (!tier || !tier.nextExam) return 0;
+    var trait = DATA.getTrait(S.traitId);
     var moodMod = S.mood >= 80 ? 0.05 : (S.mood < 35 ? -0.06 : 0);
     var famMod = S.family >= 75 ? 0.04 : 0;
     var spMod = (S.spouse && S.spouse.alive && S.spouse.scholarBonus) ? 0.05 : 0;
-    var raw = tier.baseProb + (S.skills.literacy || 0) * 0.026 + (S.examMomentum || 0) + spMod + moodMod + famMod;
+    var raw = tier.baseProb + (S.skills.literacy || 0) * 0.026 + (S.examMomentum || 0) + spMod + moodMod + famMod + (trait.examBonus || 0);
     return STATE.clamp(raw, 0.12, 0.88);
   }
 
   function computeLadyFameProb(S) {
     var lf = DATA.LADY_FAME_TIERS[Math.min(S.ladyFame || 0, DATA.LADY_FAME_TIERS.length - 1)];
     if (!lf || !lf.nextGoal) return 0;
+    var trait = DATA.getTrait(S.traitId);
     var moodMod = S.mood >= 80 ? 0.05 : (S.mood < 35 ? -0.06 : 0);
     var famMod = S.family >= 75 ? 0.04 : 0;
     var spMod = (S.spouse && S.spouse.alive && S.spouse.scholarBonus) ? 0.05 : 0;
-    var raw = lf.baseProb + (S.skills.literacy || 0) * 0.026 + (S.examMomentum || 0) + spMod + moodMod + famMod;
+    var raw = lf.baseProb + (S.skills.literacy || 0) * 0.026 + (S.examMomentum || 0) + spMod + moodMod + famMod + (trait.examBonus || 0);
     return STATE.clamp(raw, 0.14, 0.90);
   }
 
   function computeBattleWinProb(S) {
+    var trait = DATA.getTrait(S.traitId);
     var moodMod = S.mood >= 80 ? 0.04 : (S.mood < 35 ? -0.06 : 0);
-    return STATE.clamp(0.56 + (S.skills.martial || 0) * 0.036 + moodMod, 0.30, 0.90);
+    return STATE.clamp(0.56 + (S.skills.martial || 0) * 0.036 + moodMod + (trait.riskBonus || 0), 0.30, 0.92);
   }
 
   function computeRepayAmount(S, alreadyPickedCount) {
@@ -262,17 +265,27 @@
           var isBoy = r2 < 0.52;
           var pool = isBoy ? DATA.BOY_NAMES : DATA.GIRL_NAMES;
           var name = pool[Math.floor(nextRand(S) * pool.length)];
-          S.children.push({ name: name, sex: isBoy ? '男' : '女', bornAge: S.age, aspiration: '襁褓幼童', adopted: false, married: false });
+          var kp = DATA.pickChildPersonality(S.seed + '|' + S.age, S.children.length);
+          S.children.push({
+            name: name,
+            sex: isBoy ? '男' : '女',
+            bornAge: S.age,
+            aspiration: '襁褓幼童',
+            personalityId: kp.id,
+            personalityName: kp.name,
+            adopted: false,
+            married: false
+          });
           if (S.rice >= 1) S.rice -= 1;
           var label = isBoy ? '喜添麟儿' : '喜得千金';
           S.chronicle.push({
             age: S.age,
             adYear: S.adYear,
             title: label + ' · ' + name,
-            detail: S.age + '岁婚后添丁，得一' + (isBoy ? '男婴' : '女婴') + '，乳名「' + name + '」。'
+            detail: S.age + '岁婚后添丁，得一' + (isBoy ? '男婴' : '女婴') + '，乳名「' + name + '」（性情：' + kp.name + '）。'
           });
           S.flags.lastBornChildIdx = S.children.length - 1;
-          return '一声清亮啼哭响彻小院——' + label + '！暂取乳名「' + name + '」（' + (isBoy ? '男' : '女') + '），全家喜不自胜！';
+          return '一声清亮啼哭响彻小院——' + label + '！暂取乳名「' + name + '」（' + (isBoy ? '男' : '女') + '，天性' + kp.name + '），全家喜不自胜！';
         }
         // 首胎未保住不再永久绝育：若尚在育龄且不足2次尝试，留待2年后仍有再孕机缘
         var canRetry = S.birthAttempts < 2 && (S.gender === '女' ? S.age <= 40 : S.age <= 46);
@@ -295,7 +308,17 @@
         var used = S.children.map(function (c) { return c.name; });
         var avail = pool.filter(function (n) { return used.indexOf(n) < 0; });
         var name = (avail.length ? avail : pool)[Math.floor(nextRand(S) * (avail.length || pool.length))];
-        S.children.push({ name: name, sex: isBoy ? '男' : '女', bornAge: S.age, aspiration: '襁褓幼童', adopted: false, married: false });
+        var kp2 = DATA.pickChildPersonality(S.seed + '|kid2|' + S.age, S.children.length);
+        S.children.push({
+          name: name,
+          sex: isBoy ? '男' : '女',
+          bornAge: S.age,
+          aspiration: '襁褓幼童',
+          personalityId: kp2.id,
+          personalityName: kp2.name,
+          adopted: false,
+          married: false
+        });
         if (S.rice >= 1) S.rice -= 1;
         S.flags.lastBornChildIdx = S.children.length - 1;
         var elderTerm = firstKid.sex === '女' ? '姐姐' : '哥哥';
@@ -303,9 +326,9 @@
           age: S.age,
           adYear: S.adYear,
           title: '再添新丁 · ' + name,
-          detail: S.age + '岁家中再添一' + (isBoy ? '男' : '女') + '，取名「' + name + '」，儿女成双。'
+          detail: S.age + '岁家中再添一' + (isBoy ? '男' : '女') + '，取名「' + name + '」（性情：' + kp2.name + '），儿女成双。'
         });
-        return '家中再添一' + (isBoy ? '男婴' : '女婴') + '，暂取名「' + name + '」！' + elderTerm + firstKid.name + '凑在摇篮边笑个不停。';
+        return '家中再添一' + (isBoy ? '男婴' : '女婴') + '，暂取名「' + name + '」（天性' + kp2.name + '）！' + elderTerm + firstKid.name + '凑在摇篮边笑个不停。';
       }
     };
   }
@@ -413,7 +436,9 @@
         + (S.family >= 75 ? 0.06 : (S.family < 35 ? -0.06 : 0))
         + (S.reputation >= 8 ? 0.06 : 0)
         - (S.debt >= 3 ? 0.12 : 0);
-      prob = STATE.clamp(Math.round(prob * 100), 36, 94);
+      var hasCourt = Boolean(S.arcs && S.arcs.courtship && S.arcs.courtship.metId === cand.id);
+      if (hasCourt) prob += 0.16;
+      prob = STATE.clamp(Math.round(prob * 100), 36, 96);
       picked.push({
         id: cand.id,
         name: cand.name,
@@ -422,6 +447,7 @@
         trait: cand.trait,
         personality: cand.personality,
         likes: cand.likes,
+        courted: hasCourt,
         giftCostCopper: cand.giftCostCopper,
         dowryCopper: cand.dowryCopper,
         copperBonus: cand.copperBonus,
@@ -468,7 +494,7 @@
         riceBonus: cand.riceBonus,
         scholarBonus: cand.scholarBonus,
         healthBonus: cand.healthBonus || 0,
-        affection: 64,
+        affection: cand.courted ? 74 : 64,
         marriedAge: S.age,
         age: spAge,
         deathAge: spDeath,
@@ -557,12 +583,149 @@
     return { ok: true, msg: '已由「' + oldName + '」改道「' + target.name + '」！此前积攒的田产、功名、技能与声望全数保留。' };
   }
 
-  // ═══ 每回合精选高价值行动 ═══
+  // ═══ 活人关系网：每程免费亲探 1 位至亲故人 / 教导儿女（不占主业精力，让 NPC 真正活起来！） ═══
+  function getVisitableNpcs(S) {
+    if (!S || S.stage === 'choose_route' || S.stage === 'death' || S.stage === 'childhood') return [];
+    var list = [];
+    if (S.cast && S.cast.father && S.cast.father.alive) {
+      list.push({
+        id: 'father',
+        name: S.cast.father.role + '（' + (S.cast.father.age || 50) + '岁）',
+        tag: '情分 ' + (S.cast.father.bond || 72),
+        desc: '登门奉茶捶背、细说近况；亲情深厚（≥90）可替老父宽心延寿。',
+        effectText: '父子/女情分+8 · 家族+3 · 心气+4'
+      });
+    }
+    if (S.cast && S.cast.mother && S.cast.mother.alive) {
+      list.push({
+        id: 'mother',
+        name: S.cast.mother.role + '（' + (S.cast.mother.age || 48) + '岁）',
+        tag: '情分 ' + (S.cast.mother.bond || 76),
+        desc: '陪母亲灶下话家常、喝一碗热汤，听几句贴心叮嘱。',
+        effectText: '母子/女情分+8 · 家族+3 · 体魄+2 · 心气+4'
+      });
+    }
+    if (S.cast && S.cast.brother && S.cast.brother.alive) {
+      list.push({
+        id: 'brother',
+        name: '长兄（' + (S.cast.brother.age || (S.age + 3)) + '岁）',
+        tag: '情分 ' + (S.cast.brother.bond || 68),
+        desc: '提壶清茶寻长兄叙旧，互通田产市集门路，兄弟守望相助。',
+        effectText: '手足情分+8 · 家族+3 · 偶得贴补或行情+50文'
+      });
+    }
+    if (S.spouse && S.spouse.alive) {
+      list.push({
+        id: 'spouse',
+        name: (S.gender === '女' ? '夫君' : '妻室') + ' · ' + S.spouse.name,
+        tag: '情分 ' + (S.spouse.affection || 60) + '/100',
+        desc: '放下营生与伴侣灯下交心，听听对方近来心事与盼头。',
+        effectText: '夫妻情分+6 · 心气+5'
+      });
+    }
+    if (S.cast && S.cast.peer) {
+      list.push({
+        id: 'peer',
+        name: '同龄故人 · ' + S.cast.peer.name,
+        tag: '情谊 ' + (S.cast.peer.trust || 55),
+        desc: '去河埠茶肆会会发小，打听江南四乡行情与官府风声。',
+        effectText: '故人情谊+8 · 铜钱+45（市集风声）· 心气+4'
+      });
+    }
+    (S.children || []).forEach(function (c, idx) {
+      var cAge = Math.max(0, S.age - (c.bornAge || S.age));
+      if (cAge >= 5 && cAge <= 22) {
+        var isWayward = c.personalityId === 'wayward';
+        list.push({
+          id: 'child_' + idx,
+          name: (c.sex === '女' ? '爱女' : '爱子') + ' · ' + c.name + '（' + cAge + '岁 · ' + (c.personalityName || '成长中') + '）',
+          tag: isWayward ? '亟须管教' : '亲授家风',
+          desc: isWayward ? '耐着性子与孩子深谈规劝，有望改掉散漫贪玩习气！' : '灯下亲授识字算账或做人道理，稳步厚植下一代开局底子。',
+          effectText: isWayward ? '高几率改「散漫贪玩」为「勤谨务实」· 家族+4' : '家族+3 · 心气+4 · 惠及下代底子'
+        });
+      }
+    });
+    return list;
+  }
+
+  function visitNpc(S, targetId) {
+    if (!S || S.stage === 'choose_route' || S.stage === 'death' || S.stage === 'childhood') {
+      return { ok: false, msg: '当前阶段不可外出拜访。' };
+    }
+    if (S.flags.visitedTurn === S.turn) {
+      return { ok: false, msg: '本程已经探望过亲友，待下一程再登门走动。' };
+    }
+    var trait = DATA.getTrait(S.traitId);
+    var bondBoost = trait.id === 'chivalrous' ? 11 : 8;
+    S.flags.visitedTurn = S.turn;
+
+    if (targetId === 'father' && S.cast.father && S.cast.father.alive) {
+      S.cast.father.bond = STATE.clamp((S.cast.father.bond || 72) + bondBoost, 0, 100);
+      STATE.applyDelta(S, { family: 3, mood: 4 });
+      if (S.cast.father.bond >= 90 && !S.flags.fatherVisitLongevity) {
+        S.flags.fatherVisitLongevity = true;
+        S.cast.father.deathAge = Math.min(88, (S.cast.father.deathAge || 72) + 3);
+        return { ok: true, msg: '你陪父亲喝茶话旧、细心捶背，老人眉开眼笑精神大振（亲情 ' + S.cast.father.bond + '，老父更添寿元！家族+3、心气+4）。' };
+      }
+      return { ok: true, msg: '你登门探望父亲奉茶叙旧，老人连夸你懂事周全（情分 ' + S.cast.father.bond + ' · 家族+3 · 心气+4）。' };
+    }
+    if (targetId === 'mother' && S.cast.mother && S.cast.mother.alive) {
+      S.cast.mother.bond = STATE.clamp((S.cast.mother.bond || 76) + bondBoost, 0, 100);
+      STATE.applyDelta(S, { family: 3, health: 2, mood: 4 });
+      if (S.cast.mother.bond >= 92 && !S.flags.motherVisitLongevity) {
+        S.flags.motherVisitLongevity = true;
+        S.cast.mother.deathAge = Math.min(88, (S.cast.mother.deathAge || 74) + 3);
+        return { ok: true, msg: '你在灶下帮母亲择菜谈心，喝了一碗热腾腾的姜枣汤，慈母宽怀大悦（亲情 ' + S.cast.mother.bond + '，延年安康！体魄+2、家族+3）。' };
+      }
+      return { ok: true, msg: '你陪母亲说了半晌家常，临走还塞给你两块热桂花糕（情分 ' + S.cast.mother.bond + ' · 体魄+2 · 家族+3 · 心气+4）。' };
+    }
+    if (targetId === 'brother' && S.cast.brother && S.cast.brother.alive) {
+      S.cast.brother.bond = STATE.clamp((S.cast.brother.bond || 68) + bondBoost, 0, 100);
+      STATE.applyDelta(S, { family: 3, copper: 50, mood: 3 });
+      return { ok: true, msg: '与长兄围桌小酌叙旧，兄长顺手告诉了你一桩集市俏货门路（情分 ' + S.cast.brother.bond + ' · 铜钱+50 · 家族+3）。' };
+    }
+    if (targetId === 'spouse' && S.spouse && S.spouse.alive) {
+      var curA = S.spouse.affection == null ? 60 : S.spouse.affection;
+      S.spouse.affection = STATE.clamp(curA + 6, 0, 100);
+      STATE.applyDelta(S, { mood: 5 });
+      return { ok: true, msg: '夜灯下你替' + S.spouse.name + '斟满热茶，两人细说近来心事，屋里满是温情（夫妻情分+6 → ' + S.spouse.affection + '/100 · 心气+5）。' };
+    }
+    if (targetId === 'peer' && S.cast.peer) {
+      S.cast.peer.trust = STATE.clamp((S.cast.peer.trust || 55) + bondBoost, 0, 100);
+      STATE.applyDelta(S, { copper: 45, mood: 4 });
+      return { ok: true, msg: '你在河埠茶肆找到发小' + S.cast.peer.name + '聊了半个时辰，打听到不少四乡米布行情（情谊 ' + S.cast.peer.trust + ' · 铜钱+45 · 心气+4）。' };
+    }
+    if (targetId && targetId.indexOf('child_') === 0) {
+      var idx = Number(targetId.slice(6));
+      var kid = S.children && S.children[idx];
+      if (kid) {
+        STATE.applyDelta(S, { family: 3, mood: 4 });
+        if (kid.personalityId === 'wayward' && nextRand(S) < 0.72) {
+          kid.personalityId = 'diligent';
+          kid.personalityName = '勤谨务实';
+          S.chronicle.push({ age: S.age, adYear: S.adYear, title: '春风化雨教子成材', detail: S.age + '岁耐心规劝' + kid.name + '，使其改去贪玩习气、转为勤谨务实。' });
+          return { ok: true, msg: '你一番掏心窝的长谈让' + kid.name + '红了眼眶，从此收心向实——性情已由「散漫贪玩」转为「勤谨务实」！' };
+        }
+        S.heirPrep.family = Math.min(10, (S.heirPrep.family || 0) + 1);
+        if (kid.personalityId === 'bright') S.heirPrep.literacy = Math.min(3, (S.heirPrep.literacy || 0) + 1);
+        else if (kid.personalityId === 'deft') S.heirPrep.craft = Math.min(3, (S.heirPrep.craft || 0) + 1);
+        else S.heirPrep.farm = Math.min(3, (S.heirPrep.farm || 0) + 1);
+        return { ok: true, msg: '你在灯下耐心教导' + kid.name + '（' + (kid.personalityName || '勤学') + '），孩儿听得连连点头，家风底子更厚实了（家族+3 · 心气+4 · 惠及下代）！' };
+      }
+    }
+    S.flags.visitedTurn = -1;
+    return { ok: false, msg: '未找到该亲友。' };
+  }
+
+  // ═══ 每回合精选高价值行动（主业随阶梯真实蜕变 + 活人拜访入口） ═══
   function getTurnActions(S) {
     var A = [];
     if (S.stage === 'choose_route' || S.stage === 'death') return A;
     var isF = S.gender === '女';
     var eraStage = DATA.getEraStage(S.adYear);
+    var trait = DATA.getTrait(S.traitId);
+    var ladder = DATA.getRouteLadder(S);
+    var rTier = ladder ? ladder.tier : 0;
 
     // ─── 1. 幼年成长（1 / 6 / 10 / 15 岁） ───
     if (S.stage === 'childhood') {
@@ -666,42 +829,51 @@
     // ─── 2. 青年与壮年（16–54 岁） ───
     if (S.stage === 'youth' || S.stage === 'adult') {
       var actMult = S.stage === 'adult' ? 1.55 : 1.0;
-      // (A) 本路线核心精进
+      // (A) 本路线核心精进（按当前阶梯真正蜕变，不再一辈子重复同一打工按钮！）
       if (S.route === 'farming') {
-        var fPay = Math.round((130 + S.skills.farm * 18 + (S.climate.id === 'bumper' ? 60 : 0)) * actMult);
-        var fRice = (S.stage === 'adult' ? 2 : 1) + (S.climate.id === 'bumper' ? 1 : 0);
+        var fPay = Math.round((130 + S.skills.farm * 16 + rTier * 22 + (S.climate.id === 'bumper' ? 60 : 0)) * actMult * (1 + (trait.craftBonus || 0)));
+        var fRice = (S.stage === 'adult' ? 2 : 1) + (rTier >= 2 ? 1 : 0) + (S.climate.id === 'bumper' ? 1 : 0);
+        var farmName = rTier >= 4
+          ? '坐镇乡绅庄田 · 管租兴修义仓'
+          : (rTier >= 2 ? '经营稻桑良田 · 雇工督耕扩收' : '精耕水田 · 修渠护禾');
+        var farmDesc = rTier >= 4
+          ? '已成十里八乡推重的良田大户，收租调水、积谷备荒、顺带抬高宗族乡望。'
+          : (rTier >= 2 ? '良田成片，雇短工协力耕桑，稻谷与现钱双收！' : '把自家水田伺候精细，丰年多留余粮、灾年也能稳住口粮。');
         A.push({
           id: 'act_farm_work',
           group: '主业精进',
-          name: '精耕水田 · 修渠护禾',
+          name: farmName,
           cost: 1,
-          costText: '体魄-3',
-          effectText: '存米+' + fRice + ' · 铜钱+' + fPay + ' · 农事+1 · 持家+1',
-          desc: '把自家水田伺候精细，丰年多留余粮、灾年也能稳住口粮。',
+          costText: rTier >= 4 ? '体魄-2' : '体魄-3',
+          effectText: '存米+' + fRice + ' · 铜钱+' + fPay + ' · 农事+1 · 持家+1' + (rTier >= 4 ? ' · 家族+3 · 商誉+1' : ''),
+          desc: farmDesc,
           can: true,
           once: true
         });
         A.push({
           id: 'act_farm_sideline',
           group: '主业精进',
-          name: isF ? '养蚕缫丝织土布贴家' : '农闲编篾修堤挣外快',
+          name: isF ? (rTier >= 2 ? '统领家织桑蚕坊 · 售江南标布' : '养蚕缫丝织土布贴家') : (rTier >= 2 ? '圩田农闲兴修水利 · 兼营桑棉副业' : '农闲编篾修堤挣外快'),
           cost: 1,
           costText: '体魄-2',
-          effectText: '铜钱+' + Math.round((150 + S.skills.craft * 18 + S.skills.chore * 10) * actMult) + ' · 手艺+1',
+          effectText: '铜钱+' + Math.round((140 + S.skills.craft * 15 + S.skills.chore * 8 + rTier * 15) * actMult * (1 + (trait.craftBonus || 0))) + ' · 手艺+1',
           desc: '农耕之外多一门农闲手艺活，手里现金周转更从容。',
           can: true,
           once: true
         });
       } else if (S.route === 'craft') {
-        var craftPay = Math.round((190 + S.skills.craft * 26 + (S.climate.id === 'silk_boom' ? 90 : 0)) * actMult);
+        var craftPay = Math.round((180 + S.skills.craft * 22 + rTier * 26 + (S.climate.id === 'silk_boom' ? 80 : 0)) * actMult * (1 + (trait.craftBonus || 0)));
+        var craftName = rTier >= 4
+          ? (isF ? '开宗立馆 · 承绣织造府传世珍品' : '一代名师 · 承造官府书院传世大作')
+          : (rTier >= 2 ? (isF ? '顾绣掌针 · 接江南名门高价定制' : '市镇掌作 · 督工承造大户名器') : (isF ? '精绣市镇大户定活' : '接掌大户木作器物定活'));
         A.push({
           id: 'act_craft_work',
           group: '主业精进',
-          name: isF ? '精绣市镇大户定活' : '接掌大户木作器物定活',
+          name: craftName,
           cost: 1,
-          costText: '体魄-3',
-          effectText: '铜钱+' + craftPay + ' · 手艺+1 · 商誉+1',
-          desc: '手艺越熟工价越高，口碑立起来后主顾络绎不绝。',
+          costText: rTier >= 4 ? '体魄-2' : '体魄-3',
+          effectText: '铜钱+' + craftPay + ' · 手艺+1 · 商誉+1' + (rTier >= 4 ? ' · 家族+3' : ''),
+          desc: rTier >= 4 ? '名师招牌响彻吴越，一器一绣皆值重金且扬家族门楣！' : '手艺越熟工价越高，口碑立起来后主顾络绎不绝。',
           can: true,
           once: true
         });
@@ -718,15 +890,18 @@
           once: true
         });
       } else if (S.route === 'merchant') {
-        var estGain = Math.max(180, Math.round((460 + S.reputation * 34 + S.climate.tradeMod) * actMult));
+        var estGain = Math.max(180, Math.round((430 + S.reputation * 26 + rTier * 25 + S.climate.tradeMod) * actMult * (trait.tradeMult || 1)));
+        var mName = rTier >= 4
+          ? '执掌江南商帮票号 · 汇通苏杭扬州银路'
+          : (rTier >= 2 ? '坐镇牙行商号 · 调拨南北大宗货船' : '运河贩运丝茶棉布');
         A.push({
           id: 'act_merchant_trade',
           group: '主业精进',
-          name: '运河贩运丝茶棉布',
+          name: mName,
           cost: 1,
           costText: '铜钱-240（周转本钱）',
-          effectText: '预计回笼约 ' + estGain + '–' + (estGain + 180) + '文 · 商誉+2（看年景行情）',
-          desc: '顺江南水网低收高卖，市旺时获利极厚，战乱水患时则须谨防折损。',
+          effectText: '预计回笼约 ' + estGain + '–' + (estGain + 160) + '文' + (rTier >= 4 ? ' + 巨贾汇兑利+280文' : '') + ' · 商誉+2',
+          desc: rTier >= 4 ? '坐镇大号调度南北丝茶盐银，举手投足皆是雪花官银入库！' : '顺江南水网低收高卖，市旺时获利极厚，战乱水患时须谨防折损。',
           can: hasCopper(S, 240),
           why: '本钱不足240文',
           once: true
@@ -734,10 +909,10 @@
         A.push({
           id: 'act_merchant_broker',
           group: '主业精进',
-          name: '牙行居间说合记账挣佣',
+          name: rTier >= 2 ? '总揽牙行大单说合 · 抽成收佣' : '牙行居间说合记账挣佣',
           cost: 1,
           costText: '体魄-2',
-          effectText: '铜钱+' + Math.round((190 + S.skills.literacy * 20 + S.reputation * 14) * actMult) + ' · 商誉+1',
+          effectText: '铜钱+' + Math.round((190 + S.skills.literacy * 20 + S.reputation * 14) * actMult * (trait.tradeMult || 1)) + ' · 商誉+1',
           desc: '不用垫本银，凭识字算账与口碑稳挣牙佣。',
           can: true,
           once: true
@@ -881,28 +1056,28 @@
             });
           }
         }
-        var vtBonus = (S.ventureType === 'book_press' ? S.skills.literacy * 10 : 0);
-        var opPay = Math.round((S.ventureScale === 0 ? 170 : (190 + S.ventureScale * 95 + vtBonus)) * actMult);
+        var vtBonus = (S.ventureType === 'book_press' ? S.skills.literacy * 8 : 0);
+        var opPay = Math.round((S.ventureScale === 0 ? 170 : (175 + S.ventureScale * 68 + vtBonus)) * actMult * (trait.tradeMult || 1));
         A.push({
           id: 'act_venture_operate',
           group: '实业经营',
-          name: S.ventureScale === 0 ? '市镇摆摊走货攒创业本钱' : ('亲理「' + DATA.getVentureType(S.ventureType).name + '」账务出货'),
+          name: S.ventureScale === 0 ? '市镇摆摊走货攒创业本钱' : (S.ventureScale >= 3 ? ('统筹「' + DATA.getVentureType(S.ventureType).name + '」南北分号出货') : ('亲理「' + DATA.getVentureType(S.ventureType).name + '」账务出货')),
           cost: 1,
-          costText: '体魄-3',
+          costText: S.ventureScale >= 3 ? '体魄-2' : '体魄-3',
           effectText: '铜钱+' + opPay + ' · 商誉+1',
           desc: S.ventureScale === 0 ? '本钱尚薄先做小买卖攒起第一桶金。' : '盯紧成色与交货期，稳收现钱利润。',
           can: true,
           once: true
         });
         if (S.ventureScale >= 2) {
-          var seaRiskNote = (S.climate.id === 'wokou' || S.climate.id === 'dynastic_turmoil') ? '战乱风险高（成算50%）' : '成算约76%';
+          var seaProb = Math.min(0.92, ((S.climate.id === 'wokou' || S.climate.id === 'dynastic_turmoil') ? 0.50 : 0.76) + (trait.riskBonus || 0));
           A.push({
             id: 'act_venture_sea',
             group: '实业经营',
             name: eraStage === 'early_qing' ? '押货东南海贸 · 贩丝换番银' : '押货月港海贸 · 换南洋番银',
             cost: 1,
             costText: '白银-2（或铜钱-2000）',
-            effectText: '顺风回银+4两（净赚2两）· 失风仅收回1两（净亏1两）· ' + seaRiskNote,
+            effectText: '成算约 ' + Math.round(seaProb * 100) + '% · 顺风回银+4两（净赚2两）· 失风仅收回1两',
             desc: '高回报亦伴随真风浪，将江南丝布远销南洋博厚重番银！',
             can: hasCopper(S, 2000),
             why: '海贸货本不足2两银',
@@ -918,7 +1093,7 @@
             cost: 1,
             costText: '无支出',
             effectText: '定派龙虎正一 · 道行+2 · 心气+8 · 可照常婚嫁生子',
-            desc: '江南最盛之火居道士/女冠，斋醮香火鼎盛，且可兼顾家室传家。',
+            desc: '江南最盛之' + (isF ? '火居女冠' : '火居道士') + '，斋醮香火鼎盛，且可兼顾家室传家。',
             can: true,
             once: true
           });
@@ -949,11 +1124,11 @@
           A.push({
             id: 'act_dao_ritual',
             group: '济世生计',
-            name: '下山采药行医 · 主持祈福斋醮',
+            name: S.daoLevel >= 6 ? '开坛传度讲道 · 著养生医经济世' : '下山采药行医 · 主持祈福斋醮',
             cost: 1,
             costText: '体魄-2',
             effectText: '铜钱+' + Math.round((190 + S.daoLevel * 22) * actMult) + ' · 家族+3',
-            desc: '凭道医良方与斋醮科仪济助乡民，香火礼银源源不断。',
+            desc: S.daoLevel >= 6 ? '已成一方名道，四乡信众与名流皆慕名登门求方问安。' : '凭道医良方与斋醮科仪济助乡民，香火礼银源源不断。',
             can: true,
             once: true
           });
@@ -1071,8 +1246,8 @@
         });
       }
 
-      // 跨路续考（男线尊重真实年龄与文才门槛，杜绝绕过门槛）
-      if (S.route !== 'scholar' && S.gender === '男' && S.skills.literacy >= 3 && S.examTier < 5 && S.age >= 22) {
+      // 跨路续考（男线尊重真实年龄与文才门槛，道门方外人士不跨路赴俗世科场）
+      if (S.route !== 'scholar' && S.route !== 'daoist' && S.gender === '男' && S.skills.literacy >= 3 && S.examTier < 5 && S.age >= 22) {
         var crossTier = DATA.EXAM_TIERS[S.examTier];
         var crossName = DATA.getExamNameForYear(S.examTier, S.adYear);
         if (crossTier && crossName && S.age >= crossTier.minAge && S.skills.literacy >= crossTier.minLit) {
@@ -1167,7 +1342,24 @@
         }
       }
 
-      // (D) 社交与养身保底
+      // (D) 活人走动拜访、社交与养身保底
+      var visitTargets = getVisitableNpcs(S);
+      if (visitTargets.length > 0) {
+        var visitedAlready = S.flags.visitedTurn === S.turn;
+        A.push({
+          id: 'act_open_visit',
+          group: '生活与养身',
+          name: '走动亲友 · 亲探至亲故人与教导儿女',
+          cost: 0,
+          costText: '不耗精力 · 每程限探 1 位',
+          effectText: '可探望父母延寿、叙旧长兄、找发小听风声、与伴侣交心或规劝儿女改习气',
+          desc: '人情冷暖都在平日走动里：每程抽片刻登门问安，亲友与儿女都会给出真切回响。',
+          can: !visitedAlready,
+          why: '本程已经走动过亲友，待下一程再探望',
+          isModalAction: true,
+          modalKind: 'visit'
+        });
+      }
       A.push({
         id: 'act_social',
         group: '生活与养身',
@@ -1207,8 +1399,8 @@
         once: true
       });
 
-      // 晚年延续核心路线特色，不再把 8 条路压扁成一样！
-      if (S.gender === '男' && S.skills.literacy >= 3 && S.examTier < 6) {
+      // 晚年延续核心路线特色，不再把 8 条路压扁成一样！（方外道门不跨考俗世举人）
+      if (S.gender === '男' && S.route !== 'daoist' && S.skills.literacy >= 3 && S.examTier < 6) {
         var eTier = DATA.EXAM_TIERS[S.examTier];
         var eName = DATA.getExamNameForYear(S.examTier, S.adYear);
         if (eTier && eName) {
@@ -1358,6 +1550,23 @@
           modalKind: 'match'
         });
       }
+      var elderVisits = getVisitableNpcs(S);
+      if (elderVisits.length > 0) {
+        var eVisited = S.flags.visitedTurn === S.turn;
+        A.push({
+          id: 'act_open_visit',
+          group: '亲友晚晴',
+          name: '走动亲友 · 探望老友与叮嘱后辈',
+          cost: 0,
+          costText: '不耗精力 · 每程限探 1 位',
+          effectText: '维系老友、伴侣与儿孙情谊，亲手厚植家风',
+          desc: '年纪大了最念旧人，不耗精力随时串串门、说说话。',
+          can: !eVisited,
+          why: '本程已经走动过亲友，待下一程再探望',
+          isModalAction: true,
+          modalKind: 'visit'
+        });
+      }
       A.push({
         id: 'act_elder_travel',
         group: '晚年逸趣',
@@ -1390,6 +1599,9 @@
     var ctx = makeEventCtx(S);
     var isF = S.gender === '女';
     var actMult = S.stage === 'adult' ? 1.55 : 1.0;
+    var trait = DATA.getTrait(S.traitId);
+    var ladder = DATA.getRouteLadder(S);
+    var rTier = ladder ? ladder.tier : 0;
     switch (actId) {
       case 'ch_care_fine':
         if (STATE.spendCopper(S, 40)) {
@@ -1449,27 +1661,31 @@
         logs.push('少年凭本事贴补家用：铜钱+105、家族+2。');
         break;
       case 'act_farm_work': {
-        var fPay = Math.round((130 + S.skills.farm * 18 + (S.climate.id === 'bumper' ? 60 : 0)) * actMult);
-        var fRice = (S.stage === 'adult' ? 2 : 1) + (S.climate.id === 'bumper' ? 1 : 0);
+        var fPay = Math.round((130 + S.skills.farm * 16 + rTier * 22 + (S.climate.id === 'bumper' ? 60 : 0)) * actMult * (1 + (trait.craftBonus || 0)));
+        var fRice = (S.stage === 'adult' ? 2 : 1) + (rTier >= 2 ? 1 : 0) + (S.climate.id === 'bumper' ? 1 : 0);
         S.skills.farm = Math.min(12, S.skills.farm + 1);
         S.skills.chore = Math.min(12, S.skills.chore + 1);
-        STATE.applyDelta(S, { rice: fRice, copper: fPay, health: -3 });
-        logs.push('精耕水田护禾：存米+' + fRice + '、铜钱+' + fPay + '、农事+1、持家+1、体魄-3。');
+        var fDelta = { rice: fRice, copper: fPay, health: rTier >= 4 ? -2 : -3 };
+        if (rTier >= 4) { fDelta.family = 3; fDelta.reputation = 1; }
+        STATE.applyDelta(S, fDelta);
+        logs.push((rTier >= 4 ? '坐镇乡绅庄田管租兴仓' : (rTier >= 2 ? '经营稻桑良田雇工扩收' : '精耕水田护禾')) + '：存米+' + fRice + '、铜钱+' + fPay + '、农事+1、持家+1。');
         break;
       }
       case 'act_farm_sideline': {
-        var sidePay = Math.round((150 + S.skills.craft * 18 + S.skills.chore * 10) * actMult);
+        var sidePay = Math.round((140 + S.skills.craft * 15 + S.skills.chore * 8 + rTier * 15) * actMult * (1 + (trait.craftBonus || 0)));
         S.skills.craft = Math.min(12, S.skills.craft + 1);
         STATE.applyDelta(S, { copper: sidePay, health: -2 });
-        logs.push((isF ? '养蚕缫丝织布' : '农闲编篾修堤') + '：铜钱+' + sidePay + '、手艺+1、体魄-2。');
+        logs.push((isF ? '养蚕缫丝织布' : '农闲编篾副业') + '：铜钱+' + sidePay + '、手艺+1、体魄-2。');
         break;
       }
       case 'act_craft_work': {
-        var cp = Math.round((190 + S.skills.craft * 26 + (S.climate.id === 'silk_boom' ? 90 : 0)) * actMult);
+        var cp = Math.round((180 + S.skills.craft * 22 + rTier * 26 + (S.climate.id === 'silk_boom' ? 80 : 0)) * actMult * (1 + (trait.craftBonus || 0)));
         S.skills.craft = Math.min(12, S.skills.craft + 1);
         STATE.addReputation(S, 1);
-        STATE.applyDelta(S, { copper: cp, health: -3 });
-        logs.push('接掌大户手艺定活：铜钱+' + cp + '、手艺+1、商誉+1、体魄-3。');
+        var cDelta = { copper: cp, health: rTier >= 4 ? -2 : -3 };
+        if (rTier >= 4) cDelta.family = 3;
+        STATE.applyDelta(S, cDelta);
+        logs.push((rTier >= 4 ? '开宗立馆承造传世名作' : '接掌大户手艺定活') + '：铜钱+' + cp + '、手艺+1、商誉+1。');
         break;
       }
       case 'act_craft_apprentice': {
@@ -1481,17 +1697,17 @@
       }
       case 'act_merchant_trade':
         if (STATE.spendCopper(S, 240)) {
-          var mGain = Math.round((460 + S.reputation * 34 + S.climate.tradeMod) * actMult) + Math.round(nextRand(S) * 180);
-          mGain = Math.max(160, mGain);
+          var mGain = Math.round((430 + S.reputation * 26 + rTier * 25 + S.climate.tradeMod) * actMult * (trait.tradeMult || 1)) + Math.round(nextRand(S) * 160);
+          mGain = Math.max(160, mGain) + (rTier >= 4 ? 280 : 0);
           STATE.addReputation(S, 2);
           STATE.applyDelta(S, { copper: mGain, health: -3 });
-          logs.push('运河贩运丝茶棉布：本钱-240文，回笼铜钱+' + mGain + '文（净收' + (mGain - 240) + '文）、商誉+2。');
+          logs.push((rTier >= 4 ? '执掌商帮票号汇通南北' : '运河贩运丝茶棉布') + '：本钱-240文，回笼铜钱+' + mGain + '文、商誉+2。');
         } else {
           logs.push('本钱不足240文，此次运河跑单暂缓。');
         }
         break;
       case 'act_merchant_broker': {
-        var bPay = Math.round((190 + S.skills.literacy * 20 + S.reputation * 14) * actMult);
+        var bPay = Math.round((190 + S.skills.literacy * 20 + S.reputation * 14) * actMult * (trait.tradeMult || 1));
         STATE.addReputation(S, 1);
         STATE.applyDelta(S, { copper: bPay, health: -2 });
         logs.push('牙行居间说合记账：铜钱+' + bPay + '、商誉+1。');
@@ -1655,18 +1871,19 @@
         break;
       }
       case 'act_venture_operate': {
-        var vtB = S.ventureType === 'book_press' ? S.skills.literacy * 10 : 0;
-        var vp = Math.round((S.ventureScale === 0 ? 170 : (190 + S.ventureScale * 95 + vtB)) * actMult) + Math.max(0, Math.round(S.climate.tradeMod * 0.5));
+        var vtB = S.ventureType === 'book_press' ? S.skills.literacy * 8 : 0;
+        var vp = Math.round((S.ventureScale === 0 ? 170 : (175 + S.ventureScale * 68 + vtB)) * actMult * (trait.tradeMult || 1)) + Math.max(0, Math.round(S.climate.tradeMod * 0.45));
         STATE.addReputation(S, 1);
-        STATE.applyDelta(S, { copper: vp, health: S.stage === 'elder' ? -2 : -3 });
-        logs.push((S.ventureScale === 0 ? '市镇摆摊攒本' : '督工出货理账') + '：铜钱+' + vp + '、商誉+1。');
+        STATE.applyDelta(S, { copper: vp, health: (S.stage === 'elder' || S.ventureScale >= 3) ? -2 : -3 });
+        logs.push((S.ventureScale === 0 ? '市镇摆摊攒本' : (S.ventureScale >= 3 ? '统筹南北分号出货' : '督工出货理账')) + '：铜钱+' + vp + '、商誉+1。');
         break;
       }
       case 'act_venture_sea':
         if (STATE.spendCopper(S, 2000)) {
           STATE.addReputation(S, 2);
           var riskHigh = S.climate.id === 'wokou' || S.climate.id === 'dynastic_turmoil';
-          var seaOk = nextRand(S) < (riskHigh ? 0.50 : 0.76);
+          var seaProbVal = Math.min(0.92, (riskHigh ? 0.50 : 0.76) + (trait.riskBonus || 0));
+          var seaOk = nextRand(S) < seaProbVal;
           if (seaOk) {
             STATE.applyDelta(S, { silver: 4, mood: 10, family: 3 });
             logs.push('【海贸大捷！】押本2两换回南洋番银+4两（净赚2两整银）、商誉+2！');
@@ -1969,12 +2186,14 @@
       }
     }
 
-    // 4. 真实支出：日常油盐衣履修缮（持家技能可省！）+ 普遍田赋里甲 + 世袭差役（优免真正省大钱！）
+    // 4. 真实支出：日常油盐衣履修缮（持家技能与沉稳性情可省！）+ 普遍田赋里甲 + 世袭差役（优免真正省大钱！）
     var levyCopper = 0;
+    var trObj = DATA.getTrait(S.traitId);
     if (econStage !== 'childhood') {
       var baseUpkeep = 180 + (spouseAlive ? 85 : 0) + activeKids * 55;
       var choreSave = Math.min(Math.round(baseUpkeep * 0.40), (S.skills.chore || 0) * 14);
-      var upkeep = Math.round((baseUpkeep - choreSave) * scale);
+      var traitSave = Math.round((baseUpkeep - choreSave) * (trObj.upkeepSave || 0));
+      var upkeep = Math.round((baseUpkeep - choreSave - traitSave) * scale);
       levyCopper += upkeep;
 
       // 普遍田赋与里甲银（所有 5 种出身均缴，优免减免 80%！）
@@ -2116,7 +2335,7 @@
       badge = 'DEFENDER OF JIANGNAN · 勋业留名';
       headline = '享年 ' + S.age + ' 岁 · ' + (isF ? '诰封忠义女侠' : '东南名将') + ' · 保境安民';
       body = S.fullName + '生于' + eraSpan + '多事之秋，凭一身胆魄与铁血战功护住江南乡梓，身后坊间仍传颂你当年的阵前威名。';
-    } else if (S.land >= 12 || S.skills.craft >= 11) {
+    } else if (S.land >= 12 || (S.route === 'craft' && S.skills.craft >= 11)) {
       badge = 'ESTEEMED HOUSEHOLD · 基业长青';
       headline = '享年 ' + S.age + ' 岁 · ' + (S.land >= 12 ? '江南良田大户' : (isF ? '江南闺绣宗师' : '市镇一代名匠'));
       body = S.fullName + '在' + eraSpan + '间一寸寸打拼出厚实家业，靠真本事与勤谨守成赢得十里八乡敬重，把一份安稳体面的根基传予后世。';
@@ -2306,6 +2525,7 @@
             return {
               index: i,
               label: c.label,
+              traitBadge: c.traitBadge || '',
               costText: c.costText,
               effectText: c.effectText,
               can: Boolean(c.can(S)),
@@ -2352,6 +2572,8 @@
     togglePick: togglePick,
     getMatchmakingCandidates: getMatchmakingCandidates,
     marryCandidate: marryCandidate,
+    getVisitableNpcs: getVisitableNpcs,
+    visitNpc: visitNpc,
     chooseRoute: chooseRoute,
     pivotRoute: pivotRoute,
     getTurnActions: getTurnActions,

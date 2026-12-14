@@ -1180,8 +1180,8 @@
     {
       id: 'evt_daoist_imperial_call',
       tag: '方外奇遇',
-      priority: 8,
-      cond: function (S) { return S.route === 'daoist' && S.daoLevel >= 3 && !S.daoTitle; },
+      priority: 10,
+      cond: function (S) { return S.route === 'daoist' && S.age >= 28 && S.daoLevel >= 5 && !S.daoTitle; },
       title: function (S) {
         return DATA.getEraStage(S.adYear) === 'early_qing'
           ? '江南名山重修道观 · 抚院荐举高道主持'
@@ -1190,7 +1190,7 @@
       scene: function (S) {
         return DATA.getEraStage(S.adYear) === 'early_qing'
           ? '江南清平后府县重修太湖名观，巡抚闻知你深谙医理丹道、清誉远播，遣使来邀你整理养生良方与主持重修科仪，赐匾题额并免本户差徭。'
-          : '朝廷重道斋醮，苏州知府闻知你深谙符箓医理、清誉远播，遣吏来问：愿不愿整理仁心养生医方随表呈递京师，搏一回御赐真人/元君名号？';
+          : '朝廷重道斋醮，苏州知府闻知你深谙符箓医理、清誉远播，遣吏来问：愿不愿整理仁心养生医方随表呈递京师，搏一回' + (S.gender === '女' ? '御赐元君名号' : '御赐真人名号') + '？';
       },
       choices: function (S) {
         var titleName = S.gender === '女' ? '敕封清微元君' : '敕封清微真人';
@@ -1669,7 +1669,7 @@
       id: 'evt_spouse_loom',
       tag: '夫妻共济',
       priority: 6,
-      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && !S.flags.newLoom); },
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.age <= 52 && !S.flags.newLoom); },
       title: function () { return '冬夜商议添置松江新织机'; },
       scene: function (S) {
         return S.gender === '女'
@@ -1750,7 +1750,7 @@
       id: 'evt_spouse_inlaws',
       tag: '姻亲急难',
       priority: 6,
-      cond: function (S) { return Boolean(S.spouse && S.spouse.alive); },
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.age <= 56); },
       title: function (S) { return inlawHome(S) + '遭旱绝收 · ' + inlawKin(S) + '登门借急'; },
       scene: function (S) {
         return '秋收刚过，' + spName(S) + '的弟弟满脚泥泞找上门，说' + inlawHome(S) + '高田绝收连过冬口粮都断了，红着脸求借三百文或一石米。' + spName(S) + '站在灶门后没说话，眉头紧锁。';
@@ -1804,10 +1804,13 @@
       id: 'evt_inlaw_repay',
       tag: '姻亲厚报',
       priority: 10,
-      cond: function (S) { return Boolean(S.flags.helpedInlaws && S.spouse && S.age >= 32); },
+      cond: function (S) { return Boolean(S.flags.helpedInlaws && S.spouse && S.age >= 32 && S.age <= 72); },
       title: function (S) { return inlawHome(S) + '念当年救荒之恩 · 登门厚谢'; },
       scene: function (S) {
-        return '当年荒年里你匀资帮扶过的' + inlawHome(S) + '如今缓过劲来，' + inlawKin(S) + '挑着两石新米与四百文谢银登门拜望，直说“患难见真亲，这辈子忘不了你当年的伸手！”';
+        var aliveNote = (S.spouse && S.spouse.alive)
+          ? ('当年荒年里你匀资帮扶过的' + inlawHome(S) + '如今缓过劲来，')
+          : ('虽' + spName(S) + '已故去多年，当年荒年里你曾周济过的' + inlawHome(S) + '始终感念旧情，逢清明祭扫后');
+        return aliveNote + inlawKin(S) + '挑着两石新米与四百文谢银登门拜望，直说“患难见真亲，这辈子忘不了你当年的伸手！”';
       },
       choices: function () {
         return [
@@ -1868,29 +1871,40 @@
     {
       id: 'evt_brother_division',
       tag: '分家析产',
-      priority: 24,
-      cond: function (S) { return Boolean(S.cast.brother && S.cast.brother.alive && !S.cast.brother.divided && S.age >= 25 && S.age <= 42); },
-      title: function () { return '长兄议分家析产 · 宗族舅父坐镇立分书'; },
-      scene: function () {
+      priority: 14,
+      cond: function (S) { return Boolean(S.cast.brother && S.cast.brother.alive && !S.cast.brother.divided && S.age >= 25 && S.age <= 44); },
+      title: function (S) {
+        if (S.gender === '女' && S.spouse && S.spouse.alive) return '夫家兄弟议分家 · 娘家兄长亦送来添箱礼';
+        if (S.gender === '女') return '娘家长兄成家议分产 · 亲兄备厚礼念旧情';
+        return '长兄议分家析产 · 宗族舅父坐镇立分书';
+      },
+      scene: function (S) {
+        if (S.gender === '女' && S.spouse && S.spouse.alive) {
+          return '成婚立户后，夫家几房叔伯议起分家另过；恰逢娘家长兄也托人捎来信与一笔体己添箱银，叮嘱你在夫家立户时把细账看稳、莫让自己受委屈。';
+        }
+        if (S.gender === '女') {
+          return '娘家长兄已成家立业、拟另立门户单过。依明代旧俗祖田由兄长承耕，长兄却念着你平日帮家辛劳，红着脸捧出私房攒下的体己钱问你如何安置。';
+        }
         return '你与长兄都已成年，同灶共炊难免柴米磕绊。清明前后长兄请来族中长辈商议按明代旧例「诸子析产立分书」——自此各立门户、各记家账，原家薄田与活钱如何分法全看今日。';
       },
       choices: function (S) {
+        var isF = S.gender === '女';
         return [
           {
-            label: '公道立分书：按例平分旧产，兄弟和睦日后互照应',
+            label: isF ? '公道核清小家细账、收下兄长心意，两家往来愈亲' : '公道立分书：按例平分旧产，兄弟和睦日后互照应',
             costText: '无支出',
-            effectText: '家族+8 · 铜钱+240（折算分产尾银）· 心气+6',
+            effectText: '家族+8 · 铜钱+240 · 心气+6',
             can: function () { return true; },
             run: function (S, ctx) {
               S.cast.brother.divided = true;
               S.cast.brother.status = '分家另过';
               ctx.delta({ copper: 240, family: 8, mood: 6 });
-              ctx.addChronicle('兄弟和睦分家立书', S.age + '岁在宗族见证下与长兄公道析产，各立门户仍相照应。');
-              return '一纸分书画押收妥，没有半句红脸争吵，邻里都夸你家兄友弟恭！';
+              ctx.addChronicle(isF ? '分家立户亲兄添箱' : '兄弟和睦分家立书', S.age + '岁各立门户清账明晰，手足情义丝毫不减。');
+              return '一笔笔账目理得清清楚楚，没有半句红脸争吵，亲邻都夸你家通情达理！';
             }
           },
           {
-            label: '拿出五百文买下长兄名下的一亩零田，集中田产扩户',
+            label: isF ? '添五百文顺势折买下分家挂出的一亩零田，添自家恒产' : '拿出五百文买下长兄名下的一亩零田，集中田产扩户',
             costText: '铜钱-500',
             effectText: '田亩+1 · 家族+4 · 心气+4',
             can: function () { return hasCopper(S, 500); },
@@ -1901,14 +1915,14 @@
               S.cast.brother.status = '分家另过';
               ctx.delta({ land: 1, family: 4, mood: 4 });
               if (S.land >= 5) S.flags.boughtOutLand = true;
-              ctx.addChronicle('分家折价并购兄田', S.age + '岁分家时掏现钱折购长兄一亩水田，自家田产更整。');
-              return '长兄得了急用的现钱，你则凑整了田亩，两全其美！';
+              ctx.addChronicle('分家折价添置水田', S.age + '岁趁分家析产掏现钱折购一亩水田，自家田产更整。');
+              return '对方得了急用的现钱，你则凑整了田亩，两全其美！';
             }
           },
           {
-            label: '念长兄早年辛劳，主动让出几百文浮财只求兄长宽心',
+            label: '念手足早年辛劳，辞去浮财分毫、只留一桌团圆家宴',
             costText: '无支出',
-            effectText: '家族+12 · 心气+8 · 商誉+2（乡里盛赞让产高义）',
+            effectText: '家族+12 · 心气+8 · 商誉+2（乡里盛赞高义）',
             can: function () { return true; },
             run: function (S, ctx) {
               S.cast.brother.divided = true;
@@ -1916,7 +1930,7 @@
               ctx.addReputation(2);
               ctx.delta({ family: 12, mood: 8 });
               ctx.addChronicle('分家让产赢得乡誉', S.age + '岁分家时不争浮财，乡里盛赞厚道。');
-              return '长兄握着你的手连说惭愧，宗族长老当众把你树为兄友弟恭的榜样！';
+              return '长兄握着你的手连说惭愧，宗族长老当众把你树为厚道重情的榜样！';
             }
           }
         ];
@@ -1925,7 +1939,7 @@
     {
       id: 'evt_parents_aging_ill',
       tag: '子欲养亲',
-      priority: 22,
+      priority: 15,
       cond: function (S) {
         return S.age >= 30 && S.age <= 52 && ((S.cast.father && S.cast.father.alive) || (S.cast.mother && S.cast.mother.alive));
       },
@@ -1975,11 +1989,15 @@
       cond: function (S) { return Boolean(S.flags.pendingParentFuneral && S.stage !== 'childhood' && S.stage !== 'choose_route'); },
       title: function (S) {
         var who = S.flags.pendingParentFuneral === 'father' ? '父亲' : '母亲';
-        return '大故临门 · ' + who + '寿终治丧与丁忧守制';
+        var hasDingyou = S.gender === '男' && S.examTier >= 3;
+        return '大故临门 · ' + who + (hasDingyou ? '寿终治丧与丁忧守制' : '寿终治丧送别');
       },
       scene: function (S) {
         var who = S.flags.pendingParentFuneral === 'father' ? '老父' : '慈母';
-        return '含辛茹苦拉扯你长大的' + who + '走完了这一生。宗族亲友已聚在灵前，按明清礼制须择吉安葬立碑；若身在仕途或科场，更有守制丁忧之礼须斟酌。';
+        var extra = (S.gender === '男' && S.examTier >= 3)
+          ? '你身负功名，按明清礼制更须谨守丁忧之礼以示孝道。'
+          : '灵堂素烛摇曳，你须为养育一生的至亲定下妥帖的后事排场。';
+        return '含辛茹苦拉扯你长大的' + who + '走完了这一生。宗族亲友已聚在灵前，' + extra;
       },
       choices: function (S) {
         var who = S.flags.pendingParentFuneral === 'father' ? '父亲' : '母亲';
@@ -2016,7 +2034,7 @@
     {
       id: 'evt_parent_education',
       tag: '儿女启蒙',
-      priority: 30,
+      priority: 16,
       cond: function (S) { return Boolean(findChildInAgeRange(S, 6, 13, false, false)); },
       title: function (S) {
         var c = findChildInAgeRange(S, 6, 13, false, false) || S.children[0];
@@ -2078,7 +2096,7 @@
     {
       id: 'evt_parent_coming_of_age',
       tag: '两代分歧',
-      priority: 25,
+      priority: 15,
       cond: function (S) { return Boolean(findChildInAgeRange(S, 14, 22, false, false)); },
       title: function (S) {
         var c = findChildInAgeRange(S, 14, 22, false, false) || S.children[0];
@@ -2124,7 +2142,7 @@
     {
       id: 'evt_child_marriage',
       tag: '儿女婚嫁',
-      priority: 20,
+      priority: 14,
       cond: function (S) { return Boolean(findChildInAgeRange(S, 18, 28, true, true)); },
       title: function (S) {
         var c = findChildInAgeRange(S, 18, 28, true, true) || S.children[0];
@@ -2787,20 +2805,1250 @@
           }
         ];
       }
+    },
+
+    // ═══════════════════════════════════════════════════════
+    // 五、婚前情缘 & 10 位可婚配伴侣专属个人剧情线（v3.0 活人温度！）
+    // ═══════════════════════════════════════════════════════
+    {
+      id: 'evt_youth_courtship',
+      tag: '江南邂逅',
+      priority: 12,
+      cond: function (S) {
+        return !S.spouse && S.age >= 18 && S.age <= 23 && S.stage === 'youth' && S.daoSect !== '武当全真派';
+      },
+      title: function () { return '河埠灯影偶遇知音 · 一面定下好缘分'; },
+      scene: function (S) {
+        var pool = S.gender === '女' ? DATA.SPOUSE_CANDIDATES.female_seeking_husband : DATA.SPOUSE_CANDIDATES.male_seeking_wife;
+        var idx = Math.floor(DATA.hashStr(S.seed + '|court') * pool.length);
+        var cand = pool[idx] || pool[0];
+        return '清明微雨，你在河埠茶棚避雨时恰好与' + cand.origin + '「' + cand.name + '」（' + cand.trait + '）同坐一檐。两人聊起江南风物竟格外投缘，雨歇临别时对方含笑望你一眼，似有再续前缘之意。';
+      },
+      choices: function (S) {
+        var pool = S.gender === '女' ? DATA.SPOUSE_CANDIDATES.female_seeking_husband : DATA.SPOUSE_CANDIDATES.male_seeking_wife;
+        var idx = Math.floor(DATA.hashStr(S.seed + '|court') * pool.length);
+        var cand = pool[idx] || pool[0];
+        var list = [
+          {
+            label: '赠一把油纸伞并互通姓名住处，留待日后托媒再续前缘',
+            costText: '铜钱-30（不足则仅赠手帕免支出）',
+            effectText: '心气+8 · 与' + cand.name + '结下初缘（日后相看成算+16%、新婚初情分更高！）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if ((S.copper || 0) >= 30) ctx.spendCopper(30);
+              if (!S.arcs) S.arcs = {};
+              S.arcs.courtship = { metId: cand.id, metName: cand.name };
+              ctx.delta({ mood: 8 });
+              ctx.addChronicle('细雨河埠邂逅' + cand.name, S.age + '岁避雨时结识' + cand.name + '，彼此留心。');
+              return '微雨斜织中，' + cand.name + '撑起油纸伞回头轻笑——待年满二十相看议亲时，这段旧缘自会开花结果！';
+            }
+          },
+          {
+            label: '只作萍水相逢拱手道别，眼下先把心思放在立身事业上',
+            costText: '无支出',
+            effectText: '心气+4 · 商誉+1',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.addReputation(1);
+              ctx.delta({ mood: 4 });
+              return '你洒脱一笑转身步入雨帘，少年心性先图自立，儿女情长不急于一时。';
+            }
+          }
+        ];
+        if (S.traitId === 'scholarly') {
+          list.unshift({
+            label: '即席题一首江南春雨小诗相赠，赢得' + (S.gender === '女' ? '才俊' : '佳人') + '倾心',
+            traitBadge: '清雅文心',
+            costText: '无支出',
+            effectText: '文才+1 · 心气+12 · 与' + cand.name + '定下深厚初缘！',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.skills.literacy = Math.min(12, S.skills.literacy + 1);
+              if (!S.arcs) S.arcs = {};
+              S.arcs.courtship = { metId: cand.id, metName: cand.name };
+              ctx.delta({ mood: 12 });
+              ctx.addChronicle('题诗订交' + cand.name, S.age + '岁细雨题诗赠与' + cand.name + '，才情动人。');
+              return cand.name + '展笺细读连赞妙句，郑重收入袖中——这段书香情缘已深植心间！';
+            }
+          });
+        }
+        return list;
+      }
+    },
+
+    // --- 5 位妻室专属故事（男线） ---
+    {
+      id: 'evt_sp_shen_weaver',
+      tag: '青娘织梦',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'shen_weaver' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '沈青娘钻研出新花纹标布 · 想在镇上挂「青娘布」牌子'; },
+      scene: function () {
+        return '沈青娘连着三个月挑灯改良提花经纬，织出的青花标布密实柔滑，松江布商瞧见后连声叫绝！她眼里发着亮问你：愿不愿匀二百文帮她买好靛蓝染料，把「青娘标布」招牌打出去？';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '全力支持青娘！出二百文买上等染料并替她跑镇上布庄',
+            costText: '铜钱-200',
+            effectText: '夫妻情分+15 · 铜钱+460 · 家族+5 · 青娘织艺名扬市镇',
+            can: function () { return hasCopper(S, 200); },
+            why: '铜钱不足200文',
+            run: function (S, ctx) {
+              ctx.spendCopper(200);
+              ctx.updateAffection(15);
+              S.spouse.copperBonus = (S.spouse.copperBonus || 220) + 70;
+              ctx.delta({ copper: 460, family: 5, mood: 10 });
+              ctx.addChronicle('助沈青娘立「青娘标布」名号', S.age + '岁夫妻同心推出新纹标布，名噪松江市镇。');
+              return '第一批「青娘标布」半日抢空！青娘笑着把滚烫的铜钱塞进你手里，往后每年持家增收再上一层！';
+            }
+          },
+          {
+            label: '先用家里旧染料小批试卖，稳妥摸清行情再扩',
+            costText: '无支出',
+            effectText: '夫妻情分+8 · 铜钱+180',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(8);
+              ctx.delta({ copper: 180, mood: 5 });
+              return '先小试牛刀赚回一百八十文，青娘虽略觉步子小些，仍甜笑着夸你细心。';
+            }
+          }
+        ];
+        if (S.traitId === 'ingenious') {
+          list.unshift({
+            label: '帮青娘亲手改造提花梭架，不花大钱就能织出双倍花色！',
+            traitBadge: '灵心巧手',
+            costText: '体魄-2',
+            effectText: '夫妻情分+18 · 铜钱+520 · 永久增收+90文！',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(18);
+              S.spouse.copperBonus = (S.spouse.copperBonus || 220) + 90;
+              ctx.delta({ copper: 520, health: -2, family: 6, mood: 12 });
+              ctx.addChronicle('夫妻巧造提花机立招牌', S.age + '岁与沈青娘合改提花梭架，标布风行江南。');
+              return '你一晚改出的新梭架省了三成工时！青娘欢喜得拉着你的手转了两圈，夫妻同心其利断金！';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_sp_zhou_account',
+      tag: '明慧破局',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'zhou_account' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '周明慧娘家粮铺遭同行联手挤兑 · 急寻破局之策'; },
+      scene: function () {
+        return '镇上两家大粮行眼红岳父粮铺生意好，故意压价倾销还散播流言挤兑！周明慧算盘打得飞快，拉你商议：若凑三百文反手把对方低价米全吃进自家仓，半月后行情反弹就能反败为胜！';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '信妻室的毒辣眼光！凑三百文配合岳家反手抄底',
+            costText: '铜钱-300',
+            effectText: '夫妻情分+15 · 白银+1两 · 商誉+2 · 岳家大赞贤婿',
+            can: function () { return hasCopper(S, 300); },
+            why: '铜钱不足300文',
+            run: function (S, ctx) {
+              ctx.spendCopper(300);
+              ctx.updateAffection(15);
+              ctx.addReputation(2);
+              ctx.delta({ silver: 1, family: 8, mood: 10 });
+              ctx.addChronicle('助周明慧反抄粮市破挤兑', S.age + '岁夫妻联手吃进对手低价粮，大获全胜。');
+              return '半月后对方资金断链反求饶！明慧笑着拍案：“咱俩联手，这镇上没谁算得过咱们！”';
+            }
+          },
+          {
+            label: '帮着明慧去码头替岳家稳住老主顾口碑，不冒重本风险',
+            costText: '体魄-3',
+            effectText: '夫妻情分+8 · 家族+5 · 存米+1',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(8);
+              ctx.delta({ rice: 1, family: 5, health: -3, mood: 5 });
+              return '一家家拜访稳住熟客，虽没大赚却保住了粮铺招牌，岳父送来一石好新米致谢。';
+            }
+          }
+        ];
+        if (S.traitId === 'shrewd') {
+          list.unshift({
+            label: '看穿对手仓底空虚，空手套白狼散布官府采买风声逼其自乱阵脚！',
+            traitBadge: '精明算计',
+            costText: '无支出',
+            effectText: '夫妻情分+18 · 白银+1两 · 铜钱+260 · 商誉+3',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(18);
+              ctx.addReputation(3);
+              ctx.delta({ silver: 1, copper: 260, family: 8, mood: 12 });
+              return '未花一文钱便逼得对手高价回补，明慧满眼佩服笑道：“论起算计，我竟还输你半筹！”';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_sp_gu_farm',
+      tag: '穗儿护禾',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'gu_farm' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '顾穗儿发现山脚古暗渠 · 旱季巧引清泉灌田'; },
+      scene: function () {
+        return '伏夏久晴，村里高田眼看要焦，爽利的顾穗儿上山割草时竟发现一道前朝荒废的石砌暗泉！她擦着汗笑道：“咱俩趁夜清开暗渠，保准自家和半村稻苗都活过来！”';
+      },
+      choices: function () {
+        return [
+          {
+            label: '夫妻齐心连夜清淤通渠，并大方放水惠及邻户',
+            costText: '体魄-4',
+            effectText: '夫妻情分+14 · 存米+3 · 家族+10 · 心气+10',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(14);
+              ctx.delta({ rice: 3, family: 10, mood: 10, health: -4 });
+              ctx.addChronicle('与顾穗儿疏通古暗渠救禾', S.age + '岁夫妻清通山泉救活全圩稻苗，乡里传为佳话。');
+              return '清冽泉水哗哗涌进稻田，全村老少拍手欢呼，穗儿笑得比秋阳还灿烂！';
+            }
+          },
+          {
+            label: '只在自家田边开小口引水，悄悄保住自家丰收不张扬',
+            costText: '体魄-2',
+            effectText: '夫妻情分+7 · 存米+2 · 铜钱+140',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(7);
+              ctx.delta({ rice: 2, copper: 140, health: -2, mood: 5 });
+              return '自家稻谷颗粒饱满，多卖了一笔俏价米钱，小日子越过越红火。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_sp_lu_scholar',
+      tag: '婉清家冤',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'lu_scholar' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '陆婉清整理亡父旧箱 · 寻出当年书香陆家被侵田产实证'; },
+      scene: function () {
+        return '书香闺秀陆婉清翻晒亡父遗稿，竟在夹层里发现一份盖有县印的旧红契与族叔伪造改契的亲笔信——正是当年害陆家没落的罪证！婉清攥着旧纸眼眶泛红，问你敢不敢替岳家讨回公道。';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '陪婉清具状递禀县衙，堂堂正正替陆家洗雪旧怨！',
+            costText: '铜钱-160 · 体魄-3',
+            effectText: '夫妻情分+18 · 田亩+1 · 家族+8 · 婉清心结彻底解开',
+            can: function () { return hasCopper(S, 160); },
+            why: '状纸跑腿费不足160文',
+            run: function (S, ctx) {
+              ctx.spendCopper(160);
+              ctx.updateAffection(18);
+              ctx.delta({ land: 1, family: 8, mood: 12, health: -3 });
+              ctx.addChronicle('助陆婉清公堂雪家冤', S.age + '岁凭旧红契替陆家讨回公道，追回良田一亩。');
+              return '铁证如山，县令当堂判还陆家祖田一亩！归途灯下婉清深深拜谢：“遇君此生无憾！”';
+            }
+          },
+          {
+            label: '不惊动官府，请族中清流持证私下迫使奸叔赔银了结',
+            costText: '无支出',
+            effectText: '夫妻情分+12 · 铜钱+360 · 稳妥不树死敌',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(12);
+              ctx.delta({ copper: 360, family: 4, mood: 7 });
+              return '对方自知理亏连忙捧出三百六十文赔罪银求饶，既雪了旧恨又免去官司拖累。';
+            }
+          }
+        ];
+        if (S.traitId === 'chivalrous') {
+          list.unshift({
+            label: '免费替婉清写就凛然诉状、邀全县读书人旁听公堂，逼县衙秉公重判！',
+            traitBadge: '古道热肠',
+            costText: '体魄-2',
+            effectText: '夫妻情分+20 · 田亩+1 · 铜钱+280 · 商誉+3',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(20);
+              ctx.addReputation(3);
+              ctx.delta({ land: 1, copper: 280, family: 10, mood: 14, health: -2 });
+              return '满堂士子喝彩声中，奸叔不仅退田还赔了诉讼银，婉清含泪赞你真有君子古风！';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_sp_xu_needle',
+      tag: '锦娘名绣',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'xu_needle' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '苏州绣坊总管重金聘徐锦娘任掌针教习'; },
+      scene: function () {
+        return '徐锦娘一幅双面绣荷花惊艳姑苏！城里最大绣坊的总管亲自登门，开出一年一两银的厚薪请她去当掌针教习，只是往后每月有半月要在城里忙活、顾不上家里灶下。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '支持锦娘施展才华！家里琐事我来多分担，莫埋没这手绝活',
+            costText: '体魄-2',
+            effectText: '夫妻情分+16 · 白银+1两 · 锦娘持家增收永久+70文！',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(16);
+              S.spouse.copperBonus = (S.spouse.copperBonus || 250) + 70;
+              ctx.delta({ silver: 1, health: -2, mood: 10, family: 5 });
+              ctx.addChronicle('助徐锦娘任姑苏绣坊掌针', S.age + '岁支持妻室一展苏绣绝技，名利双收。');
+              return '锦娘眼含惊喜笑道：“世间男子多愿妻室守灶，唯你懂我心意！”很快便捧回雪花官银一两！';
+            }
+          },
+          {
+            label: '商议改成在家接城里绣坊外发高价单，既顾家又不丢手艺',
+            costText: '无支出',
+            effectText: '夫妻情分+10 · 铜钱+320 · 家庭和睦',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(10);
+              ctx.delta({ copper: 320, family: 4, mood: 7 });
+              return '总管惜才痛快应下外发高价单，夫妻日日相守又能稳收绣银。';
+            }
+          }
+        ];
+      }
+    },
+
+    // --- 5 位夫君专属故事（女线） ---
+    {
+      id: 'evt_sp_lin_artisan',
+      tag: '砚舟护坊',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'lin_artisan' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '林砚舟祖传鲁班榫卯秘图遭同行窃取 · 夫妻智夺招牌'; },
+      scene: function () {
+        return '敦厚寡言的林砚舟头一回急红了眼——作坊叛逃的旧伙计偷抄了林家祖传榫卯秘图，抢在市集上低价仿造！砚舟手足无措，唯有主意正的你能替他拿个章程。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '替夫君设计全新江南花窗雕纹，在市集当众比技碾压仿品！',
+            costText: '体魄-3',
+            effectText: '夫妻情分+16 · 铜钱+460 · 商誉+2 · 砚舟持家永久增收+70文',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(16);
+              S.spouse.copperBonus = (S.spouse.copperBonus || 260) + 70;
+              ctx.addReputation(2);
+              ctx.delta({ copper: 460, health: -3, mood: 10, family: 6 });
+              ctx.addChronicle('助夫君林砚舟智胜仿冒', S.age + '岁夫妻合创雕花新样，力压盗图同行大振林记招牌。');
+              return '新样花窗一经摆出惊艳全镇，仿品瞬间无人问津！砚舟紧紧握住你的手：“家里有你，真是我三生修来的福分！”';
+            }
+          },
+          {
+            label: '邀市镇木作行老前辈出面验图公断，迫其赔银撤货',
+            costText: '无支出',
+            effectText: '夫妻情分+10 · 铜钱+280 · 家族+5',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(10);
+              ctx.delta({ copper: 280, family: 5, mood: 6 });
+              return '几位老师傅当众拆穿拙劣仿工，对方赔银撤摊，老作坊招牌安然无恙。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_sp_cheng_scholar',
+      tag: '景明知音',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'cheng_scholar' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '程景明再度童试落第意气消沉 · 青灯下夫妻长谈'; },
+      scene: function () {
+        return '放榜那晚下着冷雨，温雅书生程景明淋着雨回来，把落榜试卷揉成一团苦笑道：“读了半辈子书却连个秀才都考不中，反要靠娘子贴补家计，实在愧对……”';
+      },
+      choices: function (S) {
+        return [
+          {
+            label: '温柔宽慰并提议夫妻合开校刻诗社书稿，把满腹才华变现传名！',
+            costText: '无支出',
+            effectText: '夫妻情分+18 · 铜钱+360 · 文才+2 · 景明重拾意气并永久增收+70文',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(18);
+              S.skills.literacy = Math.min(12, S.skills.literacy + 2);
+              S.spouse.copperBonus = (S.spouse.copperBonus || 180) + 70;
+              ctx.delta({ copper: 360, mood: 12, family: 6 });
+              ctx.addChronicle('与夫君程景明合刻诗文传名', S.age + '岁宽慰落第夫君，夫妻合编吴中诗选大受欢迎。');
+              return '“八股容不下你的才情，吴中文坛容得下！”景明豁然开朗，两人合编的诗稿一印再印，羡煞旁人！';
+            }
+          },
+          {
+            label: '递上二百文盘缠鼓励他莫灰心，下回再拼一程功名',
+            costText: '铜钱-200',
+            effectText: '夫妻情分+14 · 65%夫君来年中秀才光耀家门（享优免！）',
+            can: function () { return hasCopper(S, 200); },
+            why: '铜钱不足200文',
+            run: function (S, ctx) {
+              ctx.spendCopper(200);
+              ctx.updateAffection(14);
+              if (ctx.rand() < 0.65) {
+                S.taxExempt = true;
+                S.spouse.copperBonus = (S.spouse.copperBonus || 180) + 110;
+                ctx.delta({ family: 12, mood: 14, copper: 260 });
+                ctx.addChronicle('夫君程景明入泮成生员', S.age + '岁鼓励夫君再赴院试终得高中秀才，合家享优免！');
+                return '来年院试捷报传来——程郎中秀才啦！不仅全户从此享丁役田赋优免，景明更是对你感激涕零！';
+              }
+              ctx.delta({ mood: 4, family: 4 });
+              return '虽仍差了一步，你的不离不弃让他彻底走出阴霾，安心坐馆教书贴补家用。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_sp_song_merchant',
+      tag: '致远智斗',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'song_merchant' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '宋致远运河茶船遭钞关恶吏刁难扣货'; },
+      scene: function () {
+        return '运河钞关来了个贪婪税吏，硬扣下宋致远一船明前好茶索要重贿！致远急得直搓手，你瞧了一眼货单上的商帮印信，忽然想到一条借力打力的妙计。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '亲自携商帮公文拜访知县夫人说清原委，反压税吏立刻放船！',
+            costText: '体魄-2',
+            effectText: '夫妻情分+16 · 白银+1两 · 商誉+3 · 致远赞你巾帼奇才',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(16);
+              ctx.addReputation(3);
+              ctx.delta({ silver: 1, health: -2, mood: 12, family: 6 });
+              ctx.addChronicle('助夫君宋致远智解钞关扣船', S.age + '岁借官眷商帮斡旋破贪吏敲诈，保下整船明前茶。');
+              return '次日税吏赔着笑脸亲自开闸放行！致远卖完春茶捧回一两整银，直夸娶到你抵过十个好掌柜！';
+            }
+          },
+          {
+            label: '破财消灾递一百五十文常例茶钱，抢在谷雨前赶上市卖高价',
+            costText: '铜钱-150',
+            effectText: '夫妻情分+9 · 铜钱+420',
+            can: function (S) { return hasCopper(S, 150); },
+            why: '铜钱不足150文',
+            run: function (S, ctx) {
+              ctx.spendCopper(150);
+              ctx.updateAffection(9);
+              ctx.delta({ copper: 420, mood: 5 });
+              return '抢住头茬春茶旺市，一进一出反倒净赚二百七十文！';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_sp_wu_farmer',
+      tag: '阿诚遇骗',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'wu_farmer' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '憨厚夫君吴阿诚险些被恶邻骗签担保黑契'; },
+      scene: function () {
+        return '心软厚道的吴阿诚险些替赌输了钱的远房表兄画押担保二两银！幸好你正好端茶出来瞥见契纸上藏着的“连带抵田”小字，一把按住了阿诚的手！';
+      },
+      choices: function () {
+        return [
+          {
+            label: '当众逐字念出黑契陷阱，拉着阿诚退契并给恶邻立下规矩',
+            costText: '无支出',
+            effectText: '夫妻情分+15 · 家族+6 · 持家+2 · 护住全家田产',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.skills.chore = Math.min(12, S.skills.chore + 2);
+              ctx.updateAffection(15);
+              ctx.delta({ family: 6, mood: 10 });
+              ctx.addChronicle('识破黑契护住家产', S.age + '岁当场拆穿连带抵田黑契，保住小家安稳。');
+              return '阿诚惊出一身冷汗，羞愧又欢喜地挠头道：“往后家里契纸大账，全听娘子一个人说了算！”';
+            }
+          },
+          {
+            label: '撕掉黑契，只拿五十文打发表兄出门买几斤米，既防坑又留体面',
+            costText: '铜钱-50',
+            effectText: '夫妻情分+12 · 家族+8 · 乡里称贤',
+            can: function (S) { return hasCopper(S, 50); },
+            why: '铜钱不足50文',
+            run: function (S, ctx) {
+              ctx.spendCopper(50);
+              ctx.updateAffection(12);
+              ctx.delta({ family: 8, mood: 8 });
+              return '既有锋芒又有分寸，连村里长老都夸你持家御内滴水不漏。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_sp_gu_physician',
+      tag: '怀安悬壶',
+      priority: 15,
+      cond: function (S) { return Boolean(S.spouse && S.spouse.alive && S.spouse.id === 'gu_physician' && S.age >= 24 && S.age <= 54); },
+      title: function () { return '顾怀安妙手救活县令独子 · 济世堂名扬三县'; },
+      scene: function () {
+        return '知县幼子误食毒蕈高热抽搐，城里名医束手无策！温和沉静的顾怀安连夜查古医案配出一副清毒良方，但须你帮着去城外采新鲜草药并照看药火三时辰。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '夫妻连夜冒露采药煎方，拼尽全力救下幼童性命！',
+            costText: '体魄-4',
+            effectText: '夫妻情分+18 · 白银+2两 · 家族+10 · 怀安诊金永久+80文',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.updateAffection(18);
+              S.spouse.copperBonus = (S.spouse.copperBonus || 220) + 80;
+              ctx.addReputation(3);
+              ctx.delta({ silver: 2, family: 10, mood: 14, health: -4 });
+              ctx.addChronicle('助夫君顾怀安救活县令幼子', S.age + '岁夫妻采药救危，知县亲赐「妙手回春」金匾与谢银二两。');
+              return '幼童转危为安！知县亲赐金匾与雪花银二两，济世堂门庭若市，夫妻恩爱令人艳羡！';
+            }
+          },
+          {
+            label: '留在家中稳妥看炉煎药，托熟识采药农代采草药',
+            costText: '铜钱-60',
+            effectText: '夫妻情分+12 · 白银+1两 · 家族+6',
+            can: function (S) { return hasCopper(S, 60); },
+            why: '铜钱不足60文',
+            run: function (S, ctx) {
+              ctx.spendCopper(60);
+              ctx.updateAffection(12);
+              ctx.delta({ silver: 1, family: 6, mood: 9 });
+              return '稳妥妥救回幼童，知县奉上厚礼一两银，全家安康喜庆。';
+            }
+          }
+        ];
+      }
+    },
+
+    // ═══════════════════════════════════════════════════════
+    // 六、三大跨回合/跨代因果长链（v3.0 真正埋伏笔、引反转、传下代！）
+    // ═══════════════════════════════════════════════════════
+    // --- 长链 1：落魄书生许清风（2 幕，跨度 12+ 年） ---
+    {
+      id: 'evt_arc_poor_scholar_1',
+      tag: '因果伏笔',
+      priority: 12,
+      cond: function (S) { return S.age >= 18 && S.age <= 34 && S.stage !== 'childhood' && S.stage !== 'choose_route' && !(S.arcs && S.arcs.poorScholar) && DATA.hashStr(S.seed + '|arc_ps|' + S.generation) < 0.58; },
+      title: function () { return '寒雨客栈 · 盘缠尽失的落魄赶考举子「许清风」'; },
+      scene: function () {
+        return '深秋暴雨夜，你在镇口米栈屋檐下遇见个浑身湿透、高烧哆嗦的年轻举子「许清风」——他赴京赶考途中遭贼偷光了盘缠，被店小二轰了出来，眼看就要病倒在雨地里。';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '解囊相赠二百五十文盘缠并买热汤姜茶送他上路',
+            costText: '铜钱-250',
+            effectText: '心气+8 · 家族+4 · 埋下深厚善因（十余年后必有惊天回响！）',
+            can: function () { return hasCopper(S, 250); },
+            why: '银钱不足250文',
+            run: function (S, ctx) {
+              ctx.spendCopper(250);
+              if (!S.arcs) S.arcs = {};
+              S.arcs.poorScholar = { status: 'helped', metAge: S.age, name: '许清风' };
+              ctx.delta({ mood: 8, family: 4 });
+              ctx.addChronicle('寒雨慷慨助举子许清风', S.age + '岁雨夜赠盘缠救济落魄举子许清风。');
+              return '许清风含泪记下你的姓名籍贯，长揖到地：“他日若得寸进，必报今日一饭一银之恩！”';
+            }
+          },
+          {
+            label: '手里也不宽裕，带回家烤干衣裳吃碗热粥，送几块干粮',
+            costText: '存米-1（若无米则体魄-2）',
+            effectText: '心气+6 · 结下一份温暖善缘',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (S.rice >= 1) ctx.delta({ rice: -1, mood: 6, family: 2 });
+              else ctx.delta({ health: -2, mood: 6, family: 2 });
+              if (!S.arcs) S.arcs = {};
+              S.arcs.poorScholar = { status: 'fed', metAge: S.age, name: '许清风' };
+              ctx.addChronicle('寒夜留粥济举子许清风', S.age + '岁留落魄举子许清风烤火吃粥，结下善缘。');
+              return '一碗热腾腾的姜粥暖透了他的身子，临行他深深看了你家门牌一眼才踏入晨雾。';
+            }
+          },
+          {
+            label: '世道险恶恐是骗子，冷言催他快走免惹麻烦',
+            costText: '无支出',
+            effectText: '保住银米 · 或种下日后隐患',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (!S.arcs) S.arcs = {};
+              S.arcs.poorScholar = { status: 'rejected', metAge: S.age, name: '许清风' };
+              ctx.delta({ mood: -2 });
+              return '那书生在雨里默立片刻，眼里闪过一丝冷意，咬着牙转身消失在夜色里。';
+            }
+          }
+        ];
+        if (S.traitId === 'chivalrous') {
+          list.unshift({
+            label: '当场替他喝退刻薄店小二，凑出盘缠并替他写荐信托运河船帮顺路载往京师！',
+            traitBadge: '古道热肠',
+            costText: '铜钱-180',
+            effectText: '心气+12 · 家族+6 · 结下生死莫逆之恩！',
+            can: function () { return hasCopper(S, 180); },
+            why: '银钱不足180文',
+            run: function (S, ctx) {
+              ctx.spendCopper(180);
+              if (!S.arcs) S.arcs = {};
+              S.arcs.poorScholar = { status: 'helped', metAge: S.age, name: '许清风' };
+              ctx.delta({ mood: 12, family: 6 });
+              ctx.addChronicle('雨夜侠义护送许清风', S.age + '岁侠义相助落魄举子许清风并托船帮送行。');
+              return '许清风感动得声音发颤：“世间多锦上添花，唯君雪中送炭！此恩许某刻骨铭心！”';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_arc_poor_scholar_2',
+      tag: '十年回响',
+      priority: 84,
+      cond: function (S) {
+        return Boolean(S.arcs && S.arcs.poorScholar && S.arcs.poorScholar.status !== 'resolved' && S.age >= (S.arcs.poorScholar.metAge || 20) + 12);
+      },
+      title: function (S) {
+        var ps = (S.arcs && S.arcs.poorScholar) || { status: 'helped' };
+        return ps.status === 'rejected'
+          ? '新任江南巡按御史微服查访 · 竟是当年雨夜书生许清风！'
+          : '钦差巡按御史亲临寒舍 · 竟是昔年落魄举子许清风！';
+      },
+      scene: function (S) {
+        var st = (S.arcs && S.arcs.poorScholar && S.arcs.poorScholar.status) || 'helped';
+        if (st === 'helped') {
+          return '仪仗避开大街、一顶青布小轿停在你家门前！下轿的竟是当年寒雨里你解囊相助的许清风——他如今已金榜高升、出任巡按江南御史！他亲自提笔赠匾，并问你家眼下可有难处。';
+        }
+        if (st === 'fed') {
+          return '一位气度轩昂的朝廷官爷微服登门，笑着拱手道：“可还记得十多年前雨夜那碗热粥？”当年落魄书生许清风如今已任江南按察副使，专程来还一饭之恩！';
+        }
+        return '新任江南巡按许清风严查地方赋税商账，公堂上抬头一看你的名册竟冷笑一声——他正是十多年前被你冷言轰出屋檐的落魄举子！虽未公报私仇，却把你家田契商账翻了个底朝天严加核查！';
+      },
+      choices: function (S) {
+        var st = (S.arcs && S.arcs.poorScholar && S.arcs.poorScholar.status) || 'helped';
+        if (st === 'helped' || st === 'fed') {
+          return [
+            {
+              label: '谢过大人厚意，请赐一块「厚德载物」墨宝并收下厚谢礼金',
+              costText: '无支出',
+              effectText: st === 'helped' ? '白银+2两 · 家族+14 · 商誉+3 · 丁役优免特恩！' : '白银+1两 · 家族+10 · 商誉+2',
+              can: function () { return true; },
+              run: function (S, ctx) {
+                var wasFull = st === 'helped';
+                S.arcs.poorScholar.status = 'resolved';
+                if (wasFull) {
+                  S.taxExempt = true;
+                  ctx.addReputation(3);
+                  ctx.delta({ silver: 2, family: 14, mood: 16 });
+                  ctx.addChronicle('巡按御史许清风报恩赐匾', S.age + '岁，昔年救济的寒士许清风官拜御史登门报恩，赐银二两并豁免差役！');
+                  return '满镇百姓围在巷口惊叹不已！当年寒夜一念之善，竟换来半生门庭显赫！';
+                }
+                ctx.addReputation(2);
+                ctx.delta({ silver: 1, family: 10, mood: 12 });
+                ctx.addChronicle('故人许清风登门还一饭之恩', S.age + '岁，昔年雨夜留粥的许清风高升回乡厚礼致谢。');
+                return '一饭之恩终得厚报，满堂宾客皆叹“积善之家必有余庆”！';
+              }
+            }
+          ];
+        }
+        return [
+          {
+            label: '老实补缴查出的历年零星折耗银并诚恳致歉，免得节外生枝',
+            costText: '铜钱-260（不足则清空零钱并损家族）',
+            effectText: '平息核查风波 · 记下深刻一课',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.arcs.poorScholar.status = 'resolved';
+              if (hasCopper(S, 260)) ctx.spendCopper(260);
+              else ctx.delta({ family: -6 });
+              ctx.delta({ mood: -8, family: -4 });
+              ctx.addChronicle('遭御史许清风严查旧账', S.age + '岁因昔年雨夜冷待，被升任巡按的许清风严核家账补银。');
+              return '许清风公事公办并未冤枉你，却让你真切体会到“莫欺少年穷、凡事留一线”的份量。';
+            }
+          }
+        ];
+      }
+    },
+
+    // --- 长链 2：前朝秘宝「太湖青玉印」（可跨越第 2 代引爆！！） ---
+    {
+      id: 'evt_arc_heirloom_1',
+      tag: '传世奇物',
+      priority: 11,
+      cond: function (S) { return S.age >= 20 && S.age <= 48 && S.stage !== 'childhood' && S.stage !== 'choose_route' && !(S.arcs && S.arcs.heirloom) && DATA.hashStr(S.seed + '|arc_hl|' + S.generation) < 0.52; },
+      title: function () { return '翻修老墙暗格 · 惊现前朝「太湖青玉印」'; },
+      scene: function () {
+        return '修补旧灶墙基时，砖缝里竟滚出一个油布严封的紫檀小匣——里面是一方温润剔透的前朝「太湖青玉私印」与半张残缺诗笺！古玩商若见了至少肯出二两银，可若私藏留待识货旧族寻上门，或许藏着更大机缘（甚至可传给下一代！）。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '秘而不宣仔细珍藏，静待有缘人或作为传家秘宝留给后代',
+            costText: '无支出',
+            effectText: '获得传家秘宝「太湖青玉印」· 心气+6（本代晚年或第 2 代引爆惊天奇遇！）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (!S.arcs) S.arcs = {};
+              S.arcs.heirloom = { status: 'kept', foundAge: S.age, item: '太湖青玉印' };
+              ctx.delta({ mood: 6 });
+              ctx.addChronicle('得前朝「太湖青玉印」', S.age + '岁修墙偶得油布封存的太湖青玉印，秘藏箱底。');
+              return '你把青玉印重新用油布包好藏进箱底暗格，指尖抚过温润玉纹，总觉它背后的故事尚未落幕。';
+            }
+          },
+          {
+            label: '落袋为安！去苏州古玩铺换成二两实打实的雪花官银',
+            costText: '无支出',
+            effectText: '白银+2两 · 立刻改善家计',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (!S.arcs) S.arcs = {};
+              S.arcs.heirloom = { status: 'sold', foundAge: S.age, item: '太湖青玉印' };
+              ctx.delta({ silver: 2, mood: 5 });
+              ctx.addChronicle('售出古玉印换银二两', S.age + '岁将偶得古玉印变现二两官银充实家底。');
+              return '古玩掌柜眼里放光当场称足二两官银！虚无缥缈的奇遇哪比得上眼前真金白银踏实？';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_arc_heirloom_2',
+      tag: '跨代秘辛',
+      priority: 85,
+      cond: function (S) {
+        if (!S.arcs || !S.arcs.heirloom || S.arcs.heirloom.status !== 'kept') return false;
+        if (S.stage === 'childhood' || S.stage === 'choose_route') return false;
+        return S.arcs.heirloom.inherited ? (S.age >= 24) : (S.age >= (S.arcs.heirloom.foundAge || 25) + 18);
+      },
+      title: function (S) {
+        var hl = (S.arcs && S.arcs.heirloom) || {};
+        return hl.inherited
+          ? '江南旧世家后人寻上门 · 先辈秘藏「太湖青玉印」真相揭晓！'
+          : '江南名门遗老寻访「太湖青玉印」 · 百年秘辛浮出水面！';
+      },
+      scene: function (S) {
+        var hl = (S.arcs && S.arcs.heirloom) || {};
+        var intro = hl.inherited
+          ? ('先辈「' + (hl.prevOwner || '上代') + '」传下的那方「太湖青玉印」终于等来了真正的主人！')
+          : '当年你藏在箱底暗格的那方「太湖青玉印」，竟然等来了真正的寻印之人！';
+        return intro + '一位白发江南旧世家后人拿着另外半张诗笺登门拜访——原来那方玉印正是前朝避祸时失散的宗族信物与义田凭据！老人动容愿以重金或良田酬谢归璧！';
+      },
+      choices: function () {
+        return [
+          {
+            label: '完璧归赵并结下世交，受领四两重谢官银！',
+            costText: '交还「太湖青玉印」',
+            effectText: '白银+4两 · 家族+12 · 商誉+3 · 心气+15',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.arcs.heirloom.status = 'resolved';
+              ctx.addReputation(3);
+              ctx.delta({ silver: 4, family: 12, mood: 15 });
+              ctx.addChronicle('青玉印完璧归赵获重谢', S.age + '岁归还百年信物「太湖青玉印」，获谢银四两并与旧世家结为世交！');
+              return '老人捧印老泪纵横，当场奉上雪花官银四两并立帖结为世交！当年一念珍藏终成百年传奇！';
+            }
+          },
+          {
+            label: '不要现银，请对方将名下二亩太湖上等良田立红契相赠传家！',
+            costText: '交还「太湖青玉印」',
+            effectText: '田亩+2亩 · 家族+14 · 心气+15（世代恒产！）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.arcs.heirloom.status = 'resolved';
+              ctx.addReputation(3);
+              ctx.delta({ land: 2, family: 14, mood: 15 });
+              if (S.land >= 5) S.flags.boughtOutLand = true;
+              ctx.addChronicle('青玉印换得二亩传家良田', S.age + '岁以青玉印完璧归赵，获赠二亩太湖良田永传子孙！');
+              return '二亩临河良田红契落到手心，世家后人盛赞你眼光长远、堪称江南佳话！';
+            }
+          }
+        ];
+      }
+    },
+
+    // --- 长链 3：恶霸刁商「赵虎」恩怨链（可跨第 2 代雪耻！！） ---
+    {
+      id: 'evt_arc_rival_1',
+      tag: '强邻结怨',
+      priority: 12,
+      cond: function (S) { return S.age >= 20 && S.age <= 44 && S.stage !== 'childhood' && S.stage !== 'choose_route' && !(S.arcs && S.arcs.rival) && DATA.hashStr(S.seed + '|arc_rv|' + S.generation) < 0.55; },
+      title: function () { return '恶霸「赵虎」倚仗衙役撑腰 · 强占水口敲诈银钱'; },
+      scene: function (S) {
+        var spot = (S.route === 'merchant' || S.route === 'venture') ? '运货小舟' : '灌溉水口';
+        return '镇上有名的泼皮头子「赵虎」仗着姐夫在县衙当捕快，带着几个打手拦住你家的' + spot + '，皮笑肉不笑要收一百八十文“过路香火钱”，不交便要掀翻家伙！';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '暗暗记下人证账据、暂不吃眼前亏，发誓留待日后连本带利讨回来！',
+            costText: '铜钱-120（不足则体魄-3）',
+            effectText: '埋下「手握实证」伏笔 · 心气-3（日后清算赵家必大胜！）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (hasCopper(S, 120)) ctx.spendCopper(120);
+              else ctx.delta({ health: -3 });
+              if (!S.arcs) S.arcs = {};
+              S.arcs.rival = { status: 'evidence', metAge: S.age, name: '赵虎' };
+              ctx.delta({ mood: -3 });
+              ctx.addChronicle('遭恶霸赵虎勒索暗留实证', S.age + '岁遭恶霸赵虎刁难，暗留人证画押以待后图。');
+              return '你冷眼记下了在场每个帮闲的姓名与画押，把这笔账狠狠刻进了心里！';
+            }
+          },
+          {
+            label: '血性上头抄起扁担硬刚到底，绝不叫恶人踩到头上！',
+            costText: '体魄-8',
+            effectText: '保住银钱 · 家族+5 · 商誉+2 · 与赵家结下死仇',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (!S.arcs) S.arcs = {};
+              S.arcs.rival = { status: 'feud', metAge: S.age, name: '赵虎' };
+              ctx.addReputation(2);
+              ctx.delta({ health: -8, family: 5, mood: 6 });
+              ctx.addChronicle('持棍硬刚恶霸赵虎', S.age + '岁不甘受辱与恶霸赵虎血拼，保住家产却结下梁子。');
+              return '你拼着挨了两棍把赵虎打得鼻血长流狼狈而逃！他捂着脸撂下狠话：“咱们走着瞧！”';
+            }
+          }
+        ];
+        if (S.traitId === 'bold') {
+          list.unshift({
+            label: '当众夺过打手木棍反制赵虎，逼他在乡邻面前磕头写下永不犯境字据！',
+            traitBadge: '胆大敢闯',
+            costText: '体魄-4',
+            effectText: '白银+1两（反讨赔罪银）· 商誉+3 · 家族+8 · 埋下宿敌伏笔',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (!S.arcs) S.arcs = {};
+              S.arcs.rival = { status: 'evidence', metAge: S.age, name: '赵虎' };
+              ctx.addReputation(3);
+              ctx.delta({ silver: 1, family: 8, mood: 12, health: -4 });
+              ctx.addChronicle('当众制服恶霸赵虎立字据', S.age + '岁胆气过人反制赵虎，逼其赔银一两并画押认错。');
+              return '全镇百姓轰然叫好！赵虎灰溜溜扔下一两赔罪银逃窜，却也记恨在心。';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_arc_rival_2',
+      tag: '恩怨清算',
+      priority: 82,
+      cond: function (S) {
+        if (!S.arcs || !S.arcs.rival || S.arcs.rival.status === 'resolved') return false;
+        if (S.stage === 'childhood' || S.stage === 'choose_route') return false;
+        return S.arcs.rival.inherited ? (S.age >= 22) : (S.age >= (S.arcs.rival.metAge || 22) + 12);
+      },
+      title: function (S) {
+        var rv = (S.arcs && S.arcs.rival) || {};
+        return rv.inherited
+          ? '先辈旧仇终清算 · 恶霸赵家靠山倒台遭全乡公审！'
+          : '多行不义必自毙 · 宿敌赵虎靠山落马，旧账一朝清算！';
+      },
+      scene: function (S) {
+        var rv = (S.arcs && S.arcs.rival) || {};
+        var hasEv = rv.status === 'evidence';
+        var pre = rv.inherited ? ('当年欺压过先辈「' + (rv.prevOwner || '上代') + '」的赵家恶霸，') : '当年横行乡里的宿敌赵虎，';
+        return pre + '如今他那县衙捕快靠山因贪墨事发被革职拿办！官府张榜征集赵家历年强占民财的苦主——' + (hasEv ? '你箱底当年暗留的那份人证画押，此刻正是致命一击！' : '虽然当年未留书面凭据，你仍可上堂作证出一口恶气！');
+      },
+      choices: function (S) {
+        var rv = (S.arcs && S.arcs.rival) || {};
+        var hasEv = rv.status === 'evidence';
+        return [
+          {
+            label: hasEv ? '呈上当年亲留的铁证画押，追回双倍赔银与夺回水口田！' : '亲自上公堂联合乡邻指证赵虎罪状，替全镇除一大害！',
+            costText: '体魄-2',
+            effectText: hasEv ? '白银+1两 · 田亩+1 · 家族+12 · 商誉+3（大快人心！）' : '铜钱+520 · 家族+10 · 商誉+2 · 心气+14',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.arcs.rival.status = 'resolved';
+              if (hasEv) {
+                ctx.addReputation(3);
+                ctx.delta({ silver: 1, land: 1, family: 12, mood: 16, health: -2 });
+                if (S.land >= 5) S.flags.boughtOutLand = true;
+                ctx.addChronicle('呈证清算赵家追回田银', S.age + '岁凭当年实证将恶霸赵家绳之以法，判赔银一两与良田一亩！');
+                return '惊堂木一拍，赵家抄没家产优先赔付苦主！你捧着一两赔银与一亩良田红契，半生郁气一扫而空！';
+              }
+              ctx.addReputation(2);
+              ctx.delta({ copper: 520, family: 10, mood: 14, health: -2 });
+              ctx.addChronicle('联合乡邻公堂指证赵虎', S.age + '岁上堂作证将恶霸赵虎绳之以法，十里拍手称快。');
+              return '恶霸枷号游街，全镇放鞭炮庆贺，官府颁还你五百二十文补偿银，扬眉吐气！';
+            }
+          }
+        ];
+      }
+    },
+
+    // ═══════════════════════════════════════════════════════
+    // 七、大起大落黑天鹅、绝境考验、仕途断案与儿女命运分化（7 个高燃事件！）
+    // ═══════════════════════════════════════════════════════
+    {
+      id: 'evt_crisis_fire',
+      tag: '飞来横祸',
+      priority: 10,
+      cond: function (S) { return S.age >= 24 && S.age <= 58 && S.stage !== 'childhood' && S.stage !== 'choose_route' && DATA.hashStr(S.seed + '|cr_fi|' + S.generation) < 0.45; },
+      title: function () { return '冬夜走水 · 邻巷失火延烧半间柴房！'; },
+      scene: function () {
+        return '三更天干物燥，隔壁油坊失火借着北风瞬间烧着了你家柴房和半间谷仓！火舌冲天、浓烟滚滚，人命与银米箱笼只能先保一头！';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '先呼喊家人与邻里逃命、再合力泼水保住正屋，宁弃仓米不伤人！',
+            costText: '存米-2（有则扣）· 体魄-5',
+            effectText: '全家平安 · 家族+8 · 乡邻感激搭手修屋',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              var loseRice = Math.min(2, S.rice || 0);
+              ctx.delta({ rice: -loseRice, health: -5, family: 8, mood: -3 });
+              ctx.addChronicle('冬夜失火先保人命', S.age + '岁寒夜火灾中冷静疏散老小，虽损余粮却合家平安。');
+              return '柴房烧成了黑炭，好在一家老小毫发无损，次日乡邻们挑着竹木热心来替你搭起了新棚。';
+            }
+          },
+          {
+            label: '冒着浓烟冲进仓房抢出契纸箱笼与大半细软！',
+            costText: '体魄-12',
+            effectText: '保住银钱田契（险情：极伤体魄）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.delta({ health: -12, mood: -4 });
+              return '呛得咳出黑灰、手臂烫起水泡，好歹把最值钱的红契账本死死抱了出来！';
+            }
+          }
+        ];
+        if (S.traitId === 'steadfast') {
+          list.unshift({
+            label: '平日早备好了两口大太平水缸与湿棉被！镇定扑灭火头化险为夷',
+            traitBadge: '沉稳持重',
+            costText: '体魄-3',
+            effectText: '零财物损失 · 家族+10 · 邻里称赞治家有方！',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.delta({ health: -3, family: 10, mood: 8 });
+              ctx.addChronicle('早备水缸扑灭冬夜大火', S.age + '岁凭平日备下的太平水缸镇定救火，保住整条小巷！');
+              return '亏得你平日沉稳早备下两口满水缸，三两桶泼上去便截断了火势，全巷老小连连拱手道谢！';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_crisis_lawsuit',
+      tag: '无妄官司',
+      priority: 10,
+      cond: function (S) { return S.age >= 26 && S.age <= 56 && S.land >= 3 && S.stage !== 'childhood' && DATA.hashStr(S.seed + '|cr_la|' + S.generation) < 0.48; },
+      title: function () { return '豪强勾结讼师伪造田契 · 状告你强占两亩水田！'; },
+      scene: function () {
+        return '一张县衙传票骤然拍在桌上！邻乡一个贪婪豪强买通刁钻讼师，拿出一张墨迹做旧的假田契告你强占祖业！若败诉不仅赔田损名，还得背上一笔沉重讼费。';
+      },
+      choices: function (S) {
+        var list = [
+          {
+            label: '花三百文延请名讼师翻出县衙鱼鳞册原档，公堂对质赢到底！',
+            costText: '铜钱-300 · 体魄-4',
+            effectText: '82%大胜反获赔铜钱+520与声望 · 败则失一亩田',
+            can: function () { return hasCopper(S, 300); },
+            why: '讼费不足300文',
+            run: function (S, ctx) {
+              ctx.spendCopper(300);
+              ctx.delta({ health: -4 });
+              var winProb = 0.82 + (S.skills.literacy >= 6 ? 0.08 : 0) + (S.examTier >= 3 ? 0.10 : 0);
+              if (ctx.rand() < winProb) {
+                ctx.addReputation(2);
+                ctx.delta({ copper: 520, family: 8, mood: 10 });
+                ctx.addChronicle('公堂识破假契打赢官司', S.age + '岁调出鱼鳞原册当堂戳穿伪契，豪强反赔银五百二十文。');
+                return '鱼鳞册原号一核对，假契当堂露馅！知县怒罚豪强赔你五百二十文，痛快淋漓！';
+              }
+              if (S.land > 1) ctx.delta({ land: -1, mood: -10, family: -6 });
+              else ctx.delta({ debt: 1.5, mood: -10, family: -6 });
+              return '对方竟买通了书吏抽换底册，官司落败丢了一亩水田，让你尝尽世道炎凉。';
+            }
+          },
+          {
+            label: '托族中老人与里长出面摆酒说和，贴点茶钱息讼保田',
+            costText: '铜钱-160（不足则家族-5）',
+            effectText: '稳妥保住田产 · 略受委屈',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (hasCopper(S, 160)) ctx.spendCopper(160);
+              else ctx.delta({ family: -5 });
+              ctx.delta({ mood: -4 });
+              return '几方老人反复撮合，破了点财总算把无妄官司压了下去，保住了命根子水田。';
+            }
+          }
+        ];
+        if (S.traitId === 'scholarly' || S.examTier >= 3 || S.ladyFame >= 2) {
+          list.unshift({
+            label: '亲写铿锵诉状当庭点破假契年号笔误，一文不花驳得讼师哑口无言！',
+            traitBadge: S.traitId === 'scholarly' ? '清雅文心' : '饱学之士',
+            costText: '体魄-2',
+            effectText: '100%大胜！获赔铜钱+440 · 商誉+3 · 家族+8',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.addReputation(3);
+              ctx.delta({ copper: 440, family: 8, mood: 14, health: -2 });
+              ctx.addChronicle('亲撰诉状当堂驳倒假契', S.age + '岁凭过人学识当堂点破伪契破绽，不费一文大胜。');
+              return '你指着假契上写错的年号朗声驳斥，满堂衙役哗然！豪强灰头土脸当场赔银四百四十文！';
+            }
+          });
+        }
+        return list;
+      }
+    },
+    {
+      id: 'evt_crisis_plague_self',
+      tag: '大病生死关',
+      priority: 10,
+      cond: function (S) { return S.age >= 32 && S.age <= 62 && S.stage !== 'childhood' && DATA.hashStr(S.seed + '|cr_pl|' + S.generation) < 0.45; },
+      title: function () { return '积劳成疾 · 忽染江南湿热重瘟卧床不起！'; },
+      scene: function () {
+        return '连年奔波加上梅雨瘴气，你忽地寒热交作、咳血卧床，整个人瘦得脱了形！家人急得团团转：城里名医开出重方要三百二十文好药，若省钱硬扛怕是要大损阳寿甚至危及性命！';
+      },
+      choices: function (S) {
+        return [
+          {
+            label: '命比银子金贵！倾资请苏州名医用好参药彻底拔除病根',
+            costText: '铜钱-320',
+            effectText: '体魄+4（彻底康复！）· 心气+4 · 保住阳寿',
+            can: function () { return hasCopper(S, 320); },
+            why: '银钱不足320文',
+            run: function (S, ctx) {
+              ctx.spendCopper(320);
+              ctx.delta({ health: 4, mood: 4 });
+              ctx.addChronicle('重疾延名医转危为安', S.age + '岁染江南重瘟，幸得名医悉心救治捡回一命。');
+              return '十副名贵汤药灌下去，你从鬼门关硬生生走了回来，大病一场更懂珍惜光阴。';
+            }
+          },
+          {
+            label: '喝寻常苦草药硬熬赌命，把银钱留给家人保底',
+            costText: '体魄-16（重伤元气，高危！）',
+            effectText: '省下银钱 · 若挺过则心气坚韧',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.delta({ health: -16, mood: -6 });
+              return '在床上浑浑噩噩烧了半个多月，总算靠底子硬熬了过来，只是元气大伤、鬓角白了一片。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_windfall_treasure',
+      tag: '天降奇遇',
+      priority: 9,
+      cond: function (S) { return S.age >= 22 && S.age <= 58 && S.stage !== 'childhood' && S.stage !== 'choose_route' && DATA.hashStr(S.seed + '|wf_tr|' + S.generation) < 0.30; },
+      title: function () { return '太湖退潮惊现沉船漆匣 · 内藏宋版孤本与番银！'; },
+      scene: function () {
+        return '一场大风过后太湖浅滩退潮，你在芦苇荡边踢到一个沉甸甸的桐油密封黑漆匣——撬开一看，里面竟裹着几锭雪花番银与一卷保存完好的宋代名家山水真迹！四下无人，唯有芦花沙沙作响。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '悄然收归己有，分批去苏州裱画铺与钱庄变现改命！',
+            costText: '无支出',
+            effectText: '白银+3两 · 心气+10（难得一遇的江南横财！）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.delta({ silver: 3, mood: 10 });
+              ctx.addChronicle('太湖浅滩奇得沉船秘匣', S.age + '岁退潮偶获沉船漆匣，得番银古画折银三两！');
+              return '三锭沉甸甸的官银落入箱底，真是“人无横财不富”，这一步抵得上寻常人家数年苦熬！';
+            }
+          },
+          {
+            label: '查访漆匣印记归还当年遇难船商遗孤，拾金不昧！',
+            costText: '无支出',
+            effectText: '白银+1两（谢礼）· 家族+14 · 商誉+4 · 心气+15（十里传颂）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.addReputation(4);
+              ctx.delta({ silver: 1, family: 14, mood: 15 });
+              ctx.addChronicle('拾金不昧归还沉船遗匣', S.age + '岁将太湖拾获重宝寻访归还遗孤，县令赠匾赞其高义。');
+              return '遗孤跪地泣谢奉上一两谢银，知县听闻后特书「江南义士」匾额，你的清名传遍三县！';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_scholar_exam_scandal',
+      tag: '科场惊雷',
+      priority: 15,
+      cond: function (S) { return S.gender === '男' && S.examTier >= 3 && S.age >= 22 && S.age <= 58; },
+      title: function () { return '江南科场爆发「关节舞弊」大案 · 牵连同榜士子！'; },
+      scene: function () {
+        return '轰动朝野的科场舞弊案骤发！主考房官受贿泄题被锦衣卫拿办，凡与涉案同乡吃过酒的生员举人全被传去覆试核查——稍有差池便要革去功名！';
+      },
+      choices: function () {
+        return [
+          {
+            label: '坦荡赴堂接受当面覆试，挥毫再作一篇策论自证清白！',
+            costText: '体魄-4',
+            effectText: '高成算大获主审激赏：文才+2 · 家族+10 · 下次大考成算+10%！',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.skills.literacy = Math.min(12, S.skills.literacy + 2);
+              S.examMomentum = Math.min(0.24, (S.examMomentum || 0) + 0.10);
+              ctx.addReputation(3);
+              ctx.delta({ family: 10, mood: 12, health: -4 });
+              ctx.addChronicle('科场覆试挥毫自证清白', S.age + '岁遭舞弊大案波及，当堂覆试文章冠绝全厅，反得名声大振！');
+              return '主审御史看完你一挥而就的覆试策论抚掌大赞：“真才实学，岂容宵小污蔑！”你不仅平安脱身，反倒名震江南士林！';
+            }
+          },
+          {
+            label: '托师门长辈联名出具保结清白书，稳妥避开公堂是非',
+            costText: '铜钱-160（不足则家族-4）',
+            effectText: '稳保功名无虞 · 心气略受惊吓',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              if (hasCopper(S, 160)) ctx.spendCopper(160);
+              else ctx.delta({ family: -4 });
+              ctx.delta({ mood: -4 });
+              return '几位致仕老翰林联名作保，有惊无险保住了来之不易的功名，夜里想起仍一身冷汗。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_official_case_judge',
+      tag: '知县断案',
+      priority: 22,
+      cond: function (S) { return S.gender === '男' && S.examTier >= 6 && S.stage !== 'childhood'; },
+      title: function () { return '公堂审理江南豪门遗产奇案 · 豪绅暗送重金贿银！'; },
+      scene: function () {
+        return '你以进士出任江南地方官，堂下正审一桩轰动全府的孤女争产案：恶霸族叔勾结豪绅侵吞孤女十亩良田，昨夜派人悄悄往你后院送来四两雪花官银，只求你判个“双方和解”。';
+      },
+      choices: function () {
+        return [
+          {
+            label: '当堂亮出贿银斥退豪绅，铁面判归孤女全部祖产！',
+            costText: '体魄-3',
+            effectText: '家族+16 · 商誉+4 · 心气+18 · 获「江南青天」万民伞！',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.addReputation(4);
+              ctx.delta({ family: 16, mood: 18, health: -3 });
+              ctx.addChronicle('铁面断案获万民青天伞', S.age + '岁公堂拒贿替孤女夺回祖产，百姓齐呼青天！');
+              return '满堂百姓跪地欢呼，数千人联名送来万民伞！这才是十年寒窗读圣贤书的真正意义！';
+            }
+          },
+          {
+            label: '暗收四两谢银判个“折中分田”，不得罪地方大族',
+            costText: '心气-10 · 家族-4',
+            effectText: '白银+4两（灰色厚利）',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              ctx.delta({ silver: 4, mood: -10, family: -4 });
+              ctx.addChronicle('公堂折中判案收厚银', S.age + '岁断案时顾忌豪绅势力折中了结，暗得四两白银。');
+              return '四两官银冰凉沉手，退堂后看着案头“明镜高悬”匾额，你久久未能安眠。';
+            }
+          }
+        ];
+      }
+    },
+    {
+      id: 'evt_child_destiny_branch',
+      tag: '儿女造化',
+      priority: 15,
+      cond: function (S) { return Boolean(findChildInAgeRange(S, 19, 34, true, false)); },
+      title: function (S) {
+        var c = findChildInAgeRange(S, 19, 34, true, false) || (S.children && S.children[0]) || { name: '孩儿', sex: '男', personalityId: 'diligent', personalityName: '勤谨务实' };
+        if (c.personalityId === 'wayward') return '孽障闯祸！' + c.name + '在市镇赌坊欠下重债被人押上门！';
+        if (c.personalityId === 'bright') return '喜报临门！' + c.name + '文采斐然扬名乡里！';
+        if (c.personalityId === 'rebellious') return c.name + '远闯南北商港 · 携奇货厚银归乡报喜！';
+        return c.name + '自立门户渐成气候 · 捧厚礼回乡孝敬！';
+      },
+      scene: function (S) {
+        var c = findChildInAgeRange(S, 19, 34, true, false) || (S.children && S.children[0]) || { name: '孩儿', sex: '男', personalityId: 'diligent', personalityName: '勤谨务实' };
+        if (c.personalityId === 'wayward') {
+          return '天性散漫贪玩的' + c.name + '瞒着家里钻进运河赌坊，一夜间竟欠下二百六十文赌债！赌坊打手拎着借据押人上门，' + c.name + '吓得扑通跪地求你救命。';
+        }
+        if (c.personalityId === 'bright') {
+          return '天性聪慧好学的' + c.name + '果然没辜负你的栽培，一篇诗文在府城书肆赢得满堂喝彩，得主顾重赏并托人给家里捎回银钱与美名！';
+        }
+        if (c.personalityId === 'rebellious') {
+          return '当年叛逆爱闯的' + c.name + '真在外面闯出了一番名堂！带着南北商客的厚礼风风火火回到老屋，拍着胸脯要替家里添置家当！';
+        }
+        return '性情' + (c.personalityName || '勤谨') + '的' + c.name + '早已能独当一面，趁秋凉挑着两筐时鲜和沉甸甸的银钱回乡孝敬你。';
+      },
+      choices: function (S) {
+        var c = findChildInAgeRange(S, 19, 34, true, false) || (S.children && S.children[0]) || { name: '孩儿', sex: '男', personalityId: 'diligent', personalityName: '勤谨务实' };
+        if (c.personalityId === 'wayward') {
+          return [
+            {
+              label: '替其还清二百六十文赌债并请家法严惩，逼其从此洗心革面！',
+              costText: '铜钱-260',
+              effectText: c.name + '改过转为「勤谨务实」· 家族+2',
+              can: function () { return hasCopper(S, 260); },
+              why: '银钱不足260文',
+              run: function (S, ctx) {
+                ctx.spendCopper(260);
+                c.personalityId = 'diligent';
+                c.personalityName = '勤谨务实';
+                ctx.delta({ family: 2, mood: -4 });
+                ctx.addChronicle('严管' + c.name + '戒赌改过', S.age + '岁替' + c.name + '偿债并施家法严管，使其痛改前非。');
+                return '一顿家法打得' + c.name + '痛哭流涕，从此彻底斩断赌瘾、踏踏实实跟着家里干活。';
+              }
+            },
+            {
+              label: '狠心不替其擦屁股，令其自己去做苦工还债长记性！',
+              costText: '家族-4 · 心气-6',
+              effectText: '保住家里银钱 · 让其自尝苦果',
+              can: function () { return true; },
+              run: function (S, ctx) {
+                ctx.delta({ family: -4, mood: -6 });
+                var kinWord = (S.gender === '女' ? '母' : '父') + (c.sex === '女' ? '女' : '子');
+                return '你铁着心没出一文钱，' + c.name + '灰头土脸去码头扛了半年大包还清赌债，' + kinWord + '间却多了道裂痕。';
+              }
+            }
+          ];
+        }
+        return [
+          {
+            label: '欣慰接过孩子心意，设一桌热酒家宴夸赞其出息！',
+            costText: '无支出',
+            effectText: '白银+1两 · 家族+10 · 心气+14 · 惠及下代底子',
+            can: function () { return true; },
+            run: function (S, ctx) {
+              S.heirPrep.family = Math.min(10, (S.heirPrep.family || 0) + 2);
+              ctx.delta({ silver: 1, family: 10, mood: 14 });
+              ctx.addChronicle('后辈' + c.name + '成材孝亲', S.age + '岁，' + c.name + '学成业立携厚银归乡孝敬，满门生辉！');
+              return '看着当年怀里嗷嗷待哺的娃娃如今长成顶天立地的栋梁，半生辛苦尽数化作眉间笑意！';
+            }
+          }
+        ];
+      }
     }
   ];
 
+  // v3.0 反轨道闹钟事件抽签器：
+  // 1) 仅紧迫刚需（>=80：临盆、治丧、悼亡、已成熟的多幕因果长链反转）立刻触发
+  // 2) 其余常规/里程碑事件在 Top 8 候选池中按局内种子加权随机抽取，彻底打破每局固定岁数排队的同质化！
   function pickEvent(S) {
     var seen = S.seenEvents || [];
     var eligible = EVENTS.filter(function (ev) {
       return seen.indexOf(ev.id) < 0 && ev.cond(S);
     });
     if (!eligible.length) return null;
-    eligible.sort(function (a, b) { return (b.priority || 0) - (a.priority || 0); });
-    if ((eligible[0].priority || 0) >= 20) return eligible[0];
-    var topSlice = eligible.slice(0, Math.min(4, eligible.length));
-    var idx = Math.floor(DATA.hashStr(S.seed + '|ev|' + S.age + '|' + seen.length) * topSlice.length);
-    return topSlice[idx] || topSlice[0];
+    eligible.sort(function (a, b) {
+      var pa = a.priority || 0;
+      var pb = b.priority || 0;
+      if (pb !== pa) return pb - pa;
+      return DATA.hashStr(S.seed + '|ord|' + a.id) - DATA.hashStr(S.seed + '|ord|' + b.id);
+    });
+    if ((eligible[0].priority || 0) >= 80) return eligible[0];
+    var poolSize = Math.min(8, eligible.length);
+    var pool = eligible.slice(0, poolSize);
+    var idx = Math.floor(DATA.hashStr(S.seed + '|ev3|' + S.generation + '|' + S.age + '|' + seen.length) * pool.length);
+    return pool[idx] || pool[0];
   }
 
   var api = {

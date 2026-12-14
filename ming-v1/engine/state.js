@@ -5,10 +5,10 @@
     ? require('../data/world-data.js')
     : root.MING_V1_DATA;
 
-  var SAVE_KEY = 'ming_v2_save_slot_1';
-  var LEGACY_SAVE_KEY = 'ming_v1_save_slot_1';
-  var BACKUP_KEY = 'ming_v2_save_corrupt_backup';
-  var SAVE_VERSION = 2;
+  var SAVE_KEY = 'ming_v3_save_slot_1';
+  var LEGACY_SAVE_KEY = 'ming_v2_save_slot_1';
+  var BACKUP_KEY = 'ming_v3_save_corrupt_backup';
+  var SAVE_VERSION = 3;
 
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
@@ -176,6 +176,12 @@
     }
 
     var peerDef = DATA.pickPeer(generation, seed, gender);
+    var traitObj = (carry && carry.traitId)
+      ? DATA.getTrait(carry.traitId)
+      : (opts.traitId && opts.traitId !== 'random' ? DATA.getTrait(opts.traitId) : DATA.pickTrait(seed, generation));
+    var carryArcs = (carry && carry.arcs) ? clone(carry.arcs) : {};
+    if (castFather) castFather.bond = 72;
+    if (castMother) castMother.bond = 76;
 
     var S = {
       version: SAVE_VERSION,
@@ -186,6 +192,8 @@
       surname: surname,
       givenName: givenName,
       fullName: fullName,
+      traitId: traitObj.id,
+      traitName: traitObj.name,
       originId: origin.id,
       originName: (carry && carry.originName) ? carry.originName : origin.name,
       registry: carry ? (carry.registry || origin.registry) : origin.registry,
@@ -229,6 +237,7 @@
           age: startAge + 3,
           alive: true,
           divided: false,
+          bond: 68,
           status: '同灶帮扶',
           note: origin.brotherNote
         } : null,
@@ -249,6 +258,12 @@
       birthAttempts: 0,
       children: [],
       heirPrep: { literacy: 0, craft: 0, farm: 0, health: 0, family: 0, martial: 0 },
+      arcs: {
+        poorScholar: null,
+        heirloom: carryArcs.heirloom || null,
+        rival: carryArcs.rival || null,
+        courtship: null
+      },
       flags: {},
       seenEvents: [],
       activeEvent: null,
@@ -478,12 +493,24 @@
     var otherParentBirthAdYear = hasOtherParent ? (S.adYear - (S.spouse.age || S.age) + 1) : null;
     var otherParentDeathAge = hasOtherParent ? (S.spouse.alive ? (S.spouse.deathAge || 72) : (S.spouse.age || 60)) : null;
 
+    var kidTraitMap = { bright: 'scholarly', diligent: 'steadfast', rebellious: 'bold', deft: 'ingenious', wayward: 'shrewd' };
+    var heirTraitId = (chosen && chosen.personalityId && kidTraitMap[chosen.personalityId]) ? kidTraitMap[chosen.personalityId] : null;
+    var carryArcs = {};
+    if (S.arcs && S.arcs.heirloom && S.arcs.heirloom.status === 'kept') {
+      carryArcs.heirloom = { status: 'kept', inherited: true, foundAge: 1, item: S.arcs.heirloom.item || '太湖青玉印', prevOwner: S.fullName };
+    }
+    if (S.arcs && S.arcs.rival && (S.arcs.rival.status === 'feud' || S.arcs.rival.status === 'evidence')) {
+      carryArcs.rival = { status: S.arcs.rival.status, inherited: true, metAge: 1, name: S.arcs.rival.name || '赵虎', prevOwner: S.fullName };
+    }
+
     return {
       originId: derived.originId,
       originName: derived.originName,
       registry: S.registry,
       surname: S.surname,
       givenName: chosen ? chosen.name : null,
+      traitId: heirTraitId,
+      arcs: carryArcs,
       heirRole: heirRole,
       gender: finalGender,
       isBiological: isBio,
@@ -545,8 +572,8 @@
     if (!store) return { ok: false, reason: 'no_storage' };
     var raw = store.getItem(SAVE_KEY);
     if (!raw) {
-      if (store.getItem(LEGACY_SAVE_KEY)) {
-        return { ok: false, reason: 'legacy_v1', msg: '检测到旧版 v1.0 存档，v2.0 升级了完整年代、姓氏与八路体系，建议开启全新江南人生。' };
+      if (store.getItem(LEGACY_SAVE_KEY) || store.getItem('ming_v1_save_slot_1')) {
+        return { ok: false, reason: 'legacy', msg: '检测到旧版存档，v3.0 全新加入了性格特质、活人拜访、伴侣剧情与跨代因果长链，请开启新人生体验完整内容。' };
       }
       return { ok: false, reason: 'empty' };
     }
