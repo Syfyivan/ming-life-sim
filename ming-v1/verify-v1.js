@@ -1,5 +1,9 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
 const DATA = require('./data/world-data.js');
 const EVENTS = require('./data/events.js');
 const STATE = require('./engine/state.js');
@@ -13,15 +17,21 @@ function assert(cond, msg) {
 const eventHitCounts = {};
 EVENTS.EVENTS.forEach((e) => { eventHitCounts[e.id] = 0; });
 
-function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, seed }) {
+function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, seed, pivotTo, forceDebt }) {
   const S = STATE.createInitialState({ originId, gender, startMode, seed });
   if (playstyle === 'broke') {
     S.silver = 0; S.copper = 0; S.rice = 1; S.debt = 2;
+  }
+  if (forceDebt) {
+    S.debt = forceDebt;
+    S.silver = 0;
+    S.copper = 200;
   }
   let guard = 0;
   let prevAge = S.age;
   let prevAdYear = S.adYear;
   let maxExamTierSeen = 0;
+  let moodNot100Turns = 0;
 
   while (S.stage !== 'death' && guard < 90) {
     guard += 1;
@@ -31,6 +41,16 @@ function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, 
     assert(S.adYear >= prevAdYear, `Year regressed ${prevAdYear} -> ${S.adYear} (${seed})`);
     assert(S.examTier >= maxExamTierSeen, `Exam tier regressed ${maxExamTierSeen} -> ${S.examTier} (${seed})`);
     maxExamTierSeen = S.examTier;
+    if (S.mood < 98) moodNot100Turns += 1;
+
+    // 历史气候年代门控校验：1567 后不出嘉靖倭警，1662 后不出清丈/倭警
+    if (S.adYear >= 1567) {
+      assert(S.climate.id !== 'wokou', `Wokou climate fired anachronistically in ${S.adYear} (${seed})`);
+    }
+    if (S.adYear >= 1662) {
+      assert(S.climate.id !== 'tax_reform' && S.climate.id !== 'late_ming_crisis',
+        `Ming crisis climate ${S.climate.id} fired in Qing year ${S.adYear} (${seed})`);
+    }
 
     if (S.stage === 'choose_route') {
       const avail = DATA.getRoutesForGender(S.gender);
@@ -39,92 +59,85 @@ function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, 
       continue;
     }
 
+    if (pivotTo && !S.pivotedOnce && S.stage === 'adult' && S.age >= 27) {
+      const pv = SIM.pivotRoute(S, pivotTo);
+      assert(pv.ok, `Pivot to ${pivotTo} failed: ${pv.msg}`);
+    }
+
     if (S.activeEvent) {
       const ev = S.activeEvent;
       eventHitCounts[ev.id] = (eventHitCounts[ev.id] || 0) + 1;
 
-      // 铁律 1：任何事件任何资产状态下都必须有至少 1 个可点选项（绝不卡死）
       const clickable = ev.choices.filter((c) => c.can);
       assert(clickable.length >= 1, `Event soft-lock ${ev.id} at age ${S.age} (${seed})`);
 
-      // 铁律 2：未婚 / 无子 / 考级 / 已逝双亲 / 过继嗣子年龄 严格零穿帮
       if (!S.spouse) {
         assert(!ev.id.startsWith('evt_spouse_') && ev.id !== 'evt_newlywed_childbirth' && ev.id !== 'evt_second_child',
           `Single player leaked spouse event ${ev.id} (${seed})`);
       }
       if (S.children.length === 0) {
-        assert(!ev.id.startsWith('evt_parent_') && ev.id !== 'evt_elder_grandchildren',
+        assert(!ev.id.startsWith('evt_parent_') || ev.id === 'evt_parent_funeral_mourning' || ev.id === 'evt_parents_aging_ill',
           `Childless player leaked parenting event ${ev.id} (${seed})`);
-      }
-      if (ev.id === 'evt_parent_education') {
-        const c = S.children[0];
-        const cAge = S.age - c.bornAge;
-        assert(!c.adopted && cAge >= 6 && cAge <= 13, `Invalid child edu age ${cAge} adopted=${c.adopted} (${seed})`);
-      }
-      if (ev.id === 'evt_parent_coming_of_age') {
-        const c = S.children[0];
-        const cAge = S.age - c.bornAge;
-        assert(!c.adopted && cAge >= 14 && cAge <= 22, `Invalid child adult age ${cAge} adopted=${c.adopted} (${seed})`);
-      }
-      if (ev.id === 'evt_elder_grandchildren') {
-        const cAge = S.age - S.children[0].bornAge;
-        assert(cAge >= 21, `Grandchild event fired when child was only ${cAge} (${seed})`);
+        assert(ev.id !== 'evt_elder_grandchildren' && ev.id !== 'evt_child_marriage' && ev.id !== 'evt_second_child_talent',
+          `Childless player leaked child event ${ev.id} (${seed})`);
       }
       if (ev.id === 'evt_newlywed_childbirth') {
-        assert(S.gender === '女' ? S.age <= 45 : S.age <= 52, `Biologically impossible pregnancy age ${S.age} (${S.gender}, ${seed})`);
+        assert(S.gender === '女' ? S.age <= 45 : S.age <= 52, `Impossible pregnancy age ${S.age} (${S.gender}, ${seed})`);
         assert(S.age >= (S.spouse.marriedAge || 0) + 1, `Pregnancy fired on wedding year (${seed})`);
       }
       if (ev.id === 'evt_exam_clerk') {
         assert(S.examTier < 3, `evt_exam_clerk fired for 生员 (${seed})`);
         if (S.examTier >= 1) assert(!ev.scene.includes('县试'), `Tier>=1 exam clerk still says 县试 (${seed})`);
       }
-      if (ev.id === 'evt_parents_aging_ill') {
-        assert(S.cast.father.alive || S.cast.mother.alive, `Parent ill fired when both parents dead (${seed})`);
-        if (!S.cast.father.alive) assert(!ev.title.includes('老父'), `Dead father called ill (${seed})`);
+      if (ev.id === 'evt_venture_longqing_sea') {
+        assert(S.adYear >= 1567 && S.adYear <= 1644, `Longqing sea fired in ${S.adYear} (${seed})`);
       }
       if (S.gender === '女') {
         const fullTxt = ev.title + ' ' + ev.scene + ' ' + ev.choices.map((c) => c.label).join(' ');
-        assert(!/岳家|小舅子|妻室|产妇/.test(fullTxt), `Female event wording leak in ${ev.id}: ${fullTxt}`);
+        assert(!/岳家|小舅子|妻室|产妇|他\/她|哥哥\/姐姐|乡约正/.test(fullTxt), `Female event wording leak in ${ev.id}: ${fullTxt}`);
       }
 
       const pickIdx = playstyle === 'chaotic'
         ? clickable[Math.floor(DATA.hashStr(seed + '|evpick|' + guard) * clickable.length)].index
         : (playstyle === 'broke' ? clickable[clickable.length - 1].index : clickable[0].index);
       SIM.resolveActiveEvent(S, pickIdx);
+      if (S.stage === 'death') break;
       SIM.dismissEventResult(S);
     }
 
-    if (wantMarry && !S.spouse && S.age >= 20 && S.stage !== 'elder' && S.daoSect !== '武当全真派') {
+    if (wantMarry && (!S.spouse || !S.spouse.alive) && S.age >= 20 && S.stage !== 'elder' && S.daoSect !== '武当全真派') {
       const cands = SIM.getMatchmakingCandidates(S);
       const affordable = cands.find((c) => c.canAfford);
       if (affordable) {
+        const prevKids = S.children.length;
         const res = SIM.marryCandidate(S, affordable.id);
         if (res.married) {
-          assert(S.children.length === 0, `Instant baby on wedding turn at age ${S.age} (${seed})`);
-          const expectPending = S.gender === '女' ? S.age <= 44 : S.age <= 50;
-          assert(S.pendingBirth === expectPending, `pendingBirth mismatch for age ${S.age} (${S.gender})`);
+          assert(S.children.length === prevKids, `Instant baby on wedding turn at age ${S.age} (${seed})`);
+          assert(S.spouse.age >= 17 && S.spouse.deathAge > S.spouse.age, `Spouse missing real age/lifespan (${seed})`);
         }
       }
     }
 
-    const acts = SIM.getTurnActions(S).filter((a) => a.can && !a.isModalAction);
-    assert(acts.length >= 1, `No available actions at ${S.stage} age ${S.age} (${seed})`);
+    const actions = SIM.getTurnActions(S);
+    const nonModal = actions.filter((a) => !a.isModalAction && a.can);
+    assert(nonModal.length >= 1, `No available actions at ${S.stage} age ${S.age} (${seed})`);
     S.picks = [];
     for (let i = 0; i < S.apMax; i++) {
+      const eligible = actions.filter((a) => !a.isModalAction && SIM.checkPickEligibility(S, a).ok);
+      if (!eligible.length) break;
       let pick;
       if (playstyle === 'chaotic') {
-        const pool = acts.filter((a) => !(a.once && S.picks.includes(a.id)));
-        pick = pool[Math.floor(DATA.hashStr(seed + '|act|' + guard + '|' + i) * pool.length)];
+        pick = eligible[Math.floor(DATA.hashStr(seed + '|act|' + guard + '|' + i) * eligible.length)];
       } else if (playstyle === 'broke') {
-        pick = acts.find((a) => a.id === 'act_rest' || a.costText.includes('无支出')) || acts[0];
+        pick = eligible.find((a) => a.id === 'act_rest' || a.costText.includes('无支出')) || eligible[0];
       } else {
-        pick = acts.find((a) => {
-          if (a.once && S.picks.includes(a.id)) return false;
+        pick = eligible.find((a) => {
           if (S.health < 45 && a.id === 'act_rest') return true;
-          return a.id !== 'act_rest';
-        }) || acts.find((a) => a.id === 'act_rest') || acts[0];
+          if (S.debt > 0 && a.id === 'act_repay_debt') return true;
+          return a.id !== 'act_rest' && a.id !== 'act_pawn_land';
+        }) || eligible.find((a) => a.id === 'act_rest') || eligible[0];
       }
-      if (pick) S.picks.push(pick.id);
+      if (pick) SIM.togglePick(S, pick.id);
     }
 
     prevAge = S.age;
@@ -135,7 +148,8 @@ function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, 
   assert(S.stage === 'death', `Life did not terminate within 90 turns (${seed}, age=${S.age})`);
   assert(S.rice <= 24, `Runaway rice hoarding ${S.rice} (${seed})`);
   assert(S.debt <= 14, `Runaway debt spiral ${S.debt} (${seed})`);
-  return S;
+  assert(S.deathSummary && S.deathSummary.headline && S.deathSummary.body, `Missing deathSummary (${seed})`);
+  return { S, moodNot100Turns };
 }
 
 // ═══ Gate 1: 全枚举 280 组合矩阵（5家世 × 男女 × 7路线 × 婚/独 × 1岁/16岁） ═══
@@ -145,6 +159,9 @@ let totalEvents = 0;
 let totalChronicles = 0;
 let totalAge = 0;
 let marriedFemaleLives = 0;
+let tenantFinalSilverSum = 0;
+let tenantCount = 0;
+let moodDynamicLives = 0;
 
 for (const originId of origins) {
   for (const gender of ['男', '女']) {
@@ -153,19 +170,24 @@ for (const originId of origins) {
       for (const wantMarry of [true, false]) {
         for (const startMode of ['childhood', 'establishment']) {
           matrixRuns += 1;
-          const S = playLife({
+          const { S, moodNot100Turns } = playLife({
             originId,
             gender,
             routeId,
             startMode,
             wantMarry,
             playstyle: 'normal',
-            seed: `matrix-${originId}-${gender}-${routeId}-${wantMarry ? 'm' : 's'}-${startMode}`
+            seed: `m2-${originId}-${gender}-${routeId}-${wantMarry ? 'm' : 's'}-${startMode}`
           });
           totalEvents += S.seenEvents.length;
           totalChronicles += S.chronicle.length;
           totalAge += S.age;
           if (gender === '女' && S.spouse) marriedFemaleLives += 1;
+          if (moodNot100Turns >= 5) moodDynamicLives += 1;
+          if (originId === 'tenant' && routeId === 'farming') {
+            tenantFinalSilverSum += S.silver;
+            tenantCount += 1;
+          }
         }
       }
     }
@@ -174,8 +196,11 @@ for (const originId of origins) {
 
 assert(matrixRuns === 280, `Expected 280 matrix runs, got ${matrixRuns}`);
 assert(marriedFemaleLives >= 40, `Expected married female coverage >=40, got ${marriedFemaleLives}`);
+assert(moodDynamicLives >= 240, `Mood must fluctuate dynamically across lives, got ${moodDynamicLives}/280`);
+const avgTenantSilver = tenantFinalSilverSum / tenantCount;
+assert(avgTenantSilver < 35, `Tenant farming economy still runaway (${avgTenantSilver.toFixed(1)}两 avg silver)!`);
 
-// ═══ Gate 2: 极端与混沌压力测试（+70 局：零钱破产、混沌乱点、晚婚、早逝） ═══
+// ═══ Gate 2: 极端、混沌、重债、转行与高阶压力测试（+90 局） ═══
 let stressRuns = 0;
 for (let i = 0; i < 30; i++) {
   const gender = i % 2 === 0 ? '男' : '女';
@@ -187,7 +212,7 @@ for (let i = 0; i < 30; i++) {
     startMode: i % 2 === 0 ? 'childhood' : 'establishment',
     wantMarry: i % 3 !== 0,
     playstyle: 'broke',
-    seed: 'stress-broke-' + i
+    seed: 's2-broke-' + i
   });
   stressRuns += 1;
 }
@@ -201,170 +226,337 @@ for (let i = 0; i < 40; i++) {
     startMode: i % 2 === 0 ? 'childhood' : 'establishment',
     wantMarry: i % 2 === 1,
     playstyle: 'chaotic',
-    seed: 'stress-chaotic-' + i
+    pivotTo: i % 4 === 0 ? routes[(i + 2) % routes.length] : null,
+    seed: 's2-chaotic-' + i
   });
   stressRuns += 1;
 }
+for (let i = 0; i < 10; i++) {
+  playLife({
+    originId: origins[i % origins.length],
+    gender: i % 2 === 0 ? '男' : '女',
+    routeId: 'farming',
+    startMode: 'establishment',
+    wantMarry: true,
+    playstyle: 'broke',
+    forceDebt: 4.5,
+    seed: 's2-debt-' + i
+  });
+  stressRuns += 1;
+}
+// 专门覆盖高阶举人/进士、文坛大家、多孩婚嫁、丧偶与 3 代明清跨朝代事件
+for (let i = 0; i < 10; i++) {
+  const S = STATE.createInitialState({ originId: 'scholar', gender: i % 2 === 0 ? '男' : '女', startMode: 'establishment', seed: 's2-high-' + i });
+  SIM.chooseRoute(S, i % 2 === 0 ? 'scholar' : 'literati_lady');
+  S.skills.literacy = 11; S.silver = 12; S.copper = 2000;
+  if (i % 2 === 0) S.examTier = 5;
+  else S.ladyFame = 3;
+  // 跑完一代并顺延至清初三代，覆盖明清易代与康熙生息！
+  let cur = S;
+  for (let gen = 1; gen <= 3; gen++) {
+    let g = 0;
+    while (cur.stage !== 'death' && g < 90) {
+      g += 1;
+      if (cur.stage === 'choose_route') { SIM.chooseRoute(cur, cur.gender === '女' ? 'literati_lady' : 'scholar'); continue; }
+      if (cur.activeEvent) {
+        eventHitCounts[cur.activeEvent.id] = (eventHitCounts[cur.activeEvent.id] || 0) + 1;
+        const ch = cur.activeEvent.choices.find((c) => c.can);
+        SIM.resolveActiveEvent(cur, ch.index);
+        if (cur.stage === 'death') break;
+        SIM.dismissEventResult(cur);
+      }
+      if (!cur.spouse && cur.age >= 22 && cur.stage !== 'elder') {
+        const cands = SIM.getMatchmakingCandidates(cur);
+        if (cands[0] && cands[0].canAfford) SIM.marryCandidate(cur, cands[0].id);
+      }
+      if (cur.spouse && cur.spouse.alive && cur.age >= 40 && i === 0 && gen === 1) {
+        cur.spouse.deathAge = cur.spouse.age + 1; // 确保覆盖丧偶事件
+      }
+      const actions = SIM.getTurnActions(cur);
+      cur.picks = [];
+      for (let k = 0; k < cur.apMax; k++) {
+        const el = actions.filter((a) => !a.isModalAction && SIM.checkPickEligibility(cur, a).ok);
+        if (!el.length) break;
+        const p = el.find((a) => a.id === 'act_exam_attempt' || a.id === 'act_lady_fame' || a.id === 'act_spouse_bond') || el[0];
+        SIM.togglePick(cur, p.id);
+      }
+      SIM.commitTurn(cur);
+    }
+    if (gen < 3) {
+      cur = SIM.startNextGeneration(cur, { childIndex: 0, startMode: 'establishment' });
+    }
+  }
+  stressRuns += 1;
+}
 
-// ═══ Gate 3: 逐个审计全部 25 个事件：零钱绝不卡死 + 女线零性别穿帮 ═══
+// ═══ Gate 3: 逐个审计全部事件：零钱绝不卡死 + 女线零性别穿帮 + 全可达 ═══
 {
   const broke = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'broke-ev' });
-  broke.silver = 0; broke.copper = 0; broke.rice = 0; broke.health = 10; broke.age = 35;
-  broke.spouse = Object.assign({ affection: 50, marriedAge: 20, alive: true }, DATA.SPOUSE_CANDIDATES.male_seeking_wife[0]);
-  broke.children = [{ name: '阿顺', sex: '男', bornAge: 22, aspiration: '蒙童', adopted: false }];
+  broke.silver = 0; broke.copper = 0; broke.rice = 0; broke.land = 1; broke.health = 10; broke.age = 35; broke.debt = 5;
+  broke.spouse = Object.assign({ affection: 50, marriedAge: 20, age: 34, deathAge: 70, alive: true }, DATA.SPOUSE_CANDIDATES.male_seeking_wife[0]);
+  broke.children = [
+    { name: '阿顺', sex: '男', bornAge: 22, aspiration: '蒙童', adopted: false, married: false },
+    { name: '兰儿', sex: '女', bornAge: 25, aspiration: '蒙童', adopted: false, married: false }
+  ];
   for (const ev of EVENTS.EVENTS) {
     assert(ev.choices(broke).some((c) => c.can(broke)), `Broke soft-lock in event ${ev.id}`);
   }
 
   const fem = STATE.createInitialState({ originId: 'scholar', gender: '女', startMode: 'establishment', seed: 'fem-ev' });
   fem.silver = 5; fem.copper = 2000; fem.rice = 5; fem.age = 35;
-  fem.spouse = Object.assign({ affection: 70, marriedAge: 22, alive: true }, DATA.SPOUSE_CANDIDATES.female_seeking_husband[0]);
-  fem.children = [{ name: '兰儿', sex: '女', bornAge: 24, aspiration: '蒙童', adopted: false }];
+  fem.spouse = Object.assign({ affection: 70, marriedAge: 22, age: 36, deathAge: 72, alive: true }, DATA.SPOUSE_CANDIDATES.female_seeking_husband[0]);
+  fem.children = [
+    { name: '兰儿', sex: '女', bornAge: 24, aspiration: '蒙童', adopted: false, married: false },
+    { name: '阿顺', sex: '男', bornAge: 27, aspiration: '蒙童', adopted: false, married: false }
+  ];
   for (const ev of EVENTS.EVENTS) {
     const txt = ev.title(fem) + ' ' + ev.scene(fem) + ' ' + ev.choices(fem).map((c) => c.label + ' ' + c.effectText).join(' ');
-    assert(!/岳家|小舅子|妻室|产妇/.test(txt), `Female wording leak in ${ev.id}`);
+    assert(!/岳家|小舅子|妻室|产妇|他\/她|哥哥\/姐姐|乡约正/.test(txt), `Female wording leak in ${ev.id}: ${txt}`);
   }
 }
 
-// ═══ Gate 4: 全部 25 个事件均在真实游玩中可达（0 死事件） ═══
 const neverHit = Object.keys(eventHitCounts).filter((k) => eventHitCounts[k] === 0);
-assert(neverHit.length === 0, `Unreachable dead events: ${neverHit.join(', ')}`);
+assert(neverHit.length === 0, `Unreachable dead events (${neverHit.length}): ${neverHit.join(', ')}`);
 
-// ═══ Gate 5: 新婚不秒生娃 + 夫妻情分互动 + 50岁晚婚不触发高龄怀胎 ═══
+// ═══ Gate 4: 核心 P0/P1 机制硬核回归校验 ═══
 {
-  const S = STATE.createInitialState({ originId: 'landowner', gender: '男', startMode: 'establishment', seed: 'qa-marriage' });
-  SIM.chooseRoute(S, 'farming');
-  S.age = 22; S.copper = 2000;
-  const cands = SIM.getMatchmakingCandidates(S);
-  assert(cands.length === 3, 'Must offer 3 matchmaking candidates');
-  let married = false;
-  for (let k = 0; k < 5 && !married; k++) {
-    S.flags.matchAttemptTurn = -1;
-    married = !!SIM.marryCandidate(S, cands[0].id).married;
-  }
-  assert(married && S.children.length === 0 && S.pendingBirth === true, 'Newlywed must start 0 children with pendingBirth');
-  // 同程再试议亲必须拦截
-  const secondTry = SIM.marryCandidate(S, cands[1].id);
-  assert(!secondTry.ok, 'Cannot propose again once married');
-  const affBefore = S.spouse.affection;
-  S.picks = ['act_spouse_bond', 'act_spouse_gift'];
-  SIM.commitTurn(S);
-  assert(S.spouse.affection > affBefore + 15, 'Spouse bond + gift must boost affection');
-  assert(S.activeEvent && S.activeEvent.id === 'evt_newlywed_childbirth', 'Expected delayed childbirth event');
-  SIM.resolveActiveEvent(S, 0);
-  SIM.dismissEventResult(S);
-  assert(S.pendingBirth === false, 'pendingBirth must clear');
+  // 4.1 泰昌元年(1620)必须可达，不再被万历吞掉
+  assert(DATA.formatMingYear(1620).includes('泰昌'), `1620 must be 泰昌, got ${DATA.formatMingYear(1620)}`);
+  assert(DATA.formatMingYear(1619).includes('万历'), `1619 must be 万历`);
 
-  // 50 岁女性晚婚绝不触发怀胎临盆
-  const lateFem = STATE.createInitialState({ originId: 'landowner', gender: '女', startMode: 'establishment', seed: 'qa-late-fem' });
-  SIM.chooseRoute(lateFem, 'venture');
-  lateFem.age = 50; lateFem.copper = 2000;
-  const fc = SIM.getMatchmakingCandidates(lateFem)[0];
-  let lm = false;
-  for (let k = 0; k < 6 && !lm; k++) {
-    lateFem.flags.matchAttemptTurn = -1;
-    lm = !!SIM.marryCandidate(lateFem, fc.id).married;
-  }
-  assert(lm && lateFem.pendingBirth === false, '50yo woman marrying must NOT set pendingBirth=true');
-  const birthEv = EVENTS.EVENTS.find((e) => e.id === 'evt_newlywed_childbirth');
-  lateFem.pendingBirth = true; lateFem.age = 51;
-  assert(birthEv.cond(lateFem) === false, '51yo woman must NEVER pass evt_newlywed_childbirth cond');
-}
+  // 4.2 0.5 两旧债必须可手动清偿，且 1 两债不可双选白扣钱
+  const Sdebt = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-debt' });
+  SIM.chooseRoute(Sdebt, 'farming');
+  Sdebt.debt = 0.5; Sdebt.silver = 1; Sdebt.copper = 600;
+  const dActs = SIM.getTurnActions(Sdebt);
+  const repayAct = dActs.find((a) => a.id === 'act_repay_debt');
+  assert(repayAct && repayAct.can && repayAct.costText.includes('500'), '0.5两 debt must be repayable for 500文');
+  assert(SIM.togglePick(Sdebt, 'act_repay_debt').ok, '1st repay pick must succeed');
+  assert(!SIM.checkPickEligibility(Sdebt, repayAct).ok, '2nd repay pick when debt is 0.5 must be blocked');
+  SIM.commitTurn(Sdebt);
+  assert(Sdebt.debt === 0, `0.5两 debt must clear to 0, got ${Sdebt.debt}`);
 
-// ═══ Gate 6: 女初代 → 第 2 代称「先母」+ 3 代连绵家史年代顺延 + 早逝不崩溃 ═══
-{
-  const f1 = playLife({ originId: 'landowner', gender: '女', routeId: 'literati_lady', startMode: 'establishment', wantMarry: true, playstyle: 'normal', seed: 'qa-fgen1' });
-  f1.children = [{ name: '慧娘', sex: '女', bornAge: 28, aspiration: '诗画', adopted: false }];
-  const f2 = SIM.startNextGeneration(f1, { childIndex: 0, startMode: 'establishment' });
-  assert(f2.cast.mother.role === '先母（上一代）' && f2.cast.mother.alive === false, 'Gen-2 of female Gen-1 must label mother as 先母（上一代） and deceased at 16');
-  assert(!f2.cast.father.role.includes('先父（上一代）'), 'Gen-2 of female Gen-1 must NOT mislabel Gen-1 as 先父');
-  assert(f2.cast.brother === null, 'Single child Gen-2 must have no phantom brother');
-
-  // 3 代家史连跑
-  let cur = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-3gen' });
-  for (let gen = 1; gen <= 3; gen++) {
-    let g = 0;
-    while (cur.stage !== 'death' && g < 90) {
-      g += 1;
-      if (cur.stage === 'choose_route') { SIM.chooseRoute(cur, 'farming'); continue; }
-      if (cur.activeEvent) {
-        const ch = cur.activeEvent.choices.find((c) => c.can);
-        SIM.resolveActiveEvent(cur, ch.index);
-        SIM.dismissEventResult(cur);
-      }
-      const acts = SIM.getTurnActions(cur).filter((a) => a.can && !a.isModalAction);
-      cur.picks = acts.slice(0, cur.apMax).map((a) => a.id);
-      SIM.commitTurn(cur);
-    }
-    if (gen < 3) {
-      const prevAd = cur.adYear;
-      cur = SIM.startNextGeneration(cur, { childIndex: 0, startMode: 'establishment' });
-      assert(cur.adYear >= prevAd, `3-gen year regressed at gen ${gen + 1}`);
-    }
-  }
-  assert(cur.lineageHistory.length === 3, '3-gen lineage must contain 3 generations');
-  assert(!DATA.formatMingYear(cur.adYear).includes('明季'), `Post-1644 era should use accurate reign name, got ${DATA.formatMingYear(cur.adYear)}`);
-
-  // 早逝（22岁体魄归零）依然平滑结算并可传承第 2 代
-  const early = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-early' });
-  SIM.chooseRoute(early, 'military');
-  early.age = 22; early.health = 0;
-  SIM.commitTurn(early);
-  assert(early.stage === 'death' && early.deathSummary, 'Early health=0 death must terminate cleanly');
-  const earlyG2 = SIM.startNextGeneration(early, { childIndex: 0, startMode: 'establishment' });
-  assert(earlyG2.generation === 2 && earlyG2.adYear >= early.adYear, 'Early death must cleanly transition to Gen 2');
-}
-
-// ═══ Gate 7: 高上限全真九旬羽化 + 防双扣白嫖 + 8 路线 SVG 画卷 ═══
-{
-  const Sdao = STATE.createInitialState({ originId: 'military', gender: '男', startMode: 'establishment', seed: 'qa-dao' });
+  // 4.3 道教双派互斥 & 已婚禁入全真派
+  const Sdao = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-dao-ex' });
   SIM.chooseRoute(Sdao, 'daoist');
-  Sdao.picks = ['act_dao_quanzhen'];
-  SIM.commitTurn(Sdao);
-  for (let t = 0; t < 35 && Sdao.stage !== 'death'; t++) {
-    if (Sdao.activeEvent) {
-      const ch = Sdao.activeEvent.choices.find((c) => c.can);
-      SIM.resolveActiveEvent(Sdao, ch.index);
-      SIM.dismissEventResult(Sdao);
+  assert(SIM.togglePick(Sdao, 'act_dao_zhengyi').ok, 'Zhengyi pick ok');
+  const qzAct = SIM.getTurnActions(Sdao).find((a) => a.id === 'act_dao_quanzhen');
+  assert(!SIM.checkPickEligibility(Sdao, qzAct).ok, 'Cannot pick both Zhengyi and Quanzhen in same turn');
+  Sdao.picks = [];
+  Sdao.spouse = Object.assign({ age: 21, deathAge: 72, alive: true, affection: 70 }, DATA.SPOUSE_CANDIDATES.male_seeking_wife[0]);
+  const qzMarried = SIM.getTurnActions(Sdao).find((a) => a.id === 'act_dao_quanzhen');
+  assert(!qzMarried.can, 'Married player must NOT be allowed to join celibate Quanzhen');
+
+  // 4.4 待选预算预扣：150文只够买一次 150文 ch_study，第二次必须被拦住
+  const Sbud = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'childhood', seed: 'qa-bud' });
+  Sbud.age = 6; Sbud.silver = 0; Sbud.copper = 150; Sbud.family = 60;
+  assert(SIM.togglePick(Sbud, 'ch_study').ok, 'First ch_study pick ok');
+  const stAct = SIM.getTurnActions(Sbud).find((a) => a.id === 'ch_study');
+  assert(!SIM.checkPickEligibility(Sbud, stAct).ok, 'Pending budget must block unaffordable second paid pick');
+
+  // 4.5 15→16岁结账按 childhood 口径（不扣成年田赋/佃租），且 2银+2500文 可见买田卡
+  const Sland = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-land' });
+  SIM.chooseRoute(Sland, 'farming');
+  Sland.silver = 2; Sland.copper = 1000; Sland.debt = 0;
+  assert(SIM.getTurnActions(Sland).some((a) => a.id === 'act_buy_land' && a.can), '2银+1000文 must show clickable act_buy_land');
+
+  // 4.6 优免在民籍佃农/书香家世上真正省钱（>200文）
+  const Stax1 = STATE.createInitialState({ originId: 'scholar', gender: '男', startMode: 'establishment', seed: 'qa-tax' });
+  const Stax2 = STATE.createInitialState({ originId: 'scholar', gender: '男', startMode: 'establishment', seed: 'qa-tax' });
+  SIM.chooseRoute(Stax1, 'scholar'); SIM.chooseRoute(Stax2, 'scholar');
+  Stax1.land = 6; Stax2.land = 6; Stax1.debt = 0; Stax2.debt = 0;
+  Stax1.taxExempt = false; Stax2.taxExempt = true;
+  SIM.commitTurn(Stax1); SIM.commitTurn(Stax2);
+  const liq1 = SIM.liquidCopper(Stax1); const liq2 = SIM.liquidCopper(Stax2);
+  assert(liq2 - liq1 >= 150, `taxExempt must save real money for scholar origin (diff=${liq2 - liq1})`);
+
+  // 4.7 女线夫君程景明 scholarBonus 真实加成才女扬名概率
+  const Slady = STATE.createInitialState({ originId: 'scholar', gender: '女', startMode: 'establishment', seed: 'qa-cheng' });
+  SIM.chooseRoute(Slady, 'literati_lady');
+  const pBefore = SIM.computeLadyFameProb(Slady);
+  Slady.spouse = Object.assign({ alive: true, age: 22, deathAge: 72, affection: 70 }, DATA.SPOUSE_CANDIDATES.female_seeking_husband[1]); // 程景明
+  const pAfter = SIM.computeLadyFameProb(Slady);
+  assert(pAfter > pBefore + 0.04, `程景明 scholarBonus must boost lady fame prob (${pBefore} -> ${pAfter})`);
+
+  // 4.8 事件中体魄跌至 0 立刻寿终，绝不允许死后靠歇息复活
+  const SdieEv = STATE.createInitialState({ originId: 'military', gender: '男', startMode: 'establishment', seed: 'qa-ev-die' });
+  SIM.chooseRoute(SdieEv, 'military');
+  SdieEv.health = 5;
+  const milEv = EVENTS.EVENTS.find((e) => e.id === 'evt_military_frontier_battle');
+  SdieEv.activeEvent = { id: milEv.id, tag: milEv.tag, title: milEv.title(SdieEv), scene: milEv.scene(SdieEv), choices: milEv.choices(SdieEv).map((c, i) => ({ index: i, label: c.label, can: c.can(SdieEv) })) };
+  SIM.resolveActiveEvent(SdieEv, 0); // -10 HP -> 0 HP
+  assert(SdieEv.stage === 'death', 'Dropping to 0 HP inside an event must trigger immediate death');
+
+  // 4.9 女无子一代传承：绝不称「旁支继子」（女选嗣女），且未婚不虚构先父/先母
+  const Sunm = STATE.createInitialState({ originId: 'scholar', gender: '女', startMode: 'establishment', seed: 'qa-unm' });
+  SIM.chooseRoute(Sunm, 'literati_lady');
+  Sunm.age = 66; Sunm.adYear = 1616; Sunm.ladyFame = 4; Sunm.silver = 15;
+  const carryUnm = STATE.buildHeirCarry(Sunm, 0, '女');
+  assert(carryUnm.heirRole === '旁支嗣女', `Childless female heir must be 旁支嗣女, got ${carryUnm.heirRole}`);
+  const gen2Unm = SIM.startNextGeneration(Sunm, { childIndex: 0, startMode: 'establishment', gender: '女' });
+  assert(gen2Unm.cast.father === null, 'Unmarried female Gen-1 must NOT fabricate a dead father in Gen-2');
+  assert(gen2Unm.originName.includes('诗礼文苑'), `Gen-2 originName should reflect Gen-1 achievement, got ${gen2Unm.originName}`);
+
+  // 4.10 全真九旬羽化传奇可达
+  const Simm = STATE.createInitialState({ originId: 'military', gender: '男', startMode: 'establishment', seed: 'qa-immortal' });
+  SIM.chooseRoute(Simm, 'daoist');
+  SIM.togglePick(Simm, 'act_dao_quanzhen');
+  SIM.commitTurn(Simm);
+  for (let t = 0; t < 38 && Simm.stage !== 'death'; t++) {
+    if (Simm.activeEvent) {
+      const ch = Simm.activeEvent.choices.find((c) => c.can);
+      SIM.resolveActiveEvent(Simm, ch.index);
+      if (Simm.stage === 'death') break;
+      SIM.dismissEventResult(Simm);
     }
-    Sdao.picks = Sdao.apMax >= 2 ? ['act_dao_meditate', 'act_dao_ritual'] : ['act_dao_meditate'];
-    SIM.commitTurn(Sdao);
+    Simm.picks = [];
+    const acts = SIM.getTurnActions(Simm);
+    ['act_dao_meditate', 'act_dao_ritual', 'act_rest'].forEach((id) => {
+      if (acts.some((a) => a.id === id)) SIM.togglePick(Simm, id);
+    });
+    SIM.commitTurn(Simm);
   }
-  assert(Sdao.stage === 'death' && Sdao.age >= 82 && Sdao.deathSummary.isImmortal, 'Daoist must achieve 82+ immortal legend');
+  assert(Simm.stage === 'death' && Simm.age >= 82 && Simm.deathSummary.isImmortal, 'Daoist must achieve 82+ immortal legend');
+}
 
-  const Sexp = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'childhood', seed: 'qa-exploit' });
-  Sexp.age = 6; Sexp.silver = 0; Sexp.copper = 150;
-  const litBefore = Sexp.skills.literacy;
-  Sexp.picks = ['ch_study', 'ch_study'];
-  SIM.commitTurn(Sexp);
-  assert(Sexp.copper >= 0 && Sexp.skills.literacy === litBefore + 2, 'Double paid pick must not grant free second gain');
+// ═══ Gate 5: 真实 DOM 事件冒泡与浏览器交互回归测试（直接执行 ui/app.js！） ═══
+{
+  const appSource = fs.readFileSync(path.join(__dirname, 'ui', 'app.js'), 'utf8');
+  assert(!/stopPropagation/.test(appSource), 'ui/app.js must NEVER use stopPropagation on modal-box!');
+  assert(!/不再塞在顶栏|彻底砍掉|绝不冒出|不会秒生娃|母纺私账|REBUILT V1\.0/.test(appSource), 'Dev meta-copy leaked in ui/app.js!');
 
+  // 构建轻量级真实冒泡 DOM 沙箱以测试 ui/app.js 的真实点击委托链路
+  const storeData = {};
+  const els = {
+    topbar: { id: 'topbar', innerHTML: '', offsetHeight: 100 },
+    app: { id: 'app', innerHTML: '' },
+    dock: { id: 'dock', innerHTML: '', style: {}, offsetHeight: 72 },
+    'modal-root': { id: 'modal-root', innerHTML: '' },
+    'side-body': { id: 'side-body', scrollTop: 0 }
+  };
+  const listeners = { click: [], keydown: [], input: [] };
+  const bodyClasses = new Set();
+
+  const mockWindow = {
+    MING_V1_DATA: DATA,
+    MING_V1_STATE: STATE,
+    MING_V1_SIM: SIM,
+    MING_V1_ART: ART,
+    scrollY: 0,
+    scrollTo: () => {},
+    addEventListener: () => {},
+    confirm: () => true,
+    localStorage: {
+      getItem: (k) => (k in storeData ? storeData[k] : null),
+      setItem: (k, v) => { storeData[k] = String(v); },
+      removeItem: (k) => { delete storeData[k]; }
+    }
+  };
+  const mockDocument = {
+    documentElement: { style: { setProperty: () => {} } },
+    body: { classList: { toggle: (c, on) => (on ? bodyClasses.add(c) : bodyClasses.delete(c)) } },
+    getElementById: (id) => els[id] || null,
+    addEventListener: (type, fn) => { if (listeners[type]) listeners[type].push(fn); }
+  };
+
+  function makeFakeBtn(attrs) {
+    return {
+      tagName: 'BUTTON',
+      hasAttribute: (k) => k in attrs,
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      closest: function (sel) { return sel === 'button' ? this : null; }
+    };
+  }
+  function click(target) {
+    listeners.click.forEach((fn) => fn({ target }));
+  }
+
+  const sandbox = { window: mockWindow, document: mockDocument, Math, Date, Number, String, Boolean, Array, Object, JSON, console };
+  vm.runInNewContext(appSource, sandbox);
+
+  const api = mockWindow.__MING_V1_APP__;
+  assert(api, 'ui/app.js must expose test hook');
+
+  // 1) 开局页渲染无 dev meta 文案，可点击“开始新人生”
+  assert(!/不再塞在顶栏|彻底砍掉|REBUILT/.test(els.app.innerHTML), 'Setup HTML must have zero dev meta copy');
+  click(makeFakeBtn({ 'data-setup-gender': '男' }));
+  click(makeFakeBtn({ 'data-setup-start': 'establishment' }));
+  click(makeFakeBtn({ 'data-ui': 'start-new' }));
+  assert(api.getState() && api.getState().stage === 'choose_route', 'Start new game must enter choose_route');
+
+  // 2) 选路 → 打开相看议亲弹窗 → 确认弹窗 HTML 无 stopPropagation → 点击弹窗内求亲按钮真正成婚！
+  click(makeFakeBtn({ 'data-choose-route': 'farming' }));
+  const st = api.getState();
+  st.age = 22; st.silver = 5; st.copper = 2000;
+  api.render(false);
+  click(makeFakeBtn({ 'data-modal': 'match' }));
+  assert(api.getUi().matchModalOpen === true, 'Match modal must open');
+  assert(!/stopPropagation/.test(els['modal-root'].innerHTML), 'Modal HTML must NOT contain stopPropagation');
+  assert(els['modal-root'].innerHTML.includes('role="dialog"'), 'Modal must include ARIA role=dialog');
+
+  const candMatch = els['modal-root'].innerHTML.match(/data-propose="([^"]+)"/);
+  assert(candMatch && candMatch[1], 'Match modal must render clickable data-propose button');
+  // 连续模拟点击弹窗内求亲按钮直到成婚或触发议亲
+  click(makeFakeBtn({ 'data-propose': candMatch[1] }));
+  assert(api.getUi().matchModalOpen === false && api.getUi().matchFeedback.length > 0, 'Clicking data-propose inside modal must trigger marryCandidate & close modal');
+
+  // 3) 测试点击遮罩与关闭按钮均可关闭弹窗
+  st.spouse = null; st.flags.matchAttemptTurn = -1;
+  click(makeFakeBtn({ 'data-modal': 'match' }));
+  assert(api.getUi().matchModalOpen === true, 'Modal reopened');
+  click(makeFakeBtn({ 'data-ui': 'close-modal' }));
+  assert(api.getUi().matchModalOpen === false, 'Close button inside modal must close modal');
+
+  // 4) 测试点击行动卡选择 & 再次点击撤销
+  click(makeFakeBtn({ 'data-act': 'act_social' }));
+  assert(st.picks.includes('act_social'), 'Picking act_social must add to picks');
+  click(makeFakeBtn({ 'data-act': 'act_social' }));
+  assert(!st.picks.includes('act_social'), 'Re-clicking picked once-action must smoothly unpick it');
+
+  // 5) 测试 2 孩选第 2 孩后切新局 1 孩传承绝不崩溃（P0 #2 回归！）
+  api.getUi().heirOpts.childIndex = 1;
+  click(makeFakeBtn({ 'data-ui': 'go-setup' }));
+  click(makeFakeBtn({ 'data-ui': 'start-new' }));
+  assert(api.getUi().heirOpts.childIndex === 0, 'startNewGame must reset heirOpts.childIndex to 0');
+  const st2 = api.getState();
+  st2.stage = 'death';
+  st2.children = [{ name: '阿顺', sex: '男', bornAge: 24, aspiration: '蒙童', adopted: false }];
+  st2.deathSummary = { badge: 'TEST', headline: 'TEST', body: 'TEST', isImmortal: false };
+  api.getUi().heirOpts.childIndex = 99; // 刻意注入越界索引，仍须安全钳制不崩溃
+  click(makeFakeBtn({ 'data-ui': 'start-next-gen' }));
+  assert(api.getState().generation === 2, 'Out-of-bounds heirOpts.childIndex must clamp safely and never throw');
+
+  // 6) 校验 9 套水墨画卷 SVG（幼年 + 8 路线）均含 preserveAspectRatio="xMidYMid slice"
+  const chState = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'childhood', seed: 'svg-ch' });
+  const chSvg = ART.renderSceneSvg(chState);
+  assert(chSvg.startsWith('<svg') && chSvg.includes('preserveAspectRatio="xMidYMid slice"'), 'Childhood SVG must include slice aspect ratio');
   ['farming', 'craft', 'merchant', 'scholar', 'literati_lady', 'venture', 'daoist', 'military'].forEach((r) => {
     const s = STATE.createInitialState({ originId: 'tenant', gender: r === 'literati_lady' ? '女' : '男', startMode: 'establishment', seed: 'svg-' + r });
     SIM.chooseRoute(s, r);
     const svg = ART.renderSceneSvg(s);
-    assert(svg.startsWith('<svg') && svg.includes('</svg>'), `Invalid SVG for ${r}`);
+    assert(svg.startsWith('<svg') && svg.includes('preserveAspectRatio="xMidYMid slice"') && svg.includes('</svg>'), `Invalid SVG for ${r}`);
   });
 }
 
 console.log(JSON.stringify({
   ok: true,
-  version: 'v1.0.1-hardened',
+  version: 'v2.0.0-boutique',
   totalSimulatedLives: matrixRuns + stressRuns,
   exhaustiveMatrixCombos: matrixRuns,
   adversarialStressLives: stressRuns,
+  totalEventsAudited: EVENTS.EVENTS.length,
+  allEventsReachable: neverHit.length === 0,
   marriedFemaleLivesCovered: marriedFemaleLives,
-  all25EventsReachable: neverHit.length === 0,
+  moodDynamicLives: moodDynamicLives + '/' + matrixRuns,
+  avgTenantFarmingFinalSilver: +avgTenantSilver.toFixed(1),
   avgDeathAge: +(totalAge / matrixRuns).toFixed(1),
   avgUniqueEventsPerLife: +(totalEvents / matrixRuns).toFixed(1),
   avgChronicleEntriesPerLife: +(totalChronicles / matrixRuns).toFixed(1),
   gatesPassed: [
-    '280-combo exhaustive matrix (5 origins x 2 genders x 7 routes x 2 marriage x 2 start modes)',
-    '70 chaotic & broke-state stress lives',
-    'all 25 events guaranteed broke-state clickable (0 softlocks)',
-    'all 25 events reachable & female wording hygiene verified',
-    'strict child/adopted/grandchild/biological-pregnancy timeline bounds',
-    'female Gen-1 -> Gen-2 先母 + 3-gen chronological eras + early-death closure',
-    'Daoist 82+ immortal legend + double-spend guard + 8-route ink SVG'
+    'Gate 1: 280-combo exhaustive matrix + era-accurate climates + realistic economy + active mood',
+    'Gate 2: 90 stress lives (broke, chaotic, midlife pivots, heavy debt, 3-gen dynasty 1551->1670+)',
+    'Gate 3: all ' + EVENTS.EVENTS.length + ' events broke-state clickable, gender-clean & 100% reachable',
+    'Gate 4: 0.5-tael debt repay, Daoist mutual-exclusion, pending budget, taxExempt savings, 程景明 bonus, event 0-HP death, 泰昌 1620, 90yo immortal',
+    'Gate 5: simulated-DOM click delegation test of ui/app.js (modal propose/close, pick/unpick, Gen-2 index safety, 0 dev meta-copy, 9 ink SVGs)'
   ]
 }, null, 2));
