@@ -5,10 +5,10 @@
     ? require('../data/world-data.js')
     : root.MING_V1_DATA;
 
-  var SAVE_KEY = 'ming_v3_save_slot_1';
-  var LEGACY_SAVE_KEY = 'ming_v2_save_slot_1';
-  var BACKUP_KEY = 'ming_v3_save_corrupt_backup';
-  var SAVE_VERSION = 3;
+  var SAVE_KEY = 'ming_v4_save_slot_1';
+  var LEGACY_SAVE_KEY = 'ming_v3_save_slot_1';
+  var BACKUP_KEY = 'ming_v4_save_corrupt_backup';
+  var SAVE_VERSION = 4;
 
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
@@ -33,7 +33,7 @@
     if (S.health < 0 || S.health > 100) issues.push('体魄越界:' + S.health);
     if (S.mood < 0 || S.mood > 100) issues.push('心气越界:' + S.mood);
     if (S.family < 0 || S.family > 100) issues.push('家族越界:' + S.family);
-    if (S.reputation < 0 || S.reputation > 20) issues.push('商誉越界:' + S.reputation);
+    if (S.reputation < 0 || S.reputation > 30) issues.push('商誉越界:' + S.reputation);
     if (S.spouse && (S.spouse.affection < 0 || S.spouse.affection > 100)) issues.push('情分越界:' + S.spouse.affection);
     return issues;
   }
@@ -202,6 +202,7 @@
       adYear: startAdYear,
       birthAdYear: birthAdYear,
       age: startAge,
+      seasonIdx: 0,
       turn: 1,
       stage: startMode === 'establishment' ? 'choose_route' : 'childhood',
       route: null,
@@ -218,6 +219,11 @@
       skills: skills,
       examTier: 0,
       examMomentum: 0,
+      examSchool: '',
+      examBondedForTier: -1,
+      officialRank: 0,
+      politicsMerit: 0,
+      isZhuangyuan: false,
       officialPost: '',
       ladyFame: 0,
       ventureScale: 0,
@@ -229,6 +235,11 @@
       militaryRank: 0,
       taxExempt: false,
       reputation: 0,
+      masterpieces: [],
+      workInProgress: null,
+      familyLibrary: clone((carry && carry.familyLibrary) || []),
+      historicalFriends: {},
+      historyStances: [],
       cast: {
         father: castFather,
         mother: castMother,
@@ -271,7 +282,7 @@
       turnSummary: null,
       lastTurnSummary: null,
       picks: [],
-      apMax: startMode === 'establishment' ? 0 : 2,
+      apMax: startMode === 'establishment' ? 0 : 3,
       climate: DATA.pickClimate(startAdYear, seed),
       chronicle: [],
       ledger: [],
@@ -339,7 +350,7 @@
   }
 
   function addReputation(S, diff) {
-    S.reputation = clamp(Math.round((S.reputation || 0) + (diff || 0)), 0, 20);
+    S.reputation = clamp(Math.round((S.reputation || 0) + (diff || 0)), 0, 30);
   }
 
   function applyDelta(S, d) {
@@ -363,14 +374,14 @@
 
   // 理性自动粜余粮 -> 兑整银 -> 顺手清旧债（完整支持 0.5 两碎债，严格 1000文 = 1两守恒）
   function tidyCurrency(S, notes) {
-    // 1. 先粜防虫余粮（仅超过 12 石时粜出部分）
-    if (S.rice > 12) {
-      var sell = Math.floor((S.rice - 9) * 0.6);
+    // 1. 先粜防虫余粮（家用谷仓常备约 10 石，超过 14 石自动粜出余粮换现防霉变）
+    if (S.rice > 14) {
+      var sell = S.rice - 10;
       if (sell > 0) {
         var price = (S.climate && S.climate.ricePrice) || 440;
         S.rice -= sell;
         S.copper += sell * price;
-        if (notes) notes.push('防陈米生虫粜出余粮' + sell + '石换铜钱' + (sell * price) + '文');
+        if (notes) notes.push('谷仓满溢防霉粜出余粮' + sell + '石换铜钱' + (sell * price) + '文');
       }
     }
     // 2. 将多余铜钱兑存整银
@@ -417,9 +428,16 @@
     if (!S.route) return S.registry + ' · 待立身';
     if (S.route === 'scholar' || (S.gender === '男' && S.examTier >= 3)) {
       var tier = DATA.EXAM_TIERS[Math.min(S.examTier, DATA.EXAM_TIERS.length - 1)];
+      if ((S.officialRank || 0) >= 1) {
+        var oObj = DATA.OFFICIAL_RANKS[Math.min(S.officialRank, DATA.OFFICIAL_RANKS.length - 1)];
+        return S.registry + ' · ' + (S.isZhuangyuan ? '状元 · ' : '') + oObj.name;
+      }
       if (S.officialPost) return S.registry + ' · ' + tier.name + '（' + S.officialPost + '）';
       if (S.examTier >= 3) return S.registry + ' · ' + tier.name + (S.taxExempt ? '（享优免）' : '');
       return S.registry + ' · ' + tier.name;
+    }
+    if (S.masterpieces && S.masterpieces.some(function (m) { return m.tier >= 3; }) && S.route !== 'military' && S.route !== 'daoist') {
+      return S.registry + ' · 晚明一代大文豪' + (S.taxExempt ? '（享优免）' : '');
     }
     if (S.route === 'literati_lady') {
       var lf = DATA.LADY_FAME_TIERS[Math.min(S.ladyFame || 0, DATA.LADY_FAME_TIERS.length - 1)];
@@ -431,6 +449,7 @@
       return S.registry + ' · ' + vLabel;
     }
     if (S.route === 'daoist') {
+      if ((S.daoLevel || 0) >= 28) return S.registry + ' · 太湖医仙 · 一代道祖（享优免）';
       if (S.daoTitle) return S.registry + ' · ' + S.daoTitle + '（享优免）';
       var roleD = S.gender === '女' ? '女冠' : '道士';
       return S.registry + ' · ' + (S.daoSect ? (S.daoSect.slice(2, 4) + roleD) : ('入山问道' + roleD));
@@ -448,8 +467,12 @@
   }
 
   function deriveHeirOrigin(S) {
+    if ((S.officialRank || 0) >= 3) return { originId: 'scholar', originName: S.registry + ' · 柱国重臣世家' };
+    if ((S.militaryRank || 0) >= 6) return { originId: 'military', originName: S.registry + ' · 镇海名将侯府' };
+    if (S.masterpieces && S.masterpieces.some(function (m) { return m.tier >= 3; })) return { originId: 'scholar', originName: S.registry + ' · 一代文宗世家' };
     if (S.examTier >= 5) return { originId: 'scholar', originName: S.registry + ' · 书香仕宦门第' };
     if (S.ladyFame >= 3) return { originId: 'scholar', originName: S.registry + ' · 江南诗礼文苑之家' };
+    if (S.ventureScale >= 5 || S.silver >= 60) return { originId: 'landowner', originName: S.registry + ' · 江南首富海商门第' };
     if (S.ventureScale >= 3 || S.silver >= 25) return { originId: 'landowner', originName: S.registry + ' · 江南机户富商之家' };
     if (S.militaryRank >= 3) return { originId: 'military', originName: S.registry + ' · 东南武勋之家' };
     if (S.land >= 10) return { originId: 'landowner', originName: S.registry + ' · 殷实良田大户' };
@@ -503,6 +526,14 @@
       carryArcs.rival = { status: S.arcs.rival.status, inherited: true, metAge: 1, name: S.arcs.rival.name || '赵虎', prevOwner: S.fullName };
     }
 
+    var nextLib = clone(S.familyLibrary || []);
+    (S.masterpieces || []).forEach(function (m) {
+      if (m.tier >= 2) {
+        nextLib.push({ title: m.title, genreName: m.genreName, author: S.fullName, gen: S.generation, tierLabel: m.tierLabel, legacySkill: m.legacySkill });
+      }
+    });
+    if (nextLib.length > 8) nextLib = nextLib.slice(-8);
+
     return {
       originId: derived.originId,
       originName: derived.originName,
@@ -511,6 +542,7 @@
       givenName: chosen ? chosen.name : null,
       traitId: heirTraitId,
       arcs: carryArcs,
+      familyLibrary: nextLib,
       heirRole: heirRole,
       gender: finalGender,
       isBiological: isBio,
@@ -557,7 +589,7 @@
       var payload = {
         version: SAVE_VERSION,
         savedAt: new Date().toISOString(),
-        summary: '第' + S.generation + '代 · ' + S.fullName + ' · ' + S.age + '岁 · ' + identityLabel(S) + '（银' + S.silver + ' 钱' + S.copper + ' 米' + S.rice + '）',
+        summary: '第' + S.generation + '代 · ' + S.fullName + ' · ' + S.age + '岁' + (S.stage !== 'childhood' && S.stage !== 'choose_route' ? ('·' + DATA.getSeason(S.seasonIdx).name + '季') : '') + ' · ' + identityLabel(S) + '（银' + S.silver + ' 钱' + S.copper + ' 米' + S.rice + '）',
         state: S
       };
       store.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -572,8 +604,8 @@
     if (!store) return { ok: false, reason: 'no_storage' };
     var raw = store.getItem(SAVE_KEY);
     if (!raw) {
-      if (store.getItem(LEGACY_SAVE_KEY) || store.getItem('ming_v1_save_slot_1')) {
-        return { ok: false, reason: 'legacy', msg: '检测到旧版存档，v3.0 全新加入了性格特质、活人拜访、伴侣剧情与跨代因果长链，请开启新人生体验完整内容。' };
+      if (store.getItem(LEGACY_SAVE_KEY) || store.getItem('ming_v2_save_slot_1') || store.getItem('ming_v1_save_slot_1')) {
+        return { ok: false, reason: 'legacy', msg: '检测到旧版存档，v4.0 全新升级为一年四季推进、真实明代科举大比历、12位历史名流、著书立说与六大传奇人生，请开启新人生体验完整内容。' };
       }
       return { ok: false, reason: 'empty' };
     }

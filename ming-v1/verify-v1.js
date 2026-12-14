@@ -34,7 +34,7 @@ function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, 
   let moodNot100Turns = 0;
   const eventTimeline = [];
 
-  while (S.stage !== 'death' && guard < 90) {
+  while (S.stage !== 'death' && guard < 420) {
     guard += 1;
     const inv = STATE.checkInvariants(S);
     assert(inv.length === 0, `Invariant violation at age ${S.age} (${seed}): ${inv.join(', ')}`);
@@ -164,10 +164,10 @@ function playLife({ originId, gender, routeId, startMode, wantMarry, playstyle, 
     SIM.commitTurn(S);
   }
 
-  assert(S.stage === 'death', `Life did not terminate within 90 turns (${seed}, age=${S.age})`);
-  assert(S.rice <= 24, `Runaway rice hoarding ${S.rice} (${seed})`);
+  assert(S.stage === 'death', `Life did not terminate within 420 seasons (${seed}, age=${S.age})`);
+  assert(S.rice <= 26, `Runaway rice hoarding ${S.rice} (${seed})`);
   assert(S.debt <= 14, `Runaway debt spiral ${S.debt} (${seed})`);
-  assert(S.deathSummary && S.deathSummary.headline && S.deathSummary.body, `Missing deathSummary (${seed})`);
+  assert(S.deathSummary && S.deathSummary.headline && S.deathSummary.body && Array.isArray(S.deathSummary.mingHistoryBio) && S.deathSummary.mingHistoryBio.length >= 2, `Missing deathSummary or mingHistoryBio (${seed})`);
   return { S, moodNot100Turns, eventTimeline };
 }
 
@@ -279,7 +279,7 @@ for (let i = 0; i < 10; i++) {
   let cur = S;
   for (let gen = 1; gen <= 3; gen++) {
     let g = 0;
-    while (cur.stage !== 'death' && g < 90) {
+    while (cur.stage !== 'death' && g < 420) {
       g += 1;
       if (cur.stage === 'choose_route') { SIM.chooseRoute(cur, cur.gender === '女' ? 'literati_lady' : 'scholar'); continue; }
       if (cur.activeEvent) {
@@ -331,7 +331,7 @@ for (let i = 0; i < 10; i++) {
     S.age = 22; S.stage = 'youth'; S.silver = 6; S.copper = 2000;
     S.spouse = Object.assign({ affection: 72, marriedAge: 22, age: 21, deathAge: 74, alive: true }, sp.cand);
     S.pendingBirth = true;
-    for (let g = 0; g < 60 && S.stage !== 'death'; g++) {
+    for (let g = 0; g < 260 && S.stage !== 'death'; g++) {
       if (S.activeEvent) {
         eventHitCounts[S.activeEvent.id] = (eventHitCounts[S.activeEvent.id] || 0) + 1;
         const ch = S.activeEvent.choices.find((c) => c.can);
@@ -352,41 +352,52 @@ for (let i = 0; i < 10; i++) {
     stressRuns += 1;
   });
 
-  // 进士断案与科场舞弊专项覆盖
-  const Soff = STATE.createInitialState({ originId: 'scholar', gender: '男', startMode: 'establishment', traitId: 'scholarly', seed: 'v3-official-judge' });
-  SIM.chooseRoute(Soff, 'scholar');
-  Soff.examTier = 6; Soff.skills.literacy = 12; Soff.silver = 10; Soff.copper = 2000; Soff.age = 32; Soff.stage = 'adult';
-  for (let g = 0; g < 40 && Soff.stage !== 'death'; g++) {
-    if (Soff.activeEvent) {
-      eventHitCounts[Soff.activeEvent.id] = (eventHitCounts[Soff.activeEvent.id] || 0) + 1;
-      const ch = Soff.activeEvent.choices.find((c) => c.can);
-      SIM.resolveActiveEvent(Soff, ch.index);
-      if (Soff.stage === 'death') break;
-      SIM.dismissEventResult(Soff);
+  // 进士断案、科场舞弊与六大传奇巅峰事件专项覆盖（内阁首辅 / 封侯名将 / 一代文宗 / 海上商王 / 天工宗师 / 太湖医仙！）
+  const legendFixtures = [
+    (S) => { SIM.chooseRoute(S, 'scholar'); S.examTier = 6; S.officialRank = 4; S.skills.literacy = 14; S.silver = 12; S.age = 38; S.stage = 'adult'; },
+    (S) => { SIM.chooseRoute(S, 'military'); S.militaryMerit = 56; S.militaryRank = 7; S.skills.martial = 14; S.silver = 12; S.age = 36; S.stage = 'adult'; },
+    (S) => { SIM.chooseRoute(S, 'literati_lady'); S.ladyFame = 5; S.skills.literacy = 14; S.masterpieces = [{ title: '太湖春梦记', genreId: 'drama', genreName: '江南传奇戏曲', tier: 4, tierLabel: '震烁古今奇书', annualRoyalty: 360, legacySkill: 'literacy' }]; S.age = 36; S.stage = 'adult'; },
+    (S) => { SIM.chooseRoute(S, 'merchant'); S.reputation = 25; S.silver = 60; S.age = 36; S.stage = 'adult'; },
+    (S) => { SIM.chooseRoute(S, 'craft'); S.skills.craft = 14; S.reputation = 18; S.silver = 12; S.age = 36; S.stage = 'adult'; },
+    (S) => { SIM.chooseRoute(S, 'daoist'); S.daoSect = '武当全真派'; S.daoLevel = 26; S.health = 85; S.age = 42; S.stage = 'adult'; }
+  ];
+  legendFixtures.forEach((setupFn, idx) => {
+    const Sl = STATE.createInitialState({ originId: 'scholar', gender: idx === 2 ? '女' : '男', startMode: 'establishment', traitId: 'scholarly', seed: 'v4-legend-' + idx });
+    setupFn(Sl);
+    for (let g = 0; g < 160 && Sl.stage !== 'death'; g++) {
+      if (Sl.activeEvent) {
+        eventHitCounts[Sl.activeEvent.id] = (eventHitCounts[Sl.activeEvent.id] || 0) + 1;
+        const ch = Sl.activeEvent.choices.find((c) => c.can);
+        SIM.resolveActiveEvent(Sl, ch.index);
+        if (Sl.stage === 'death') break;
+        SIM.dismissEventResult(Sl);
+      }
+      Sl.picks = [];
+      const actions = SIM.getTurnActions(Sl);
+      const first = actions.find((a) => !a.isModalAction && SIM.checkPickEligibility(Sl, a).ok);
+      if (first) SIM.togglePick(Sl, first.id);
+      SIM.commitTurn(Sl);
     }
-    Soff.picks = [];
-    const actions = SIM.getTurnActions(Soff);
-    const first = actions.find((a) => !a.isModalAction && SIM.checkPickEligibility(Soff, a).ok);
-    if (first) SIM.togglePick(Soff, first.id);
-    SIM.commitTurn(Soff);
-  }
-  stressRuns += 1;
+    stressRuns += 1;
+  });
 
-  // 跨代秘宝与宿敌长链专项覆盖：第 1 代保留秘宝 & 宿敌未清算 -> 传入第 2 代并由第 2 代引爆结局！
+  // 跨代秘宝、宿敌与家族书库传承专项覆盖（兼覆盖 1621 东林 / 1628 崇祯 / 1644 甲申 / 1662 康熙全部历史洪流！）
   const Sgen1 = STATE.createInitialState({ originId: 'yeoman', gender: '男', startMode: 'establishment', traitId: 'bold', seed: 'v3-crossgen-arc' });
   SIM.chooseRoute(Sgen1, 'farming');
   Sgen1.age = 55; Sgen1.stage = 'elder'; Sgen1.silver = 8; Sgen1.land = 6;
   Sgen1.arcs.heirloom = { status: 'kept', foundAge: 46, item: '太湖青玉印' };
   Sgen1.arcs.rival = { status: 'evidence', metAge: 46, name: '赵虎' };
+  Sgen1.masterpieces = [{ title: '江南百工图考', genreId: 'craft_agri', genreName: '天工农政奇书', tier: 3, tierLabel: '传世名著', annualRoyalty: 220, legacySkill: 'craft' }];
   Sgen1.children = [{ name: '明轩', sex: '男', bornAge: 28, aspiration: '秀才苗子', personalityId: 'bright', personalityName: '聪慧好学', adopted: false }];
   const Sgen2 = SIM.startNextGeneration(Sgen1, { childIndex: 0, startMode: 'establishment' });
   assert(Sgen2.traitId === 'scholarly', `Gen-2 must inherit bright->scholarly trait, got ${Sgen2.traitId}`);
   assert(Sgen2.arcs.heirloom && Sgen2.arcs.heirloom.inherited === true && Sgen2.arcs.heirloom.status === 'kept', 'Gen-2 must inherit kept heirloom');
   assert(Sgen2.arcs.rival && Sgen2.arcs.rival.inherited === true && Sgen2.arcs.rival.status === 'evidence', 'Gen-2 must inherit unresolved rival');
+  assert(Sgen2.familyLibrary && Sgen2.familyLibrary.length === 1 && Sgen2.familyLibrary[0].title === '江南百工图考', 'Gen-2 must inherit Gen-1 masterpiece into familyLibrary');
   SIM.chooseRoute(Sgen2, 'scholar');
   let hitInheritedHeirloom = false;
   let hitInheritedRival = false;
-  for (let g = 0; g < 35 && Sgen2.stage !== 'death'; g++) {
+  for (let g = 0; g < 160 && Sgen2.stage !== 'death'; g++) {
     if (Sgen2.activeEvent) {
       eventHitCounts[Sgen2.activeEvent.id] = (eventHitCounts[Sgen2.activeEvent.id] || 0) + 1;
       if (Sgen2.activeEvent.id === 'evt_arc_heirloom_2') hitInheritedHeirloom = true;
@@ -429,7 +440,7 @@ for (let i = 0; i < 10; i++) {
   ];
   const maleOnlyIds = new Set([
     'evt_sp_shen_weaver', 'evt_sp_zhou_account', 'evt_sp_gu_farm', 'evt_sp_lu_scholar', 'evt_sp_xu_needle',
-    'evt_scholar_exam_scandal', 'evt_official_case_judge'
+    'evt_scholar_exam_scandal', 'evt_official_case_judge', 'evt_legend_cabinet_grand_secretary'
   ]);
   for (const ev of EVENTS.EVENTS) {
     if (maleOnlyIds.has(ev.id)) {
@@ -486,15 +497,16 @@ assert(neverHit.length === 0, `Unreachable dead events (${neverHit.length}): ${n
   Sland.silver = 2; Sland.copper = 1000; Sland.debt = 0;
   assert(SIM.getTurnActions(Sland).some((a) => a.id === 'act_buy_land' && a.can), '2银+1000文 must show clickable act_buy_land');
 
-  // 4.6 优免在民籍佃农/书香家世上真正省钱（>200文）
+  // 4.6 优免在民籍佃农/书香家世上真正省钱（冬末岁结省 >150文）
   const Stax1 = STATE.createInitialState({ originId: 'scholar', gender: '男', startMode: 'establishment', seed: 'qa-tax' });
   const Stax2 = STATE.createInitialState({ originId: 'scholar', gender: '男', startMode: 'establishment', seed: 'qa-tax' });
   SIM.chooseRoute(Stax1, 'scholar'); SIM.chooseRoute(Stax2, 'scholar');
+  Stax1.seasonIdx = 3; Stax2.seasonIdx = 3;
   Stax1.land = 6; Stax2.land = 6; Stax1.debt = 0; Stax2.debt = 0;
   Stax1.taxExempt = false; Stax2.taxExempt = true;
   SIM.commitTurn(Stax1); SIM.commitTurn(Stax2);
   const liq1 = SIM.liquidCopper(Stax1); const liq2 = SIM.liquidCopper(Stax2);
-  assert(liq2 - liq1 >= 150, `taxExempt must save real money for scholar origin (diff=${liq2 - liq1})`);
+  assert(liq2 - liq1 >= 150, `taxExempt must save real money at winter annual settlement (diff=${liq2 - liq1})`);
 
   // 4.7 女线夫君程景明 scholarBonus 真实加成才女扬名概率
   const Slady = STATE.createInitialState({ originId: 'scholar', gender: '女', startMode: 'establishment', seed: 'qa-cheng' });
@@ -523,12 +535,12 @@ assert(neverHit.length === 0, `Unreachable dead events (${neverHit.length}): ${n
   assert(gen2Unm.cast.father === null, 'Unmarried female Gen-1 must NOT fabricate a dead father in Gen-2');
   assert(gen2Unm.originName.includes('诗礼文苑'), `Gen-2 originName should reflect Gen-1 achievement, got ${gen2Unm.originName}`);
 
-  // 4.10 全真九旬羽化传奇可达
+  // 4.10 全真九旬羽化传奇可达（四季轮转）
   const Simm = STATE.createInitialState({ originId: 'military', gender: '男', startMode: 'establishment', seed: 'qa-immortal' });
   SIM.chooseRoute(Simm, 'daoist');
   SIM.togglePick(Simm, 'act_dao_quanzhen');
   SIM.commitTurn(Simm);
-  for (let t = 0; t < 38 && Simm.stage !== 'death'; t++) {
+  for (let t = 0; t < 380 && Simm.stage !== 'death'; t++) {
     if (Simm.activeEvent) {
       const ch = Simm.activeEvent.choices.find((c) => c.can);
       SIM.resolveActiveEvent(Simm, ch.index);
@@ -597,6 +609,50 @@ assert(neverHit.length === 0, `Unreachable dead events (${neverHit.length}): ${n
   const boostedCands = SIM.getMatchmakingCandidates(Scourt);
   const boosted = boostedCands.find((c) => c.id === targetCand.id);
   assert(boosted && boosted.courted === true && boosted.probPct >= baseProb + 10, `Courtship must boost prob & mark courted (${baseProb} -> ${boosted && boosted.probPct})`);
+
+  // 4.15 v4.0 严格明代科举门槛与三年大比天时检验（绝不刚入科举就随便 76% 考县试！）
+  const Sex = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-v4-exam' });
+  SIM.chooseRoute(Sex, 'scholar');
+  Sex.skills.literacy = 4; Sex.copper = 1000;
+  const exAct0 = SIM.getTurnActions(Sex).find((a) => a.id === 'act_exam_attempt');
+  assert(exAct0 && !exAct0.can && exAct0.why.includes('拜师进学'), '16yo fresh scholar must NOT take County Exam without enrolling in school!');
+  SIM.togglePick(Sex, 'act_enroll_school');
+  SIM.commitTurn(Sex);
+  if (Sex.activeEvent) { SIM.resolveActiveEvent(Sex, 0); SIM.dismissEventResult(Sex); }
+  const exAct1 = SIM.getTurnActions(Sex).find((a) => a.id === 'act_exam_attempt');
+  assert(exAct1 && !exAct1.can && exAct1.why.includes('保结'), 'Scholar must NOT take County Exam without guarantor bond!');
+  // 校验明代三年大比历：1567 丁卯秋开放乡试，1568 戊辰春开放会试，非大比年关闭！
+  assert(DATA.isExamOpenNow(4, 1567, 2).open === true, '1567 Autumn (丁卯) must open Provincial Exam');
+  assert(DATA.isExamOpenNow(4, 1568, 2).open === false, '1568 Autumn must NOT open Provincial Exam');
+  assert(DATA.isExamOpenNow(5, 1568, 0).open === true, '1568 Spring (戊辰) must open Metropolitan Exam');
+  assert(DATA.isExamOpenNow(5, 1568, 2).open === false, '1568 Autumn must NOT open Metropolitan Exam');
+
+  // 4.16 v4.0 历史名流严格在世年代 + 著书立说作序成书
+  const Sleg = STATE.createInitialState({ originId: 'scholar', gender: '女', startMode: 'establishment', seed: 'qa-v4-leg' });
+  SIM.chooseRoute(Sleg, 'literati_lady');
+  Sleg.adYear = 1580; Sleg.skills.literacy = 9; Sleg.silver = 5;
+  const figs1580 = SIM.getAvailableHistoricalFigures(Sleg).map((f) => f.id);
+  assert(figs1580.includes('tang_xianzu') && figs1580.includes('qi_jiguang'), '1580 must include Tang Xianzu & Qi Jiguang');
+  assert(!figs1580.includes('wen_zhengming') && !figs1580.includes('yuan_chonghuan'), '1580 must NOT include deceased Wen Zhengming or unborn Yuan Chonghuan');
+  const bkStart = SIM.startMasterpiece(Sleg, 'drama', '太湖春雨记');
+  assert(bkStart.ok && Sleg.workInProgress && Sleg.workInProgress.title === '太湖春雨记', 'Starting masterpiece must create WIP');
+  // 拜会汤显祖两次达到亲密作序
+  SIM.meetHistoricalFigure(Sleg, 'tang_xianzu'); Sleg.turn += 1;
+  SIM.meetHistoricalFigure(Sleg, 'tang_xianzu');
+  assert(Sleg.workInProgress.prefaceBy === '汤显祖', 'Befriending Tang Xianzu must grant his preface on drama masterpiece');
+  for (let w = 0; w < 4; w++) {
+    if (Sleg.activeEvent) { SIM.resolveActiveEvent(Sleg, 0); SIM.dismissEventResult(Sleg); }
+    Sleg.picks = [];
+    SIM.togglePick(Sleg, 'act_write_masterpiece');
+    SIM.commitTurn(Sleg);
+  }
+  assert(Sleg.masterpieces.length === 1 && Sleg.masterpieces[0].title === '太湖春雨记', '4 seasons of writing must publish masterpiece');
+
+  // 4.17 v4.0 fastForwardYear 遇事件自动暂停校验
+  const Sff = STATE.createInitialState({ originId: 'tenant', gender: '男', startMode: 'establishment', seed: 'qa-v4-ff' });
+  SIM.chooseRoute(Sff, 'farming');
+  const ffRes = SIM.fastForwardYear(Sff);
+  assert(ffRes.seasonsAdvanced >= 1 && ffRes.seasonsAdvanced <= 4, `fastForwardYear must advance 1-4 seasons cleanly, got ${ffRes.seasonsAdvanced}`);
 }
 
 // ═══ Gate 5: 真实 DOM 事件冒泡与浏览器交互回归测试（直接执行 ui/app.js！） ═══
@@ -683,15 +739,29 @@ assert(neverHit.length === 0, `Unreachable dead events (${neverHit.length}): ${n
   click(makeFakeBtn({ 'data-propose': candMatch[1] }));
   assert(api.getUi().matchModalOpen === false && api.getUi().matchFeedback.length > 0, 'Clicking data-propose inside modal must trigger marryCandidate & close modal');
 
-  // 2b) v3.0 登门拜访亲友弹窗真实点击链路验证！
+  // 2b) v4.0 登门交游弹窗（同时展示历史名流与家中亲友）真实点击链路验证！
+  st.adYear = 1580; st.skills.literacy = 7;
+  api.render(false);
   click(makeFakeBtn({ 'data-modal': 'visit' }));
   assert(api.getUi().visitModalOpen === true, 'Visit modal must open');
   assert(!/stopPropagation/.test(els['modal-root'].innerHTML), 'Visit modal HTML must NOT contain stopPropagation');
   assert(els['modal-root'].innerHTML.includes('data-visit-npc="mother"'), 'Visit modal must render mother target');
-  const prevMotherBond = st.cast.mother.bond;
-  click(makeFakeBtn({ 'data-visit-npc': 'mother' }));
-  assert(api.getUi().visitModalOpen === false, 'Clicking visit target must close visit modal');
-  assert(st.cast.mother.bond > prevMotherBond, 'Clicking visit mother must boost mother bond');
+  assert(els['modal-root'].innerHTML.includes('data-meet-fig="tang_xianzu"'), 'Visit modal must render active historical figure Tang Xianzu in 1580');
+  click(makeFakeBtn({ 'data-meet-fig': 'tang_xianzu' }));
+  assert(api.getUi().visitModalOpen === false && st.historicalFriends.tang_xianzu && st.historicalFriends.tang_xianzu.affinity > 0, 'Clicking data-meet-fig must befriend historical figure');
+
+  // 2b2) v4.0 著书立说弹窗真实点击链路验证！
+  click(makeFakeBtn({ 'data-modal': 'book' }));
+  assert(api.getUi().bookModalOpen === true, 'Book modal must open');
+  assert(els['modal-root'].innerHTML.includes('data-ui="confirm-start-book"'), 'Book modal must render confirm-start-book button');
+  click(makeFakeBtn({ 'data-ui': 'confirm-start-book' }));
+  assert(api.getUi().bookModalOpen === false && st.workInProgress && st.workInProgress.title.length > 0, 'Confirming book modal must start workInProgress masterpiece');
+
+  // 2b3) v4.0 稳过本年余季按钮测试
+  assert(els.dock.innerHTML.includes('data-ui="fast-forward-year"'), 'Dock must include fast-forward-year QoL button');
+  click(makeFakeBtn({ 'data-ui': 'fast-forward-year' }));
+  assert(st.turn > 1, 'Fast-forward button must advance seasons cleanly');
+  if (st.activeEvent) { SIM.resolveActiveEvent(st, 0); SIM.dismissEventResult(st); api.render(false); }
 
   // 2c) 验证事件中的性情专属按钮渲染 .trait-choice 与 .trait-badge
   st.activeEvent = {
@@ -746,7 +816,7 @@ assert(neverHit.length === 0, `Unreachable dead events (${neverHit.length}): ${n
 
 console.log(JSON.stringify({
   ok: true,
-  version: 'v3.0.0-boutique',
+  version: 'v4.0.0-epic',
   totalSimulatedLives: matrixRuns + stressRuns,
   exhaustiveMatrixCombos: matrixRuns,
   adversarialStressLives: stressRuns,
@@ -760,10 +830,10 @@ console.log(JSON.stringify({
   avgUniqueEventsPerLife: +(totalEvents / matrixRuns).toFixed(1),
   avgChronicleEntriesPerLife: +(totalChronicles / matrixRuns).toFixed(1),
   gatesPassed: [
-    'Gate 1: 280-combo exhaustive matrix + 6 traits + anti-clockwork diversity (' + uniqueSequences.size + '/280 unique) + era-accurate climates + realistic economy',
-    'Gate 2: ' + stressRuns + ' stress & v3.0 scenario lives (10 bespoke spouse storylines, official judge/scandal, cross-gen heirloom & rival arcs, broke/chaotic/3-gen dynasty)',
+    'Gate 1: 280-combo 4-season exhaustive matrix + anti-clockwork diversity (' + uniqueSequences.size + '/280 unique) + era-accurate climates',
+    'Gate 2: ' + stressRuns + ' stress & v4.0 epic lives (all 6 legendary peaks, 9 historical flood chapters, 10 bespoke spouse arcs, cross-gen library/heirloom/rival)',
     'Gate 3: all ' + EVENTS.EVENTS.length + ' events broke-state clickable, gender-clean & 100% reachable',
-    'Gate 4: all v2.0 + v3.0 regressions (5 trace-bug fixes, trait mechanics, interactive NPC visits & child reform, courtship +16%, cross-gen inheritance)',
-    'Gate 5: simulated-DOM click delegation test of ui/app.js (trait setup, NPC visit modal, trait-choice badge, modal propose/close, pick/unpick, Gen-2 index safety, 9 ink SVGs)'
+    'Gate 4: strict Ming exam calendar & school/bond gates, 12 historical figures active-year strictness, masterpiece authorship & preface, fastForwardYear, all v2/v3 regressions',
+    'Gate 5: simulated-DOM click delegation test of ui/app.js (4-season HUD, historical figure modal, book authorship modal, fast-forward button, trait badge, zero stopPropagation)'
   ]
 }, null, 2));

@@ -473,6 +473,57 @@ a { color: var(--indigo); }
   background: linear-gradient(135deg, #fff6e6 0%, #f8e7d0 100%);
   border: 1.5px solid rgba(168, 77, 36, 0.35);
 }
+.event-card.history-flood {
+  background: linear-gradient(135deg, #fff4df 0%, #f6dec0 52%, #f1d3b5 100%);
+  border: 2px solid #9c2b1e;
+  box-shadow: 0 12px 32px rgba(156, 43, 30, 0.16);
+}
+.event-card.history-flood .event-tag {
+  background: #9c2b1e;
+}
+.season-pill {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--jade);
+  background: var(--jade-soft);
+  border: 1px solid rgba(62, 107, 74, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.ming-history-scroll {
+  margin: 14px 0 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fcf5e3 0%, #f5e9ce 100%);
+  border: 1.5px solid rgba(156, 43, 30, 0.35);
+  border-left: 4px solid #9c2b1e;
+}
+.ming-history-scroll h4 {
+  font-family: var(--serif);
+  font-size: 1.04rem;
+  color: #8f261b;
+  margin-bottom: 10px;
+  letter-spacing: 0.06em;
+}
+.ming-history-scroll p {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+.modal-subhead {
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  color: var(--accent);
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--rule);
+}
+.fig-card {
+  border-color: rgba(163, 106, 23, 0.42);
+  background: linear-gradient(135deg, #fffdf7 0%, #fbf0da 100%);
+}
 .event-tag {
   display: inline-block;
   font-family: var(--mono);

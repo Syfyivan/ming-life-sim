@@ -4029,9 +4029,17 @@
     }
   ];
 
-  // v3.0 反轨道闹钟事件抽签器：
-  // 1) 仅紧迫刚需（>=80：临盆、治丧、悼亡、已成熟的多幕因果长链反转）立刻触发
-  // 2) 其余常规/里程碑事件在 Top 8 候选池中按局内种子加权随机抽取，彻底打破每局固定岁数排队的同质化！
+  // 合并历史洪流与传奇巅峰事件包（共 102 段事件！）
+  var HIST = (typeof module !== 'undefined' && module.exports)
+    ? require('./history-events.js')
+    : root.MING_V1_HISTORY_EVENTS;
+  if (HIST && HIST.HISTORY_EVENTS && HIST.HISTORY_EVENTS.length) {
+    EVENTS = EVENTS.concat(HIST.HISTORY_EVENTS);
+  }
+
+  // v4.0 四季呼吸感 + 反轨道闹钟事件抽签器：
+  // 1) 紧迫刚需与历史洪流节点（>=80：临盆、治丧、悼亡、历史大事件、因果长链反转、传奇登顶）立刻触发，绝不漏过！
+  // 2) 幼年阶段每节点必遇 1 段成长际遇；成年四季阶段常规日常事件按约 44% 季概率自然出现（让四季有松弛呼吸感，同时一世经历 35–55 段丰富事件！）
   function pickEvent(S) {
     var seen = S.seenEvents || [];
     var eligible = EVENTS.filter(function (ev) {
@@ -4045,9 +4053,14 @@
       return DATA.hashStr(S.seed + '|ord|' + a.id) - DATA.hashStr(S.seed + '|ord|' + b.id);
     });
     if ((eligible[0].priority || 0) >= 80) return eligible[0];
+    if (S.stage !== 'childhood') {
+      var seasonRoll = DATA.hashStr(S.seed + '|evfreq|' + S.generation + '|' + S.adYear + '|' + (S.seasonIdx || 0) + '|' + seen.length);
+      var threshold = S.stage === 'youth' ? 0.56 : 0.44;
+      if (seasonRoll > threshold) return null;
+    }
     var poolSize = Math.min(8, eligible.length);
     var pool = eligible.slice(0, poolSize);
-    var idx = Math.floor(DATA.hashStr(S.seed + '|ev3|' + S.generation + '|' + S.age + '|' + seen.length) * pool.length);
+    var idx = Math.floor(DATA.hashStr(S.seed + '|ev4|' + S.generation + '|' + S.age + '|' + (S.seasonIdx || 0) + '|' + seen.length) * pool.length);
     return pool[idx] || pool[0];
   }
 

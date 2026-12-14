@@ -2,9 +2,21 @@
   'use strict';
 
   // ═══════════════════════════════════════════════════════════════
-  // 《明·江南一生》v2.0 世界观、历史年表、家世、八路阶梯与人物档案库
-  // 原则：严格三币守恒、零评分排名、历史肌理与人物温度并重
+  // 《明·江南一生》v4.0 世界观、四季时令、真实明代科举干支历、
+  // 12 位大明历史名流、著书立说体裁、八路传奇阶梯与人物档案库
   // ═══════════════════════════════════════════════════════════════
+
+  // 一年四季时令（16岁立身起逐季推进：每季 2–3 点精力，一年 8–12 件大事！）
+  var SEASONS = [
+    { idx: 0, name: '春', fullName: '春耕启市', badge: '春季', desc: '春水初生、万物萌发；亦是县试、岁考与北京春闱会试之期。' },
+    { idx: 1, name: '夏', fullName: '夏长避暑', badge: '夏季', desc: '梅雨丰沛、桑蚕丝市正旺；亦是府试、防旱修堤与避瘟之时。' },
+    { idx: 2, name: '秋', fullName: '秋收大比', badge: '秋季', desc: '稻谷归仓、桂花飘香；亦是院试、三年一开南京秋闱乡试与防倭秋汛之季。' },
+    { idx: 3, name: '冬', fullName: '冬藏清账', badge: '冬季', desc: '岁末封河、围炉著书；冬末统一结算全年稻租、田赋、工坊年红与家计账目。' }
+  ];
+
+  function getSeason(idx) {
+    return SEASONS[((Number(idx) || 0) % 4 + 4) % 4] || SEASONS[0];
+  }
 
   // 严格无重叠的历史年号（万历1573-1619、泰昌1620、明清易代至乾隆）
   var ERAS = [
@@ -588,60 +600,108 @@
     { tier: 1, name: '熟手工匠', femaleName: '巧手绣娘', needCraft: 4, needRep: 1 },
     { tier: 2, name: '市镇掌作', femaleName: '顾绣掌针', needCraft: 7, needRep: 4 },
     { tier: 3, name: '匠作行头', femaleName: '江南绣坊东家', needCraft: 10, needRep: 8 },
-    { tier: 4, name: '织造官匠名师', femaleName: '江南闺绣宗师', needCraft: 12, needRep: 12 }
+    { tier: 4, name: '织造官匠名师', femaleName: '江南闺绣宗师', needCraft: 12, needRep: 14 },
+    { tier: 5, name: '一代天工巨匠', femaleName: '传世顾绣大宗师', needCraft: 14, needRep: 20 }
   ];
 
   var MERCHANT_TIERS = [
     { tier: 0, name: '行脚伙计', femaleName: '市镇货娘', needRep: 0, needWealth: 0 },
     { tier: 1, name: '运河客商', femaleName: '水网行商女客', needRep: 3, needWealth: 4 },
-    { tier: 2, name: '牙行掌柜', femaleName: '商号女掌柜', needRep: 7, needWealth: 10 },
-    { tier: 3, name: '江南商帮会首', femaleName: '姑苏女商会首', needRep: 12, needWealth: 20 },
-    { tier: 4, name: '汇通南北巨贾', femaleName: '江南财商名家', needRep: 16, needWealth: 35 }
+    { tier: 2, name: '牙行掌柜', femaleName: '商号女掌柜', needRep: 7, needWealth: 12 },
+    { tier: 3, name: '江南商帮会首', femaleName: '姑苏女商会首', needRep: 13, needWealth: 26 },
+    { tier: 4, name: '汇通南北巨贾', femaleName: '江南财商名家', needRep: 18, needWealth: 48 },
+    { tier: 5, name: '海上商王 · 江南首富', femaleName: '海上女商王 · 江南首富', needRep: 24, needWealth: 85 }
   ];
 
+  // 严格按明代真实科举门槛、时令季节与子午卯酉/辰戌丑未三年大比历！
   var EXAM_TIERS = [
-    { tier: 0, name: '白丁童蒙', nextExam: '县试', clerk: '县衙礼房', cost: 180, baseProb: 0.54, gift: 140, honor: '县试登榜', minAge: 16, minLit: 0 },
-    { tier: 1, name: '童生（县试已过）', nextExam: '府试', clerk: '府衙礼房', cost: 240, baseProb: 0.46, gift: 220, honor: '府试高中', minAge: 16, minLit: 2 },
-    { tier: 2, name: '童生（府试已过）', nextExam: '院试', clerk: '学道衙门', cost: 320, baseProb: 0.40, gift: 360, honor: '院试入泮成生员（秀才）', minAge: 17, minLit: 4 },
-    { tier: 3, name: '县学生员（秀才）', nextExam: '提学岁考补廪', clerk: '儒学教谕', cost: 220, baseProb: 0.50, gift: 260, honor: '岁考一等补廪生', minAge: 19, minLit: 5 },
-    { tier: 4, name: '县学廪膳生员', nextExam: '江南乡试', clerk: '江南贡院', cost: 1300, baseProb: 0.24, gift: 900, honor: '江南乡试中举（举人）', minAge: 22, minLit: 6 },
-    { tier: 5, name: '江南举人（孝廉）', nextExam: '北京礼部会试', clerk: '礼部贡院', cost: 2400, baseProb: 0.16, gift: 1800, honor: '春闱登第成进士', minAge: 26, minLit: 8 },
-    { tier: 6, name: '赐进士出身', nextExam: null, clerk: null, cost: 0, baseProb: 0, gift: 0, honor: '金榜进士', minAge: 26, minLit: 8 }
+    { tier: 0, name: '白丁童蒙', nextExam: '县试', clerk: '县衙礼房', cost: 180, baseProb: 0.22, gift: 140, honor: '县试登榜', minAge: 16, minLit: 4, seasonIdx: 0, cycleMod: null, needSchool: true, needBond: true },
+    { tier: 1, name: '童生（县试已过）', nextExam: '府试', clerk: '府衙礼房', cost: 240, baseProb: 0.18, gift: 220, honor: '府试高中', minAge: 16, minLit: 6, seasonIdx: 1, cycleMod: null, needSchool: true, needBond: true },
+    { tier: 2, name: '童生（府试已过）', nextExam: '院试', clerk: '学道衙门', cost: 340, baseProb: 0.14, gift: 380, honor: '院试入泮成生员（秀才）', minAge: 17, minLit: 8, seasonIdx: 2, cycleMod: null, needSchool: true, needBond: true },
+    { tier: 3, name: '县学生员（秀才）', nextExam: '提学岁考补廪', clerk: '儒学教谕', cost: 220, baseProb: 0.22, gift: 260, honor: '岁考一等补廪生', minAge: 19, minLit: 9, seasonIdx: 0, cycleMod: null, needSchool: false, needBond: false },
+    { tier: 4, name: '县学廪膳生员', nextExam: '江南乡试', clerk: '江南贡院', cost: 1200, baseProb: 0.06, gift: 900, honor: '江南乡试中举（举人）', minAge: 21, minLit: 10, seasonIdx: 2, cycleMod: 0, needSchool: false, needBond: true },
+    { tier: 5, name: '江南举人（孝廉）', nextExam: '北京礼部会试', clerk: '礼部贡院', cost: 2200, baseProb: 0.04, gift: 2000, honor: '春闱登第成进士', minAge: 24, minLit: 12, seasonIdx: 0, cycleMod: 1, needSchool: false, needBond: true },
+    { tier: 6, name: '赐进士出身', nextExam: null, clerk: null, cost: 0, baseProb: 0, gift: 0, honor: '金榜进士', minAge: 24, minLit: 12, seasonIdx: null, cycleMod: null, needSchool: false, needBond: false }
+  ];
+
+  // 进士出仕后的朝堂实职晋升阶梯（正七品知县 → 巡抚 → 尚书 → 内阁首辅！依明制薄俸重名望，且每三年大计考成！）
+  var OFFICIAL_RANKS = [
+    { rank: 0, name: '候补进士', title: '', salarySilver: 0, needPol: 0, needRep: 0 },
+    { rank: 1, name: '江南知县（正七品）', title: '江南知县', salarySilver: 1, needPol: 0, needRep: 0 },
+    { rank: 2, name: '江南巡抚（从二品）', title: '江南巡抚', salarySilver: 2, needPol: 14, needRep: 12 },
+    { rank: 3, name: '六部尚书（正二品）', title: '礼部尚书', salarySilver: 2, needPol: 28, needRep: 18 },
+    { rank: 4, name: '内阁首辅 · 文渊阁大学士', title: '内阁首辅', salarySilver: 3, needPol: 46, needRep: 24 }
   ];
 
   function getExamNameForYear(tierIndex, adYear) {
     var t = EXAM_TIERS[Math.min(tierIndex, EXAM_TIERS.length - 1)];
     if (!t || !t.nextExam) return null;
     if (tierIndex === 4) {
-      return (Number(adYear) || 1551) >= 1645 ? '江南江宁府乡试' : '南京应天府乡试';
+      return (Number(adYear) || 1551) >= 1645 ? '江南江宁府乡试（秋闱）' : '南京应天府乡试（秋闱）';
     }
+    if (tierIndex === 5) return '北京礼部会试（春闱）';
     return t.nextExam;
   }
 
+  // 检查当前年份+季节是否恰逢明代正考天时（1552壬子、1555乙卯、1558戊午…乡试秋闱；次年春会试春闱！）
+  function isExamOpenNow(tierIndex, adYear, seasonIdx) {
+    var t = EXAM_TIERS[Math.min(tierIndex, EXAM_TIERS.length - 1)];
+    if (!t || !t.nextExam) return { open: false, reason: '已登进士之巅', nextHint: '' };
+    var y = Math.floor(Number(adYear) || 1551);
+    var sIdx = ((Number(seasonIdx) || 0) % 4 + 4) % 4;
+    var sName = getSeason(t.seasonIdx).name;
+    var mod = (((y - 1552) % 3) + 3) % 3;
+
+    if (t.cycleMod !== null) {
+      var yearMatch = mod === t.cycleMod;
+      if (yearMatch && sIdx === t.seasonIdx) {
+        return { open: true, reason: '正值三年大比开考之季！', nextHint: '' };
+      }
+      var nextY = y;
+      if (!yearMatch || sIdx > t.seasonIdx) {
+        nextY = y + 1;
+        while ((((nextY - 1552) % 3) + 3) % 3 !== t.cycleMod) nextY += 1;
+      }
+      var hint = '明制三年一比：下届须待' + formatMingYear(nextY) + '·' + sName + '季开场';
+      return { open: false, reason: hint, nextHint: hint };
+    }
+
+    if (sIdx === t.seasonIdx) {
+      return { open: true, reason: '正值' + sName + '季考期！', nextHint: '' };
+    }
+    var hint2 = t.nextExam + '须待每年' + sName + '季开考（当前为' + getSeason(sIdx).name + '季）';
+    return { open: false, reason: hint2, nextHint: hint2 };
+  }
+
   var LADY_FAME_TIERS = [
-    { tier: 0, name: '闺阁初学', nextGoal: '乡里诗社雅集', cost: 140, baseProb: 0.60, gift: 140, minAge: 16, minLit: 0 },
-    { tier: 1, name: '清词闺秀', nextGoal: '刻印个人诗稿初集', cost: 260, baseProb: 0.52, gift: 260, minAge: 18, minLit: 3 },
-    { tier: 2, name: '江南才女', nextGoal: '主持吴中女子诗社', cost: 420, baseProb: 0.44, gift: 460, minAge: 21, minLit: 6 },
-    { tier: 3, name: '诗社盟主 · 刻书名家', nextGoal: '总纂《吴越闺秀诗选》传世', cost: 760, baseProb: 0.36, gift: 860, minAge: 27, minLit: 8 },
-    { tier: 4, name: '江南文坛大家', nextGoal: null, cost: 0, baseProb: 0, gift: 0, minAge: 27, minLit: 8 }
+    { tier: 0, name: '闺阁初学', nextGoal: '乡里诗社雅集', cost: 140, baseProb: 0.42, gift: 140, minAge: 16, minLit: 4 },
+    { tier: 1, name: '清词闺秀', nextGoal: '刻印个人诗稿初集', cost: 260, baseProb: 0.34, gift: 260, minAge: 18, minLit: 6 },
+    { tier: 2, name: '江南才女', nextGoal: '主持吴中女子诗社', cost: 420, baseProb: 0.28, gift: 440, minAge: 21, minLit: 8 },
+    { tier: 3, name: '诗社盟主 · 刻书名家', nextGoal: '总纂《吴越闺秀诗选》传世', cost: 720, baseProb: 0.22, gift: 780, minAge: 26, minLit: 10 },
+    { tier: 4, name: '江南文坛大家', nextGoal: '刊行震世奇书 · 登顶晚明文宗', cost: 1100, baseProb: 0.18, gift: 1200, minAge: 32, minLit: 12 },
+    { tier: 5, name: '晚明一代文宗', nextGoal: null, cost: 0, baseProb: 0, gift: 0, minAge: 32, minLit: 12 }
   ];
 
   var MILITARY_RANKS = [
     { rank: 0, name: '乡勇新兵', needMerit: 0, bonusCopper: 0, exempt: false },
     { rank: 1, name: '海防小旗', needMerit: 3, bonusCopper: 160, exempt: false },
-    { rank: 2, name: '海防总旗', needMerit: 6, bonusCopper: 320, exempt: false },
-    { rank: 3, name: '卫所百户', needMerit: 10, bonusCopper: 540, exempt: false },
-    { rank: 4, name: '江南守备', needMerit: 15, bonusCopper: 840, exempt: true },
-    { rank: 5, name: '东南参将', needMerit: 22, bonusCopper: 1200, exempt: true }
+    { rank: 2, name: '海防总旗', needMerit: 7, bonusCopper: 300, exempt: false },
+    { rank: 3, name: '卫所百户', needMerit: 12, bonusCopper: 480, exempt: false },
+    { rank: 4, name: '江南守备', needMerit: 18, bonusCopper: 760, exempt: true },
+    { rank: 5, name: '东南参将', needMerit: 26, bonusCopper: 1100, exempt: true },
+    { rank: 6, name: '江南总兵 · 提督军务', needMerit: 38, bonusCopper: 1600, exempt: true },
+    { rank: 7, name: '敕封镇海侯 · 名垂武庙', needMerit: 54, bonusCopper: 2200, exempt: true }
   ];
 
   var MILITARY_RANKS_FEMALE = [
     { rank: 0, name: '巾帼乡勇', needMerit: 0, bonusCopper: 0, exempt: false },
     { rank: 1, name: '团练女什长', needMerit: 3, bonusCopper: 160, exempt: false },
-    { rank: 2, name: '保甲女头目', needMerit: 6, bonusCopper: 320, exempt: false },
-    { rank: 3, name: '乡勇女总练', needMerit: 10, bonusCopper: 540, exempt: false },
-    { rank: 4, name: '江南巾帼义勇', needMerit: 15, bonusCopper: 840, exempt: true },
-    { rank: 5, name: '诰封忠义女侠', needMerit: 22, bonusCopper: 1200, exempt: true }
+    { rank: 2, name: '保甲女头目', needMerit: 7, bonusCopper: 300, exempt: false },
+    { rank: 3, name: '乡勇女总练', needMerit: 12, bonusCopper: 480, exempt: false },
+    { rank: 4, name: '江南巾帼义勇', needMerit: 18, bonusCopper: 760, exempt: true },
+    { rank: 5, name: '诰封忠义女侠', needMerit: 26, bonusCopper: 1100, exempt: true },
+    { rank: 6, name: '江南义军女帅', needMerit: 38, bonusCopper: 1600, exempt: true },
+    { rank: 7, name: '敕封镇海一品夫人 · 青史女将', needMerit: 54, bonusCopper: 2200, exempt: true }
   ];
 
   function getMilitaryRanks(gender) {
@@ -650,20 +710,127 @@
 
   var VENTURE_SCALES = [
     { scale: 0, name: '初筹微本', copperProfit: 0, silverProfit: 0 },
-    { scale: 1, name: '巷口小作坊', copperProfit: 220, silverProfit: 0 },
-    { scale: 2, name: '市镇工坊字号', copperProfit: 380, silverProfit: 0 },
-    { scale: 3, name: '运河字号东家', copperProfit: 520, silverProfit: 1 },
-    { scale: 4, name: '江南大机户', copperProfit: 680, silverProfit: 2 },
-    { scale: 5, name: '江南巨富字号', copperProfit: 900, silverProfit: 3 }
+    { scale: 1, name: '巷口小作坊', copperProfit: 160, silverProfit: 0 },
+    { scale: 2, name: '市镇工坊字号', copperProfit: 280, silverProfit: 0 },
+    { scale: 3, name: '运河字号东家', copperProfit: 420, silverProfit: 0 },
+    { scale: 4, name: '江南大机户', copperProfit: 520, silverProfit: 1 },
+    { scale: 5, name: '江南巨富字号', copperProfit: 680, silverProfit: 1 },
+    { scale: 6, name: '皇商海贸巨擘', copperProfit: 860, silverProfit: 2 }
   ];
 
   var DAOIST_TIERS = [
     { tier: 0, name: '初入山门', needLevel: 0 },
-    { tier: 1, name: '炼气清修', needLevel: 3 },
-    { tier: 2, name: '济世高道', needLevel: 6 },
-    { tier: 3, name: '江南道门名宿', needLevel: 10 },
-    { tier: 4, name: '清微真人/元君', needLevel: 14 }
+    { tier: 1, name: '炼气清修', needLevel: 4 },
+    { tier: 2, name: '济世高道', needLevel: 8 },
+    { tier: 3, name: '江南道门名宿', needLevel: 14 },
+    { tier: 4, name: '清微真人/元君', needLevel: 20 },
+    { tier: 5, name: '太湖医仙 · 一代道祖', needLevel: 28 }
   ];
+
+  // ═══ 12 位真实明代历史名流（严格按生卒活跃年代现身，可结交、请教、求序、共事！） ═══
+  var HISTORICAL_FIGURES = [
+    { id: 'wen_zhengming', name: '文徵明', title: '吴门画派宗师', startYear: 1551, endYear: 1559, focus: 'literacy', cost: 80, bio: '苏州长洲人，诗文书画四绝，年过八旬犹在停云馆提笔不辍，最爱提携江南俊彦。', giftText: '文才+1 · 书稿/诗社大进 · 结交后可为名著作序' },
+    { id: 'qi_jiguang', name: '戚继光', title: '抗倭名将 · 戚家军统帅', startYear: 1555, endYear: 1588, focus: 'martial', cost: 80, bio: '编练鸳鸯阵、转战浙闽台州抗倭百战百胜，著《纪效新书》，爱才惜勇。', giftText: '武艺+1 · 军功+2 · 情谊深厚可举荐升将' },
+    { id: 'hai_rui', name: '海瑞', title: '江南巡抚 · 海青天', startYear: 1558, endYear: 1587, focus: 'politics', cost: 60, bio: '巡抚应天十府，力行一条鞭法、疏浚吴淞江、打击豪强侵田，刚直不阿。', giftText: '政绩+2 · 家族清望+4 · 仕途/清丈大有助益' },
+    { id: 'li_shizhen', name: '李时珍', title: '药圣 · 《本草纲目》作者', startYear: 1560, endYear: 1593, focus: 'dao', cost: 70, bio: '跋山涉水亲尝百草、遍访江南药铺名医，历时二十七载编纂《本草纲目》。', giftText: '道行+2 · 体魄+5 · 助修《太湖医藏》巨著' },
+    { id: 'zhang_juzheng', name: '张居正', title: '万历首辅 · 改革名相', startYear: 1567, endYear: 1582, focus: 'politics', cost: 120, bio: '万历朝权倾朝野的铁腕首辅，推行考成法与一条鞭法，唯才是举、赏识干吏。', giftText: '政绩+3 · 科举/升官成算大增 · 可为变法干将' },
+    { id: 'tang_xianzu', name: '汤显祖', title: '晚明戏曲大家 · 《牡丹亭》作者', startYear: 1575, endYear: 1616, focus: 'literacy', cost: 80, bio: '临川四梦冠绝古今，常游历吴越与文人名媛唱和，言“情不知所起，一往而深”。', giftText: '文才+2 · 著书火候大涨 · 情谊满可亲题大序' },
+    { id: 'xu_guangqi', name: '徐光启', title: '科学先驱 · 礼部尚书', startYear: 1595, endYear: 1633, focus: 'craft', cost: 90, bio: '上海松江人，通天文历算、农政水利与西洋火器，著《农政全书》，实学泰斗。', giftText: '手艺/农事/政绩+2 · 解锁火器织机奇巧助力' },
+    { id: 'feng_menglong', name: '冯梦龙', title: '通俗文学大师 · 《三言》作者', startYear: 1600, endYear: 1646, focus: 'literacy', cost: 70, bio: '苏州吴县才子，编纂《喻世明言》《警世通言》《醒世恒言》，深谙阊门书坊之道。', giftText: '文才+1 · 商誉+1 · 刊行名著畅销概率暴涨' },
+    { id: 'xu_xiake', name: '徐霞客', title: '千古游圣 · 《徐霞客游记》作者', startYear: 1608, endYear: 1641, focus: 'travel', cost: 70, bio: '江阴奇士，不求仕进、仗剑独游名山大川三十载，足迹遍天下，胸襟浩荡。', giftText: '心气+8 · 体魄+4 · 游记名著品质暴涨' },
+    { id: 'song_yingxing', name: '宋应星', title: '工艺巨匠 · 《天工开物》作者', startYear: 1615, endYear: 1644, focus: 'craft', cost: 80, bio: '遍访江南织坊窑厂矿冶，潜心记录百工技艺，著成中国古代工艺百科《天工开物》。', giftText: '手艺+2 · 商誉+1 · 助撰传世工艺奇书' },
+    { id: 'yuan_chonghuan', name: '袁崇焕', title: '辽东督师 · 宁远名将', startYear: 1619, endYear: 1630, focus: 'martial', cost: 100, bio: '进士出身却通兵略，筑宁远城以红夷大炮击退铁骑，孤忠热血震动天下。', giftText: '武艺+2 · 军功+2 · 政绩+1 · 助冲封侯提督' },
+    { id: 'liu_rushi', name: '柳如是', title: '秦淮诗杰 · 江南才女领袖', startYear: 1634, endYear: 1664, focus: 'literacy', cost: 80, bio: '吴江盛泽奇女子，诗画双绝且具家国风骨，曾着儒服访名士，为晚明女界传奇。', giftText: '文才+2 · 才女扬名/著书大进 · 乱世清望+4' }
+  ];
+
+  function getActiveHistoricalFigures(adYear) {
+    var y = Math.floor(Number(adYear) || 1551);
+    return HISTORICAL_FIGURES.filter(function (f) { return y >= f.startYear && y <= f.endYear; });
+  }
+
+  function getHistoricalFigure(id) {
+    for (var i = 0; i < HISTORICAL_FIGURES.length; i++) {
+      if (HISTORICAL_FIGURES[i].id === id) return HISTORICAL_FIGURES[i];
+    }
+    return null;
+  }
+
+  // ═══ 著书立说 · 6 大传世典籍体裁（男女全线皆可成为一代大文豪 / 科技与医道巨匠！） ═══
+  var BOOK_GENRES = [
+    {
+      id: 'drama',
+      name: '江南传奇戏曲',
+      needStat: 'literacy',
+      needVal: 6,
+      mentorIds: ['tang_xianzu', 'feng_menglong', 'liu_rushi'],
+      sampleTitles: ['太湖春梦记', '姑苏烟雨传奇', '枫桥月夜记', '吴越双剑记', '画舫折柳传奇'],
+      legacySkill: 'literacy',
+      desc: '如《牡丹亭》般风靡江南戏台，成名后全城传唱、书坊争印！'
+    },
+    {
+      id: 'fiction',
+      name: '市井话本小说',
+      needStat: 'literacy',
+      needVal: 6,
+      mentorIds: ['feng_menglong', 'tang_xianzu'],
+      sampleTitles: ['江南警世奇闻', '运河烟火录', '姑苏三拍惊奇', '太湖侠客传', '市井百态志'],
+      legacySkill: 'literacy',
+      desc: '取材运河市井与奇案恩怨，最受阊门书肆与市民追捧，版税最丰！'
+    },
+    {
+      id: 'poetry',
+      name: '诗文唱和全集',
+      needStat: 'literacy',
+      needVal: 7,
+      mentorIds: ['wen_zhengming', 'liu_rushi', 'tang_xianzu'],
+      sampleTitles: ['清溪草堂诗集', '太湖秋吟全稿', '吴中风雅录', '江南碧水集', '霜枫诗文存'],
+      legacySkill: 'literacy',
+      desc: '士林与闺阁诗社最看重的风雅名集，可一举奠定文坛宗师地位！'
+    },
+    {
+      id: 'travel',
+      name: '名山大川游记',
+      needStat: 'literacy',
+      needVal: 5,
+      mentorIds: ['xu_xiake', 'wen_zhengming'],
+      sampleTitles: ['太湖山水纪游', '东南山川风物志', '江南水网考游记', '大明名胜行纪'],
+      legacySkill: 'farm',
+      desc: '踏访名山运河、考订地理风土，兼增心气见识与后世地志价值！'
+    },
+    {
+      id: 'craft_agri',
+      name: '天工农政奇书',
+      needStat: 'craft',
+      needVal: 6,
+      mentorIds: ['song_yingxing', 'xu_guangqi'],
+      sampleTitles: ['江南百工图考', '太湖水利农桑全书', '松江织机巧艺录', '东南海防器制考'],
+      legacySkill: 'craft',
+      desc: '总结织造、木作、水利与火器实学，工匠、农家与实业家亦可名垂青史！'
+    },
+    {
+      id: 'medicine',
+      name: '济世本草医藏',
+      needStat: 'dao',
+      needVal: 6,
+      mentorIds: ['li_shizhen'],
+      sampleTitles: ['太湖本草奇方', '江南避瘟济世录', '青囊养生内经', '吴越百草药性考'],
+      legacySkill: 'health',
+      desc: '汇集江南避瘟汤方与养生内炼之道，成书后活人无数、福泽后代体魄！'
+    }
+  ];
+
+  function getBookGenre(id) {
+    for (var i = 0; i < BOOK_GENRES.length; i++) {
+      if (BOOK_GENRES[i].id === id) return BOOK_GENRES[i];
+    }
+    return BOOK_GENRES[0];
+  }
+
+  function randomBookTitle(genreId, seed) {
+    var g = getBookGenre(genreId);
+    var idx = Math.floor(hashStr(String(seed) + '|bk|' + genreId) * g.sampleTitles.length);
+    return g.sampleTitles[idx] || g.sampleTitles[0];
+  }
 
   function hashStr(str) {
     var h = 2166136261;
@@ -720,41 +887,55 @@
     var i, best, cur, nxt;
     if (S.route === 'scholar') {
       var et = Math.min(S.examTier || 0, EXAM_TIERS.length - 1);
+      var oRank = Math.min(S.officialRank || 0, OFFICIAL_RANKS.length - 1);
+      if (et >= 6) {
+        var oCur = OFFICIAL_RANKS[oRank];
+        var oNxt = OFFICIAL_RANKS[oRank + 1];
+        return {
+          label: '仕途朝堂阶梯（总 10 阶）',
+          current: (S.isZhuangyuan ? '状元 · ' : '进士 · ') + oCur.name,
+          next: oNxt ? ('政绩≥' + oNxt.needPol + ' 且声望≥' + oNxt.needRep + ' 冲「' + oNxt.name + '」') : '已登内阁首辅 · 柱国重臣之巅！',
+          tier: 6 + oRank,
+          maxTier: 10,
+          pct: Math.round(((6 + oRank) / 10) * 100)
+        };
+      }
       cur = EXAM_TIERS[et];
       var nxtName = getExamNameForYear(et, S.adYear);
+      var exWin = isExamOpenNow(et, S.adYear, S.seasonIdx || 0);
       return {
         label: '科举功名阶梯',
-        current: S.officialPost ? (cur.name + ' · ' + S.officialPost) : cur.name,
-        next: nxtName ? ('下一关：' + nxtName) : '已登进士出仕巅峰',
+        current: cur.name,
+        next: nxtName ? ('下一关：' + nxtName + '（' + (exWin.open ? '本季开考' : exWin.nextHint) + '）') : '已登进士出仕巅峰',
         tier: et,
-        maxTier: 6,
-        pct: Math.round((et / 6) * 100)
+        maxTier: 10,
+        pct: Math.round((et / 10) * 100)
       };
     }
     if (S.route === 'literati_lady') {
       var lt = Math.min(S.ladyFame || 0, LADY_FAME_TIERS.length - 1);
       cur = LADY_FAME_TIERS[lt];
       return {
-        label: '江南才女名望',
+        label: '江南文坛才女阶梯',
         current: cur.name,
-        next: cur.nextGoal ? ('下一目标：' + cur.nextGoal) : '已成江南文坛大家（享乡望优免）',
+        next: cur.nextGoal ? ('下一目标：' + cur.nextGoal) : '已登晚明一代文宗之巅！',
         tier: lt,
-        maxTier: 4,
-        pct: Math.round((lt / 4) * 100)
+        maxTier: 5,
+        pct: Math.round((lt / 5) * 100)
       };
     }
     if (S.route === 'venture') {
-      var vt = Math.min(S.ventureScale || 0, 5);
+      var vt = Math.min(S.ventureScale || 0, 6);
       cur = VENTURE_SCALES[vt];
       nxt = VENTURE_SCALES[vt + 1];
       var vtObj = S.ventureType ? getVentureType(S.ventureType) : null;
       return {
-        label: '市镇实业规模' + (vtObj ? (' · ' + vtObj.name) : ''),
+        label: '实业与海上商王阶梯' + (vtObj ? (' · ' + vtObj.name) : ''),
         current: isF ? cur.name.replace('东家', '女东家').replace('机户', '女机户') : cur.name,
-        next: nxt ? ('下一阶：' + nxt.name) : '已成江南巨富字号',
+        next: nxt ? ('下一阶：' + nxt.name) : '已成皇商海贸巨擘！',
         tier: vt,
-        maxTier: 5,
-        pct: Math.round((vt / 5) * 100)
+        maxTier: 6,
+        pct: Math.round((vt / 6) * 100)
       };
     }
     if (S.route === 'military') {
@@ -763,12 +944,12 @@
       cur = ranks[mr];
       nxt = ranks[mr + 1];
       return {
-        label: isF ? '巾帼义勇阶梯' : '军功官阶阶梯',
+        label: isF ? '巾帼名将封赏阶梯' : '武将封侯拜将阶梯',
         current: cur.name + '（军功 ' + (S.militaryMerit || 0) + '）',
-        next: nxt ? ('需军功 ' + nxt.needMerit + ' 晋「' + nxt.name + '」') : '已登封赏巅峰（享优免）',
+        next: nxt ? ('需军功 ' + nxt.needMerit + ' 晋「' + nxt.name + '」') : '已登封侯拜将 · 名垂武庙之巅！',
         tier: mr,
-        maxTier: 5,
-        pct: Math.round((mr / 5) * 100)
+        maxTier: 7,
+        pct: Math.round((mr / 7) * 100)
       };
     }
     if (S.route === 'daoist') {
@@ -776,17 +957,17 @@
       for (i = 0; i < DAOIST_TIERS.length; i++) {
         if ((S.daoLevel || 0) >= DAOIST_TIERS[i].needLevel) best = i;
       }
-      if (S.daoTitle) best = 4;
+      if (S.daoTitle && best < 4) best = 4;
       cur = DAOIST_TIERS[best];
       nxt = DAOIST_TIERS[best + 1];
-      var cname = S.daoTitle || (isF ? cur.name.replace('真人/元君', '元君') : cur.name.replace('真人/元君', '真人'));
+      var cname = (best === 4 && S.daoTitle) ? S.daoTitle : (isF ? cur.name.replace('真人/元君', '元君') : cur.name.replace('真人/元君', '真人'));
       return {
-        label: '方外修道境界' + (S.daoSect ? (' · ' + S.daoSect) : ''),
+        label: '方外修道与医仙境界' + (S.daoSect ? (' · ' + S.daoSect) : ''),
         current: cname + '（道行 ' + (S.daoLevel || 0) + ' 层）',
-        next: nxt ? ('道行 ' + nxt.needLevel + ' 层晋「' + nxt.name.replace('真人/元君', isF ? '元君' : '真人') + '」') : '道行圆满，有望九旬羽化传奇',
+        next: nxt ? ('道行 ' + nxt.needLevel + ' 层晋「' + nxt.name.replace('真人/元君', isF ? '元君' : '真人') + '」') : '已臻太湖医仙道祖之境，有望九旬羽化传奇！',
         tier: best,
-        maxTier: 4,
-        pct: Math.round((best / 4) * 100)
+        maxTier: 5,
+        pct: Math.round((best / 5) * 100)
       };
     }
     if (S.route === 'farming') {
@@ -813,12 +994,12 @@
       cur = CRAFT_TIERS[best];
       nxt = CRAFT_TIERS[best + 1];
       return {
-        label: isF ? '顾绣名家阶梯' : '市镇匠师阶梯',
+        label: isF ? '顾绣大宗师阶梯' : '一代天工巨匠阶梯',
         current: isF ? cur.femaleName : cur.name,
-        next: nxt ? ('需手艺≥' + nxt.needCraft + ' 且商誉≥' + nxt.needRep + ' 晋「' + (isF ? nxt.femaleName : nxt.name) + '」') : '已登江南一代宗师',
+        next: nxt ? ('需手艺≥' + nxt.needCraft + ' 且商誉≥' + nxt.needRep + ' 晋「' + (isF ? nxt.femaleName : nxt.name) + '」') : '已登一代天工大宗师之巅！',
         tier: best,
-        maxTier: 4,
-        pct: Math.round((best / 4) * 100)
+        maxTier: 5,
+        pct: Math.round((best / 5) * 100)
       };
     }
     if (S.route === 'merchant') {
@@ -830,12 +1011,12 @@
       cur = MERCHANT_TIERS[best];
       nxt = MERCHANT_TIERS[best + 1];
       return {
-        label: '江南商道阶梯',
+        label: '江南商道与商王阶梯',
         current: isF ? cur.femaleName : cur.name,
-        next: nxt ? ('需商誉≥' + nxt.needRep + ' 且身家≥' + nxt.needWealth + '两 晋「' + (isF ? nxt.femaleName : nxt.name) + '」') : '已成汇通南北江南巨贾',
+        next: nxt ? ('需商誉≥' + nxt.needRep + ' 且身家≥' + nxt.needWealth + '两 晋「' + (isF ? nxt.femaleName : nxt.name) + '」') : '已登海上商王 · 江南首富之巅！',
         tier: best,
-        maxTier: 4,
-        pct: Math.round((best / 4) * 100)
+        maxTier: 5,
+        pct: Math.round((best / 5) * 100)
       };
     }
     return null;
@@ -949,9 +1130,13 @@
 
   var api = {
     ERAS: ERAS,
+    SEASONS: SEASONS,
     CLIMATES: CLIMATES,
     TRAITS: TRAITS,
     CHILD_PERSONALITIES: CHILD_PERSONALITIES,
+    HISTORICAL_FIGURES: HISTORICAL_FIGURES,
+    BOOK_GENRES: BOOK_GENRES,
+    OFFICIAL_RANKS: OFFICIAL_RANKS,
     SURNAMES: SURNAMES,
     MALE_GIVEN_NAMES: MALE_GIVEN_NAMES,
     FEMALE_GIVEN_NAMES: FEMALE_GIVEN_NAMES,
@@ -972,6 +1157,7 @@
     VENTURE_SCALES: VENTURE_SCALES,
     DAOIST_TIERS: DAOIST_TIERS,
     formatMingYear: formatMingYear,
+    getSeason: getSeason,
     getEraStage: getEraStage,
     formatEraSpan: formatEraSpan,
     getClimateById: getClimateById,
@@ -982,12 +1168,17 @@
     getTrait: getTrait,
     pickTrait: pickTrait,
     pickChildPersonality: pickChildPersonality,
+    getActiveHistoricalFigures: getActiveHistoricalFigures,
+    getHistoricalFigure: getHistoricalFigure,
+    getBookGenre: getBookGenre,
+    randomBookTitle: randomBookTitle,
     getOrigin: getOrigin,
     getRoute: getRoute,
     getVentureType: getVentureType,
     getRoutesForGender: getRoutesForGender,
     getMilitaryRanks: getMilitaryRanks,
     getExamNameForYear: getExamNameForYear,
+    isExamOpenNow: isExamOpenNow,
     getRouteLadder: getRouteLadder
   };
 

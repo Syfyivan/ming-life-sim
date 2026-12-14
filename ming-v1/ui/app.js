@@ -22,6 +22,11 @@
     matchModalOpen: false,
     pivotModalOpen: false,
     visitModalOpen: false,
+    bookModalOpen: false,
+    bookDraft: {
+      genreId: 'drama',
+      title: ''
+    },
     matchFeedback: '',
     babyRenamedNotice: '',
     heirOpts: {
@@ -81,27 +86,28 @@
 
   function stageNarrative(S) {
     var era = DATA.formatMingYear(S.adYear);
+    var sea = DATA.getSeason(S.seasonIdx || 0);
     if (S.stage === 'childhood') {
       if (S.age <= 2) return era + '，' + S.fullName + '降生于江南一户' + S.originName + '。灶下柴烟袅袅，屋梁挂着几串干菜，全家正盘算着如何把你安稳养大。';
-      if (S.age <= 7) return era + '，你已' + S.age + '岁，正是开蒙认字或初学手艺的好年纪。' + (S.carryNote || '长辈看着你渐长，盘算着给你铺哪块立身底子。');
-      if (S.age <= 12) return era + '，你已' + S.age + '岁，懂事伶俐，已能帮家里搭把手，也能趁着少年时光磨出一两样本事。';
-      return era + '，你已十五岁（' + (S.gender === '女' ? '将及笄' : '将成丁入黄册') + '），明年就要真正择路立身。抓紧这最后一年把识字、手艺或筋骨再扎实一层。';
+      if (S.age <= 8) return era + '，你已' + S.age + '岁，正是开蒙认字或初学手艺的好年纪。' + (S.carryNote || '长辈看着你渐长，盘算着给你铺哪块立身底子（16岁立身起将开启一年四季逐季推进）。');
+      if (S.age <= 14) return era + '，你已' + S.age + '岁，懂事伶俐，每程享 3 点精力，可趁少年时光磨出立身底子。';
+      return era + '，你已十五岁（' + (S.gender === '女' ? '将及笄' : '将成丁入黄册') + '），明年春季就要真正择路立身、踏入大明四季风云。';
     }
     if (S.stage === 'choose_route') {
-      return era + '，' + S.fullName + '已十六岁！' + (S.carryNote ? (S.carryNote + ' ') : '') + '少年底子已打下（识字' + S.skills.literacy + ' · 手艺' + S.skills.craft + ' · 农事' + S.skills.farm + ' · 持家' + S.skills.chore + ' · 武艺' + S.skills.martial + '），今朝立身，你先踏上哪一条江南活路？';
+      return era + '·春季，' + S.fullName + '已十六岁！' + (S.carryNote ? (S.carryNote + ' ') : '') + '少年底子已打下（识字' + S.skills.literacy + ' · 手艺' + S.skills.craft + ' · 农事' + S.skills.farm + ' · 持家' + S.skills.chore + ' · 武艺' + S.skills.martial + '），今朝立身，你先踏上哪一条江南活路？无论安稳烟火还是封侯拜相、著书传世，皆由你亲手抉择！';
     }
     if (S.stage === 'youth') {
-      var spouseHint = (S.spouse && S.spouse.alive) ? ('与' + S.spouse.name + '携手共济，') : (S.age >= 20 ? '年过二十已可托媒相看议亲（也可自在独身），' : '');
-      return era + '，你' + S.age + '岁，正走在「' + S.routeName + '」的青年立身期。' + spouseHint + '眼下精力充沛，最宜打磨核心本事、攒本钱与广结乡里人情。';
+      var spouseHint = (S.spouse && S.spouse.alive) ? ('与' + S.spouse.name + '携手共济，') : (S.age >= 20 ? '年过二十已可托媒议亲（也可自在独身），' : '');
+      return era + ' · ' + sea.badge + '（' + sea.fullName + '），你' + S.age + '岁，正走在「' + S.routeName + '」的青年立身期。' + spouseHint + sea.desc;
     }
     if (S.stage === 'adult') {
       var homeHint = (S.spouse && S.spouse.alive)
-        ? ('家中与' + S.spouse.name + '相伴（' + S.spouse.age + '岁，夫妻情分 ' + S.spouse.affection + '/100）' + (S.children.length ? ('，膝下育有 ' + S.children.length + ' 名儿女') : '，尚在二人世界') + '。')
-        : '你眼下独行自在，全副心气尽可押在志业、交友或择伴成家上。';
-      return era + '，你已' + S.age + '岁，行至壮年持家之岁。' + homeHint + '每程跨度三年，日常柴米、田赋与家计已自动入账，你只管定夺最要紧的人生大事。';
+        ? ('家中与' + S.spouse.name + '相伴（' + S.spouse.age + '岁，情分 ' + S.spouse.affection + '/100）' + (S.children.length ? ('，膝下育有 ' + S.children.length + ' 名儿女') : '，尚在二人世界') + '。')
+        : '你眼下独行自在，全副心气尽可押在志业、著书、交游名流或择伴成家上。';
+      return era + ' · ' + sea.badge + '（' + sea.fullName + '），你已' + S.age + '岁。' + homeHint + sea.desc;
     }
     if (S.stage === 'elder') {
-      return era + '，你已' + S.age + '岁，步入江南晚晴。' + (S.health >= 65 ? '老当益壮，依然大有可为：著书授徒、续圆旧梦、置田传家、泛舟游山水或亲择嗣子！' : '岁数渐高，宜放缓脚步、品茶将养、把家业与心愿稳妥托付。');
+      return era + ' · ' + sea.badge + '（' + sea.fullName + '），你已' + S.age + '岁，步入江南晚晴。' + (S.health >= 75 ? '老当益壮每季犹有 3 点充裕精力：著书传世、续冲大比、置田传家或泛舟游山水皆可从容为之！' : '岁数渐高，宜品茶将养、整理毕生著述与家业，将这一世沧桑传予后人。');
     }
     return '';
   }
@@ -112,8 +118,8 @@
       el.innerHTML =
         '<div class="topbar-inner">' +
           '<div class="topbar-row">' +
-            '<div class="brand">明·江南一生 <span class="brand-seal">v3.0</span></div>' +
-            '<div class="top-meta">明清江南人生模拟 · 性情抉择 · 伴侣物语 · 跨代因果 · 八路蜕变</div>' +
+            '<div class="brand">明·江南一生 <span class="brand-seal">v4.0</span></div>' +
+            '<div class="top-meta">大明史诗模拟 · 一年四季流年 · 真科举大比 · 12位历史名流 · 著书立说与六大传奇</div>' +
             '<div class="top-actions">' +
               '<a class="btn-ghost" href="../index.html" style="text-decoration:none">项目主页</a>' +
               '<a class="btn-ghost" href="../ming-demo/" style="text-decoration:none">旧版 Demo</a>' +
@@ -128,6 +134,10 @@
     var apHtml = (S.stage !== 'choose_route' && S.stage !== 'death')
       ? '<span class="hud-pill ap-pill" title="' + esc(SIM.apReason(S)) + '">可用精力 <b>' + budget.remainAp + ' / ' + S.apMax + '</b></span>'
       : '';
+    var sea = DATA.getSeason(S.seasonIdx || 0);
+    var seaPill = (S.stage !== 'childhood' && S.stage !== 'death')
+      ? '<span class="season-pill">' + esc(sea.badge) + ' · ' + esc(sea.fullName) + '</span>'
+      : '';
 
     el.innerHTML =
       '<div class="topbar-inner">' +
@@ -136,6 +146,7 @@
           '<div class="top-meta">' +
             '<strong>' + esc(S.fullName) + ' · ' + S.age + '岁 · ' + esc(STATE.identityLabel(S)) + '</strong>' +
             (S.traitName ? '<span class="trait-pill">' + esc(S.traitName) + '</span>' : '') +
+            seaPill +
             '<span>' + esc(DATA.formatMingYear(S.adYear)) + '</span>' +
             '<span>· ' + esc(stageLabel(S.stage)) + '</span>' +
           '</div>' +
@@ -180,15 +191,15 @@
       { id: '女', title: '女子开局', sub: '可走闺塾诗社才女、织坊女东家、女冠、巾帼乡勇等 7 路' }
     ];
     var startOpts = [
-      { id: 'childhood', title: '从 1 岁出生（推荐）', sub: '4 程紧凑幼年（1/6/10/15岁），亲历出身专属际遇并打下立身底子' },
-      { id: 'establishment', title: '直接从 16 岁立身', sub: '跳过幼年，直接从十六岁七路分叉开启江南风云' }
+      { id: 'childhood', title: '从 1 岁出生（推荐）', sub: '7 程幼年成长（1/6/8/10/12/14/15岁，每程 3 点精力），16 岁起进入一年四季流年' },
+      { id: 'establishment', title: '直接从 16 岁立身', sub: '跳过幼年，直接从十六岁春季踏入一年四季大明风云' }
     ];
 
     var html = '<section class="panel setup-hero">' +
       savedBar +
-      '<div class="setup-kicker">JIANGNAN CHRONICLE · 嘉靖至清初 · 江南市井人生</div>' +
-      '<h1 class="setup-title">一户人家，一生烟火。</h1>' +
-      '<p class="setup-sub">在嘉靖、隆庆、万历至明清易代的太湖水乡里，亲手经营一户普通人家的柴米、姻缘、志业与多代家史。没有评分排名，只有一笔笔守恒真账与冷暖人间。</p>';
+      '<div class="setup-kicker">JIANGNAN EPIC · 嘉靖至清初 · 四季流年与传奇人生</div>' +
+      '<h1 class="setup-title">凡人烟火，亦或青史留名。</h1>' +
+      '<p class="setup-sub">在嘉靖抗倭、隆庆开关、张居正变法、壬辰援朝、东林党争与甲申国变的百年洪流里，一年四季细品柴米姻缘；凭你的每一次抉择与机制概率，既可安稳守灶终老，亦可结交历史名流、著书传世、封侯拜相，把自己的名字写进《明史·列传》。</p>';
 
     html += '<div class="setup-block"><h3>一、择定降生性别与家族姓名</h3><div class="seg-row" style="margin-bottom:10px">';
     genderOpts.forEach(function (g) {
@@ -309,6 +320,46 @@
         }
       }
 
+      // 历史名流故交卡片
+      var metFigIds = Object.keys(S.historicalFriends || {}).filter(function (fid) {
+        return S.historicalFriends[fid] && S.historicalFriends[fid].affinity > 0;
+      });
+      if (metFigIds.length) {
+        h += '<div class="npc-card fig-card"><div class="npc-head"><strong>大明历史名流故交</strong><span>' + metFigIds.length + ' 位</span></div>' +
+          metFigIds.map(function (fid) {
+            var fObj = DATA.getHistoricalFigure(fid);
+            var affV = S.historicalFriends[fid].affinity;
+            if (!fObj) return '';
+            var tLbl = affV >= 75 ? '莫逆之交' : (affV >= 45 ? '忘年知交' : '已有交情');
+            return '<p style="margin-top:3px"><b>' + esc(fObj.name) + '</b>（' + esc(fObj.title) + '）· ' + tLbl + ' ' + affV + '/100</p>';
+          }).join('') +
+        '</div>';
+      }
+
+      // 传世名著与家族书库
+      if ((S.masterpieces && S.masterpieces.length) || (S.familyLibrary && S.familyLibrary.length) || S.workInProgress) {
+        var bLines = [];
+        if (S.workInProgress) {
+          bLines.push('<p style="margin-top:3px"><b>在撰书稿：</b>《' + esc(S.workInProgress.title) + '》（' + S.workInProgress.progress + '/' + S.workInProgress.maxProgress + '季' + (S.workInProgress.prefaceBy ? (' · ' + esc(S.workInProgress.prefaceBy) + '作序') : '') + '）</p>');
+        }
+        (S.masterpieces || []).forEach(function (m) {
+          bLines.push('<p style="margin-top:3px"><b>本世名著：</b>《' + esc(m.title) + '》· ' + esc(m.tierLabel) + (m.annualRoyalty ? ('（年税+' + m.annualRoyalty + '文）') : '') + '</p>');
+        });
+        (S.familyLibrary || []).forEach(function (lb) {
+          bLines.push('<p style="margin-top:3px"><b>祖传典籍：</b>《' + esc(lb.title) + '》（第' + lb.gen + '代' + esc(lb.author) + '著 · ' + esc(lb.tierLabel) + '）</p>');
+        });
+        h += '<div class="npc-card highlight"><div class="npc-head"><strong>传世名著与家族书库</strong><span>' + ((S.masterpieces || []).length + (S.familyLibrary || []).length) + ' 部</span></div>' + bLines.join('') + '</div>';
+      }
+
+      // 历史洪流亲历立场
+      if (S.historyStances && S.historyStances.length) {
+        h += '<div class="npc-card arc-card"><div class="npc-head"><strong>亲历历史洪流足迹</strong><span>' + S.historyStances.length + ' 桩</span></div>' +
+          S.historyStances.slice(-4).map(function (st) {
+            return '<p style="margin-top:3px"><b>' + esc(st.title) + '：</b>' + esc(st.stance) + '</p>';
+          }).join('') +
+        '</div>';
+      }
+
       if (S.cast.father) {
         var f = S.cast.father;
         h += '<div class="npc-card"><div class="npc-head"><strong>' + esc(f.role) + (f.alive && f.age ? ('（' + f.age + '岁）') : '') + '</strong><span>' + esc(f.status) + (f.alive && f.bond != null ? (' · 情分' + f.bond) : '') + '</span></div><p>' + esc(f.note) + '</p></div>';
@@ -338,13 +389,19 @@
           '<div class="bar-track"><div class="bar-fill" style="width:' + ladder.pct + '%"></div></div></div>';
       }
 
+      if (S.examSchool) {
+        h += '<div class="npc-card"><div class="npc-head"><strong>科举师承与保结</strong><span>' + esc(S.examSchool) + '</span></div><p>' +
+          (S.examTier >= 6 ? ('已登进士仕途 · 累计政绩 ' + (S.politicsMerit || 0)) : (S.examBondedForTier === S.examTier ? '本关报名保结已备齐，待开考季即可进场' : '下关赴考前须先托廪保办妥保结')) +
+        '</p></div>';
+      }
+
       var sks = [
-        { name: '识字 / 文才', val: S.skills.literacy, max: 12 },
-        { name: '手艺 / 织绣', val: S.skills.craft, max: 12 },
-        { name: '农事 / 耕织', val: S.skills.farm, max: 12 },
-        { name: '持家 / 算账（省日常费）', val: S.skills.chore, max: 12 },
-        { name: '武艺 / 胆识', val: S.skills.martial, max: 12 },
-        { name: '商誉 / 乡望', val: S.reputation, max: 20 }
+        { name: '识字 / 文才', val: S.skills.literacy, max: 15 },
+        { name: '手艺 / 织绣', val: S.skills.craft, max: 15 },
+        { name: '农事 / 耕织', val: S.skills.farm, max: 15 },
+        { name: '持家 / 算账（省日常费）', val: S.skills.chore, max: 15 },
+        { name: '武艺 / 胆识', val: S.skills.martial, max: 15 },
+        { name: '商誉 / 乡望', val: S.reputation, max: 30 }
       ];
       sks.forEach(function (sk) {
         var pct = Math.min(100, Math.round((sk.val / sk.max) * 100));
@@ -387,7 +444,13 @@
     var h = '<div class="death-box">' +
       '<div class="setup-kicker">' + esc(ds.badge || 'LIFE CHRONICLE · 一生落幕') + '</div>' +
       '<h2 class="death-headline">' + esc(ds.headline) + '</h2>' +
-      '<p style="color:var(--muted);margin-bottom:16px">' + esc(ds.body) + '</p>';
+      '<p style="color:var(--muted);margin-bottom:14px">' + esc(ds.body) + '</p>';
+
+    if (ds.mingHistoryBio && ds.mingHistoryBio.length) {
+      h += '<div class="ming-history-scroll"><h4>《明史 · ' + esc(S.fullName) + '列传》</h4>' +
+        ds.mingHistoryBio.map(function (para) { return '<p>' + esc(para) + '</p>'; }).join('') +
+      '</div>';
+    }
 
     if (S.lastTurnSummary) {
       var lts = S.lastTurnSummary;
@@ -443,9 +506,10 @@
     if (S.stage === 'death') return '<section class="panel">' + renderDeathMain() + '</section>';
 
     var h = '<section class="panel">';
+    var seaNow = DATA.getSeason(S.seasonIdx || 0);
     h += '<div class="scene-banner">' + ART.renderSceneSvg(S) +
       '<div class="scene-overlay">' +
-        '<div class="scene-badge"><strong>' + esc(stageLabel(S.stage)) + ' · ' + S.age + '岁</strong><div>' + esc(S.routeName) + '</div></div>' +
+        '<div class="scene-badge"><strong>' + esc(stageLabel(S.stage)) + ' · ' + S.age + '岁' + (S.stage !== 'childhood' ? (' · ' + esc(seaNow.badge)) : '') + '</strong><div>' + esc(S.routeName) + '</div></div>' +
         '<div class="scene-climate">' + esc(S.climate.tag) + ' · ' + esc(S.climate.name) + '（米价 ' + S.climate.ricePrice + '文/石）</div>' +
       '</div></div>';
 
@@ -481,7 +545,8 @@
     // 关键修复：上程战报永远在事件卡上方展示，绝不再被新事件吞掉！
     if (S.turnSummary) {
       var ts = S.turnSummary;
-      h += '<div class="turn-recap"><h4><span>上程结算（' + ts.fromAge + '岁 → ' + ts.toAge + '岁）</span></h4>' +
+      var recapTitle = ts.spanLabel ? ('上季结算（' + ts.spanLabel + '）') : ('上程结算（' + ts.fromAge + '岁 → ' + ts.toAge + '岁）');
+      h += '<div class="turn-recap"><h4><span>' + esc(recapTitle) + '</span></h4>' +
         renderDeltaChips(ts.before, ts.after) + '<ul>';
       ts.logs.forEach(function (line) { h += '<li>' + esc(line) + '</li>'; });
       h += '</ul>';
@@ -510,8 +575,8 @@
     // 2. 当程突发际遇卡（先做决定再安排本程精力）
     if (S.activeEvent) {
       var ev = S.activeEvent;
-      h += '<div class="event-card">' +
-        '<span class="event-tag">本程际遇 · ' + esc(ev.tag) + '</span>' +
+      h += '<div class="event-card' + (ev.isHistoryFlood ? ' history-flood' : '') + '">' +
+        '<span class="event-tag">' + (ev.isHistoryFlood ? '★ ' : '本季际遇 · ') + esc(ev.tag) + '</span>' +
         '<h3>' + esc(ev.title) + '</h3>' +
         '<p class="event-scene">' + esc(ev.scene) + '</p>';
       if (S.activeEventResult) {
@@ -570,7 +635,7 @@
         var canClick = a.isModalAction ? elig.ok : (elig.ok || count > 0);
         var modalAttr = a.isModalAction ? (' data-modal="' + (a.modalKind || 'match') + '"') : '';
         var badgeTxt = a.isModalAction
-          ? (a.modalKind === 'pivot' ? '转行' : (a.modalKind === 'visit' ? '拜访' : '相看'))
+          ? (a.modalKind === 'pivot' ? '转行' : (a.modalKind === 'visit' ? '交游' : (a.modalKind === 'book' ? '著书' : '相看')))
           : (count > 0 ? ('已选 ×' + count) : ('精力 ' + a.cost));
 
         var footerTip = '';
@@ -625,12 +690,19 @@
     var unusedHint = budget.remainAp > 0
       ? '<span class="commit-warn">尚余' + budget.remainAp + '点精力</span>'
       : '';
-    var commitTxt = S.stage === 'childhood' ? '结算这一程并长大 →' : '定夺本程并结家计账 →';
+    var isWinter = (S.seasonIdx || 0) === 3;
+    var commitTxt = S.stage === 'childhood'
+      ? '结算这一程并长大 →'
+      : (isWinter ? '结算岁末大账并入来年 →' : ('定夺本季并入' + DATA.getSeason((S.seasonIdx || 0) + 1).badge + ' →'));
+    var ffBtn = S.stage !== 'childhood'
+      ? '<button class="btn-secondary" data-ui="fast-forward-year" style="padding:8px 13px;font-size:.78rem" title="按主业安稳推完今年余下季节；若遇历史洪流、家庭际遇或考试季会自动停下">稳过本年余季 ⏭</button>'
+      : '';
     dock.innerHTML = '<div class="dock-inner">' +
       '<div class="dock-ap">可用精力 <b>' + budget.remainAp + '</b> / ' + S.apMax + ' ' + pips + '</div>' +
       budgetHtml +
       '<div class="dock-picks">' + picksHtml + '</div>' +
       '<div class="commit-wrap">' + unusedHint +
+        ffBtn +
         '<button class="btn-primary" data-ui="commit-turn" style="padding:9px 20px;font-size:.85rem">' + commitTxt + '</button>' +
       '</div>' +
     '</div>';
@@ -675,24 +747,71 @@
     } else if (ui.visitModalOpen && S && S.stage !== 'choose_route' && S.stage !== 'death') {
       hasModal = true;
       var targets = SIM.getVisitableNpcs(S);
-      h = '<div class="modal-mask" data-modal-backdrop="1" role="dialog" aria-modal="true" aria-label="登门拜访亲友">' +
+      var figs = SIM.getAvailableHistoricalFigures(S);
+      h = '<div class="modal-mask" data-modal-backdrop="1" role="dialog" aria-modal="true" aria-label="登门交游亲友与拜会历史名流">' +
         '<div class="modal-box">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">' +
-            '<div><div class="setup-kicker">SOCIAL VISIT · 登门走动</div><h3 style="font-family:var(--serif);font-size:1.28rem">登门探望亲友 / 教导儿女（本程限一次 · 不耗精力）</h3></div>' +
+            '<div><div class="setup-kicker">SOCIAL & LEGENDS · 亲友交游与大明名流</div><h3 style="font-family:var(--serif);font-size:1.28rem">登门走动亲友 / 拜会当世历史名流（每季限访 1 位 · 不耗精力）</h3></div>' +
             '<button class="btn-ghost" data-ui="close-modal">改日再访 · 关闭</button>' +
+          '</div>';
+      if (figs.length) {
+        h += '<div class="modal-subhead">★ 当世在世大明历史名流（' + esc(DATA.formatMingYear(S.adYear)) + ' · 结交满 45 可助科举/升官/封侯/名著作序！）</div><div class="cand-grid">';
+        figs.forEach(function (f) {
+          h += '<div class="cand-card fig-card">' +
+            '<h4>' + esc(f.name) + '</h4>' +
+            '<div class="sub">' + esc(f.title) + '（活跃 ' + esc(f.activeSpan) + '）· ' + esc(f.tierText) + ' ' + f.affinity + '/100</div>' +
+            '<p>' + esc(f.bio) + '</p>' +
+            '<div style="font-family:var(--mono);font-size:.73rem;color:var(--jade)">' + esc(f.giftText) + '</div>' +
+            '<button class="btn-primary" style="margin-top:auto;padding:8px 14px;font-size:.82rem" data-meet-fig="' + esc(f.id) + '"' + (f.canAfford ? '' : ' disabled') + '>' +
+              (f.canAfford ? ('备礼 ' + f.cost + '文 拜会请教 →') : ('束脩茶礼不足 ' + f.cost + '文')) +
+            '</button>' +
+          '</div>';
+        });
+        h += '</div>';
+      }
+      if (targets.length) {
+        h += '<div class="modal-subhead">家中至亲、故人与教导儿女（免费探望）</div><div class="cand-grid">';
+        targets.forEach(function (t) {
+          h += '<div class="cand-card">' +
+            '<h4>' + esc(t.name) + '</h4>' +
+            '<div class="sub">' + esc(t.tag) + '</div>' +
+            '<p>' + esc(t.desc) + '</p>' +
+            '<div style="font-family:var(--mono);font-size:.74rem;color:var(--jade)">' + esc(t.effectText) + '</div>' +
+            '<button class="btn-primary" style="margin-top:auto;padding:8px 14px;font-size:.82rem" data-visit-npc="' + esc(t.id) + '">前往叙旧 / 交心 →</button>' +
+          '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div></div>';
+    } else if (ui.bookModalOpen && S && !S.workInProgress && S.stage !== 'childhood' && S.stage !== 'choose_route' && S.stage !== 'death') {
+      hasModal = true;
+      var genres = SIM.getAvailableBookGenres(S);
+      var selGenre = genres.filter(function (g) { return g.id === ui.bookDraft.genreId; })[0] || genres.filter(function (g) { return g.can; })[0] || genres[0];
+      if (selGenre) ui.bookDraft.genreId = selGenre.id;
+      if (!ui.bookDraft.title && selGenre) ui.bookDraft.title = selGenre.sampleTitle;
+      h = '<div class="modal-mask" data-modal-backdrop="1" role="dialog" aria-modal="true" aria-label="立项著书立说">' +
+        '<div class="modal-box">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">' +
+            '<div><div class="setup-kicker">MASTERPIECE · 著书立说</div><h3 style="font-family:var(--serif);font-size:1.28rem">亲撰传世名著（立项免费 · 历时四季打磨付梓）</h3></div>' +
+            '<button class="btn-ghost" data-ui="close-modal">暂不开书 · 关闭</button>' +
           '</div>' +
-          '<p style="font-size:.84rem;color:var(--muted);margin-top:6px">情分不是摆设：常探望高堂可宽慰延寿，与发小兄长小酌可打听行情，耐心教导可助散漫孩儿改过向实。</p>' +
+          '<p style="font-size:.84rem;color:var(--muted);margin-top:6px">成书后按才学、阅历与名流作序评定品级（乡里小集 → 江南风行 → 传世名著 → 震烁古今奇书），可享年年版税、成就一代大文豪并收入《家族书库》传予下代！</p>' +
           '<div class="cand-grid">';
-      targets.forEach(function (t) {
-        h += '<div class="cand-card">' +
-          '<h4>' + esc(t.name) + '</h4>' +
-          '<div class="sub">' + esc(t.tag) + '</div>' +
-          '<p>' + esc(t.desc) + '</p>' +
-          '<div style="font-family:var(--mono);font-size:.74rem;color:var(--jade)">' + esc(t.effectText) + '</div>' +
-          '<button class="btn-primary" style="margin-top:auto;padding:8px 14px;font-size:.82rem" data-visit-npc="' + esc(t.id) + '">前往叙旧 / 交心 →</button>' +
-        '</div>';
+      genres.forEach(function (g) {
+        var isAct = ui.bookDraft.genreId === g.id;
+        h += '<button class="origin-card' + (isAct ? ' active' : '') + '" data-book-genre="' + esc(g.id) + '"' + (g.can ? '' : ' disabled') + '>' +
+          '<span class="tag">' + esc(g.needText) + '</span>' +
+          '<strong>' + esc(g.name) + '</strong>' +
+          '<p>' + esc(g.desc) + '</p>' +
+        '</button>';
       });
-      h += '</div></div></div>';
+      h += '</div>' +
+        '<div class="name-row" style="margin-top:10px">' +
+          '<label class="name-field" style="flex:1;min-width:200px"><span>书名《</span><input id="input-book-title" style="width:100%" maxlength="12" value="' + esc(ui.bookDraft.title) + '" aria-label="书名"><span>》</span></label>' +
+          '<button class="btn-ghost" data-ui="roll-book-title">随机古雅书名</button>' +
+          '<button class="btn-primary" data-ui="confirm-start-book"' + (selGenre && selGenre.can ? '' : ' disabled') + '>正式开笔立项 →</button>' +
+        '</div>' +
+      '</div></div>';
     } else if (ui.pivotModalOpen && S && !S.pivotedOnce && S.stage === 'adult') {
       hasModal = true;
       var routes = DATA.getRoutesForGender(S.gender).filter(function (r) { return r.id !== S.route; });
@@ -781,6 +900,7 @@
     ui.matchModalOpen = false;
     ui.pivotModalOpen = false;
     ui.visitModalOpen = false;
+    ui.bookModalOpen = false;
     ui.matchFeedback = '';
     ui.babyRenamedNotice = '';
     // 关键修复：新开局重置继承选项，防止上局 2 孩残留 childIndex 导致越界崩溃！
@@ -794,15 +914,17 @@
     if (!ev.target) return;
     if (ev.target.id === 'input-surname') ui.setup.surname = ev.target.value;
     if (ev.target.id === 'input-given') ui.setup.givenName = ev.target.value;
+    if (ev.target.id === 'input-book-title') ui.bookDraft.title = ev.target.value;
   });
 
   document.addEventListener('keydown', function (ev) {
     var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
     var inInput = tag === 'INPUT' || tag === 'TEXTAREA';
-    if (ev.key === 'Escape' && (ui.matchModalOpen || ui.pivotModalOpen || ui.visitModalOpen)) {
+    if (ev.key === 'Escape' && (ui.matchModalOpen || ui.pivotModalOpen || ui.visitModalOpen || ui.bookModalOpen)) {
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
       ui.visitModalOpen = false;
+      ui.bookModalOpen = false;
       render(true);
       return;
     }
@@ -822,6 +944,7 @@
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
       ui.visitModalOpen = false;
+      ui.bookModalOpen = false;
       render(true);
       return;
     }
@@ -887,6 +1010,10 @@
       if (kind === 'match') ui.matchModalOpen = true;
       if (kind === 'pivot') ui.pivotModalOpen = true;
       if (kind === 'visit') ui.visitModalOpen = true;
+      if (kind === 'book') {
+        ui.bookDraft = { genreId: 'drama', title: '' };
+        ui.bookModalOpen = true;
+      }
       render(true);
       return;
     }
@@ -895,6 +1022,21 @@
       ui.visitModalOpen = false;
       ui.matchFeedback = vRes.msg || '';
       STATE.saveState(S);
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-meet-fig')) {
+      var fRes = SIM.meetHistoricalFigure(S, btn.getAttribute('data-meet-fig'));
+      ui.visitModalOpen = false;
+      ui.matchFeedback = fRes.msg || '';
+      STATE.saveState(S);
+      render(true);
+      return;
+    }
+    if (btn.hasAttribute('data-book-genre')) {
+      var gid = btn.getAttribute('data-book-genre');
+      ui.bookDraft.genreId = gid;
+      ui.bookDraft.title = DATA.randomBookTitle(gid, S.seed + '|' + Date.now());
       render(true);
       return;
     }
@@ -971,7 +1113,31 @@
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
       ui.visitModalOpen = false;
+      ui.bookModalOpen = false;
       render(false);
+      return;
+    }
+    if (action === 'roll-book-title') {
+      ui.bookDraft.title = DATA.randomBookTitle(ui.bookDraft.genreId || 'drama', 'bk-' + Date.now() + '-' + Math.random());
+      render(true);
+      return;
+    }
+    if (action === 'confirm-start-book') {
+      var bInp = document.getElementById('input-book-title');
+      if (bInp) ui.bookDraft.title = bInp.value;
+      var bRes = SIM.startMasterpiece(S, ui.bookDraft.genreId, ui.bookDraft.title);
+      ui.bookModalOpen = false;
+      ui.matchFeedback = bRes.msg || '';
+      STATE.saveState(S);
+      render(true);
+      return;
+    }
+    if (action === 'fast-forward-year') {
+      var ffRes = SIM.fastForwardYear(S);
+      ui.matchFeedback = ffRes.stoppedReason || '';
+      STATE.saveState(S);
+      render(false);
+      if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (action === 'resume-save') {
@@ -1008,6 +1174,7 @@
       ui.matchModalOpen = false;
       ui.pivotModalOpen = false;
       ui.visitModalOpen = false;
+      ui.bookModalOpen = false;
       render(true);
       return;
     }
